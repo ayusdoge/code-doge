@@ -1,0 +1,295 @@
+title: Sliding window
+minutes: 20
+summary: Answer questions about stretches of neighbouring items without adding them up again each time.
+en: |
+  You note down how much you spend each day. Which 3 days in a row cost you the most?
+
+  You could add up days 1 to 3, then days 2 to 4, then days 3 to 5. But days 2 and 3 are in both of the first two groups, and you added them twice. With a 30-day stretch you would do 29 additions for every position.
+
+  ## The idea
+
+  Think of a window frame laid over the list that shows 3 items. When it slides one step right, only two things change:
+
+  - one new item **enters** on the right
+  - one old item **leaves** on the left
+
+  So take the old total, add the new item, subtract the old one.
+
+  ```text
+  spend = [40, 10, 30, 80, 20]
+          [40, 10, 30]              total 80
+              [10, 30, 80]          80 + 80 - 40 = 120
+                  [30, 80, 20]      120 + 20 - 10 = 130
+  ```
+
+  Neighbouring items taken together like this are called a **subarray**. In a string they are a **substring**.
+
+  ## When the window can change size
+
+  Now ask a different question: what is the longest run of days that costs at most ₹70 in total? You do not know the size in advance, so let the window stretch and shrink.
+
+  1. Move `right` one step and add that item.
+  2. While the window breaks the rule, remove the item at `left` and move `left` one step.
+  3. Now the window is valid. Compare its length with the best so far.
+
+  The length of a window from `left` to `right` is `right - left + 1`, because both ends are included.
+
+  ## Why it is O(n)
+
+  There is a `while` inside a `for`, so it looks like O(n²). It is not. `left` only moves forward, and it can move at most `n` times in the whole run, not `n` times for each `right`. Each item enters once and leaves at most once. That is about 2n moves, which is O(n).
+
+  ## When to use it
+
+  - The question is about items **next to each other**: "in a row", "consecutive", "subarray", "substring".
+  - It asks for the longest, shortest, highest or a count.
+
+  ## When not to
+
+  The stretching window needs a promise: adding an item pushes the window one way and removing an item pushes it back. With a total, this holds only if no number is negative. If there are negatives, removing an item can make the total bigger, and shrinking stops making sense. Prefix sums, the next lesson, help there. The fixed-size window works with negatives too.
+hi: |
+  Tum roz ka kharcha likhte ho. Lagataar kaunse 3 din sabse mehenge pade?
+
+  Ek tareeka hai: din 1 se 3 jodo, phir din 2 se 4, phir din 3 se 5. Lekin din 2 aur 3 pehle dono groups mein hain, toh tumne unhe do baar joda. Agar 30 din ka stretch hota, toh har position ke liye 29 additions karne padte.
+
+  ## Idea kya hai
+
+  Socho list ke upar ek khidki ka frame rakha hai jisme se 3 items dikhte hain. Jab yeh ek step right khisakta hai, toh sirf do cheezein badalti hain:
+
+  - right se ek naya item **andar aata hai**
+  - left se ek purana item **bahar jaata hai**
+
+  Toh purane total mein naya item jodo aur purana ghata do.
+
+  ```text
+  spend = [40, 10, 30, 80, 20]
+          [40, 10, 30]              total 80
+              [10, 30, 80]          80 + 80 - 40 = 120
+                  [30, 80, 20]      120 + 20 - 10 = 130
+  ```
+
+  Is tarah ke ek doosre se lage hue items ko **subarray** kehte hain. String mein inhe **substring** kehte hain.
+
+  ## Jab window ka size badal sakta hai
+
+  Ab sawaal badalte hain: sabse lamba aisa stretch kaunsa hai jisme total kharcha zyada se zyada ₹70 ho? Size pehle se pata nahi hai, toh window ko phailne aur sikudne do.
+
+  1. `right` ko ek step badhao aur us item ko jodo.
+  2. Jab tak window rule tod rahi hai, `left` wala item hatao aur `left` ko ek step badhao.
+  3. Ab window valid hai. Iski length ko ab tak ke best se compare karo.
+
+  `left` se `right` tak ki window ki length `right - left + 1` hoti hai, kyunki dono kinare ginti mein aate hain.
+
+  ## Yeh O(n) kyun hai
+
+  `for` ke andar `while` hai, toh dekhne mein O(n²) lagta hai. Par aisa nahi hai. `left` sirf aage jaata hai, aur poore program mein zyada se zyada `n` baar hil sakta hai, har `right` ke liye `n` baar nahi. Har item ek baar andar aata hai aur zyada se zyada ek baar bahar jaata hai. Kul milakar lagbhag 2n moves, yaani O(n).
+
+  ## Kab use karna hai
+
+  - Sawaal **ek doosre se lage hue** items ka hai: "lagataar", "in a row", "consecutive", "subarray", "substring".
+  - Longest, shortest, highest ya count poocha gaya hai.
+
+  ## Kab nahi
+
+  Phailne-sikudne wali window ko ek bharosa chahiye: item jodne se window ek taraf jaaye, aur hatane se wapas aaye. Total ke case mein yeh tabhi sach hai jab koi number negative na ho. Negative number ko hatane se total badh jaata hai, toh window chhoti karne ka matlab hi nahi rehta. Wahan prefix sums kaam aate hain, jo agla lesson hai. Fixed size wali window negative numbers ke saath bhi theek chalti hai.
+examples:
+  - title: Costliest 3 days in a row
+    note: Watch `total` change by one addition and one subtraction, however wide the window is.
+    code: |
+      spend = [40, 10, 30, 80, 20]
+      k = 3
+
+      total = 0
+      for i in range(k):
+          total += spend[i]
+      best = total
+
+      for right in range(k, len(spend)):
+          left = right - k + 1
+          total += spend[right]
+          total -= spend[left - 1]
+          if total > best:
+              best = total
+
+      print("Costliest 3 days:", best)
+    viz:
+      spend: {as: array, pointers: [left, right]}
+  - title: Longest run of days within a budget
+    note: "`right` moves on every round. `left` moves only while the total is over the budget."
+    code: |
+      spend = [20, 10, 40, 10, 10, 30]
+      budget = 70
+
+      left = 0
+      total = 0
+      best = 0
+
+      for right in range(len(spend)):
+          total += spend[right]
+          while total > budget:
+              total -= spend[left]
+              left += 1
+          length = right - left + 1
+          if length > best:
+              best = length
+
+      print("Longest run:", best, "days")
+    viz:
+      spend: {as: array, pointers: [left, right]}
+  - title: Longest part of a word with no repeated letter
+    note: The set `seen` always holds exactly the letters inside the window.
+    code: |
+      word = "banana"
+
+      seen = set()
+      left = 0
+      best = 0
+
+      for right in range(len(word)):
+          while word[right] in seen:
+              seen.remove(word[left])
+              left += 1
+          seen.add(word[right])
+          best = max(best, right - left + 1)
+
+      print("Longest without repeats:", best)
+mistakes:
+  - Calculating the length as `right - left`. Both ends are inside the window, so you must add 1.
+  - Using `if` in place of `while` to shrink the window. One big new item may force several old ones out.
+  - Using a stretching window on totals when the list has negative numbers. Removing an item may then increase the total.
+complexity:
+  - {what: Fixed or stretching window with a total, time: O(n), space: O(1)}
+  - {what: Adding up every window of size k again, time: O(n × k), space: O(1)}
+  - {what: Window that remembers its letters in a set, time: O(n) on average, space: O(size of the window)}
+quiz:
+  - q: "A window of size 3 covers `[4, 7, 1]` with total 12. The next item is 5. What is the new total?"
+    options: ["17", "12", "16", "13"]
+    answer: 3
+    why: Add the 5 that enters and subtract the 4 that leaves, so 12 + 5 - 4 = 13. Getting 17 means you forgot to remove the item on the left.
+  - q: A window starts at `left = 2` and ends at `right = 6`, both included. How many items does it hold?
+    options: ["4", "5", "6", "8"]
+    answer: 1
+    why: "The positions are 2, 3, 4, 5 and 6, which is 5 items. The formula is `right - left + 1`. Writing only `right - left` gives 4."
+  - q: Why is the stretching window O(n) even though it has a loop inside a loop?
+    options:
+      - "`left` only moves forward, so it takes at most n steps in the whole run"
+      - The inner loop always runs exactly once
+      - Python runs inner `while` loops faster
+      - The window can never hold more than a few items
+    answer: 0
+    why: Count the total moves, not the nesting. The inner loop can run many times in one round, but all rounds together cannot exceed n.
+  - q: For which problem is a sliding window the wrong tool?
+    options:
+      - Highest total of 7 days in a row
+      - Longest substring with no repeated letter
+      - Two numbers anywhere in the list that add up to 50
+      - Shortest run of positive numbers with total at least 100
+    answer: 2
+    why: The two numbers can be far apart, so they are not a stretch of neighbours. The other three all ask about items in a row.
+exercises:
+  - id: best-k-in-a-row
+    title: Best k in a row
+    level: easy
+    prompt: |
+      Write `best_window(nums, k)` that returns the highest total of any `k` neighbouring numbers. `k` is at least 1.
+
+      `best_window([2, 9, 1, 5], 2)` returns `11`, from `2 + 9`.
+
+      Numbers may be negative. If the list has fewer than `k` numbers, return `None`.
+    starter: |
+      def best_window(nums, k):
+          pass
+    tests:
+      - {call: "best_window([2, 9, 1, 5], 2)", expect: "11"}
+      - {call: "best_window([1, 2, 3, 4], 3)", expect: "9"}
+      - {call: "best_window([-5, -1, -8], 2)", expect: "-6"}
+      - {call: "best_window([4, 6], 2)", expect: "10"}
+      - {call: "best_window([3, 8, 5], 1)", expect: "8"}
+      - {call: "best_window([1, 2], 3)", expect: "None"}
+    hints:
+      - Add up the first `k` numbers and call that both `total` and `best`.
+      - When `right` enters, the number that leaves is at `right - k`.
+    solution: |
+      def best_window(nums, k):
+          if len(nums) < k:
+              return None
+          total = 0
+          for i in range(k):
+              total += nums[i]
+          best = total
+          for right in range(k, len(nums)):
+              total += nums[right] - nums[right - k]
+              if total > best:
+                  best = total
+          return best
+    explanation: Each slide costs one addition and one subtraction, so the time is O(n) and the space is O(1). Starting `best` at the first total keeps negative numbers safe.
+  - id: longest-unique
+    title: Longest stretch without repeats
+    level: medium
+    prompt: |
+      Write `longest_unique(text)` that returns the length of the longest substring in which no character appears twice.
+
+      `longest_unique("abcab")` returns `3`, from `"abc"`. An empty string gives `0`.
+    starter: |
+      def longest_unique(text):
+          pass
+    tests:
+      - {call: 'longest_unique("abcab")', expect: "3"}
+      - {call: 'longest_unique("aaaa")', expect: "1"}
+      - {call: 'longest_unique("pwwkew")', expect: "3"}
+      - {call: 'longest_unique("abba")', expect: "2"}
+      - {call: 'longest_unique("dvdf")', expect: "3"}
+      - {call: 'longest_unique("")', expect: "0"}
+    hints:
+      - Keep a set of the characters inside the window.
+      - Before adding the new character, remove characters from the left until the new one is not in the set.
+    solution: |
+      def longest_unique(text):
+          seen = set()
+          left = 0
+          best = 0
+          for right in range(len(text)):
+              while text[right] in seen:
+                  seen.remove(text[left])
+                  left += 1
+              seen.add(text[right])
+              best = max(best, right - left + 1)
+          return best
+    explanation: Every character enters the set once and leaves at most once, so the time is O(n) on average. The set holds the characters of one window.
+  - id: shortest-enough
+    title: Shortest stretch that is enough
+    level: hard
+    prompt: |
+      You want at least `target` rupees from neighbouring boxes, opening as few boxes as possible.
+
+      Write `shortest_stretch(nums, target)` that returns the smallest number of neighbouring items whose total is **at least** `target`. All numbers are positive and `target` is at least 1.
+
+      `shortest_stretch([2, 3, 1, 6, 4], 9)` returns `2`, from `6 + 4`. Return `0` if even the whole list is not enough.
+    starter: |
+      def shortest_stretch(nums, target):
+          pass
+    tests:
+      - {call: "shortest_stretch([2, 3, 1, 6, 4], 9)", expect: "2"}
+      - {call: "shortest_stretch([1, 1, 1, 1], 4)", expect: "4"}
+      - {call: "shortest_stretch([5, 12, 3], 10)", expect: "1"}
+      - {call: "shortest_stretch([1, 2, 3], 7)", expect: "0"}
+      - {call: "shortest_stretch([1, 1, 1, 10], 11)", expect: "2"}
+      - {call: "shortest_stretch([], 5)", expect: "0"}
+    hints:
+      - This time the window is good when the total is big enough, so shrink it while it is still good.
+      - Record the length inside the `while` loop, before removing the left item.
+      - Use `best = 0` to mean "nothing found yet".
+    solution: |
+      def shortest_stretch(nums, target):
+          left = 0
+          total = 0
+          best = 0
+          for right in range(len(nums)):
+              total += nums[right]
+              while total >= target:
+                  length = right - left + 1
+                  if best == 0 or length < best:
+                      best = length
+                  total -= nums[left]
+                  left += 1
+          return best
+    explanation: For each right end, the window shrinks until it is no longer enough, so the shortest good one is seen. Both ends only move forward, giving O(n) time and O(1) space.

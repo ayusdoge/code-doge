@@ -1,0 +1,305 @@
+title: Sorting with keys
+minutes: 25
+summary: Use sorted and sort with key and reverse to order any data the way you need.
+en: |
+  A result sheet has names and marks. The notice board needs the highest marks first, and names in A to Z order when marks are equal. You do not need to write a new sort for this. You only need to tell Python **what to compare**.
+
+  ## sorted and sort
+
+  - `sorted(data)` returns a **new list**. The original stays as it was. It works on lists, tuples, strings, sets and dictionaries. For a dictionary it sorts the keys.
+  - `nums.sort()` changes the list itself and returns `None`. Only lists have it.
+
+  Both put small values first. Add `reverse=True` for large values first.
+
+  ## The key
+
+  `key` takes a function. Python calls it once for each item and sorts by the results. The items themselves do not change.
+
+  ```python
+  words = ["banana", "fig", "apple"]
+  print(sorted(words, key=len))       # ['fig', 'apple', 'banana']
+  ```
+
+  Write `len`, not `len()`. You are handing over the function, not calling it.
+
+  For a small one-time function, use a **lambda**. `lambda s: s[1]` is a function without a name. It takes `s` and returns `s[1]`.
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92)]
+  print(sorted(students, key=lambda s: s[1]))
+  ```
+
+  ## Tuples as keys
+
+  Python compares tuples from left to right. The second value matters only if the first values are equal. So a tuple is a way to say "first by this, then by that".
+
+  For marks from high to low, then names A to Z:
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92), ("Meena", 81)]
+  print(sorted(students, key=lambda s: (-s[1], s[0])))
+  ```
+
+  The minus sign turns the order round for numbers. `reverse=True` would turn round *both* parts, so names would go Z to A.
+
+  ## Stability
+
+  Python's sort is **stable**: items with equal keys keep their original order. This is true with `reverse=True` as well.
+
+  This helps when you cannot use a minus sign, for example names from Z to A inside marks from low to high. Sort twice, with the **less important key first**:
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92), ("Meena", 81)]
+  students.sort(key=lambda s: s[0], reverse=True)
+  students.sort(key=lambda s: s[1])
+  ```
+
+  The second sort keeps the name order wherever marks are equal.
+
+  ## What it costs
+
+  Python uses an improved merge sort, often called Timsort. It finds parts that are already in order and merges them.
+
+  - Best case: O(n), for a list already sorted.
+  - Average and worst cases: O(n log n).
+  - Extra space: O(n) in the worst case.
+
+  ## Watch out for text
+
+  - Capital letters come before small ones, so `"Zoya"` comes before `"asha"`. Use `key=str.lower` to ignore case.
+  - Numbers stored as text sort by character, so `"10"` comes before `"9"`. Use `key=int`.
+  - A list that mixes numbers and strings gives a `TypeError`.
+
+  If you need only the smallest or largest item, do not sort. `min` and `max` take `key` too, and they are O(n).
+hi: |
+  Ek result sheet mein naam aur marks hain. Notice board par sabse zyada marks upar chahiye, aur marks barabar hon toh naam A se Z order mein. Iske liye naya sort likhne ki zaroorat nahi. Python ko bas itna batana hai ki **kya compare karna hai**.
+
+  ## sorted aur sort
+
+  - `sorted(data)` ek **nayi list** deta hai. Original waisi ki waisi rehti hai. Yeh list, tuple, string, set aur dictionary, sab par chalta hai. Dictionary do toh uski keys sort hoti hain.
+  - `nums.sort()` usi list ko badal deta hai aur `None` return karta hai. Yeh sirf list ke paas hota hai.
+
+  Dono chhoti value pehle rakhte hain. Badi value pehle chahiye toh `reverse=True` lagao.
+
+  ## key kya hai
+
+  `key` ko ek function dete hain. Python use har item par ek baar call karta hai aur jo result aaye usse sort karta hai. Items khud nahi badalte.
+
+  ```python
+  words = ["banana", "fig", "apple"]
+  print(sorted(words, key=len))       # ['fig', 'apple', 'banana']
+  ```
+
+  `len` likho, `len()` nahi. Tum function de rahe ho, use call nahi kar rahe.
+
+  Chhota sa ek baar ka function chahiye toh **lambda** likho. `lambda s: s[1]` bina naam ka function hai. Yeh `s` leta hai aur `s[1]` return karta hai.
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92)]
+  print(sorted(students, key=lambda s: s[1]))
+  ```
+
+  ## Tuple ko key banana
+
+  Python tuples ko left se right compare karta hai. Doosri value tabhi dekhi jaati hai jab pehli barabar ho. Matlab tuple se tum keh sakte ho "pehle isse sort karo, phir usse".
+
+  Marks zyada se kam, phir naam A se Z:
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92), ("Meena", 81)]
+  print(sorted(students, key=lambda s: (-s[1], s[0])))
+  ```
+
+  Minus sign numbers ka order ulta kar deta hai. `reverse=True` lagaoge toh *dono* parts ulte ho jaayenge, aur naam Z se A aane lagenge.
+
+  ## Stability
+
+  Python ka sort **stable** hai: jin items ki key barabar hai, unka purana order bana rehta hai. `reverse=True` ke saath bhi yahi hota hai.
+
+  Yeh tab kaam aata hai jab minus sign nahi laga sakte. Jaise marks kam se zyada chahiye, par barabar marks mein naam Z se A. Tab do baar sort karo, aur **kam important key pehle**:
+
+  ```python
+  students = [("Ravi", 81), ("Asha", 92), ("Meena", 81)]
+  students.sort(key=lambda s: s[0], reverse=True)
+  students.sort(key=lambda s: s[1])
+  ```
+
+  Jahan marks barabar hain, wahan doosra sort naam ka order nahi chhedta.
+
+  ## Kitna time lagta hai
+
+  Python ek behtar banaya hua merge sort use karta hai, jise aksar Timsort kehte hain. Yeh pehle se order mein pade hisse dhoondhkar unhe merge karta hai.
+
+  - Best case: O(n), jab list pehle se sorted ho.
+  - Average aur worst case: O(n log n).
+  - Extra space: worst case mein O(n).
+
+  ## Text ke saath dhyan rakho
+
+  - Capital letters small letters se pehle aate hain, isliye `"Zoya"`, `"asha"` se pehle aayega. Case ignore karna ho toh `key=str.lower` do.
+  - Text mein rakhe numbers character ke hisaab se sort hote hain, isliye `"10"`, `"9"` se pehle aata hai. `key=int` do.
+  - Ek hi list mein numbers aur strings mix hon toh `TypeError` aata hai.
+
+  Agar sirf sabse chhota ya sabse bada item chahiye, toh sort mat karo. `min` aur `max` bhi `key` lete hain, aur woh O(n) mein kaam karte hain.
+examples:
+  - title: sorted makes a new list, sort changes the old one
+    note: After `sorted`, `marks` is unchanged. After `marks.sort`, the same list is in a new order.
+    code: |
+      marks = [72, 35, 90, 58, 64]
+
+      low_to_high = sorted(marks)
+      print("new list ", low_to_high)
+      print("original ", marks)
+
+      answer = marks.sort(reverse=True)
+      print("after sort", marks)
+      print("sort returned", answer)
+    viz:
+      marks: {as: bars}
+      low_to_high: {as: bars}
+  - title: Highest marks first, then names A to Z
+    note: Watch `rank_key` run once for each student. Meena and Ravi both have 81, so the name decides.
+    code: |
+      def rank_key(student):
+          name, marks = student
+          return (-marks, name)
+
+      students = [("Ravi", 81), ("Asha", 92), ("Meena", 81), ("Kabir", 60)]
+      ranked = sorted(students, key=rank_key)
+
+      for i in range(len(ranked)):
+          print(i + 1, ranked[i][0], ranked[i][1])
+    viz:
+      ranked: {as: array, pointers: [i]}
+  - title: Stability with two sorts
+    note: The first sort puts names from Z to A. The second sorts by marks and leaves that name order alone for equal marks.
+    code: |
+      students = [("Ravi", 81), ("Asha", 60), ("Meena", 81), ("Zoya", 92)]
+
+      students.sort(key=lambda s: s[0], reverse=True)
+      print(students)
+
+      students.sort(key=lambda s: s[1])
+      print(students)
+mistakes:
+  - Writing `nums = nums.sort()`. The method returns `None`, so you lose your list.
+  - Writing `key=len()` or `key=get_marks(s)`. That calls the function at once. Pass the name without brackets.
+  - Using `reverse=True` with a tuple key when only one part should be reversed. It reverses every part.
+  - Doing two sorts in the wrong order. The most important key must be sorted last.
+complexity:
+  - {what: sorted or sort (stable), time: "O(n) best, O(n log n) average and worst", space: O(n)}
+  - {what: min or max with a key, time: O(n), space: O(1)}
+quiz:
+  - q: What does this print?
+    code: |
+      nums = [3, 1, 2]
+      print(nums.sort())
+    options: ["`[1, 2, 3]`", "`[3, 1, 2]`", "`None`", "An error"]
+    answer: 2
+    why: "`sort` changes `nums` and returns `None`. To print a sorted list directly, use `sorted(nums)`."
+  - q: Which key gives the highest marks first, and names A to Z for equal marks? Each item is `(name, marks)`.
+    options:
+      - "`key=lambda s: (-s[1], s[0])`"
+      - "`key=lambda s: (s[0], -s[1])`"
+      - "`key=lambda s: (s[1], s[0]), reverse=True`"
+      - "`key=lambda s: -s[1] + s[0]`"
+    answer: 0
+    why: Marks come first in the tuple, and the minus sign reverses only them. With `reverse=True`, names would also be reversed, from Z to A.
+  - q: What does this print?
+    code: |
+      words = ["dosa", "idli", "vada", "tea"]
+      print(sorted(words, key=len, reverse=True))
+    options:
+      - "`['vada', 'idli', 'dosa', 'tea']`"
+      - "`['dosa', 'idli', 'vada', 'tea']`"
+      - "`['tea', 'dosa', 'idli', 'vada']`"
+    answer: 1
+    why: The three longer words have equal keys, so they keep their original order. `reverse=True` does not flip equal items.
+  - q: You want to sort by city, and by age inside each city, using two separate sorts. What is the right order?
+    options:
+      - City first, then age
+      - Either order gives the same result
+      - It cannot be done with two sorts
+      - Age first, then city
+    answer: 3
+    why: The last sort decides the main order, and stability keeps the age order inside each city. City first would leave the list ordered mainly by age.
+exercises:
+  - id: sort-by-length
+    title: Shortest words first
+    level: easy
+    prompt: |
+      Write `by_length(words)` that returns a new list with the shortest words first. Words of equal length keep their original order. Do not change `words`.
+
+      `by_length(["mango", "fig", "kiwi", "pea"])` returns `["fig", "pea", "kiwi", "mango"]`. An empty list gives `[]`.
+    starter: |
+      def by_length(words):
+          pass
+    tests:
+      - {call: 'by_length(["mango", "fig", "kiwi", "pea"])', expect: '["fig", "pea", "kiwi", "mango"]'}
+      - {call: 'by_length(["b", "a", "c"])', expect: '["b", "a", "c"]'}
+      - {call: 'by_length(["hello", ""])', expect: '["", "hello"]'}
+      - {call: "by_length([])", expect: "[]"}
+      - {call: '(lambda w: (by_length(w), w))(["abc", "a"])', expect: '(["a", "abc"], ["abc", "a"])'}
+    hints:
+      - You need a new list, so choose between `sorted` and `sort` with care.
+      - The built-in function `len` can be the key.
+    solution: |
+      def by_length(words):
+          return sorted(words, key=len)
+    explanation: The key is the length, and stability keeps equal lengths in their old order. Time O(n log n) in the worst case, space O(n).
+  - id: rank-list
+    title: Rank list
+    level: medium
+    prompt: |
+      Each student is a tuple `(name, marks, age)`. Write `rank_list(students)` that returns a list of **names** in this order:
+
+      1. higher marks first
+      2. for equal marks, younger student first
+      3. for equal marks and age, names from A to Z
+
+      `rank_list([("Ravi", 80, 19), ("Asha", 80, 18), ("Meena", 95, 20)])` returns `["Meena", "Asha", "Ravi"]`. An empty list gives `[]`.
+    starter: |
+      def rank_list(students):
+          pass
+    tests:
+      - {call: 'rank_list([("Ravi", 80, 19), ("Asha", 80, 18), ("Meena", 95, 20)])', expect: '["Meena", "Asha", "Ravi"]'}
+      - {call: 'rank_list([("Zoya", 70, 18), ("Kabir", 70, 18)])', expect: '["Kabir", "Zoya"]'}
+      - {call: 'rank_list([("A", 10, 18), ("B", 20, 18), ("C", 30, 18)])', expect: '["C", "B", "A"]'}
+      - {call: 'rank_list([("Asha", 0, 18)])', expect: '["Asha"]'}
+      - {call: "rank_list([])", expect: "[]"}
+    hints:
+      - Use one tuple with three parts as the key.
+      - Only the marks go from high to low, so only the marks get a minus sign.
+      - Sort the students first, then collect the names.
+    solution: |
+      def rank_list(students):
+          ranked = sorted(students, key=lambda s: (-s[1], s[2], s[0]))
+          return [s[0] for s in ranked]
+    explanation: The tuple is compared from left to right, so each part is used only when the parts before it are equal. Time O(n log n), space O(n).
+  - id: most-common-first
+    title: Most common first
+    level: medium
+    prompt: |
+      Write `by_frequency(nums)` that returns the **different** numbers in the list, with the most frequent first. If two numbers appear equally often, the smaller number comes first.
+
+      `by_frequency([4, 6, 4, 2, 6, 9])` returns `[4, 6, 2, 9]`. Both 4 and 6 appear twice, and 2 and 9 appear once. An empty list gives `[]`.
+    starter: |
+      def by_frequency(nums):
+          pass
+    tests:
+      - {call: "by_frequency([4, 6, 4, 2, 6, 9])", expect: "[4, 6, 2, 9]"}
+      - {call: "by_frequency([1, 2, 2, 3, 3, 3])", expect: "[3, 2, 1]"}
+      - {call: "by_frequency([5, 5, 5])", expect: "[5]"}
+      - {call: "by_frequency([3, -1, 2])", expect: "[-1, 2, 3]"}
+      - {call: "by_frequency([])", expect: "[]"}
+    hints:
+      - First count each number in a dictionary.
+      - Sorting a dictionary sorts its keys, and the key function can look up the count.
+      - Use a tuple with the count made negative, then the number.
+    solution: |
+      def by_frequency(nums):
+          counts = {}
+          for x in nums:
+              counts[x] = counts.get(x, 0) + 1
+          return sorted(counts, key=lambda x: (-counts[x], x))
+    explanation: Counting takes O(n) on average and sorting the different numbers takes O(n log n) at most. The dictionary and the result use O(n) space.

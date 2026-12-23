@@ -1,0 +1,312 @@
+title: Longest increasing subsequence
+minutes: 35
+summary: Find the longest rising sequence hidden in a list, first in O(n²) and then in O(n log n).
+en: |
+  You note your marks after every test: `5, 3, 6, 8, 4`. You want the longest series of tests, in the order they happened, where each mark is higher than the one before. You may leave out any tests.
+
+  Here `3, 6, 8` works, and so does `5, 6, 8`. No choice gives 4 marks, so the length is 3. This is the **longest increasing subsequence**, or LIS. Increasing means strictly bigger, so equal marks do not count.
+
+  ## Use the recipe
+
+  "The LIS of the first `i` marks" sounds natural, but it does not help. To add a new mark, you must know which mark the series **ends** with. So put that in the meaning.
+
+  1. **Meaning.** `dp[i]` is the length of the longest increasing subsequence that **ends exactly at** position `i`.
+  2. **Choice.** Which earlier position `j` comes just before `i`? It must have `nums[j] < nums[i]`.
+  3. **Recurrence.** `dp[i]` is 1 plus the largest `dp[j]` among those positions. If there are none, it is 1.
+  4. **Base cases.** Every box starts at 1, because a mark alone is a series of length 1.
+  5. **Fill order.** Left to right, since `j` is always before `i`.
+  6. **Space.** Any earlier box may be needed, so keep the whole list.
+
+  ```text
+  nums   5  3  6  8  4
+  dp     1  1  2  3  2
+  ```
+
+  The answer is `max(dp)`, **not** the last box. The best series can end anywhere. Here the last box is 2 but the answer is 3.
+
+  For every `i` you look at all earlier positions, so the time is **O(n²)**.
+
+  ## A faster way: tails
+
+  Suppose two series both have length 2, one ending in 6 and one ending in 4. The one ending in 4 is better, because more numbers can follow it. So for each length, remember only the smallest ending.
+
+  `tails[k]` is the smallest last value of any increasing subsequence of length `k + 1` seen so far. This list is always sorted. For each new number, find the first value in `tails` that is **greater than or equal** to it:
+
+  - **No such value:** the number extends the longest series. Append it.
+  - **Found one:** replace it with the new number. That length now has a smaller ending, or the same one.
+
+  ```text
+  5   [5]
+  3   [3]          3 replaces 5
+  6   [3, 6]
+  8   [3, 6, 8]
+  4   [3, 4, 8]    4 replaces 6
+  ```
+
+  The length of `tails` is the LIS length. Because it is sorted, binary search finds the place in O(log n), so the total is **O(n log n)**. Python has this search ready: `bisect_left(tails, num)` from the `bisect` module returns that position.
+
+  ## `tails` is not the answer itself
+
+  At the end `tails` is `[3, 4, 8]`. But 8 comes **before** 4 in the list, so `3, 4, 8` is not a subsequence at all. Each box in `tails` may come from a different series. Trust its **length**, not its contents.
+
+  If you need the actual numbers, use the O(n²) version and store for each `i` which `j` it came from. The third example does this.
+
+  ## When to use it
+
+  Use it when you want the longest chain in a fixed order, where each item must beat the one before it. Use the O(n²) version for lists up to a few thousand items, and tails for longer ones.
+
+  You have now used one recipe for nine lessons: meaning, choice, recurrence, base cases, order, space. For a new problem, start with the meaning. If the recurrence will not come, the meaning is usually missing a piece of information.
+hi: |
+  Tum har test ke baad apne marks likhte ho: `5, 3, 6, 8, 4`. Tumhe tests ki sabse lambi series chahiye, usi order mein jismein woh hue, jahan har mark pichhle se zyada ho. Beech ke koi bhi tests chhod sakte ho.
+
+  Yahan `3, 6, 8` chalega, aur `5, 6, 8` bhi. 4 marks wali koi series nahi banti, toh length 3 hai. Isko **longest increasing subsequence** yaani LIS kehte hain. Increasing ka matlab strictly bada, toh barabar marks nahi ginenge.
+
+  ## Recipe lagao
+
+  "Pehle `i` marks ka LIS" sunne mein sahi lagta hai, par usse kaam nahi banta. Naya mark jodne ke liye pata hona chahiye ki series kis mark par **khatam** ho rahi hai. Toh yeh baat meaning mein hi daal do.
+
+  1. **Meaning.** `dp[i]` matlab us sabse lambe increasing subsequence ki length jo **theek position `i` par khatam** hota hai.
+  2. **Choice.** `i` se bilkul pehle kaunsi position `j` aayegi? Uske liye `nums[j] < nums[i]` hona zaroori hai.
+  3. **Recurrence.** Aisi positions mein se sabse bada `dp[j]` lo aur 1 jodo, wahi `dp[i]` hai. Aisi koi position nahi hai toh 1.
+  4. **Base cases.** Har box 1 se shuru hota hai, kyunki akela mark bhi 1 length ki series hai.
+  5. **Fill order.** Left se right, kyunki `j` hamesha `i` se pehle hota hai.
+  6. **Space.** Koi bhi purana box kaam aa sakta hai, toh poori list rakho.
+
+  ```text
+  nums   5  3  6  8  4
+  dp     1  1  2  3  2
+  ```
+
+  Answer `max(dp)` hai, last box **nahi**. Best series kahin bhi khatam ho sakti hai. Yahan last box 2 hai par answer 3 hai.
+
+  Har `i` ke liye saari purani positions dekhni padti hain, isliye time **O(n²)** hai.
+
+  ## Tez tareeka: tails
+
+  Maan lo do series hain, dono ki length 2. Ek 6 par khatam hoti hai, doosri 4 par. 4 wali behtar hai, kyunki uske baad zyada numbers aa sakte hain. Toh har length ke liye sirf sabse chhota ending yaad rakho.
+
+  `tails[k]` matlab ab tak dekhe gaye `k + 1` length ke increasing subsequences mein sabse chhoti last value. Yeh list hamesha sorted rehti hai. Har naye number ke liye `tails` mein woh pehli value dhoondho jo usse **badi ya barabar** ho:
+
+  - **Aisi value nahi mili:** number sabse lambi series ko aur lamba karta hai. Append kar do.
+  - **Mil gayi:** uski jagah naya number rakh do. Ab us length ka ending pehle se chhota hai, ya utna hi.
+
+  ```text
+  5   [5]
+  3   [3]          3 ne 5 ki jagah li
+  6   [3, 6]
+  8   [3, 6, 8]
+  4   [3, 4, 8]    4 ne 6 ki jagah li
+  ```
+
+  `tails` ki length hi LIS ki length hai. List sorted hai, toh binary search O(log n) mein jagah dhoondh leta hai, aur total **O(n log n)** hota hai. Python mein yeh search bana banaya hai: `bisect` module ka `bisect_left(tails, num)` wahi position return karta hai.
+
+  ## `tails` khud answer nahi hai
+
+  End mein `tails` hai `[3, 4, 8]`. Lekin list mein 8 toh 4 se **pehle** aata hai, yaani `3, 4, 8` subsequence hai hi nahi. `tails` ka har box alag alag series se aaya ho sakta hai. Uski **length** par bharosa karo, uske andar ke numbers par nahi.
+
+  Agar asli numbers chahiye, toh O(n²) wala version lo aur har `i` ke liye yaad rakho ki woh kis `j` se aaya. Teesra example yahi karta hai.
+
+  ## Kab use karna hai
+
+  Jab order fixed ho aur sabse lambi chain chahiye ho, jismein har item apne pichhle se aage ho, tab yeh use karo. Kuch hazaar items tak O(n²) wala version theek hai, usse lambi list ke liye tails.
+
+  Nau lessons mein tumne ek hi recipe chalayi: meaning, choice, recurrence, base cases, order, space. Naya problem aaye toh meaning se shuru karo. Agar recurrence ban hi nahi raha, toh aam taur par meaning mein koi jaankari chhoot rahi hoti hai.
+examples:
+  - title: The O(n²) table
+    note: "For each `i`, `j` checks every earlier number. Only a smaller number can come just before `nums[i]`."
+    code: |
+      nums = [5, 3, 6, 8, 4]
+      dp = [1] * len(nums)
+
+      for i in range(len(nums)):
+          for j in range(i):
+              if nums[j] < nums[i]:
+                  dp[i] = max(dp[i], dp[j] + 1)
+
+      print(dp)
+      print("LIS length:", max(dp))
+    viz:
+      nums: {as: bars, pointers: [i, j]}
+      dp: {as: array, pointers: [i, j]}
+  - title: The O(n log n) tails method
+    note: "The final `tails` is `[3, 4, 8]`, which is not a subsequence of `nums`. Only its length is the answer."
+    code: |
+      from bisect import bisect_left
+
+      nums = [5, 3, 6, 8, 4]
+      tails = []
+
+      for num in nums:
+          pos = bisect_left(tails, num)
+          if pos == len(tails):
+              tails.append(num)
+          else:
+              tails[pos] = num
+          print(num, "->", tails)
+
+      print("LIS length:", len(tails))
+    viz:
+      tails: {as: array, pointers: [pos]}
+  - title: Rebuild the actual numbers
+    note: "`came_from[i]` stores the position just before `i` in the best series, or -1 if `i` starts it."
+    code: |
+      nums = [5, 3, 6, 8, 4]
+      dp = [1] * len(nums)
+      came_from = [-1] * len(nums)
+
+      for i in range(len(nums)):
+          for j in range(i):
+              if nums[j] < nums[i] and dp[j] + 1 > dp[i]:
+                  dp[i] = dp[j] + 1
+                  came_from[i] = j
+
+      i = dp.index(max(dp))
+      series = []
+      while i != -1:
+          series.append(nums[i])
+          i = came_from[i]
+
+      series.reverse()
+      print("One LIS:", series)
+    viz:
+      nums: {as: bars, pointers: [i, j]}
+      came_from: {as: array, pointers: [i]}
+mistakes:
+  - "Returning `dp[-1]` in the O(n²) version. The longest series may end earlier, so the answer is `max(dp)`."
+  - "Printing `tails` as if it were the subsequence. Its length is right, but its numbers may not appear in that order."
+  - "Using `bisect_right` when the series must be strictly increasing. Equal numbers are then appended and counted."
+  - "Calling `max(dp)` on an empty list. It raises `ValueError`, so handle the empty list first."
+complexity:
+  - {what: Table of best endings at each position, time: O(n²), space: O(n)}
+  - {what: Tails with binary search, time: O(n log n), space: O(n)}
+quiz:
+  - q: "In the O(n²) method, what does `dp[i]` mean?"
+    options:
+      - The length of the LIS in the first `i` numbers
+      - How many numbers before `i` are smaller
+      - The length of the longest increasing subsequence that ends at position `i`
+      - The last value of the LIS
+    answer: 2
+    why: The recurrence compares `nums[j]` with `nums[i]`, so both series must end exactly there. With the first meaning you would not know which number comes last.
+  - q: "What is `tails` after processing `[2, 6, 3, 4]`?"
+    options: ["`[2, 3, 4]`", "`[2, 6]`", "`[2, 3, 6]`", "`[2, 6, 3, 4]`"]
+    answer: 0
+    why: "It goes `[2]`, `[2, 6]`, then 3 replaces 6, then 4 is appended. Here `tails` happens to be a real subsequence, but that is luck."
+  - q: "After the whole list, `tails` has 5 values. What can you be sure of?"
+    options:
+      - "`tails` is the longest increasing subsequence"
+      - The list has exactly 5 different numbers
+      - The last number of the list is in the LIS
+      - The LIS has length 5
+    answer: 3
+    why: Only the length is guaranteed. The values can come from different series, so together they may not be a subsequence.
+  - q: "What is the LIS length of `[7, 7, 7]`, when increasing means strictly bigger?"
+    options: ["3", "1", "0"]
+    answer: 1
+    why: "7 is not smaller than 7, so no two of them can be in one series. A single number still counts, so the answer is not 0."
+exercises:
+  - id: lis-length
+    title: Length of the LIS
+    level: easy
+    prompt: |
+      Write `lis_length(nums)` that returns the length of the longest strictly increasing subsequence. The O(n²) method is fine here.
+
+      `lis_length([5, 3, 6, 8, 4])` returns `3`. An empty list returns `0`.
+    starter: |
+      def lis_length(nums):
+          pass
+    tests:
+      - {call: "lis_length([5, 3, 6, 8, 4])", expect: "3"}
+      - {call: "lis_length([])", expect: "0"}
+      - {call: "lis_length([7])", expect: "1"}
+      - {call: "lis_length([7, 7, 7])", expect: "1"}
+      - {call: "lis_length([9, 6, 2])", expect: "1"}
+      - {call: "lis_length([-3, 0, -1, 4, 2, 5])", expect: "4"}
+    hints:
+      - "Start with `dp = [1] * len(nums)`, where `dp[i]` is for a series ending at `i`."
+      - "For each `j` before `i` with `nums[j] < nums[i]`, try `dp[j] + 1`."
+      - "The answer is the largest box. Think about what `max` does with an empty list."
+    solution: |
+      def lis_length(nums):
+          if not nums:
+              return 0
+          dp = [1] * len(nums)
+          for i in range(len(nums)):
+              for j in range(i):
+                  if nums[j] < nums[i]:
+                      dp[i] = max(dp[i], dp[j] + 1)
+          return max(dp)
+    explanation: Each position looks at all earlier ones, so the time is O(n²) and the space is O(n).
+  - id: never-falling
+    title: Never falling
+    level: medium
+    prompt: |
+      Write `longest_not_falling(nums)` that returns the length of the longest subsequence in which no number is smaller than the one before it. **Equal numbers are allowed** this time.
+
+      `longest_not_falling([4, 2, 2, 5, 2])` returns `3`, for example `2, 2, 5`. An empty list returns `0`.
+
+      The list can have 20,000 numbers, so use the O(n log n) method.
+    starter: |
+      def longest_not_falling(nums):
+          pass
+    tests:
+      - {call: "longest_not_falling([4, 2, 2, 5, 2])", expect: "3"}
+      - {call: "longest_not_falling([])", expect: "0"}
+      - {call: "longest_not_falling([7, 7, 7])", expect: "3"}
+      - {call: "longest_not_falling([5, 4, 3])", expect: "1"}
+      - {call: "longest_not_falling([1, 3, 2, 3, 3, 1])", expect: "4"}
+      - {call: "longest_not_falling(list(range(20000)))", expect: "20000"}
+    hints:
+      - Use the tails method. The only question is what a new number should do when an equal one is already in `tails`.
+      - An equal number may now follow, so it must go **after** the equal ones and not replace them.
+      - "`bisect_right(tails, num)` gives the position after all equal values."
+    solution: |
+      from bisect import bisect_right
+
+      def longest_not_falling(nums):
+          tails = []
+          for num in nums:
+              pos = bisect_right(tails, num)
+              if pos == len(tails):
+                  tails.append(num)
+              else:
+                  tails[pos] = num
+          return len(tails)
+    explanation: "`bisect_right` finds the first value strictly greater than `num`, so equal numbers extend a series. Time is O(n log n) and space is O(n)."
+  - id: nested-boxes
+    title: Boxes inside boxes
+    level: hard
+    prompt: |
+      Each box is a tuple `(width, height)`. A box fits inside another only if **both** its width and its height are strictly smaller. Boxes cannot be turned.
+
+      Write `most_nested(boxes)` that returns the largest number of boxes you can put one inside the other.
+
+      `most_nested([(5, 4), (6, 4), (6, 7), (2, 3)])` returns `3`: `(2, 3)` goes in `(5, 4)`, which goes in `(6, 7)`. An empty list returns `0`.
+    starter: |
+      def most_nested(boxes):
+          pass
+    tests:
+      - {call: "most_nested([(5, 4), (6, 4), (6, 7), (2, 3)])", expect: "3"}
+      - {call: "most_nested([])", expect: "0"}
+      - {call: "most_nested([(1, 1), (1, 1)])", expect: "1"}
+      - {call: "most_nested([(3, 1), (3, 2), (3, 3)])", expect: "1"}
+      - {call: "most_nested([(4, 4), (1, 1), (3, 3), (2, 2)])", expect: "4"}
+      - {call: "most_nested([(1, 9), (2, 8), (3, 7)])", expect: "1"}
+    hints:
+      - Sort by width. Then a chain of boxes is an increasing subsequence of the heights.
+      - Boxes with the same width must not go inside each other. How can the sorting prevent that?
+      - "For equal widths, put the taller box first: `key=lambda box: (box[0], -box[1])`. Then find the LIS of the heights."
+    solution: |
+      from bisect import bisect_left
+
+      def most_nested(boxes):
+          ordered = sorted(boxes, key=lambda box: (box[0], -box[1]))
+          tails = []
+          for width, height in ordered:
+              pos = bisect_left(tails, height)
+              if pos == len(tails):
+                  tails.append(height)
+              else:
+                  tails[pos] = height
+          return len(tails)
+    explanation: Among equal widths the heights go down, so a strictly increasing series can use at most one of them. Sorting and tails both take O(n log n) time, with O(n) space.

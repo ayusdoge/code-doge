@@ -1,0 +1,282 @@
+title: Greedy thinking
+minutes: 30
+summary: Build an answer from the best choice at each step, and check whether that can be trusted.
+en: |
+  A shopkeeper has to return ₹18. They take the largest coin that fits, again and again: 10, then 5, then 2, then 1. That is four coins, and no other way uses fewer.
+
+  This is a **greedy** algorithm. At each step it takes the choice that looks best right now, and it never goes back to change it.
+
+  ## Why people like it
+
+  Greedy code is short and fast. Usually you sort and then make one pass. There is no need to try all combinations.
+
+  The danger is that it can be wrong, and it will not tell you. The code runs, prints an answer, and the answer is simply not the best one.
+
+  ## Where greedy fails
+
+  Imagine a country with coins of 1, 3 and 4. You must pay 6.
+
+  ```text
+  greedy:  4 + 1 + 1   3 coins
+  best:    3 + 3       2 coins
+  ```
+
+  Taking the 4 looked good, but it left 2, which is awkward to pay. The first choice damaged the later ones. With coins 1, 2, 5 and 10 this never happens.
+
+  So the same algorithm is right for one set of coins and wrong for another. You need a reason to trust it.
+
+  ## The exchange argument
+
+  Here is a different problem. You have 60 minutes and a list of tasks. You want to finish as many tasks as possible. Greedy says: do the shortest task first.
+
+  Suppose a friend claims to have a better plan. Look at that plan.
+
+  1. If it does not include the shortest task, take out any one of its tasks and put the shortest task in its place.
+  2. The new plan takes the same time or less, so it still fits. It has the same number of tasks. So nothing got worse.
+  3. Now the plan starts with the greedy choice. Repeat the argument for the remaining time and the remaining tasks.
+
+  Step by step, your friend's plan turns into the greedy plan and never loses a task. So the friend's plan was not better. This is an **exchange argument**: swap a part of any best answer for the greedy choice and show that nothing gets worse.
+
+  Now try it on the coins 1, 3, 4. The best answer for 6 is 3 + 3. Swap in a 4, and you still need 2 more, which takes two coins. The swap made the answer worse, so the argument breaks. That is exactly where greedy fails.
+
+  This matters because testing a few examples is not proof. With those coins, greedy is correct for 1, 2, 3, 4, 5 and 7. You could easily test only these and believe it.
+
+  ## How to work with greedy
+
+  - Say the rule in one sentence, such as "shortest first".
+  - Try to break it with small cases. Compare with a program that tries everything.
+  - Look for a swap that never makes things worse.
+
+  ## When to use it
+
+  Use greedy when a swap argument works, or when the problem is a known greedy one. If an early choice can spoil later ones, you need to compare several choices. That is **dynamic programming**, which has its own stage.
+hi: |
+  Dukaandaar ko ₹18 wapas karne hain. Woh har baar sabse bada coin leta hai jo fit ho jaaye: 10, phir 5, phir 2, phir 1. Kul chaar coins, aur isse kam mein kisi bhi tarah nahi ho sakta.
+
+  Yeh **greedy** algorithm hai. Har step par jo choice abhi sabse achhi lag rahi hai, wahi le lo, aur baad mein use kabhi mat badlo.
+
+  ## Log ise pasand kyun karte hain
+
+  Greedy code chhota aur fast hota hai. Aam taur par ek baar sort karo aur phir ek pass lagao. Saare combinations try nahi karne padte.
+
+  Khatra yeh hai ki yeh galat bhi ho sakta hai, aur tumhe batayega bhi nahi. Code chalega, answer print karega, bas woh answer best nahi hoga.
+
+  ## Greedy kahan fail hota hai
+
+  Ek desh socho jahan 1, 3 aur 4 ke coins hain. Tumhe 6 dene hain.
+
+  ```text
+  greedy:  4 + 1 + 1   3 coins
+  best:    3 + 3       2 coins
+  ```
+
+  4 lena achha lag raha tha, par uske baad 2 bacha, jise dena mushkil hai. Pehli choice ne aage ki choices kharab kar di. Coins 1, 2, 5 aur 10 hon toh aisa kabhi nahi hota.
+
+  Matlab wahi algorithm ek coin set ke liye sahi hai aur doosre ke liye galat. Us par bharosa karne ke liye koi wajah chahiye.
+
+  ## Exchange argument
+
+  Ab ek alag problem lo. Tumhare paas 60 minutes hain aur tasks ki ek list. Zyada se zyada tasks poore karne hain. Greedy kehta hai: sabse chhota task pehle karo.
+
+  Maan lo ek dost bolta hai ki uske paas isse better plan hai. Uska plan dekho.
+
+  1. Agar usmein sabse chhota task nahi hai, toh uska koi ek task nikaalo aur uski jagah sabse chhota task rakh do.
+  2. Naya plan utna hi ya usse kam time lega, toh ab bhi fit hoga. Tasks ki ginti bhi wahi hai. Yaani kuch bhi kharab nahi hua.
+  3. Ab plan greedy wali choice se shuru hota hai. Bache hue time aur bache hue tasks ke liye yahi baat dohrao.
+
+  Aise step by step dost ka plan greedy plan ban jaata hai, aur ek bhi task kam nahi hota. Matlab dost ka plan better tha hi nahi. Ise **exchange argument** kehte hain: kisi bhi best answer ka ek hissa greedy choice se badlo, aur dikhao ki kuch bhi kharab nahi hua.
+
+  Ab yahi cheez coins 1, 3, 4 par try karo. 6 ke liye best answer 3 + 3 hai. Usmein 4 daal do, toh abhi bhi 2 aur chahiye, jismein do coins lagenge. Swap se answer kharab ho gaya, toh argument toot gaya. Greedy theek isi jagah fail hota hai.
+
+  Yeh zaroori isliye hai ki do-chaar examples test kar lena proof nahi hota. In coins ke saath greedy 1, 2, 3, 4, 5 aur 7 ke liye sahi hai. Ho sakta hai tum sirf yahi test karo aur maan lo ki sab theek hai.
+
+  ## Greedy ke saath kaam kaise karein
+
+  - Apna rule ek sentence mein bolo, jaise "sabse chhota pehle".
+  - Chhote cases se use todne ki koshish karo. Aise program se compare karo jo sab kuch try karta hai.
+  - Koi aisa swap dhoondho jo kabhi answer ko kharab nahi karta.
+
+  ## Kab use karna hai
+
+  Greedy tab use karo jab swap wala argument chal jaaye, ya problem pehle se greedy ke liye jaani jaati ho. Agar pehli choice baad ki choices bigaad sakti hai, toh kai choices compare karni padengi. Use **dynamic programming** kehte hain, aur uska apna alag stage hai.
+examples:
+  - title: Finish as many tasks as possible
+    note: Short tasks go first. The loop stops at the first task that does not fit, because all later ones are at least as long.
+    code: |
+      tasks = [40, 10, 25, 30, 15]
+      time_left = 60
+      done = 0
+
+      tasks.sort()
+      for minutes in tasks:
+          if minutes > time_left:
+              break
+          time_left -= minutes
+          done += 1
+          print("Do the", minutes, "minute task,", time_left, "left")
+
+      print("Finished", done, "tasks")
+    viz:
+      tasks: {as: bars}
+  - title: The same coin rule, right and then wrong
+    note: Greedy gives the best answer for the first set of coins. For the second set it uses one coin too many.
+    code: |
+      def greedy_coins(coins, amount):
+          used = []
+          for coin in sorted(coins, reverse=True):
+              while amount >= coin:
+                  amount -= coin
+                  used.append(coin)
+          return used
+
+      print("Coins 1 2 5 10, pay 18:", greedy_coins([1, 2, 5, 10], 18))
+      print("Coins 1 3 4, pay 6:", greedy_coins([1, 3, 4], 6))
+
+      best = 6
+      for fours in range(2):
+          for threes in range(3):
+              rest = 6 - 4 * fours - 3 * threes
+              if rest >= 0:
+                  best = min(best, fours + threes + rest)
+      print("Trying everything for 6 needs only", best, "coins")
+mistakes:
+  - Trusting greedy because it passed a few examples. A wrong greedy rule is often correct for small inputs.
+  - Sorting by the wrong thing. For the most tasks, sort by length, not by how important they feel.
+  - Using the largest-coin rule for every set of coins. It is safe only for some sets, such as 1, 2, 5, 10.
+complexity:
+  - {what: Sort and then choose in one pass, time: O(n log n), space: O(n) in Python}
+  - {what: One greedy pass without sorting, time: O(n), space: O(1)}
+  - {what: Trying every group of n items, time: O(2ⁿ) groups, space: O(n)}
+quiz:
+  - q: "Coins are 1, 5 and 6. How does the largest-coin rule do for the amount 10?"
+    options:
+      - "It finds the best answer, 2 coins"
+      - "It fails to reach 10"
+      - "It uses 5 coins, but 2 are enough"
+      - "It uses 3 coins, but 2 are enough"
+    answer: 2
+    why: It takes 6 and then needs four 1s, which makes 5 coins. The best is 5 + 5. The rule still reaches 10, and that is why the mistake is easy to miss.
+  - q: What does an exchange argument show?
+    options:
+      - Any best answer can be changed to use the greedy choice without getting worse
+      - The greedy program runs fast
+      - The greedy answer was right on many tests
+      - Every problem has a greedy solution
+    answer: 0
+    why: If the swap never hurts, some best answer begins with the greedy choice, so greedy loses nothing. Tests alone cannot show this, because the next input may fail.
+  - q: You want to finish as many tasks as possible in a fixed time. Which rule is right?
+    options:
+      - Longest task first
+      - Shortest task first
+      - The order in the list
+      - The task closest to the average length first
+    answer: 1
+    why: Swapping any task for the shortest one never takes more time and keeps the same count. Long tasks use up time that could hold several short ones.
+exercises:
+  - id: serve-children
+    title: Snacks for children
+    level: easy
+    prompt: |
+      Each child is happy with one snack if its size is **at least** as big as the child's need. Each snack goes to one child only, and snacks cannot be joined.
+
+      Write `happy_children(needs, snacks)` that returns the largest number of children who can be happy.
+
+      `happy_children([3, 1, 2], [1, 3])` returns `2`. The snack of size 1 goes to the child with need 1, and the snack of size 3 goes to one of the others.
+
+      The lists are not sorted, and either may be empty.
+    starter: |
+      def happy_children(needs, snacks):
+          pass
+    tests:
+      - {call: "happy_children([3, 1, 2], [1, 3])", expect: "2"}
+      - {call: "happy_children([5, 6], [1, 2, 3])", expect: "0"}
+      - {call: "happy_children([1, 2], [5, 5, 5])", expect: "2"}
+      - {call: "happy_children([], [1])", expect: "0"}
+      - {call: "happy_children([4], [])", expect: "0"}
+      - {call: "happy_children([2, 2, 9], [9, 2, 1, 2])", expect: "3"}
+    hints:
+      - Which child is the easiest to please? Sort both lists.
+      - Go through the snacks from small to large. If the current snack is big enough for the current child, move on to the next child.
+    solution: |
+      def happy_children(needs, snacks):
+          needs = sorted(needs)
+          snacks = sorted(snacks)
+          child = 0
+          for snack in snacks:
+              if child < len(needs) and snack >= needs[child]:
+                  child += 1
+          return child
+    explanation: Giving the smallest snack that works to the least demanding child never hurts, because any larger snack is saved for later. Sorting makes it O(n log n + m log m) time, and the sorted copies take O(n + m) space.
+  - id: can-reach
+    title: Reach the last stone
+    level: medium
+    prompt: |
+      You stand on stone 0. `jumps[i]` is the largest number of stones you can jump forward from stone `i`. You may also jump a shorter distance.
+
+      Write `can_reach(jumps)` that returns `True` if you can get to the last stone, and `False` if not.
+
+      `can_reach([2, 0, 1, 0])` returns `True`: jump 2, then 1. `can_reach([1, 0, 3])` returns `False`, because you get stuck on stone 1.
+
+      There is at least one stone. With one stone you are already there. Aim for O(n) time.
+    starter: |
+      def can_reach(jumps):
+          pass
+    tests:
+      - {call: "can_reach([2, 0, 1, 0])", expect: "True"}
+      - {call: "can_reach([1, 0, 3])", expect: "False"}
+      - {call: "can_reach([0])", expect: "True"}
+      - {call: "can_reach([0, 5])", expect: "False"}
+      - {call: "can_reach([3, 2, 1, 0, 4])", expect: "False"}
+      - {call: "can_reach([4, 0, 0, 0, 0])", expect: "True"}
+      - {call: "can_reach([1, 1, 1, 1])", expect: "True"}
+    hints:
+      - You do not have to decide which jump to take. Remember only the farthest stone you can reach so far.
+      - From stone `i` you can reach up to `i + jumps[i]`.
+      - If you come to a stone that is beyond `farthest`, you can never stand on it, so the answer is `False`.
+    solution: |
+      def can_reach(jumps):
+          farthest = 0
+          for i in range(len(jumps)):
+              if i > farthest:
+                  return False
+              farthest = max(farthest, i + jumps[i])
+          return True
+    explanation: Every stone up to `farthest` can be reached, because shorter jumps are allowed. One pass gives O(n) time and O(1) space.
+  - id: round-trip
+    title: Where to start the round trip
+    level: hard
+    prompt: |
+      Petrol pumps stand on a circular road. At pump `i` you get `petrol[i]` litres. Driving from pump `i` to the next pump uses `cost[i]` litres. After the last pump comes pump 0. The tank starts empty and has no size limit.
+
+      Write `start_pump(petrol, cost)` that returns the smallest index from which you can drive the full circle, or `-1` if no pump works.
+
+      `start_pump([1, 2, 5], [3, 1, 2])` returns `1`. Starting from pump 1, the tank has 1 litre after the first drive, 4 after the second, and 2 after the last.
+
+      Both lists have the same length, at least 1. The tank may reach exactly 0. Aim for O(n) time.
+    starter: |
+      def start_pump(petrol, cost):
+          pass
+    tests:
+      - {call: "start_pump([1, 2, 5], [3, 1, 2])", expect: "1"}
+      - {call: "start_pump([1, 2, 3, 4, 5], [3, 4, 5, 1, 2])", expect: "3"}
+      - {call: "start_pump([2, 3, 4], [3, 4, 3])", expect: "-1"}
+      - {call: "start_pump([5], [5])", expect: "0"}
+      - {call: "start_pump([5], [6])", expect: "-1"}
+      - {call: "start_pump([3, 3], [3, 3])", expect: "0"}
+    hints:
+      - If all the petrol together is less than all the cost, no start can work.
+      - Suppose you start at `s` and run dry just after pump `i`. Then no pump between `s` and `i` can work either, because you arrived there with 0 or more litres and still failed.
+      - So after running dry at `i`, set the start to `i + 1` and empty the tank. One pass is enough.
+    solution: |
+      def start_pump(petrol, cost):
+          if sum(petrol) < sum(cost):
+              return -1
+          start = 0
+          tank = 0
+          for i in range(len(petrol)):
+              tank += petrol[i] - cost[i]
+              if tank < 0:
+                  start = i + 1
+                  tank = 0
+          return start
+    explanation: Every failed stretch rules out all the pumps in it at once. If there is enough petrol in total, the pump that remains must work. Time is O(n) and space is O(1).

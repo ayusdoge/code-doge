@@ -1,0 +1,300 @@
+title: Permutations
+minutes: 25
+summary: Generate every possible order of a set of items using backtracking.
+en: |
+  Three friends, Asha, Bilal and Chitra, stand in a row for a photo. In how many different orders can they stand?
+
+  Any of the 3 can take the first place. After that 2 are left for the second place, and the last place goes to whoever remains. So there are `3 × 2 × 1 = 6` orders. Each order is a **permutation**. For `n` different items there are `n!` of them (n factorial).
+
+  ## How it differs from subsets
+
+  With subsets you ask about each **item**: take it or skip it? Order does not matter.
+
+  With permutations you ask about each **place**: who stands here? Everyone must be used exactly once, and the order is the whole point.
+
+  ## The same pattern
+
+  Keep a list `used` that marks who is already standing.
+
+  ```python
+  def explore(order):
+      if len(order) == len(items):
+          print(order)
+          return
+      for i in range(len(items)):
+          if used[i]:
+              continue
+          used[i] = True           # choose
+          order.append(items[i])
+          explore(order)           # explore
+          order.pop()              # undo
+          used[i] = False
+  ```
+
+  The choice changed two things, `used` and `order`, so the undo must restore **both**. A good habit is to write the undo lines as a mirror of the choose lines, in reverse order.
+
+  The loop is new. In the subsets lesson there were two choices, so we wrote two calls. Here there can be many choices, so a loop tries them one by one.
+
+  ## Another way: swapping
+
+  You can also rearrange the list itself. For place `start`, swap each remaining item into that place, explore the places after it, and swap back. The swap back is the undo. This needs no `used` list. The second example shows it.
+
+  ## When items repeat
+
+  For `"aab"` the plain method prints each order twice, because it treats the two a's as different. To avoid this, sort the items first. Then, if an item equals the one before it, and the one before it is **not in use**, skip it. This forces equal items to be used from left to right, so each different order appears once.
+
+  ## What it costs
+
+  There are n! orders, and copying each takes n steps, so the time is O(n × n!). This grows very fast: 8 items have 40,320 orders and 10 items have 36,28,800. Beyond 10 or so, look for a smarter method or strong pruning.
+
+  ## When to use it
+
+  Use it when the order matters and `n` is small: seating plans, the order of visiting a few places, or trying letters in a puzzle.
+hi: |
+  Teen dost, Asha, Bilal aur Chitra, photo ke liye ek line mein khade ho rahe hain. Woh kitne alag alag order mein khade ho sakte hain?
+
+  Pehli jagah par teeno mein se koi bhi aa sakta hai. Uske baad doosri jagah ke liye 2 bachte hain, aur aakhri jagah jo bacha usko milti hai. Toh `3 × 2 × 1 = 6` orders hain. Har order ek **permutation** hai. `n` alag items ke liye `n!` (n factorial) permutations hote hain.
+
+  ## Subsets se kya fark hai
+
+  Subsets mein tum har **item** ke baare mein poochte ho: lena hai ya chhodna hai? Order se fark nahi padta.
+
+  Permutations mein tum har **jagah** ke baare mein poochte ho: yahan kaun khada hoga? Sabko exactly ek baar use karna hai, aur order hi asli baat hai.
+
+  ## Wahi pattern
+
+  Ek `used` list rakho jo batati hai ki kaun pehle se khada hai.
+
+  ```python
+  def explore(order):
+      if len(order) == len(items):
+          print(order)
+          return
+      for i in range(len(items)):
+          if used[i]:
+              continue
+          used[i] = True           # choose
+          order.append(items[i])
+          explore(order)           # explore
+          order.pop()              # undo
+          used[i] = False
+  ```
+
+  Choice ne do cheezein badli thi, `used` aur `order`, toh undo mein **dono** ko wapas karna hai. Achhi aadat yeh hai ki undo ki lines choose ki lines ka ulta mirror hon.
+
+  Loop nayi cheez hai. Subsets mein do hi choices thi, toh humne do calls likhi thi. Yahan bahut saari choices ho sakti hain, toh loop unhe ek ek karke try karta hai.
+
+  ## Doosra tareeka: swap karna
+
+  Tum list ko hi rearrange kar sakte ho. `start` wali jagah par har bache hue item ko baari baari swap karke lao, aage ki jagahein explore karo, phir wapas swap kar do. Wapas swap karna hi undo hai. Isme `used` list nahi chahiye. Doosra example yahi dikhata hai.
+
+  ## Jab items repeat hon
+
+  `"aab"` ke liye simple tareeka har order do baar print karega, kyunki woh dono a ko alag maanta hai. Isse bachne ke liye pehle items ko sort karo. Phir agar koi item apne pichhle item ke barabar hai, aur pichhla wala abhi **use mein nahi** hai, toh ise skip karo. Isse barabar items hamesha left se right use honge, aur har alag order ek hi baar aayega.
+
+  ## Kharcha kitna hai
+
+  n! orders hain, aur har ek ko copy karne mein n steps lagte hain, toh time O(n × n!) hai. Yeh bahut tezi se badhta hai: 8 items ke 40,320 orders, aur 10 items ke 36,28,800. Lagbhag 10 se zyada items hon toh koi smart tareeka ya tagdi pruning dhoondho.
+
+  ## Kab use karna hai
+
+  Jab order matter karta ho aur `n` chhota ho: seating plan, kuch jagahon par jaane ka order, ya puzzle mein letters try karna.
+examples:
+  - title: Every order of two friends
+    note: "At each undo, both `used` and `order` go back to what they were before the choice."
+    code: |
+      items = ["Asha", "Bilal"]
+      used = [False, False]
+
+      def explore(order):
+          if len(order) == len(items):
+              print(order)
+              return
+          for i in range(len(items)):
+              if used[i]:
+                  continue
+              used[i] = True            # choose
+              order.append(items[i])
+              explore(order)            # explore
+              order.pop()               # undo
+              used[i] = False
+
+      explore([])
+    viz:
+      used: {as: array, pointers: [i]}
+  - title: Every order of three numbers by swapping
+    note: "Everything before `start` is fixed. After each explore, the second swap brings the list back."
+    code: |
+      nums = [1, 2, 3]
+
+      def explore(start):
+          if start == len(nums):
+              print(nums)
+              return
+          for i in range(start, len(nums)):
+              nums[start], nums[i] = nums[i], nums[start]    # choose
+              explore(start + 1)                             # explore
+              nums[start], nums[i] = nums[i], nums[start]    # undo
+
+      explore(0)
+    viz:
+      nums: {as: array, pointers: [start, i]}
+mistakes:
+  - "Undoing only half of the choice, such as popping from `order` but leaving `used[i]` as `True`. That item is then never tried again."
+  - "Checking `if items[i] in order` when items can repeat. Two equal items look the same, so no complete order is ever found."
+  - Running this on 12 or more items without pruning. There are more than 47 crore orders for 12 items.
+complexity:
+  - {what: Generate all orders of n items, time: O(n × n!), space: "O(n) for the stack and `used`, plus the results"}
+quiz:
+  - q: In how many orders can 4 different books be placed on a shelf?
+    options: ["16", "24", "4", "10"]
+    answer: 1
+    why: "There are 4 choices for the first place, then 3, 2 and 1, so 4 × 3 × 2 × 1 = 24. 16 is 2⁴, the number of subsets."
+  - q: What does this print?
+    code: |
+      items = ["x", "y"]
+      used = [False, False]
+
+      def explore(order):
+          if len(order) == 2:
+              print("".join(order), end=" ")
+              return
+          for i in range(2):
+              if used[i]:
+                  continue
+              used[i] = True
+              order.append(items[i])
+              explore(order)
+              order.pop()
+
+      explore([])
+    options: ["xy", "xy yx", "xx xy yx yy", "Nothing"]
+    answer: 0
+    why: "The line `used[i] = False` is missing, so after the first order both items stay marked as used and nothing else can be built. With it you would get xy yx."
+  - q: In the swapping method, what is the undo step?
+    options:
+      - Popping the last item
+      - Sorting the list again
+      - Increasing `start`
+      - Doing the same swap a second time
+    answer: 3
+    why: Swapping the same two places twice brings back the original order. Nothing was appended, so there is nothing to pop.
+  - q: Which task needs permutations rather than subsets?
+    options:
+      - Choosing which snacks to buy with ₹100
+      - Picking 3 players out of 8 for a team
+      - Deciding the order in which to visit 5 shops
+      - Finding numbers that add up to 20
+    answer: 2
+    why: Only here does a different order give a different answer. In the other three, a selection is the same whatever order you list it in.
+exercises:
+  - id: count-seatings
+    title: Count the seatings
+    level: easy
+    prompt: |
+      `people` people want to sit on `chairs` numbered chairs, one person on each chair, and every chair must be filled. Write `count_seatings(people, chairs)` that returns the number of ways, using recursion.
+
+      `count_seatings(4, 2)` returns `12`: 4 choices for the first chair, then 3 for the second. With 0 chairs there is 1 way, which is to do nothing. If there are more chairs than people, return `0`.
+    starter: |
+      def count_seatings(people, chairs):
+          pass
+    tests:
+      - {call: "count_seatings(4, 2)", expect: "12"}
+      - {call: "count_seatings(3, 3)", expect: "6"}
+      - {call: "count_seatings(5, 1)", expect: "5"}
+      - {call: "count_seatings(5, 0)", expect: "1"}
+      - {call: "count_seatings(2, 4)", expect: "0"}
+      - {call: "count_seatings(10, 10)", expect: "3628800"}
+    hints:
+      - After one person sits on the first chair, how many people and chairs are left?
+      - "Multiply the choices for this chair by the ways to fill the rest. Check for 0 chairs first."
+    solution: |
+      def count_seatings(people, chairs):
+          if chairs == 0:
+              return 1
+          if people == 0:
+              return 0
+          return people * count_seatings(people - 1, chairs - 1)
+    explanation: Each call fills one chair, so there are at most `chairs + 1` calls. Counting is much cheaper than listing every seating, because nothing is generated.
+  - id: all-orders
+    title: All orders
+    level: medium
+    prompt: |
+      Write `all_orders(items)` that returns a list of all permutations of `items`, each one as a list. All the items are different. The permutations may come in any order.
+
+      `all_orders([1, 2])` returns `[1, 2]` and `[2, 1]`, in any order, inside one list. `all_orders([])` returns `[[]]`.
+    starter: |
+      def all_orders(items):
+          pass
+    tests:
+      - {call: "sorted(all_orders([1, 2]))", expect: "[[1, 2], [2, 1]]"}
+      - {call: "sorted(all_orders([1, 2, 3]))", expect: "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]"}
+      - {call: "all_orders([7])", expect: "[[7]]"}
+      - {call: "all_orders([])", expect: "[[]]"}
+      - {call: "len(all_orders([1, 2, 3, 4, 5, 6]))", expect: "720"}
+    hints:
+      - "Use a helper that receives `items`, `used`, `order` and `result`."
+      - "When `order` is full, save a copy: `order[:]`."
+      - The choice changes `used` and `order`. Undo both after exploring.
+    solution: |
+      def explore(items, used, order, result):
+          if len(order) == len(items):
+              result.append(order[:])
+              return
+          for i in range(len(items)):
+              if used[i]:
+                  continue
+              used[i] = True
+              order.append(items[i])
+              explore(items, used, order, result)
+              order.pop()
+              used[i] = False
+
+      def all_orders(items):
+          result = []
+          explore(items, [False] * len(items), [], result)
+          return result
+    explanation: Each place tries every unused item, so all n! orders are built once. Copying them makes the time O(n × n!).
+  - id: different-words
+    title: Different words from the same letters
+    level: hard
+    prompt: |
+      Write `different_words(letters)` that returns every different arrangement of the letters in a string, in alphabetical order. All the letters must be used, and the words do not need to have a meaning. Letters may repeat, but no word may appear twice.
+
+      `different_words("aab")` returns `["aab", "aba", "baa"]`. An empty string gives `[""]`.
+
+      Do not build all the arrangements and remove repeats afterwards. One test has 10 letters but only 45 different words.
+    starter: |
+      def different_words(letters):
+          pass
+    tests:
+      - {call: 'different_words("aab")', expect: '["aab", "aba", "baa"]'}
+      - {call: 'different_words("ba")', expect: '["ab", "ba"]'}
+      - {call: 'different_words("zzz")', expect: '["zzz"]'}
+      - {call: 'different_words("")', expect: '[""]'}
+      - {call: 'different_words("abab")', expect: '["aabb", "abab", "abba", "baab", "baba", "bbaa"]'}
+      - {call: 'len(different_words("aaaaaaaabb"))', expect: "45"}
+    hints:
+      - Sort the letters first, so that equal letters are next to each other and the words come out in alphabetical order.
+      - Skip letter `i` if it equals letter `i - 1` and letter `i - 1` is not in use.
+    solution: |
+      def explore(letters, used, order, result):
+          if len(order) == len(letters):
+              result.append("".join(order))
+              return
+          for i in range(len(letters)):
+              if used[i]:
+                  continue
+              if i > 0 and letters[i] == letters[i - 1] and not used[i - 1]:
+                  continue
+              used[i] = True
+              order.append(letters[i])
+              explore(letters, used, order, result)
+              order.pop()
+              used[i] = False
+
+      def different_words(letters):
+          result = []
+          explore(sorted(letters), [False] * len(letters), [], result)
+          return result
+    explanation: The skip rule lets equal letters be used only from left to right, so every different word is built exactly once. The work depends on the number of different words, not on n!.

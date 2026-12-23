@@ -1,0 +1,359 @@
+title: Topological sort
+minutes: 25
+summary: Put tasks in an order where everything a task depends on comes before it.
+en: |
+  You cannot take DSA before Python, and you cannot take Machine Learning before DSA. Given a list of such rules, in what order should you take the courses?
+
+  Make each course a node. Draw an edge from A to B when A must come **before** B. A **topological order** is a line-up of all the nodes in which every edge points forward.
+
+  ## It needs a DAG
+
+  If A must come before B and B before A, no order works. So a topological order exists only when the graph is **directed** and has **no cycles**. Such a graph is called a **DAG**, short for directed acyclic graph. Every DAG has at least one topological order, and often it has several. In the first example Maths and Python can swap places.
+
+  ## Kahn's algorithm
+
+  Ask a simple question: what can I do right now? Anything with nothing left before it.
+
+  The number of edges coming into a node is its **in-degree**. Here it means "how many things am I still waiting for?"
+
+  1. Count the in-degree of every node.
+  2. Put all nodes with in-degree 0 in a queue.
+  3. Take a node out and add it to the order. For each neighbour, subtract 1 from its in-degree. If that becomes 0, put the neighbour in the queue.
+
+  ## Free cycle check
+
+  Nodes on a cycle all wait for each other, so their in-degree never reaches 0 and they never enter the queue. When the queue is empty, compare lengths. If the order has fewer nodes than the graph, **there is a cycle** and no valid order exists. The third example shows this.
+
+  ## The DFS way
+
+  Run DFS and write a node down when its call **finishes**. A node finishes only after everything it leads to has finished, so the list comes out backwards. Reverse it and you have a topological order.
+
+  This version does not notice cycles by itself. On a graph with a cycle it still returns a list, and the list is wrong. Add the three-state check from the last lesson, or use Kahn's.
+
+  ## What it costs
+
+  Both visit each node and each edge once: **O(V + E)** time and O(V) extra space.
+
+  ## When to use it
+
+  - Course plans, build steps, installing packages that need other packages, spreadsheet cells that use other cells.
+  - Any problem that says "before", "after" or "depends on".
+
+  Do not use it on undirected graphs. "Before" has no meaning when an edge works both ways.
+hi: |
+  Python ke bina DSA nahi le sakte, aur DSA ke bina Machine Learning nahi. Aise kuch rules diye hon, toh courses kis order mein lene chahiye?
+
+  Har course ko node banao. Agar A ko B se **pehle** karna zaroori hai, toh A se B tak edge banao. **Topological order** matlab saare nodes ki aisi line, jismein har edge aage ki taraf jaati ho.
+
+  ## Iske liye DAG chahiye
+
+  Agar A ko B se pehle aana hai aur B ko A se pehle, toh koi order kaam nahi karega. Isliye topological order tabhi hota hai jab graph **directed** ho aur usmein **koi cycle na ho**. Aise graph ko **DAG** kehte hain, yaani directed acyclic graph. Har DAG ka kam se kam ek topological order hota hai, aur aksar ek se zyada hote hain. Pehle example mein Maths aur Python aapas mein jagah badal sakte hain.
+
+  ## Kahn's algorithm
+
+  Seedha sawaal poocho: abhi turant kya kar sakta hoon? Woh sab, jinke pehle kuch baaki nahi hai.
+
+  Kisi node par jitni edges andar aa rahi hain, woh uski **in-degree** hai. Yahan iska matlab hai "main abhi kitni cheezon ka wait kar raha hoon?"
+
+  1. Har node ki in-degree gino.
+  2. Jinki in-degree 0 hai, un sabko queue mein daalo.
+  3. Ek node nikalo aur order mein jodo. Uske har neighbour ki in-degree 1 kam karo. Agar 0 ho gayi, toh us neighbour ko queue mein daal do.
+
+  ## Cycle check free mein
+
+  Cycle ke nodes ek doosre ka wait karte rehte hain, isliye unki in-degree kabhi 0 nahi hoti aur woh queue mein aate hi nahi. Queue khaali ho jaaye toh lengths compare karo. Agar order mein graph se kam nodes hain, toh **cycle hai** aur koi sahi order possible nahi. Teesre example mein yahi dikhega.
+
+  ## DFS wala tareeka
+
+  DFS chalao, aur node ko tab likho jab uski call **khatam** ho. Node tabhi khatam hota hai jab uske aage ka sab khatam ho chuka ho, isliye list ulti banti hai. Use reverse kar do, topological order mil gaya.
+
+  Yeh version cycle ko khud nahi pakadta. Cycle wale graph par bhi yeh ek list de dega, aur woh list galat hogi. Pichhle lesson wala teen-state check lagao, ya Kahn's use karo.
+
+  ## Kitna kharcha hai
+
+  Dono har node aur har edge ko ek baar dekhte hain: time **O(V + E)** aur extra space O(V).
+
+  ## Kab use karna hai
+
+  - Course plan, build steps, aise packages install karna jinhe doosre packages chahiye, ya spreadsheet ke cells jo doosre cells par depend karte hain.
+  - Jis bhi problem mein "pehle", "baad mein" ya "depends on" likha ho.
+
+  Undirected graph par ise mat lagao. Jab edge dono taraf chalti hai toh "pehle" ka koi matlab hi nahi banta.
+examples:
+  - title: Kahn's algorithm on a course plan
+    note: A course enters the queue at the moment its waiting count drops to 0.
+    code: |
+      from collections import deque
+
+      courses = {"Maths": ["DSA", "Stats"], "Python": ["DSA"],
+                 "DSA": ["ML"], "Stats": ["ML"], "ML": []}
+
+      waiting = {}
+      for name in courses:
+          waiting[name] = 0
+      for name in courses:
+          for nxt in courses[name]:
+              waiting[nxt] += 1
+
+      queue = deque()
+      for name in courses:
+          if waiting[name] == 0:
+              queue.append(name)
+
+      order = []
+      while queue:
+          name = queue.popleft()
+          order.append(name)
+          for nxt in courses[name]:
+              waiting[nxt] -= 1
+              if waiting[nxt] == 0:
+                  queue.append(nxt)
+
+      print(order)
+    viz:
+      courses: {as: graph, current: name, visited: order}
+  - title: The DFS way
+    note: ML finishes first because nothing comes after it. Reversing the finish order gives the answer.
+    code: |
+      courses = {"Maths": ["DSA", "Stats"], "Python": ["DSA"],
+                 "DSA": ["ML"], "Stats": ["ML"], "ML": []}
+      seen = set()
+      finished = []
+
+      def dfs(name):
+          seen.add(name)
+          for nxt in courses[name]:
+              if nxt not in seen:
+                  dfs(nxt)
+          finished.append(name)
+
+      for start in courses:
+          if start not in seen:
+              dfs(start)
+
+      print("Finish order:", finished)
+      print("Topological order:", finished[::-1])
+    viz:
+      courses: {as: graph, current: name, visited: finished}
+  - title: A cycle leaves nodes behind
+    note: B, C and D wait for each other, so only A ever enters the queue.
+    code: |
+      from collections import deque
+
+      graph = {"A": ["B"], "B": ["C"], "C": ["D"], "D": ["B"]}
+      waiting = {"A": 0, "B": 2, "C": 1, "D": 1}
+
+      queue = deque(["A"])
+      order = []
+      while queue:
+          node = queue.popleft()
+          order.append(node)
+          for nxt in graph[node]:
+              waiting[nxt] -= 1
+              if waiting[nxt] == 0:
+                  queue.append(nxt)
+
+      print("Order so far:", order)
+      print("Cycle?", len(order) < len(graph))
+    viz:
+      graph: {as: graph, current: node, visited: order}
+mistakes:
+  - Drawing the edge the wrong way round. If Python comes before DSA, the edge goes from Python to DSA.
+  - Forgetting to compare the length of the order with the number of nodes. With a cycle you silently return an incomplete plan.
+  - Adding a neighbour to the queue when its count goes down but is not yet 0. It would then come before something it depends on.
+complexity:
+  - {what: Kahn's algorithm, time: O(V + E), space: O(V)}
+  - {what: DFS finish order reversed, time: O(V + E), space: O(V)}
+  - {what: "Kahn's with a heap, smallest first", time: O(V log V + E), space: O(V)}
+quiz:
+  - q: Which graphs have a topological order?
+    options:
+      - Every directed graph
+      - Every connected graph
+      - Only graphs where one node has in-degree 0
+      - Directed graphs with no cycles
+    answer: 3
+    why: A cycle makes an order impossible. A single node with in-degree 0 is not enough, as the third example shows with A.
+  - q: Which of these is a valid topological order?
+    code: |
+      graph = {"A": ["C"], "B": ["C", "D"], "C": ["D"], "D": []}
+    options:
+      - A, C, B, D
+      - B, A, C, D
+      - A, B, D, C
+    answer: 1
+    why: Every edge must point forward. A, C, B, D breaks the edge from B to C, and A, B, D, C breaks the edge from C to D.
+  - q: Kahn's algorithm ends with 5 nodes in the order, but the graph has 8. What do you know?
+    options:
+      - The graph has a cycle
+      - The graph has two separate parts
+      - 3 nodes had no edges
+      - The queue should have been a stack
+    answer: 0
+    why: Some nodes never reached in-degree 0, which happens only when there is a cycle. Separate parts and nodes without edges cause no trouble, because all nodes with in-degree 0 start in the queue.
+exercises:
+  - id: any-valid-order
+    title: Any valid order
+    level: easy
+    prompt: |
+      `graph` is a directed adjacency list where every node is a key. An edge from `a` to `b` means `a` must come before `b`.
+
+      Write `find_order(graph)` that returns a list of all nodes in a valid topological order. **Any** valid order is accepted. Return `[]` if the graph has a cycle, or if it is empty.
+
+      The tests use the given helper `is_valid(graph, order)`, which returns `True` when `order` has every node once and every edge points forward. You can call it too.
+
+      For `{0: [1], 1: [2], 2: []}` the only valid answer is `[0, 1, 2]`.
+    support: |
+      def is_valid(graph, order):
+          if not isinstance(order, list) or len(order) != len(graph) or set(order) != set(graph):
+              return False
+          place = {node: i for i, node in enumerate(order)}
+          return all(place[a] < place[b] for a in graph for b in graph[a])
+    starter: |
+      def find_order(graph):
+          pass
+    tests:
+      - {call: "find_order({0: [1], 1: [2], 2: []})", expect: "[0, 1, 2]"}
+      - {call: "(lambda g: is_valid(g, find_order(g)))({0: [2], 1: [2, 3], 2: [3], 3: []})", expect: "True"}
+      - {call: '(lambda g: is_valid(g, find_order(g)))({"tea": [], "boil": ["pour"], "pour": ["tea"], "cup": ["pour"]})', expect: "True"}
+      - {call: "find_order({0: [1], 1: [0]})", expect: "[]"}
+      - {call: "find_order({0: [1], 1: [2], 2: [3], 3: [1]})", expect: "[]"}
+      - {call: "find_order({})", expect: "[]"}
+      - {call: "(lambda g: is_valid(g, find_order(g)))({3: [], 2: [], 1: []})", expect: "True"}
+    hints:
+      - Follow the three steps of Kahn's algorithm from the lesson.
+      - At the end, return `order` only if it has as many nodes as the graph.
+    solution: |
+      from collections import deque
+
+      def find_order(graph):
+          waiting = {}
+          for node in graph:
+              waiting[node] = 0
+          for node in graph:
+              for nxt in graph[node]:
+                  waiting[nxt] += 1
+
+          queue = deque()
+          for node in graph:
+              if waiting[node] == 0:
+                  queue.append(node)
+
+          order = []
+          while queue:
+              node = queue.popleft()
+              order.append(node)
+              for nxt in graph[node]:
+                  waiting[nxt] -= 1
+                  if waiting[nxt] == 0:
+                      queue.append(nxt)
+
+          if len(order) < len(graph):
+              return []
+          return order
+    explanation: A node is added only when everything before it has been added. Each node and edge is handled once, so the time is O(V + E) and the space is O(V).
+  - id: smallest-first
+    title: Smallest number first
+    level: medium
+    prompt: |
+      Tasks are numbered `0` to `n - 1`. `rules` is a list of `(a, b)` pairs, meaning task `a` must be done before task `b`.
+
+      At each moment, among all tasks that are ready, do the one with the **smallest number**. Write `task_order(n, rules)` that returns this order, which is unique. Return `[]` if the rules contain a cycle.
+
+      `task_order(4, [(3, 0), (3, 1)])` returns `[2, 3, 0, 1]`. At the start 2 and 3 are ready, and 2 is smaller.
+    starter: |
+      def task_order(n, rules):
+          pass
+    tests:
+      - {call: "task_order(4, [(3, 0), (3, 1)])", expect: "[2, 3, 0, 1]"}
+      - {call: "task_order(3, [])", expect: "[0, 1, 2]"}
+      - {call: "task_order(2, [(0, 1), (1, 0)])", expect: "[]"}
+      - {call: "task_order(5, [(4, 0), (4, 1), (1, 2), (0, 3)])", expect: "[4, 0, 1, 2, 3]"}
+      - {call: "task_order(3, [(2, 1), (1, 0)])", expect: "[2, 1, 0]"}
+      - {call: "task_order(1, [])", expect: "[0]"}
+    hints:
+      - Which structure gives you the smallest item quickly, even while new items are being added?
+      - Use Kahn's algorithm with a heap from `heapq` where the queue was.
+    solution: |
+      import heapq
+
+      def task_order(n, rules):
+          graph = {}
+          waiting = {}
+          for task in range(n):
+              graph[task] = []
+              waiting[task] = 0
+          for a, b in rules:
+              graph[a].append(b)
+              waiting[b] += 1
+
+          ready = []
+          for task in range(n):
+              if waiting[task] == 0:
+                  heapq.heappush(ready, task)
+
+          order = []
+          while ready:
+              task = heapq.heappop(ready)
+              order.append(task)
+              for nxt in graph[task]:
+                  waiting[nxt] -= 1
+                  if waiting[nxt] == 0:
+                      heapq.heappush(ready, nxt)
+
+          if len(order) < n:
+              return []
+          return order
+    explanation: The heap always hands over the smallest ready task. Each task is pushed and popped once, so the time is O(V log V + E), and the space is O(V + E) with the adjacency list.
+  - id: fewest-semesters
+    title: Fewest semesters
+    level: medium
+    prompt: |
+      Courses are numbered `0` to `n - 1`. `rules` is a list of `(a, b)` pairs, meaning course `a` must be finished in an **earlier semester** than course `b`. You may take any number of courses in one semester.
+
+      Write `fewest_semesters(n, rules)` that returns the smallest number of semesters needed to finish everything. Return `-1` if it is impossible, and `0` if `n` is `0`.
+
+      `fewest_semesters(4, [(0, 2), (1, 2), (2, 3)])` returns `3`: first 0 and 1, then 2, then 3.
+    starter: |
+      def fewest_semesters(n, rules):
+          pass
+    tests:
+      - {call: "fewest_semesters(4, [(0, 2), (1, 2), (2, 3)])", expect: "3"}
+      - {call: "fewest_semesters(3, [])", expect: "1"}
+      - {call: "fewest_semesters(3, [(0, 1), (1, 2), (2, 0)])", expect: "-1"}
+      - {call: "fewest_semesters(0, [])", expect: "0"}
+      - {call: "fewest_semesters(4, [(0, 1), (1, 2), (0, 2), (0, 3)])", expect: "3"}
+      - {call: "fewest_semesters(3, [(1, 2), (2, 1)])", expect: "-1"}
+    hints:
+      - In each semester, take every course that is ready.
+      - Keep the ready courses in a list. While processing it, collect the courses that become ready into a new list for the next semester.
+      - Count how many courses you finished. If it is less than `n`, there is a cycle.
+    solution: |
+      def fewest_semesters(n, rules):
+          graph = {}
+          waiting = {}
+          for course in range(n):
+              graph[course] = []
+              waiting[course] = 0
+          for a, b in rules:
+              graph[a].append(b)
+              waiting[b] += 1
+
+          ready = [course for course in range(n) if waiting[course] == 0]
+          semesters = 0
+          finished = 0
+          while ready:
+              semesters += 1
+              later = []
+              for course in ready:
+                  finished += 1
+                  for nxt in graph[course]:
+                      waiting[nxt] -= 1
+                      if waiting[nxt] == 0:
+                          later.append(nxt)
+              ready = later
+
+          if finished < n:
+              return -1
+          return semesters
+    explanation: Taking every ready course as early as possible never delays anything else. This is Kahn's algorithm one level at a time, with O(V + E) time and space.

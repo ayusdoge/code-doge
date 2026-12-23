@@ -1,0 +1,356 @@
+title: Dijkstra's algorithm
+minutes: 30
+summary: Find the cheapest route from one place to every other when edges have different costs.
+en: |
+  Going from your hostel to the airport, one direct cab costs ₹500. A bus for ₹40 and then a metro for ₹60 costs ₹100. BFS would pick the cab, because it has fewer edges. You care about the **total cost**.
+
+  **Dijkstra's algorithm** finds the cheapest total from one starting node to every other node. (It is said roughly "dyke-stra".)
+
+  ## The idea
+
+  Keep a list of places you know how to reach, with the cost of reaching each. Then repeat:
+
+  1. Take the place with the **smallest** cost so far. That cost is now final.
+  2. From there, work out the cost of reaching each neighbour and add those to the list.
+
+  A min-heap gives you the smallest cost quickly. So this is BFS with a heap in place of the queue.
+
+  ```python
+  import heapq
+
+  def dijkstra(graph, start):
+      dist = {}
+      heap = [(0, start)]
+      while heap:
+          d, node = heapq.heappop(heap)
+          if node in dist:
+              continue
+          dist[node] = d
+          for nxt, cost in graph[node]:
+              if nxt not in dist:
+                  heapq.heappush(heap, (d + cost, nxt))
+      return dist
+  ```
+
+  A node can be in the heap several times with different costs. The smallest one comes out first and is saved. The later copies are skipped by the `if node in dist` check.
+
+  ## Why the smallest cost is final
+
+  Suppose the smallest cost in the heap is 5, for node X. Could a cheaper route to X appear later? It would have to pass through some other place in the heap, which already costs 5 or more, and then add more edges. Adding edges cannot make it cheaper, **as long as no edge is negative**.
+
+  ## No negative weights
+
+  That last condition is a real requirement. With a negative edge, a longer route can turn out cheaper after a node has been made final, and Dijkstra gives a **wrong answer without any error**. The third example shows it happen. Weights of 0 are fine. For negative weights use Bellman-Ford, which is the next lesson.
+
+  ## What it costs
+
+  Each edge can push one item, and each push or pop takes logarithmic time. The total is **O((V + E) log V)**, and the heap needs O(V + E) space at worst.
+
+  ## When to use it
+
+  - Roads, fares, network delays: any cheapest route where costs are 0 or more.
+  - If all edges cost the same, use BFS. It gives the same answer with less work.
+  - If you only need one destination, you can stop as soon as it comes out of the heap.
+hi: |
+  Hostel se airport jaana hai. Seedhi cab ₹500 ki hai. ₹40 ki bus aur phir ₹60 ki metro lo toh total ₹100. BFS cab chunega, kyunki usmein edges kam hain. Lekin tumhe **total kharcha** kam chahiye.
+
+  **Dijkstra's algorithm** ek starting node se baaki har node tak ka sabse sasta total nikaalta hai. (Naam lagbhag "dyke-stra" bolte hain.)
+
+  ## Idea kya hai
+
+  Un jagahon ki list rakho jahan tak pahunchna aata hai, har ek ke saath wahan tak ka cost. Phir yahi repeat karo:
+
+  1. Jis jagah ka cost abhi tak **sabse kam** hai, use nikalo. Woh cost ab final hai.
+  2. Wahan se har neighbour tak ka cost nikaal kar list mein daal do.
+
+  Sabse kam cost jaldi nikaalne ke liye min-heap hai. Yaani yeh BFS hi hai, bas queue ki jagah heap.
+
+  ```python
+  import heapq
+
+  def dijkstra(graph, start):
+      dist = {}
+      heap = [(0, start)]
+      while heap:
+          d, node = heapq.heappop(heap)
+          if node in dist:
+              continue
+          dist[node] = d
+          for nxt, cost in graph[node]:
+              if nxt not in dist:
+                  heapq.heappush(heap, (d + cost, nxt))
+      return dist
+  ```
+
+  Ek hi node heap mein alag-alag cost ke saath kai baar ho sakta hai. Sabse chhota wala pehle niklega aur save ho jaayega. Baad mein aane wali copies ko `if node in dist` wala check chhod deta hai.
+
+  ## Sabse kam cost final kyun hai
+
+  Maan lo heap mein sabse kam cost 5 hai, node X ka. Kya baad mein X tak koi sasta raasta mil sakta hai? Use heap ki kisi aur jagah se hokar aana padega, jiska cost pehle hi 5 ya zyada hai, aur uske upar aur edges judengi. Edges jodne se raasta sasta nahi ho sakta, **jab tak koi edge negative na ho**.
+
+  ## Negative weights nahi chalenge
+
+  Yeh aakhri shart sach mein zaroori hai. Negative edge ho toh node final hone ke baad bhi koi lamba raasta sasta nikal sakta hai, aur Dijkstra **bina kisi error ke galat jawab** de deta hai. Teesre example mein yahi hota dikhega. Weight 0 ho toh koi problem nahi. Negative weights ke liye Bellman-Ford use karo, jo agla lesson hai.
+
+  ## Kitna kharcha hai
+
+  Har edge ek item push kar sakti hai, aur har push ya pop mein logarithmic time lagta hai. Total **O((V + E) log V)** hai, aur heap ko zyada se zyada O(V + E) space chahiye.
+
+  ## Kab use karna hai
+
+  - Roads, kiraya, network delay: koi bhi sabse sasta raasta, jahan costs 0 ya usse zyada hon.
+  - Saari edges ka cost same hai toh BFS lo. Jawab wahi aayega, kaam kam lagega.
+  - Sirf ek destination chahiye toh jaise hi woh heap se nikle, wahin ruk sakte ho.
+examples:
+  - title: Cheapest cost to every place
+    note: B is first added with cost 4, but the route through C reaches it for 3. The copy with 4 is skipped later.
+    code: |
+      import heapq
+
+      graph = {"A": [("B", 4), ("C", 1)], "B": [("D", 5)],
+               "C": [("B", 2), ("D", 8)], "D": [("E", 3)], "E": []}
+
+      dist = {}
+      heap = [(0, "A")]
+
+      while heap:
+          d, node = heapq.heappop(heap)
+          if node in dist:
+              continue
+          dist[node] = d
+          for nxt, cost in graph[node]:
+              if nxt not in dist:
+                  heapq.heappush(heap, (d + cost, nxt))
+
+      print(dist)
+    viz:
+      graph: {as: graph, current: node, visited: dist}
+  - title: Remember the route too
+    note: Each heap item also carries the node it came from, which is saved in `parent` when the cost becomes final.
+    code: |
+      import heapq
+
+      graph = {"Hostel": [("Airport", 500), ("Stop", 40)],
+               "Stop": [("Metro", 10), ("Airport", 300)],
+               "Metro": [("Airport", 60)], "Airport": []}
+
+      parent = {}
+      heap = [(0, "Hostel", "")]
+      while heap:
+          d, node, came_from = heapq.heappop(heap)
+          if node in parent:
+              continue
+          parent[node] = came_from
+          if node == "Airport":
+              print("Cheapest cost:", d)
+              break
+          for nxt, cost in graph[node]:
+              heapq.heappush(heap, (d + cost, nxt, node))
+
+      route = []
+      step = "Airport"
+      while step != "":
+          route.append(step)
+          step = parent[step]
+      print(" -> ".join(route[::-1]))
+    viz:
+      graph: {as: graph, current: node, visited: parent}
+  - title: A negative edge breaks it
+    note: The route A, C, B costs 5 - 4 = 1, but B was already final at 2. D is wrong as well.
+    code: |
+      import heapq
+
+      graph = {"A": [("B", 2), ("C", 5)], "B": [("D", 1)],
+               "C": [("B", -4)], "D": []}
+
+      dist = {}
+      heap = [(0, "A")]
+      while heap:
+          d, node = heapq.heappop(heap)
+          if node in dist:
+              continue
+          dist[node] = d
+          for nxt, cost in graph[node]:
+              if nxt not in dist:
+                  heapq.heappush(heap, (d + cost, nxt))
+
+      print("Dijkstra says B costs", dist["B"], "and D costs", dist["D"])
+      print("The real costs are", 5 - 4, "and", 5 - 4 + 1)
+    viz:
+      graph: {as: graph, current: node, visited: dist}
+mistakes:
+  - Using it with negative weights. It does not crash, it just returns wrong costs.
+  - Treating a cost as final when you push it. It is final only when the node comes out of the heap for the first time.
+  - Putting `(node, cost)` in the heap. The heap compares the first item first, so the cost must come first.
+complexity:
+  - {what: Dijkstra with a binary heap, time: O((V + E) log V), space: O(V + E)}
+  - {what: Dijkstra scanning an array for the minimum, time: O(V²), space: O(V)}
+  - {what: "BFS, when all edges cost the same", time: O(V + E), space: O(V)}
+quiz:
+  - q: Starting from A, in which order do the nodes become final?
+    code: |
+      graph = {"A": [("B", 7), ("C", 2)], "B": [("D", 1)],
+               "C": [("B", 3), ("D", 9)], "D": []}
+    options:
+      - A, B, C, D
+      - A, C, D, B
+      - A, C, B, D
+    answer: 2
+    why: The final costs are A 0, C 2, B 5 and D 6, and nodes become final in order of cost. A, B, C, D is only the order in which the neighbours are listed.
+  - q: Why can the same node be in the heap more than once?
+    options:
+      - It is a bug and should be prevented
+      - Several routes reach it, and each one pushes its own cost
+      - The heap copies items when it reorders them
+      - The graph must contain a cycle
+    answer: 1
+    why: Each route found adds an entry, and the first one out is the cheapest. No cycle is needed, as two forward routes to one node are enough.
+  - q: All roads take exactly 1 hour. What should you use for the fastest route?
+    options:
+      - Dijkstra, because the graph has weights
+      - DFS, because it goes deep first
+      - Topological sort
+      - BFS, because every edge costs the same
+    answer: 3
+    why: With equal costs, fewest edges means lowest cost. Dijkstra would also be right but does extra heap work.
+  - q: One edge has weight -2 and there is no negative cycle. Is Dijkstra still safe?
+    options:
+      - No, a node may be made final too early
+      - Yes, one negative edge is harmless
+      - Yes, as long as there is no negative cycle
+    answer: 0
+    why: The proof needs every edge to be 0 or more. Having no negative cycle is the condition for Bellman-Ford to give correct distances, and it is not enough here.
+exercises:
+  - id: cheapest-fare
+    title: Cheapest fare
+    level: easy
+    prompt: |
+      `graph` is a directed weighted adjacency list. `graph[city]` is a list of `(next_city, fare)` pairs, every city is a key, and no fare is negative.
+
+      Write `cheapest_fare(graph, start, goal)` that returns the smallest total fare from `start` to `goal`. Return `-1` if you cannot get there. If `start` equals `goal`, return `0`.
+
+      `cheapest_fare({"A": [("B", 9), ("C", 2)], "B": [], "C": [("B", 3)]}, "A", "B")` returns `5`.
+    starter: |
+      def cheapest_fare(graph, start, goal):
+          pass
+    tests:
+      - {call: 'cheapest_fare({"A": [("B", 9), ("C", 2)], "B": [], "C": [("B", 3)]}, "A", "B")', expect: "5"}
+      - {call: 'cheapest_fare({"A": [("B", 9)], "B": [], "C": []}, "A", "C")', expect: "-1"}
+      - {call: 'cheapest_fare({"A": [("B", 9)], "B": []}, "A", "A")', expect: "0"}
+      - {call: 'cheapest_fare({"A": [("B", 1)], "B": []}, "B", "A")', expect: "-1"}
+      - {call: "cheapest_fare({0: [(1, 10), (2, 1)], 1: [(4, 1)], 2: [(3, 1)], 3: [(1, 1), (4, 20)], 4: []}, 0, 4)", expect: "4"}
+      - {call: "cheapest_fare({0: [(1, 0)], 1: [(0, 0), (2, 4)], 2: []}, 0, 2)", expect: "4"}
+    hints:
+      - Begin with the function `dijkstra` in the lesson.
+      - When `goal` comes out of the heap, its cost is final and you can return it.
+      - If the heap becomes empty first, the goal cannot be reached.
+    solution: |
+      import heapq
+
+      def cheapest_fare(graph, start, goal):
+          done = set()
+          heap = [(0, start)]
+          while heap:
+              total, city = heapq.heappop(heap)
+              if city == goal:
+                  return total
+              if city in done:
+                  continue
+              done.add(city)
+              for nxt, fare in graph[city]:
+                  if nxt not in done:
+                      heapq.heappush(heap, (total + fare, nxt))
+          return -1
+    explanation: Cities leave the heap in order of total fare, so the first time the goal comes out is the cheapest way. The time is O((V + E) log V) and the space is O(V + E).
+  - id: message-time
+    title: When has everyone heard?
+    level: medium
+    prompt: |
+      Servers are numbered `0` to `n - 1`. `links` is a list of `(a, b, seconds)`: a message sent from `a` reaches `b` after that many seconds. Links are **one-way** and times are not negative. When a server gets the message, it immediately sends it on through all its links.
+
+      Write `time_for_all(n, links, start)` that returns how many seconds pass until every server has the message, or `-1` if some server never gets it.
+
+      `time_for_all(3, [(0, 1, 4), (0, 2, 1), (2, 1, 2)], 0)` returns `3`.
+    starter: |
+      def time_for_all(n, links, start):
+          pass
+    tests:
+      - {call: "time_for_all(3, [(0, 1, 4), (0, 2, 1), (2, 1, 2)], 0)", expect: "3"}
+      - {call: "time_for_all(3, [(0, 1, 4)], 0)", expect: "-1"}
+      - {call: "time_for_all(1, [], 0)", expect: "0"}
+      - {call: "time_for_all(2, [(0, 1, 5)], 1)", expect: "-1"}
+      - {call: "time_for_all(4, [(0, 1, 1), (1, 2, 1), (2, 3, 1), (0, 3, 10)], 0)", expect: "3"}
+      - {call: "time_for_all(3, [(2, 0, 7), (2, 1, 2)], 2)", expect: "7"}
+    hints:
+      - Build the adjacency list from the links first.
+      - The time a server hears the message is its shortest distance from `start`.
+      - The answer is the largest of those distances, if all `n` servers have one.
+    solution: |
+      import heapq
+
+      def time_for_all(n, links, start):
+          graph = {}
+          for server in range(n):
+              graph[server] = []
+          for a, b, seconds in links:
+              graph[a].append((b, seconds))
+
+          dist = {}
+          heap = [(0, start)]
+          while heap:
+              t, server = heapq.heappop(heap)
+              if server in dist:
+                  continue
+              dist[server] = t
+              for nxt, seconds in graph[server]:
+                  if nxt not in dist:
+                      heapq.heappush(heap, (t + seconds, nxt))
+
+          if len(dist) < n:
+              return -1
+          return max(dist.values())
+    explanation: Dijkstra gives the time each server hears the message, and the slowest one decides the answer. The time is O((V + E) log V) and the space is O(V + E).
+  - id: cheapest-walk
+    title: Cheapest walk across a field
+    level: hard
+    prompt: |
+      Each cell of `field` holds the effort needed to step on it, which is 0 or more. You start on the top-left cell and want to reach the bottom-right cell, moving up, down, left or right.
+
+      Write `least_effort(field)` that returns the smallest total effort, counting **both** the first and the last cell. The field has at least one cell.
+
+      `least_effort([[1, 9], [2, 3]])` returns `6`, from 1 + 2 + 3.
+    starter: |
+      def least_effort(field):
+          pass
+    tests:
+      - {call: "least_effort([[1, 9], [2, 3]])", expect: "6"}
+      - {call: "least_effort([[5]])", expect: "5"}
+      - {call: "least_effort([[1, 1, 1], [9, 9, 1], [1, 1, 1]])", expect: "5"}
+      - {call: "least_effort([[1, 9, 1, 1, 1], [1, 9, 1, 9, 1], [1, 1, 1, 9, 1]])", expect: "11"}
+      - {call: "least_effort([[2, 0, 4]])", expect: "6"}
+      - {call: "least_effort([[0, 0], [0, 0]])", expect: "0"}
+    hints:
+      - Cells are nodes. Moving into a cell costs that cell's effort.
+      - Put `(total, r, c)` in the heap, starting with `(field[0][0], 0, 0)`.
+      - The cheapest route may need to go up or left, so checking only right and down is not enough.
+    solution: |
+      import heapq
+
+      def least_effort(field):
+          rows = len(field)
+          cols = len(field[0])
+          done = set()
+          heap = [(field[0][0], 0, 0)]
+          while heap:
+              total, r, c = heapq.heappop(heap)
+              if (r, c) == (rows - 1, cols - 1):
+                  return total
+              if (r, c) in done:
+                  continue
+              done.add((r, c))
+              for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                  nr = r + dr
+                  nc = c + dc
+                  if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in done:
+                      heapq.heappush(heap, (total + field[nr][nc], nr, nc))
+    explanation: This is Dijkstra on a grid with N = R × C cells and at most 4N moves. The time is O(N log N) and the space is O(N).

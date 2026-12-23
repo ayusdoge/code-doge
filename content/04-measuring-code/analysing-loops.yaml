@@ -1,0 +1,330 @@
+title: Analysing loops
+minutes: 25
+summary: Look at the loops in a piece of code and work out its Big-O.
+en: |
+  In a class of 5, everyone shakes hands with everyone else once. How many handshakes is that? The first person shakes 4 hands, the next has 3 new ones, then 2, then 1. That makes 10.
+
+  This is exactly how you analyse a loop: ask how many times the inside runs, and add it up. A few patterns cover most code.
+
+  ## 1. One after another: add
+
+  ```python
+  nums = [4, 9, 2]
+  for x in nums:
+      print(x)
+  for x in nums:
+      print(x * 2)
+  ```
+
+  This is `n + n = 2n` steps, so it is O(n). Two loops in a row do **not** make O(n²). When the parts differ, the bigger one wins: an O(n) part followed by an O(n²) part is O(n²).
+
+  ## 2. One inside another: multiply
+
+  If the outer loop runs `n` times and the inner loop runs `n` times for **each** of those, that is `n × n`, or O(n²).
+
+  If the inner loop always runs 3 times, the total is `3n`, which is O(n). Nesting alone does not mean O(n²). Look at how many times the inner loop really runs.
+
+  ## 3. The inner loop starts later: still O(n²)
+
+  ```python
+  n = 5
+  for i in range(n):
+      for j in range(i + 1, n):
+          print(i, j)
+  ```
+
+  These are the handshakes. The inner loop runs 4, 3, 2, 1 and 0 times, which is 10 in total. In general the total is `n(n - 1) / 2`. That is about half of `n²`, and since we drop constants, it is O(n²).
+
+  ## 4. The variable is multiplied or divided: log n
+
+  ```python
+  n = 1000
+  i = 1
+  while i < n:
+      print(i)
+      i = i * 2
+  ```
+
+  `i` goes 1, 2, 4, 8 and so on. It passes 1,000 after 10 rounds. Doubling or halving each time gives O(log n). Put such a loop inside a loop that runs `n` times and you get O(n log n).
+
+  ## 5. Two different inputs: two letters
+
+  One loop over list `a` and then one over list `b` is O(a + b), using the letters for their lengths. A loop over `b` inside a loop over `a` is O(a × b). Do not call both of them `n` unless they really are the same size.
+
+  ## 6. Nested, but the inner pointer never goes back
+
+  The third example has a `while` inside a `while`, but it is O(n). The inner loop continues from where the last one stopped, so across the **whole run** it moves at most `n` times. Do not multiply without thinking. Ask how many times the innermost line runs in total.
+
+  ## Three things to check
+
+  - **`break`** does not change the worst case if the loop may never reach it.
+  - **Hidden loops** count too. `x in nums`, `sum(nums)` and `nums[1:]` each go through many items. An `x in nums` inside a loop over `nums` is O(n²) with only one visible loop.
+  - **A fixed loop**, such as `range(26)`, is O(1), because it does not grow with the input.
+hi: |
+  5 logon ki class mein har koi baaki sabse ek baar haath milata hai. Total kitne handshakes hue? Pehle ne 4 se milaya, agle ke liye 3 naye bache, phir 2, phir 1. Total 10.
+
+  Loop ko analyse karna bilkul yahi hai: poocho ki andar wali line kitni baar chalti hai, aur sab jod do. Kuch hi patterns hain jo zyadatar code mein kaam aa jaate hain.
+
+  ## 1. Ek ke baad ek: jodo
+
+  ```python
+  nums = [4, 9, 2]
+  for x in nums:
+      print(x)
+  for x in nums:
+      print(x * 2)
+  ```
+
+  Yahan `n + n = 2n` steps hain, yaani O(n). Ek ke baad ek do loops se O(n²) **nahi** banta. Hisse alag alag size ke hon toh sirf bada wala ginte hain: O(n) ke baad O(n²) aaya toh total O(n²).
+
+  ## 2. Ek ke andar ek: multiply karo
+
+  Bahar wala loop `n` baar chala, aur **har baar** andar wala bhi `n` baar chala, toh `n × n`, yaani O(n²).
+
+  Lekin agar andar wala loop hamesha 3 hi baar chalta hai, toh total `3n` hai, yaani O(n). Loop ke andar loop dekhte hi O(n²) mat bol do. Dekho ki andar wala sach mein kitni baar chalta hai.
+
+  ## 3. Andar wala loop aage se shuru hota hai: phir bhi O(n²)
+
+  ```python
+  n = 5
+  for i in range(n):
+      for j in range(i + 1, n):
+          print(i, j)
+  ```
+
+  Yeh wahi handshakes hain. Andar wala loop 4, 3, 2, 1 aur 0 baar chalta hai, total 10. General formula hai `n(n - 1) / 2`. Yeh `n²` ka lagbhag aadha hai, aur constant hum hata dete hain, isliye O(n²).
+
+  ## 4. Variable multiply ya divide ho raha hai: log n
+
+  ```python
+  n = 1000
+  i = 1
+  while i < n:
+      print(i)
+      i = i * 2
+  ```
+
+  `i` chalta hai 1, 2, 4, 8 aur aage aise hi. 10 rounds mein 1,000 ke paar. Har baar double ya aadha ho raha ho toh O(log n). Aisa loop kisi `n` baar chalne wale loop ke andar daal do toh O(n log n).
+
+  ## 5. Do alag inputs: do alag letters
+
+  Pehle list `a` par loop, phir list `b` par loop: O(a + b), jahan letters unki length hain. `a` wale loop ke andar `b` wala loop: O(a × b). Dono ko `n` tabhi bolo jab dono ka size sach mein same ho.
+
+  ## 6. Loop ke andar loop, par andar wala pointer peeche nahi jaata
+
+  Teesre example mein `while` ke andar `while` hai, phir bhi woh O(n) hai. Andar wala loop wahin se aage badhta hai jahan pichhli baar ruka tha, isliye **poore run** mein woh zyada se zyada `n` baar chalta hai. Bina soche multiply mat karo. Poocho ki sabse andar wali line total kitni baar chalti hai.
+
+  ## Teen cheezein check karo
+
+  - **`break`** se worst case nahi badalta, agar aisa ho sakta hai ki loop kabhi `break` tak pahunche hi na.
+  - **Chhupe hue loops** bhi gino. `x in nums`, `sum(nums)` aur `nums[1:]` sab bahut saare items par chalte hain. `nums` ke loop ke andar `x in nums` likha toh O(n²) ho gaya, jabki dikh ek hi loop raha hai.
+  - **Fixed loop**, jaise `range(26)`, O(1) hai, kyunki input badhne se woh nahi badhta.
+examples:
+  - title: Handshakes
+    note: "The inner loop gets shorter each time. The total is 4 + 3 + 2 + 1, which is the same as 5 × 4 / 2."
+    code: |
+      n = 5
+      count = 0
+
+      for i in range(n):
+          for j in range(i + 1, n):
+              count += 1
+          print("After person", i, "count is", count)
+
+      print("Formula:", n * (n - 1) // 2)
+  - title: Doubling reaches the end quickly
+    note: "`i` doubles, so 1,000 is passed after only 10 rounds."
+    code: |
+      n = 1000
+      i = 1
+      rounds = 0
+
+      while i < n:
+          i = i * 2
+          rounds += 1
+
+      print("Rounds:", rounds)
+      print("i ended at", i)
+  - title: Nested loops that are still O(n)
+    note: "`j` never moves back, so `moves` ends at 7, the length of the list, and not at 49."
+    code: |
+      nums = [5, 5, 5, 2, 2, 9, 9]
+      n = len(nums)
+      moves = 0
+
+      i = 0
+      while i < n:
+          j = i
+          while j < n and nums[j] == nums[i]:
+              j += 1
+              moves += 1
+          print(nums[i], "appears", j - i, "times in a row")
+          i = j
+
+      print("Inner loop ran", moves, "times in total")
+    viz:
+      nums: {as: array, pointers: [i, j]}
+mistakes:
+  - "Calling two loops in a row O(n²). Loops one after another are added, not multiplied."
+  - "Calling every nested loop O(n²). Check how many times the inner loop runs in total."
+  - "Forgetting that `in`, `sum`, `max` and slices go through the list. They are loops you cannot see."
+complexity:
+  - {what: Two loops in a row, time: O(n), space: O(1)}
+  - {what: "Every pair, with the inner loop starting at i + 1", time: O(n²), space: O(1)}
+  - {what: Loop variable doubles or halves, time: O(log n), space: O(1)}
+  - {what: "Halving loop inside a loop of n", time: O(n log n), space: O(1)}
+  - {what: Loop over b inside a loop over a, time: O(a × b), space: O(1)}
+quiz:
+  - q: What is the time cost of this code?
+    code: |
+      n = 100
+      total = 0
+      for i in range(n):
+          total += i
+      for i in range(n):
+          for j in range(n):
+              total += j
+    options: ["O(n)", "O(n²)", "O(n³)", "O(n + 2)"]
+    answer: 1
+    why: "The first loop is n and the pair is n², so together it is n + n², and the larger part wins. O(n³) comes from multiplying parts that run one after the other."
+  - q: What is the time cost of this code?
+    code: |
+      n = 100
+      total = 0
+      for i in range(n):
+          for j in range(5):
+              total += 1
+    options: ["O(n²)", "O(5ⁿ)", "O(log n)", "O(n)"]
+    answer: 3
+    why: "The inner loop always runs 5 times, so the total is 5n. It is nested, but the inner loop does not grow with n, so it is not O(n²)."
+  - q: "How many times does the loop run when `n` is 64?"
+    code: |
+      n = 64
+      count = 0
+      while n > 1:
+          n = n // 2
+          count += 1
+      print(count)
+    options: ["6", "32", "63", "64"]
+    answer: 0
+    why: "64, 32, 16, 8, 4, 2, 1 has 6 halvings. 32 would be right if the loop subtracted 2 each time."
+  - q: "`nums` is a list of length n. What is the worst-case cost?"
+    code: |
+      nums = [3, 1, 4, 5]
+      other = [9, 2, 6, 7]
+      found = 0
+      for x in nums:
+          if x in other:
+              found += 1
+    options:
+      - "O(n), because there is one loop"
+      - "O(1), because `in` is a single operation"
+      - "O(n × m), where m is the length of `other`"
+      - "O(n + m), where m is the length of `other`"
+    answer: 2
+    why: "`x in other` may read all m items of the list, and it happens n times. O(n + m) would be right if `other` were read only once in total."
+exercises:
+  - id: pair-count
+    title: Count the pairs without looping
+    level: easy
+    prompt: |
+      This function counts how often the inner line runs:
+
+      ```python
+      def slow_pairs(n):
+          count = 0
+          for i in range(n):
+              for j in range(i + 1, n):
+                  count += 1
+          return count
+      ```
+
+      Write `pair_count(n)` that returns the same number in O(1) time. One test uses `n = 1,000,000,000`, so a loop will not finish.
+
+      `pair_count(5)` returns `10`. Both `pair_count(0)` and `pair_count(1)` return `0`.
+    starter: |
+      def pair_count(n):
+          pass
+    tests:
+      - {call: "pair_count(5)", expect: "10"}
+      - {call: "pair_count(0)", expect: "0"}
+      - {call: "pair_count(1)", expect: "0"}
+      - {call: "pair_count(2)", expect: "1"}
+      - {call: "pair_count(100)", expect: "4950"}
+      - {call: "pair_count(1000000000)", expect: "499999999500000000"}
+    hints:
+      - "The inner loop runs `n - 1` times, then `n - 2`, and so on down to 0."
+      - "Each of n people shakes `n - 1` hands, but that counts every handshake twice."
+    solution: |
+      def pair_count(n):
+          return n * (n - 1) // 2
+    explanation: "There are n(n - 1) ordered pairs, and each real pair is counted twice, so divide by 2. The answer grows like n², which is why the loop version is O(n²)."
+  - id: biggest-difference
+    title: Remove a loop
+    level: easy
+    prompt: |
+      This function finds the biggest difference between any two numbers in a list. It is O(n²):
+
+      ```python
+      def slow_difference(nums):
+          best = 0
+          for a in nums:
+              for b in nums:
+                  if a - b > best:
+                      best = a - b
+          return best
+      ```
+
+      Write `biggest_difference(nums)` that gives the same answer in O(n). One test has 200,000 numbers, for which the slow version needs 40 billion steps.
+
+      `biggest_difference([4, 9, 1, 7])` returns `8`, which is `9 - 1`. An empty list or a single number gives `0`.
+    starter: |
+      def biggest_difference(nums):
+          pass
+    tests:
+      - {call: "biggest_difference([4, 9, 1, 7])", expect: "8"}
+      - {call: "biggest_difference([5])", expect: "0"}
+      - {call: "biggest_difference([])", expect: "0"}
+      - {call: "biggest_difference([-3, -10, -4])", expect: "7"}
+      - {call: "biggest_difference([6, 6, 6])", expect: "0"}
+      - {call: "biggest_difference(list(range(200000)))", expect: "199999"}
+    hints:
+      - Which two numbers always give the biggest difference?
+      - "`max(nums)` and `min(nums)` each go through the list once. Both fail on an empty list, so check for that first."
+    solution: |
+      def biggest_difference(nums):
+          if len(nums) == 0:
+              return 0
+          return max(nums) - min(nums)
+    explanation: "The biggest difference is always the largest minus the smallest. Finding each takes one pass, so the total is 2n steps, which is O(n) time and O(1) space."
+  - id: has-duplicate
+    title: From O(n²) to O(n)
+    level: medium
+    prompt: |
+      Write `has_duplicate(nums)` that returns `True` if any number appears more than once, and `False` if not.
+
+      Comparing every pair is O(n²). One test has 200,000 different numbers, so you need an O(n) method.
+
+      `has_duplicate([3, 8, 3])` returns `True` and `has_duplicate([1, 2, 3])` returns `False`. An empty list has no duplicates.
+    starter: |
+      def has_duplicate(nums):
+          pass
+    tests:
+      - {call: "has_duplicate([3, 8, 3])", expect: "True"}
+      - {call: "has_duplicate([1, 2, 3])", expect: "False"}
+      - {call: "has_duplicate([])", expect: "False"}
+      - {call: "has_duplicate([0, 0])", expect: "True"}
+      - {call: "has_duplicate(list(range(200000)))", expect: "False"}
+      - {call: "has_duplicate(list(range(200000)) + [5])", expect: "True"}
+    hints:
+      - "Remember what you have already read. Which structure answers \"have I seen this?\" quickly?"
+      - "Use a set. If you check `x in seen` on a **list**, you are back to O(n²)."
+    solution: |
+      def has_duplicate(nums):
+          seen = set()
+          for x in nums:
+              if x in seen:
+                  return True
+              seen.add(x)
+          return False
+    explanation: "Each number is looked up in the set and added at most once. A set lookup is O(1) on average, so the time is O(n). The price is O(n) extra space for the set."

@@ -1,0 +1,269 @@
+title: GCD, primes and modular power
+minutes: 30
+summary: Find common divisors, list primes and compute huge powers in a few steps.
+en: |
+  Three number tools appear again and again in contests and in cryptography. Each one replaces a slow, obvious loop with a small observation.
+
+  ## GCD: cutting equal squares
+
+  You have a 48 cm by 18 cm sheet and want to cut it into equal squares, as large as possible, with nothing wasted. The side must divide both 48 and 18. The largest such number is the **greatest common divisor**, or GCD.
+
+  Cut 18 cm squares first. Two fit, and a strip of 48 % 18 = 12 cm is left. Any square that fits both 48 and 18 must also fit that strip. So the problem becomes 18 and 12, which is smaller but has the same answer.
+
+  ```text
+  gcd(48, 18) -> gcd(18, 12) -> gcd(12, 6) -> gcd(6, 0) = 6
+  ```
+
+  This is **Euclid's algorithm**. After every two steps the larger number is less than half of what it was, so it needs only O(log n) steps. Python has it ready as `math.gcd`. The least common multiple is `a // gcd(a, b) * b`, for `a` and `b` above 0.
+
+  ## Primes: cross out, do not test
+
+  A **prime** is a number above 1 whose only divisors are 1 and itself. To test one number `n`, try divisors only while `d * d <= n`. If `n = a * b`, both factors cannot be bigger than the square root.
+
+  To get **all** primes up to `n`, use the **Sieve of Eratosthenes**. Write every number from 2. Take the next number that is not crossed out. It is prime. Cross out its multiples and repeat.
+
+  Start crossing at `p * p`. Smaller multiples such as `2 * p` were already crossed out by a smaller prime.
+
+  ## Modular power: square, do not repeat
+
+  Suppose you need `3**13 % 100`, the last two digits of a power. **Mod** means the remainder. Two facts help:
+
+  - You may take the remainder after every multiplication. The final answer does not change, and numbers stay small.
+  - Squaring doubles the exponent. From `3**1` you get `3**2`, `3**4` and `3**8` with three squarings.
+
+  Now 13 is `1101` in binary, which is 8 + 4 + 1. So `3**13 = 3**8 * 3**4 * 3**1`. Read the exponent's bits from the right. If the bit is 1, multiply the current power into the result. Then square it.
+
+  An exponent of a billion needs about 30 rounds in place of a billion multiplications. In Python, `pow(3, 13, 100)` does exactly this job.
+
+  ## Dividing under a mod
+
+  You cannot use `/` with remainders. When the mod `p` is prime and `b` is not a multiple of `p`, multiply by `b**(p - 2) % p` instead. This number is the **modular inverse** of `b`: multiplying it by `b` gives remainder 1. The rule comes from Fermat's little theorem.
+
+  ## When to use which
+
+  - Many primes below a limit: sieve. It needs a list of size `n`, so up to a few million is comfortable.
+  - One large number: trial division up to the square root.
+  - Answers asked "modulo 10**9 + 7": reduce after every step, and use modular power.
+hi: |
+  Number theory ke teen tools contests aur cryptography mein baar baar aate hain. Teeno mein ek slow, seedhe loop ki jagah ek chhoti si observation kaam karti hai.
+
+  ## GCD: barabar squares kaatna
+
+  Tumhare paas 48 cm by 18 cm ki sheet hai. Tumhe use barabar squares mein kaatna hai, jitne bade ho sakein, aur kuch waste nahi hona chahiye. Square ki side 48 aur 18 dono ko divide karni chahiye. Aisa sabse bada number **greatest common divisor**, yaani GCD kehlata hai.
+
+  Pehle 18 cm ke squares kaato. Do nikalte hain aur 48 % 18 = 12 cm ki patti bachti hai. Jo square 48 aur 18 dono mein fit hota hai, woh is patti mein bhi fit hoga hi. Toh ab sawaal 18 aur 12 ka ban gaya: numbers chhote, answer wahi.
+
+  ```text
+  gcd(48, 18) -> gcd(18, 12) -> gcd(12, 6) -> gcd(6, 0) = 6
+  ```
+
+  Yeh **Euclid's algorithm** hai. Har do steps ke baad bada number pehle ke aadhe se bhi kam ho jaata hai, isliye sirf O(log n) steps lagte hain. Python mein yeh `math.gcd` naam se bana banaya milta hai. Least common multiple ka formula hai `a // gcd(a, b) * b`, jab `a` aur `b` dono 0 se bade hon.
+
+  ## Primes: test mat karo, kaat do
+
+  **Prime** woh number hai jo 1 se bada ho aur sirf 1 aur khud se divide ho. Ek number `n` test karna ho toh divisor sirf tab tak try karo jab tak `d * d <= n`. Agar `n = a * b` hai, toh dono factors square root se bade nahi ho sakte.
+
+  `n` tak ke **saare** primes chahiye toh **Sieve of Eratosthenes** lagao. 2 se saare numbers likho. Agla number lo jo kata nahi hai. Woh prime hai. Uske multiples kaat do, aur phir yahi repeat karo.
+
+  Kaatna `p * p` se shuru karo. `2 * p` jaise chhote multiples ko koi chhota prime pehle hi kaat chuka hota hai.
+
+  ## Modular power: baar baar multiply nahi, square karo
+
+  Maan lo tumhe `3**13 % 100` chahiye, yaani power ke aakhri do digits. **Mod** ka matlab hai remainder. Do baatein kaam aati hain:
+
+  - Har multiplication ke baad remainder le sakte ho. Final answer nahi badalta, aur numbers chhote rehte hain.
+  - Square karne se exponent double ho jaata hai. `3**1` se teen baar square karke `3**2`, `3**4` aur `3**8` mil jaate hain.
+
+  Ab 13 binary mein `1101` hai, yaani 8 + 4 + 1. Matlab `3**13 = 3**8 * 3**4 * 3**1`. Exponent ke bits right se padho. Bit 1 hai toh current power ko result mein multiply karo. Phir power ko square kar do.
+
+  Exponent ek billion ho tab bhi lagbhag 30 rounds lagte hain, ek billion multiplications nahi. Python mein `pow(3, 13, 100)` yahi kaam karta hai.
+
+  ## Mod ke saath divide karna
+
+  Remainders ke saath `/` nahi chalta. Agar mod `p` prime hai aur `b` uska multiple nahi hai, toh divide karne ki jagah `b**(p - 2) % p` se multiply karo. Yeh number `b` ka **modular inverse** hai: ise `b` se multiply karo toh remainder 1 aata hai. Yeh rule Fermat's little theorem se aata hai.
+
+  ## Kab kya use karna hai
+
+  - Kisi limit tak bahut saare primes chahiye: sieve. Ismein `n` size ki list banti hai, isliye kuch million tak aaram se chalta hai.
+  - Ek hi bada number check karna hai: square root tak trial division.
+  - Sawaal mein "modulo 10**9 + 7" likha hai: har step ke baad remainder lo, aur modular power use karo.
+examples:
+  - title: Euclid's algorithm
+    note: Each line keeps the same GCD while the numbers shrink.
+    code: |
+      a = 48
+      b = 18
+
+      while b != 0:
+          print("gcd of", a, "and", b)
+          a, b = b, a % b
+
+      print("Answer:", a)
+  - title: Sieve of Eratosthenes
+    note: "Follow `m` as it jumps in steps of `p`. After `p = 5` the square is past the limit, so everything still True is prime."
+    code: |
+      n = 30
+      prime = [True] * (n + 1)
+      prime[0] = False
+      prime[1] = False
+
+      p = 2
+      while p * p <= n:
+          if prime[p]:
+              for m in range(p * p, n + 1, p):
+                  prime[m] = False
+          p += 1
+
+      print([i for i in range(n + 1) if prime[i]])
+    viz:
+      prime: {as: array, pointers: [p, m]}
+  - title: Last two digits of 3 to the power 13
+    note: "`power` is squared every round, but it is multiplied into `result` only when the exponent is odd."
+    code: |
+      base = 3
+      exponent = 13
+      mod = 100
+
+      result = 1
+      power = base % mod
+      while exponent > 0:
+          if exponent % 2 == 1:
+              result = result * power % mod
+          print("exponent", exponent, "power", power, "result", result)
+          power = power * power % mod
+          exponent = exponent // 2
+
+      print(result, pow(3, 13, 100))
+mistakes:
+  - Counting 1 as a prime. The smallest prime is 2.
+  - "Stopping trial division at `d * d < n`. You need `<=`, or squares such as 9 and 25 will look prime."
+  - "Computing `(a ** b) % m`. It gives the right answer, but builds an enormous number first. Use `pow(a, b, m)`."
+  - Using the Fermat inverse when the mod is not prime. It can give a wrong answer without any error.
+complexity:
+  - {what: "GCD of a and b (Euclid)", time: "O(log min(a, b))", space: O(1)}
+  - {what: Testing one number by trial division, time: O(√n), space: O(1)}
+  - {what: Sieve up to n, time: O(n log log n), space: O(n)}
+  - {what: Modular power with a fixed-size mod, time: O(log exponent), space: O(1)}
+quiz:
+  - q: What pair comes right after `gcd(35, 15)` in Euclid's algorithm?
+    options: ["`gcd(20, 15)`", "`gcd(15, 5)`", "`gcd(15, 2)`", "`gcd(5, 0)`"]
+    answer: 1
+    why: "The next pair is `(b, a % b)`, and `35 % 15` is 5. The value 2 is the quotient, not the remainder. Subtracting to get 20 is also correct maths, but it is the slower version."
+  - q: In the sieve, why can crossing out for `p = 7` start at 49?
+    options:
+      - 14, 21, 28, 35 and 42 are all prime
+      - Multiples below 49 do not matter
+      - The sieve only checks odd numbers
+      - Every smaller multiple of 7 also has a factor below 7
+    answer: 3
+    why: "14, 21, 28, 35 and 42 are 7 times 2, 3, 4, 5 and 6. Each was crossed out when a smaller prime was handled."
+  - q: About how many rounds does modular power need when the exponent is 1,000,000?
+    options: ["20", "1,000", "500,000", "1,000,000"]
+    answer: 0
+    why: The exponent halves every round, and 2 to the power 20 is just over a million. 1,000 is the square root, which belongs to trial division.
+exercises:
+  - id: buses-together
+    title: Buses leaving together
+    level: easy
+    prompt: |
+      Several buses leave a stand together at time 0. Bus `i` then leaves every `gaps[i]` minutes. Write `next_together(gaps)` that returns the first time after 0 when all of them leave together again. This is the least common multiple of the list.
+
+      `next_together([4, 6])` returns `12`, and `next_together([4, 6, 10])` returns `60`.
+
+      `gaps` has at least one number, and all of them are at least 1.
+    starter: |
+      from math import gcd
+
+      def next_together(gaps):
+          pass
+    tests:
+      - {call: "next_together([4, 6])", expect: "12"}
+      - {call: "next_together([4, 6, 10])", expect: "60"}
+      - {call: "next_together([7])", expect: "7"}
+      - {call: "next_together([5, 5, 5])", expect: "5"}
+      - {call: "next_together([1, 9])", expect: "9"}
+      - {call: "next_together([1000000007, 998244353])", expect: "1000000007 * 998244353"}
+    hints:
+      - "For two numbers the answer is `a // gcd(a, b) * b`."
+      - Keep a running answer, starting at 1, and combine it with one gap at a time.
+    solution: |
+      from math import gcd
+
+      def next_together(gaps):
+          result = 1
+          for gap in gaps:
+              result = result // gcd(result, gap) * gap
+          return result
+    explanation: The LCM of a list can be built one number at a time. With k numbers there are k GCD calls, so for ordinary-sized answers it takes O(k log m) time, where m is the largest gap, and O(1) space.
+  - id: prime-factors
+    title: Prime factors
+    level: medium
+    prompt: |
+      Write `prime_factors(n)` that returns the prime factors of `n` from smallest to largest, repeating a prime as many times as it divides `n`.
+
+      `prime_factors(60)` returns `[2, 2, 3, 5]`.
+
+      `n` is at least 1. For `n = 1` return `[]`. Your code should be quick even when `n` is a prime near one billion.
+    starter: |
+      def prime_factors(n):
+          pass
+    tests:
+      - {call: "prime_factors(60)", expect: "[2, 2, 3, 5]"}
+      - {call: "prime_factors(1)", expect: "[]"}
+      - {call: "prime_factors(13)", expect: "[13]"}
+      - {call: "prime_factors(49)", expect: "[7, 7]"}
+      - {call: "prime_factors(1024)", expect: "[2] * 10"}
+      - {call: "prime_factors(1000000007)", expect: "[1000000007]"}
+    hints:
+      - Start with `d = 2`. While `d` divides `n`, record it and divide `n` by it.
+      - Stop when `d * d > n`. Whatever is left cannot be split any more.
+      - If the leftover is bigger than 1, it is one last prime.
+    solution: |
+      def prime_factors(n):
+          factors = []
+          d = 2
+          while d * d <= n:
+              while n % d == 0:
+                  factors.append(d)
+                  n = n // d
+              d += 1
+          if n > 1:
+              factors.append(n)
+          return factors
+    explanation: Small primes are divided out first, so any `d` that divides `n` must be prime. The time is O(√n). The list holds at most O(log n) factors.
+  - id: divide-under-mod
+    title: Divide under a mod
+    level: hard
+    prompt: |
+      Write `divide_mod(a, b, p)`. `p` is prime and `b` is not a multiple of `p`. Return the number `x` from `0` to `p - 1` for which `b * x` and `a` leave the same remainder when divided by `p`.
+
+      `divide_mod(3, 4, 7)` returns `6`, because `4 * 6 = 24` and both 24 and 3 leave remainder 3.
+
+      Write the modular power loop yourself. `p` can be as large as `10**9 + 7`, so trying every `x` is too slow.
+    starter: |
+      def divide_mod(a, b, p):
+          pass
+    tests:
+      - {call: "divide_mod(3, 4, 7)", expect: "6"}
+      - {call: "divide_mod(10, 5, 13)", expect: "2"}
+      - {call: "divide_mod(0, 3, 11)", expect: "0"}
+      - {call: "divide_mod(1, 2, 10**9 + 7)", expect: "500000004"}
+      - {call: "divide_mod(1, 1, 2)", expect: "1"}
+      - {call: "divide_mod(20, 9, 5)", expect: "0"}
+      - {call: "divide_mod(123456, 789, 10**9 + 7) * 789 % (10**9 + 7)", expect: "123456"}
+    hints:
+      - "Dividing by `b` is the same as multiplying by `b**(p - 2) % p`."
+      - Copy the shape of the third example, with exponent `p - 2`.
+      - Finish with `a * inverse % p`.
+    solution: |
+      def divide_mod(a, b, p):
+          inverse = 1
+          power = b % p
+          exponent = p - 2
+          while exponent > 0:
+              if exponent % 2 == 1:
+                  inverse = inverse * power % p
+              power = power * power % p
+              exponent = exponent // 2
+          return a * inverse % p
+    explanation: Fermat's little theorem says `b**(p - 1)` leaves remainder 1, so `b**(p - 2)` undoes a multiplication by `b`. The loop takes O(log p) rounds and O(1) space.

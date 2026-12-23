@@ -1,0 +1,259 @@
+title: Intervals
+minutes: 30
+summary: Merge overlapping time slots and fit as many meetings as possible into one room.
+en: |
+  Your college has one seminar hall and many clubs want it. Each request has a start time and an end time. Which requests should you accept so that the most events take place?
+
+  A pair such as `(9, 11)` is called an **interval**. Most interval problems become easy once you **sort** them. The real question is what to sort by.
+
+  ## When do two intervals overlap?
+
+  Take `a` and `b`, where `a` starts first. They overlap if `b` starts before `a` ends. In this lesson, a meeting that ends at 11 and another that starts at 11 do **not** clash. Always check this rule in the question, because some questions treat it differently.
+
+  ## Merging: sort by start
+
+  Suppose you want to know when the hall is busy. The bookings are `(1, 4)`, `(3, 6)`, `(8, 10)` and `(9, 12)`.
+
+  Sort by start. Keep the last block you built. If the next booking starts before the block ends, or exactly when it ends, extend the block. If not, begin a new block.
+
+  ```text
+  (1, 4) (3, 6)    ->  block 1 to 6
+  (8, 10) (9, 12)  ->  block 8 to 12
+  ```
+
+  After sorting, a booking can only touch the **latest** block, so one pass is enough. When you extend, use `max(old end, new end)`. The new booking may lie completely inside the block.
+
+  ## Most meetings in one room: sort by end
+
+  Now choose the largest number of meetings that do not clash. Several greedy rules sound sensible.
+
+  - **Shortest first** is wrong. Take `(1, 5)`, `(4, 7)` and `(6, 10)`. The shortest is `(4, 7)`, and it clashes with both others. You get 1 meeting, but 2 are possible.
+  - **Earliest start first** is wrong. One meeting from 0 to 100 blocks the whole day.
+  - **Earliest end first** is right. Take the meeting that ends first, skip everything that clashes with it, and repeat.
+
+  ## Why earliest end works
+
+  Use an exchange argument. Take any best plan and look at its first meeting. Replace it with the meeting that ends earliest of all. The new one ends at the same time or sooner, so it cannot clash with the rest of the plan. The number of meetings stays the same. So choosing the earliest end never costs you anything, and you can repeat this for the remaining time.
+
+  Try the same swap with "shortest first" and it fails. A short meeting can end **later** than the one you removed, and then it may clash with the next one. This is why the argument matters: all three rules sound reasonable, and only one survives the swap.
+
+  ## Counting rooms
+
+  If every meeting must take place, how many rooms do you need? Sort by start and keep a min-heap with the end times of the rooms in use. When a meeting starts, check the room that becomes free first. The last exercise uses this.
+
+  ## When to use it
+
+  - Bookings, timetables, train platforms, or any data with a start and an end.
+  - Merge or find gaps: sort by start. Choose the most: sort by end.
+
+  If meetings have different **values** and you want the highest total value, earliest end is not enough. That needs dynamic programming.
+hi: |
+  Tumhare college mein ek seminar hall hai aur bahut saare clubs use maang rahe hain. Har request ka ek start time aur ek end time hai. Kaunsi requests accept karein taaki sabse zyada events ho sakein?
+
+  `(9, 11)` jaise pair ko **interval** kehte hain. Interval wali zyadatar problems **sort** karte hi aasan ho jaati hain. Asli sawaal yeh hai ki kis cheez se sort karna hai.
+
+  ## Do intervals overlap kab karte hain?
+
+  `a` aur `b` lo, jismein `a` pehle shuru hota hai. Agar `b`, `a` ke khatam hone se pehle shuru ho jaaye, toh dono overlap karte hain. Is lesson mein, ek meeting 11 par khatam ho aur doosri 11 par shuru ho, toh woh clash **nahi** hai. Question mein yeh rule hamesha check karo, kyunki kuch questions ise alag tarah se lete hain.
+
+  ## Merge karna: start se sort karo
+
+  Maan lo jaanna hai ki hall kab-kab busy hai. Bookings hain `(1, 4)`, `(3, 6)`, `(8, 10)` aur `(9, 12)`.
+
+  Start se sort karo. Jo aakhri block banaya hai use yaad rakho. Agli booking agar block ke khatam hone se pehle ya theek usi waqt shuru ho, toh block ko lamba kar do. Warna naya block shuru karo.
+
+  ```text
+  (1, 4) (3, 6)    ->  block 1 se 6
+  (8, 10) (9, 12)  ->  block 8 se 12
+  ```
+
+  Sort karne ke baad koi booking sirf **sabse naye** block ko hi chhoo sakti hai, isliye ek pass kaafi hai. Block lamba karte waqt `max(old end, new end)` lo. Ho sakta hai nayi booking poori tarah block ke andar hi ho.
+
+  ## Ek room mein sabse zyada meetings: end se sort karo
+
+  Ab sabse zyada aisi meetings chunni hain jo aapas mein clash na karein. Kai greedy rules sunne mein theek lagte hain.
+
+  - **Sabse chhoti pehle** galat hai. `(1, 5)`, `(4, 7)` aur `(6, 10)` lo. Sabse chhoti `(4, 7)` hai, aur woh baaki dono se clash karti hai. Tumhe 1 meeting milegi, jabki 2 ho sakti thi.
+  - **Jo sabse pehle shuru ho** galat hai. 0 se 100 tak ki ek meeting poora din kha jaayegi.
+  - **Jo sabse pehle khatam ho** sahi hai. Sabse pehle khatam hone wali meeting lo, usse clash karne wali sab chhodo, aur phir se yahi karo.
+
+  ## Sabse pehle khatam hone wali kyun sahi hai
+
+  Exchange argument lagao. Koi bhi best plan lo aur uski pehli meeting dekho. Uski jagah woh meeting rakh do jo sabse pehle khatam hoti hai. Nayi meeting usi time par ya usse pehle khatam hogi, toh baaki plan se clash nahi kar sakti. Meetings ki ginti bhi wahi rahi. Matlab sabse pehle khatam hone wali chunne se kabhi nuksaan nahi hota, aur bache hue time ke liye yahi baat dohra sakte ho.
+
+  Yahi swap "sabse chhoti pehle" ke saath karo toh fail ho jaata hai. Chhoti meeting us meeting se **baad mein** khatam ho sakti hai jise tumne hataya, aur phir agli meeting se clash kar sakti hai. Isi liye yeh argument zaroori hai: teeno rules sunne mein theek lagte hain, par swap mein sirf ek tikta hai.
+
+  ## Rooms ginna
+
+  Agar har meeting honi hi hai, toh kitne rooms chahiye? Start se sort karo, aur jo rooms use ho rahe hain unke end times ek min-heap mein rakho. Nayi meeting shuru ho toh woh room dekho jo sabse pehle khaali hoga. Aakhri exercise mein yahi lagega.
+
+  ## Kab use karna hai
+
+  - Bookings, timetable, train platforms, ya koi bhi data jismein start aur end ho.
+  - Merge karna ho ya gaps dhoondhne hon: start se sort karo. Sabse zyada chunna ho: end se sort karo.
+
+  Agar har meeting ki **value** alag hai aur total value sabse zyada chahiye, toh sirf end se sort karna kaafi nahi hai. Uske liye dynamic programming chahiye.
+examples:
+  - title: Merge overlapping bookings
+    note: A booking either stretches the last block or starts a new one.
+    code: |
+      bookings = [(8, 10), (1, 4), (9, 12), (3, 6)]
+      bookings.sort()
+      blocks = []
+
+      for start, end in bookings:
+          if blocks and start <= blocks[-1][1]:
+              blocks[-1][1] = max(blocks[-1][1], end)
+          else:
+              blocks.append([start, end])
+
+      print("Busy:", blocks)
+  - title: Two greedy rules on the same meetings
+    note: Shortest first picks (4, 7) and gets stuck. Earliest end first fits two meetings.
+    code: |
+      def length(meeting):
+          return meeting[1] - meeting[0]
+
+      def end_time(meeting):
+          return meeting[1]
+
+      def choose(meetings, rule):
+          chosen = []
+          for start, end in sorted(meetings, key=rule):
+              clash = False
+              for s, e in chosen:
+                  if start < e and s < end:
+                      clash = True
+              if not clash:
+                  chosen.append((start, end))
+          return chosen
+
+      meetings = [(1, 5), (4, 7), (6, 10)]
+      print("Shortest first:", choose(meetings, length))
+      print("Earliest end first:", choose(meetings, end_time))
+mistakes:
+  - Sorting by start when choosing the most meetings. One long early meeting can block many short ones.
+  - Setting the end of a merged block to the new end without `max`. A booking inside the block would then make it shorter.
+  - Not checking whether touching ends count as a clash. `<` and `<=` give different answers.
+complexity:
+  - {what: Merge intervals, time: O(n log n), space: O(n)}
+  - {what: "Most meetings, sorted by end", time: O(n log n), space: O(n) in Python}
+  - {what: Rooms needed with a heap, time: O(n log n), space: O(n)}
+quiz:
+  - q: You want the largest number of meetings in one room. What should you sort by?
+    options: [Start time, Length, End time, Number of people]
+    answer: 2
+    why: The meeting that ends first leaves the most time for the others. Length sounds good, but a short meeting can sit across two others and block both.
+  - q: "A merged block is `[2, 9]` and the next booking is `(4, 6)`. What should the block become?"
+    options: ["`[2, 9]`", "`[2, 6]`", "`[4, 9]`", "`[2, 9]` and `[4, 6]` separately"]
+    answer: 0
+    why: The booking lies inside the block, so `max(9, 6)` keeps the end at 9. Copying the new end would wrongly give `[2, 6]`.
+  - q: Why does the exchange argument fail for "shortest meeting first"?
+    options:
+      - Short meetings cannot be sorted
+      - It works only when there is more than one room
+      - The shortest meeting always starts first
+      - The shortest meeting may end later than the one it replaces, and clash with the next
+    answer: 3
+    why: The swap is safe only if the new meeting does not take away time from the later ones. That depends on when it ends, not on how long it is.
+exercises:
+  - id: no-clash
+    title: Can you attend everything?
+    level: easy
+    prompt: |
+      Write `can_attend_all(meetings)`. `meetings` is a list of `(start, end)` tuples in any order. Return `True` if one person can attend all of them, and `False` if any two clash.
+
+      `can_attend_all([(5, 8), (1, 3), (3, 5)])` returns `True`, because a meeting may start exactly when another ends. `can_attend_all([(1, 4), (3, 5)])` returns `False`.
+
+      An empty list gives `True`.
+    starter: |
+      def can_attend_all(meetings):
+          pass
+    tests:
+      - {call: "can_attend_all([(5, 8), (1, 3), (3, 5)])", expect: "True"}
+      - {call: "can_attend_all([(1, 4), (3, 5)])", expect: "False"}
+      - {call: "can_attend_all([])", expect: "True"}
+      - {call: "can_attend_all([(2, 3)])", expect: "True"}
+      - {call: "can_attend_all([(1, 10), (12, 13), (4, 5)])", expect: "False"}
+      - {call: "can_attend_all([(6, 7), (6, 7)])", expect: "False"}
+    hints:
+      - After sorting by start, you only need to compare each meeting with the one just before it.
+      - There is a clash if a meeting starts before the previous one ends.
+    solution: |
+      def can_attend_all(meetings):
+          ordered = sorted(meetings)
+          for i in range(1, len(ordered)):
+              if ordered[i][0] < ordered[i - 1][1]:
+                  return False
+          return True
+    explanation: If no neighbours clash after sorting, no other pair can clash either. Sorting takes O(n log n) time, and the sorted copy takes O(n) space.
+  - id: free-slots
+    title: Free time in the hall
+    level: medium
+    prompt: |
+      A hall is open from `opens` to `closes`. Write `free_slots(bookings, opens, closes)` that returns the free periods as a list of `(start, end)` tuples, in order of time.
+
+      `free_slots([(12, 14), (9, 10), (13, 15)], 9, 18)` returns `[(10, 12), (15, 18)]`.
+
+      Bookings can overlap and come in any order. All of them lie within the opening hours. Do not return slots of length 0. With no bookings, the whole day is one free slot.
+    starter: |
+      def free_slots(bookings, opens, closes):
+          pass
+    tests:
+      - {call: "free_slots([(12, 14), (9, 10), (13, 15)], 9, 18)", expect: "[(10, 12), (15, 18)]"}
+      - {call: "free_slots([], 9, 17)", expect: "[(9, 17)]"}
+      - {call: "free_slots([(9, 17)], 9, 17)", expect: "[]"}
+      - {call: "free_slots([(10, 16), (11, 12)], 9, 17)", expect: "[(9, 10), (16, 17)]"}
+      - {call: "free_slots([(9, 11), (11, 13)], 9, 14)", expect: "[(13, 14)]"}
+    hints:
+      - Sort by start and remember `busy_until`, the latest end so far. At the beginning it is `opens`.
+      - If a booking starts after `busy_until`, the time between them is free.
+      - Update `busy_until` with `max`, and check the time left before `closes` at the end.
+    solution: |
+      def free_slots(bookings, opens, closes):
+          slots = []
+          busy_until = opens
+          for start, end in sorted(bookings):
+              if start > busy_until:
+                  slots.append((busy_until, start))
+              busy_until = max(busy_until, end)
+          if busy_until < closes:
+              slots.append((busy_until, closes))
+          return slots
+    explanation: This is merging, but you record the gaps and not the blocks. Sorting makes it O(n log n) time, and the space is O(n).
+  - id: rooms-needed
+    title: How many rooms?
+    level: hard
+    prompt: |
+      Every meeting must take place, and one room holds one meeting at a time. Write `rooms_needed(meetings)` that returns the smallest number of rooms.
+
+      `rooms_needed([(1, 5), (2, 6), (5, 8)])` returns `2`. The third meeting can use the first room, because it starts exactly when that room becomes free.
+
+      `meetings` is a list of `(start, end)` tuples in any order. An empty list needs `0` rooms.
+    starter: |
+      import heapq
+
+      def rooms_needed(meetings):
+          pass
+    tests:
+      - {call: "rooms_needed([(1, 5), (2, 6), (5, 8)])", expect: "2"}
+      - {call: "rooms_needed([(1, 2), (2, 3), (3, 4)])", expect: "1"}
+      - {call: "rooms_needed([(1, 10), (2, 9), (3, 8)])", expect: "3"}
+      - {call: "rooms_needed([])", expect: "0"}
+      - {call: "rooms_needed([(7, 9), (1, 20), (3, 5), (4, 8)])", expect: "3"}
+      - {call: "rooms_needed([(4, 6), (4, 6)])", expect: "2"}
+    hints:
+      - Go through the meetings in order of start time. Keep a min-heap with the end time of every room.
+      - The front of the heap is the room that becomes free first. If it is free by now, reuse it by popping its old end time.
+      - Push the end time of the new meeting in every case. The size of the heap is the number of rooms.
+    solution: |
+      import heapq
+
+      def rooms_needed(meetings):
+          ends = []
+          for start, end in sorted(meetings):
+              if ends and ends[0] <= start:
+                  heapq.heappop(ends)
+              heapq.heappush(ends, end)
+          return len(ends)
+    explanation: A new room is opened only when all existing rooms are busy at that moment, so it cannot be avoided. Sorting and the heap steps give O(n log n) time and O(n) space.

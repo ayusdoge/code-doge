@@ -1,0 +1,251 @@
+title: What is DSA?
+minutes: 20
+summary: Explain what data structures and algorithms are, and compare two solutions by counting their steps.
+en: |
+  A teacher has 1,000 answer sheets in a pile, in no order. You ask for roll number 742. The teacher must pick up sheets one at a time. With bad luck, that is all 1,000.
+
+  Now suppose the sheets were sorted by roll number. The teacher opens the pile in the middle and sees 500. Your sheet must be in the second half, so the first half can be ignored. They open the middle of what is left, and again half of it goes away. After at most **10** looks, the sheet is found.
+
+  The question was the same, and so was the answer. One way took up to 1,000 looks and the other took 10. DSA is the study of that difference.
+
+  ## The two words
+
+  A **data structure** is a way of arranging data so that some operations become easy. The unsorted pile and the sorted pile hold the same sheets in different arrangements. You already know four structures: list, tuple, set and dictionary.
+
+  An **algorithm** is a clear list of steps that solves a problem and then stops. "Check every sheet from the top" is an algorithm. "Open the middle and throw away half" is another.
+
+  They go together. The halving method works only because the data is sorted. A good arrangement makes a good method possible.
+
+  ## Count steps, not seconds
+
+  You could compare two programs with a stopwatch. But the time changes with the computer, with what else is running, and even between two runs of the same program.
+
+  So we count **steps**: how many times the main action happens. For the pile, the main action is looking at one sheet. This count does not depend on the computer.
+
+  Here is the largest number of looks needed for different pile sizes:
+
+  | Sheets | One by one | Halving |
+  |---|---|---|
+  | 10 | 10 | 4 |
+  | 1,000 | 1,000 | 10 |
+  | 1,000,000 | 1,000,000 | 20 |
+
+  For 10 sheets, nobody cares. For a million, one method needs a million looks and the other needs 20. **How the count grows** matters far more than the count for a small input.
+
+  ## Best luck and worst luck
+
+  Checking one by one could find the sheet on the first look. We usually ask about the **worst case**, because it is a promise: it will never take longer than this.
+
+  ## What a faster way costs
+
+  Halving is not free. Somebody had to sort the pile first. If you will search only once, checking one by one is simpler and does less work in total. If you will search hundreds of times, sorting pays for itself. Choosing means asking what you will do often.
+
+  ## How this course uses it
+
+  Each lesson from here on gives you a structure or a method, shows why it works, and says what it costs. Always write a simple correct solution first. Then count its steps and ask whether some of the work is being repeated.
+hi: |
+  Teacher ke paas 1,000 answer sheets ka dher hai, bina kisi order ke. Tumne roll number 742 ki sheet maangi. Teacher ko ek ek sheet uthakar dekhni padegi. Kismat kharab hui toh poori 1,000.
+
+  Ab socho sheets roll number ke hisaab se sorted hoti. Teacher dher ko beech se kholte hain aur 500 dikhta hai. Tumhari sheet pakka doosre half mein hai, toh pehla half dekhne ki zaroorat hi nahi. Jo bacha usko phir beech se kholo, phir aadha bahar. Zyada se zyada **10** baar dekhne mein sheet mil jaati hai.
+
+  Sawaal wahi tha aur jawab bhi wahi. Ek tareeke mein 1,000 baar tak dekhna pada, doosre mein 10 baar. Isi farak ki padhai DSA hai.
+
+  ## Do shabd
+
+  **Data structure** matlab data ko is tarah rakhna ki kuch kaam aasaan ho jaayein. Bina order wale dher aur sorted dher mein sheets wahi hain, bas rakhne ka tareeka alag hai. Chaar structures tumhe pehle se aate hain: list, tuple, set aur dictionary.
+
+  **Algorithm** matlab saaf saaf steps ki list, jo problem solve kare aur phir ruk jaaye. "Upar se har sheet check karo" ek algorithm hai. "Beech se kholo aur aadha hata do" doosra algorithm hai.
+
+  Dono saath chalte hain. Aadha karne wala tareeka sirf isliye chala kyunki data sorted tha. Data achhe se rakha ho tabhi achha tareeka lag paata hai.
+
+  ## Seconds nahi, steps gino
+
+  Do programs ko stopwatch se compare kar sakte ho. Lekin time computer ke saath badalta hai, us waqt aur kya chal raha hai usse bhi badalta hai, aur ek hi program do baar chalao toh bhi alag aa sakta hai.
+
+  Isliye hum **steps** ginte hain: main kaam kitni baar hua. Sheets ke dher mein main kaam hai ek sheet ko dekhna. Yeh ginti computer par depend nahi karti.
+
+  Alag alag size ke dher mein zyada se zyada kitni baar dekhna padega:
+
+  | Sheets | Ek ek karke | Aadha karke |
+  |---|---|---|
+  | 10 | 10 | 4 |
+  | 1,000 | 1,000 | 10 |
+  | 1,000,000 | 1,000,000 | 20 |
+
+  10 sheets mein kisi ko farak nahi padta. Das lakh sheets mein ek tareeke ko das lakh baar dekhna padta hai aur doosre ko 20 baar. Chhote input par kitne steps lage, usse kahin zyada zaroori hai ki **steps badhte kaise hain**.
+
+  ## Achhi kismat, kharab kismat
+
+  Ek ek karke dekhne mein sheet pehli baar mein bhi mil sakti hai. Lekin hum aam taur par **worst case** poochte hain, kyunki woh ek vaada hai: isse zyada time kabhi nahi lagega.
+
+  ## Fast tareeke ki bhi keemat hoti hai
+
+  Aadha karne wala tareeka muft nahi hai. Pehle kisi ko dher sort karna pada. Agar ek hi baar dhoondhna hai, toh ek ek karke dekhna simple bhi hai aur total kaam bhi kam. Agar sau do sau baar dhoondhna hai, toh sort karne ki mehnat wasool ho jaati hai. Isliye tareeka chunne se pehle poocho ki kaunsa kaam baar baar karna hai.
+
+  ## Is course mein iska use
+
+  Yahan se har lesson tumhe ek structure ya ek tareeka dega, samjhayega ki woh kyun kaam karta hai, aur batayega ki uski keemat kya hai. Hamesha pehle ek simple, sahi solution likho. Phir uske steps gino aur dekho ki koi kaam baar baar toh nahi ho raha.
+examples:
+  - title: Guess a number one by one
+    note: "`guesses` goes up by 1 for every wrong number, so a secret near the end takes a long time."
+    code: |
+      limit = 30
+      secret = 22
+
+      guesses = 0
+      for number in range(1, limit + 1):
+          guesses += 1
+          if number == secret:
+              break
+
+      print("Found", number, "in", guesses, "guesses")
+  - title: Guess the same number by halving
+    note: "Watch `low` and `high` close in. Each wrong guess removes about half of the numbers that are left."
+    code: |
+      limit = 30
+      secret = 22
+
+      low = 1
+      high = limit
+      guesses = 0
+      while low <= high:
+          middle = (low + high) // 2
+          guesses += 1
+          print("Trying", middle)
+          if middle == secret:
+              break
+          if middle < secret:
+              low = middle + 1
+          else:
+              high = middle - 1
+
+      print("Found", middle, "in", guesses, "guesses")
+mistakes:
+  - Judging a program by its speed on a tiny input. With 10 items almost every method feels instant.
+  - Thinking that halving works on any data. It needs the data to be in order.
+  - Looking for the clever solution first. Start with a simple one that is correct, then improve it.
+complexity:
+  - {what: Search an unsorted pile one by one, time: "up to n looks, written O(n)", space: O(1)}
+  - {what: Search a sorted pile by halving, time: "about log n looks, written O(log n)", space: O(1)}
+quiz:
+  - q: Which of these is an algorithm?
+    options:
+      - A list of 500 phone numbers
+      - "Steps for finding the largest number in a list"
+      - The Python language
+      - A dictionary from names to marks
+    answer: 1
+    why: An algorithm is a set of steps that solves a problem. The list and the dictionary are data structures, which hold data but do not solve anything by themselves.
+  - q: Why do we count steps instead of measuring seconds?
+    options:
+      - Python cannot measure time
+      - Steps are always fewer than seconds
+      - Seconds are only useful for large programs
+      - Seconds depend on the computer and what else it is doing
+    answer: 3
+    why: The step count is the same on every computer for the same input. Python can measure time, but the result changes from run to run.
+  - q: "A sorted pile has 1,000 sheets, and halving needs at most 10 looks. The pile grows to 2,000. How many looks are needed at most?"
+    options: ["11", "20", "2,000", "10"]
+    answer: 0
+    why: "The first look cuts 2,000 down to about 1,000, and then you are back at the old problem. So it takes one more look, not twice as many."
+  - q: You have an unsorted list and need to search it exactly once. What is sensible?
+    options:
+      - Sort it first and then use halving
+      - "Use halving without sorting"
+      - Check the items one by one
+      - Copy it into a second list first
+    answer: 2
+    why: Sorting looks at every item and does more work besides, so it costs more than one simple search. Halving without sorting can miss the item.
+exercises:
+  - id: count-looks
+    title: Count the looks
+    level: easy
+    prompt: |
+      Write `count_looks(items, target)`. Search from the left, one by one, and return how many items you had to look at. Stop as soon as you find `target`.
+
+      `count_looks([8, 3, 5, 9], 5)` returns `3`. If `target` is not in the list, you looked at all of them, so return the length. An empty list gives `0`.
+    starter: |
+      def count_looks(items, target):
+          pass
+    tests:
+      - {call: "count_looks([8, 3, 5, 9], 5)", expect: "3"}
+      - {call: "count_looks([8, 3, 5, 9], 8)", expect: "1"}
+      - {call: "count_looks([8, 3, 5, 9], 7)", expect: "4"}
+      - {call: "count_looks([], 1)", expect: "0"}
+      - {call: "count_looks([4, 4, 4], 4)", expect: "1"}
+    hints:
+      - "Add 1 to `looks` for each item before you compare it."
+      - "When the item equals the target, return `looks` at once. Return it after the loop too."
+    solution: |
+      def count_looks(items, target):
+          looks = 0
+          for item in items:
+              looks += 1
+              if item == target:
+                  return looks
+          return looks
+    explanation: The best case is 1 look, and the worst case is one look for every item in the list.
+  - id: sum-to-n
+    title: Add up to n, quickly
+    level: medium
+    prompt: |
+      Write `sum_to(n)` that returns `1 + 2 + 3 + ... + n`. For example, `sum_to(5)` returns `15`, and `sum_to(0)` returns `0`.
+
+      One test uses `n = 1,000,000,000,000`. A loop would need that many steps and would not finish, so find a way that needs no loop.
+
+      Look at this pairing for `n = 6`: `1 + 6`, `2 + 5` and `3 + 4` all make 7, and there are 3 pairs.
+    starter: |
+      def sum_to(n):
+          pass
+    tests:
+      - {call: "sum_to(5)", expect: "15"}
+      - {call: "sum_to(6)", expect: "21"}
+      - {call: "sum_to(1)", expect: "1"}
+      - {call: "sum_to(0)", expect: "0"}
+      - {call: "sum_to(100)", expect: "5050"}
+      - {call: "sum_to(1000000000000)", expect: "500000000000500000000000"}
+    hints:
+      - "Each pair adds up to `n + 1`, and there are `n / 2` pairs."
+      - "Multiply first and divide after: `n * (n + 1) // 2`. Use `//` to keep a whole number."
+    solution: |
+      def sum_to(n):
+          return n * (n + 1) // 2
+    explanation: "A loop takes n steps. The formula takes one multiplication and one division whatever the size of `n`. Either `n` or `n + 1` is even, so the division is always exact."
+  - id: halving-guesses
+    title: Count the halving guesses
+    level: medium
+    prompt: |
+      Write `halving_guesses(limit, secret)`. The secret is a whole number from 1 to `limit`. Guess by halving and return the number of guesses, including the correct one.
+
+      Start with `low = 1` and `high = limit`. Always guess `(low + high) // 2`. If the guess is too small, continue above it. If it is too big, continue below it.
+
+      `halving_guesses(30, 22)` returns `5`, because the guesses are 15, 23, 19, 21 and 22.
+    starter: |
+      def halving_guesses(limit, secret):
+          pass
+    tests:
+      - {call: "halving_guesses(30, 22)", expect: "5"}
+      - {call: "halving_guesses(30, 15)", expect: "1"}
+      - {call: "halving_guesses(1, 1)", expect: "1"}
+      - {call: "halving_guesses(100, 100)", expect: "7"}
+      - {call: "halving_guesses(100, 1)", expect: "6"}
+      - {call: "halving_guesses(1000000, 1000000)", expect: "20"}
+    hints:
+      - The second example does this and prints each guess. Turn it into a function.
+      - "Too small means `low = middle + 1`. Too big means `high = middle - 1`."
+    solution: |
+      def halving_guesses(limit, secret):
+          low = 1
+          high = limit
+          guesses = 0
+          while low <= high:
+              middle = (low + high) // 2
+              guesses += 1
+              if middle == secret:
+                  return guesses
+              if middle < secret:
+                  low = middle + 1
+              else:
+                  high = middle - 1
+          return guesses
+    explanation: Each wrong guess removes about half of the remaining numbers, so even a million numbers need at most 20 guesses.

@@ -1,0 +1,263 @@
+title: Coin change
+minutes: 30
+summary: Find the fewest coins for an amount, and count the ways to make it without counting any way twice.
+en: |
+  A machine has coins of ₹1, ₹3 and ₹4, and it can use as many of each as it likes. It must give ₹6 using the **fewest coins**.
+
+  The natural plan is to grab the biggest coin first. That gives `4 + 1 + 1`, which is 3 coins. But `3 + 3` needs only 2. Greedy fails here, because a big first coin can leave an awkward remainder.
+
+  ## Use the recipe
+
+  1. **Meaning.** `dp[a]` is the fewest coins that add up to exactly `a` rupees.
+  2. **Choice.** Which coin was the last one added? Try every coin.
+  3. **Recurrence.** If the last coin was `coin`, the rest cost `dp[a - coin]` coins. So `dp[a]` is the smallest `dp[a - coin] + 1` over all coins with `coin <= a`.
+  4. **Base cases.** `dp[0] = 0`, because zero rupees need zero coins. All other boxes start at infinity, which means "not possible so far".
+  5. **Fill order.** `a - coin` is always smaller than `a`, so go from small amounts to large.
+  6. **Space.** The table is already one list. You cannot shrink it to two variables, because `a - coin` can be far back.
+
+  In Python, infinity is `float("inf")`. It is larger than every number, and adding 1 to it still gives infinity. So impossible amounts stay impossible without extra checks.
+
+  ```text
+  amount   0  1  2  3  4  5  6
+  dp     [ 0, 1, 2, 1, 1, 2, 2 ]
+  ```
+
+  ## Counting the ways
+
+  Now a different question. In how many ways can you make ₹3 from coins of ₹1 and ₹2? First decide if the order matters.
+
+  - **Combinations:** `1 + 2` and `2 + 1` are the same handful of coins. The answer is 2: `1+1+1` and `1+2`.
+  - **Orders:** they count as different. The answer is 3: `1+1+1`, `1+2` and `2+1`.
+
+  Both use `dp[a] += dp[a - coin]` with `dp[0] = 1`. The only difference is **which loop is outside**.
+
+  - **Coins outside, amounts inside** counts combinations. You finish with the ₹1 coin completely before you look at ₹2. So every way is built in one fixed coin order, and `2 + 1` never appears.
+  - **Amounts outside, coins inside** counts orders. For every amount, any coin may be the last one, so both `1 + 2` and `2 + 1` are counted. This is the staircase problem again.
+
+  When you only want the fewest coins, either loop order gives the same answer, because `min` does not care if it sees the same handful twice.
+
+  ## Why the same coin can be used again
+
+  In the combinations version, the amounts go **upwards**. When you reach `dp[a]`, the box `dp[a - coin]` has already been updated with this same coin. So the coin can be used again and again. Here that is exactly what we want. In the next lesson each item exists only once, and the loop has to change direction.
+
+  ## When to use it
+
+  Use this pattern when you have an exact target and unlimited copies of each piece. The time is O(amount × number of coins). It grows with the **value** of the amount, so an amount of one billion is too much even with only two coins.
+hi: |
+  Ek machine mein ₹1, ₹3 aur ₹4 ke coins hain, aur har coin jitni baar chaaho use ho sakta hai. Use ₹6 dene hain, **kam se kam coins** mein.
+
+  Seedha plan hai ki sabse bada coin pehle utha lo. Usse `4 + 1 + 1` banta hai, yaani 3 coins. Lekin `3 + 3` mein sirf 2 lagte hain. Yahan greedy fail ho gaya, kyunki pehla bada coin lene ke baad bacha hua amount ajeeb sa reh sakta hai.
+
+  ## Recipe lagao
+
+  1. **Meaning.** `dp[a]` matlab exactly `a` rupaye banane ke liye kam se kam kitne coins chahiye.
+  2. **Choice.** Sabse aakhri coin kaunsa daala? Har coin try karo.
+  3. **Recurrence.** Agar aakhri coin `coin` tha, toh baaki amount mein `dp[a - coin]` coins lage. Toh `dp[a]` un sab `dp[a - coin] + 1` mein se sabse chhota hai, jahan `coin <= a` ho.
+  4. **Base cases.** `dp[0] = 0`, kyunki zero rupaye ke liye zero coins chahiye. Baaki sab boxes infinity se shuru hote hain, matlab "abhi tak possible nahi".
+  5. **Fill order.** `a - coin` hamesha `a` se chhota hota hai, toh chhote amounts se bade ki taraf jao.
+  6. **Space.** Table pehle se hi ek list hai. Ise do variables tak nahi ghata sakte, kyunki `a - coin` kaafi peeche ho sakta hai.
+
+  Python mein infinity `float("inf")` hota hai. Yeh har number se bada hai, aur ismein 1 jodo toh bhi infinity hi rehta hai. Isliye jo amount impossible hai woh bina kisi extra check ke impossible hi rehta hai.
+
+  ```text
+  amount   0  1  2  3  4  5  6
+  dp     [ 0, 1, 2, 1, 1, 2, 2 ]
+  ```
+
+  ## Tareeke ginna
+
+  Ab sawaal badalte hain. ₹1 aur ₹2 ke coins se ₹3 kitne tareekon se ban sakte hain? Pehle tay karo ki order matter karta hai ya nahi.
+
+  - **Combinations:** `1 + 2` aur `2 + 1` ek hi mutthi coins hain. Answer 2 hai: `1+1+1` aur `1+2`.
+  - **Orders:** dono alag gine jaate hain. Answer 3 hai: `1+1+1`, `1+2` aur `2+1`.
+
+  Dono mein `dp[a] += dp[a - coin]` hi chalta hai, aur `dp[0] = 1` hota hai. Fark sirf itna hai ki **bahar wala loop kaunsa hai**.
+
+  - **Coins bahar, amounts andar** rakho toh combinations gine jaate hain. ₹1 wale coin ka kaam poora khatam hota hai, tab ₹2 ki baari aati hai. Toh har tareeka ek hi fixed coin order mein banta hai, aur `2 + 1` kabhi aata hi nahi.
+  - **Amounts bahar, coins andar** rakho toh orders gine jaate hain. Har amount par koi bhi coin aakhri ho sakta hai, isliye `1 + 2` aur `2 + 1` dono gin liye jaate hain. Yeh wahi seedhi wala problem hai.
+
+  Agar sirf kam se kam coins chahiye, toh dono loop orders se same answer aata hai, kyunki `min` ko fark nahi padta ki ek hi mutthi do baar dikhi.
+
+  ## Wahi coin dobara kaise use ho jaata hai
+
+  Combinations wale version mein amounts **upar ki taraf** jaate hain. Jab tum `dp[a]` par pahunchte ho, tab tak `dp[a - coin]` isi coin ke saath update ho chuka hota hai. Isliye wahi coin baar baar lag sakta hai. Yahan humein yahi chahiye. Agle lesson mein har item sirf ek baar milega, aur wahan loop ki direction badalni padegi.
+
+  ## Kab use karna hai
+
+  Yeh pattern tab lagao jab ek exact target ho aur har piece ki unlimited copies hon. Time O(amount × coins ki ginti) hai. Yeh amount ki **value** ke saath badhta hai, toh ek billion ka amount do coins ke saath bhi bahut zyada ho jaayega.
+examples:
+  - title: The fewest coins
+    note: For each amount `a`, every coin offers one candidate. The smallest candidate stays in the box.
+    code: |
+      coins = [1, 3, 4]
+      amount = 6
+      dp = [0] + [float("inf")] * amount
+
+      for a in range(1, amount + 1):
+          for coin in coins:
+              if coin <= a:
+                  dp[a] = min(dp[a], dp[a - coin] + 1)
+
+      print(dp)
+      print("Fewest coins:", dp[amount])
+    viz:
+      dp: {as: array, pointers: [a]}
+  - title: Count combinations, coins outside
+    note: The table after the ₹1 coin is all 1s. The ₹2 coin then adds only the new ways that use at least one ₹2.
+    code: |
+      coins = [1, 2]
+      amount = 4
+      dp = [1] + [0] * amount
+
+      for coin in coins:
+          for a in range(coin, amount + 1):
+              dp[a] += dp[a - coin]
+          print("after coin", coin, dp)
+
+      print("Combinations:", dp[amount])
+    viz:
+      dp: {as: array, pointers: [a]}
+  - title: Count orders, amounts outside
+    note: Same update line, but the loops are swapped. The answer goes up from 3 to 5.
+    code: |
+      coins = [1, 2]
+      amount = 4
+      dp = [1] + [0] * amount
+
+      for a in range(1, amount + 1):
+          for coin in coins:
+              if coin <= a:
+                  dp[a] += dp[a - coin]
+
+      print(dp)
+      print("Orders:", dp[amount])
+    viz:
+      dp: {as: array, pointers: [a]}
+mistakes:
+  - Always taking the largest coin first. It works for Indian notes and coins, but not for every set of values.
+  - Starting the other boxes at 0 when looking for the fewest coins. Then `min` always keeps the 0.
+  - "Returning `dp[amount]` without checking for infinity. If the amount cannot be made, say so with the value the problem asks for, often `-1`."
+  - Putting the amounts outside when you want combinations. `1 + 2` and `2 + 1` are then counted as two ways.
+complexity:
+  - {what: Fewest coins, time: O(amount × coins), space: O(amount)}
+  - {what: Counting combinations or orders, time: O(amount × coins), space: O(amount)}
+quiz:
+  - q: "Coins are 1, 5 and 6. How many coins does ₹10 need at the least?"
+    options: ["5", "10", "3", "2"]
+    answer: 3
+    why: "`5 + 5` uses 2 coins. Greedy starts with 6 and then needs four 1s, which is 5 coins."
+  - q: "Why do unfilled boxes start at `float(\"inf\")` in the fewest-coins table?"
+    options:
+      - It marks amounts that cannot be made yet and never wins a `min`
+      - It makes the loop run faster
+      - Python lists cannot hold 0
+      - It stands for an unlimited supply of coins
+    answer: 0
+    why: Any real answer is smaller than infinity, so the first possible way replaces it. It has nothing to do with how many coins you own.
+  - q: "Which loops count combinations, so that `1 + 2` and `2 + 1` are one way?"
+    options:
+      - Amounts outside, coins inside
+      - Coins outside, amounts inside going up
+      - Either one, the result is the same
+    answer: 1
+    why: Finishing one coin before starting the next forces a single order. With amounts outside, any coin can come last, so different orders are counted separately.
+  - q: "In a counting table, why is `dp[0] = 1`?"
+    options:
+      - Because the smallest coin is 1
+      - To avoid dividing by zero
+      - Because taking no coins is one valid way to make zero
+      - It should really be 0
+    answer: 2
+    why: "Every way of making an amount grows from the empty handful. If `dp[0]` were 0, every box would stay 0."
+exercises:
+  - id: fewest-coins
+    title: Fewest coins
+    level: easy
+    prompt: |
+      Write `fewest_coins(coins, amount)` that returns the smallest number of coins that add up to exactly `amount`. You can use each coin value any number of times. Return `-1` if it cannot be done.
+
+      `fewest_coins([1, 3, 4], 6)` returns `2`, from `3 + 3`. An amount of `0` needs `0` coins. Coin values are positive.
+    starter: |
+      def fewest_coins(coins, amount):
+          pass
+    tests:
+      - {call: "fewest_coins([1, 3, 4], 6)", expect: "2"}
+      - {call: "fewest_coins([5], 3)", expect: "-1"}
+      - {call: "fewest_coins([2], 0)", expect: "0"}
+      - {call: "fewest_coins([], 7)", expect: "-1"}
+      - {call: "fewest_coins([9, 6, 5, 1], 11)", expect: "2"}
+      - {call: "fewest_coins([4, 6], 15)", expect: "-1"}
+    hints:
+      - "Make a table of `amount + 1` boxes. `dp[0]` is 0 and the rest are `float(\"inf\")`."
+      - "For each amount and each coin that fits, compare `dp[a]` with `dp[a - coin] + 1`."
+      - At the end, turn infinity into `-1`.
+    solution: |
+      def fewest_coins(coins, amount):
+          dp = [0] + [float("inf")] * amount
+          for a in range(1, amount + 1):
+              for coin in coins:
+                  if coin <= a:
+                      dp[a] = min(dp[a], dp[a - coin] + 1)
+          if dp[amount] == float("inf"):
+              return -1
+          return dp[amount]
+    explanation: Every amount tries every coin as the last one, so the time is O(amount × coins) and the space is O(amount).
+  - id: count-combinations
+    title: Ways to pay a bill
+    level: medium
+    prompt: |
+      Write `count_combinations(coins, amount)` that returns how many different handfuls of coins add up to `amount`. Order does not matter, so `1 + 2` and `2 + 1` are the same handful. Each value can be used any number of times. All values in `coins` are different and positive.
+
+      `count_combinations([1, 2, 5], 5)` returns `4`: `5`, `2+2+1`, `2+1+1+1` and `1+1+1+1+1`. An amount of `0` has exactly 1 way.
+    starter: |
+      def count_combinations(coins, amount):
+          pass
+    tests:
+      - {call: "count_combinations([1, 2, 5], 5)", expect: "4"}
+      - {call: "count_combinations([2], 3)", expect: "0"}
+      - {call: "count_combinations([7, 8], 0)", expect: "1"}
+      - {call: "count_combinations([], 5)", expect: "0"}
+      - {call: "count_combinations([5, 1, 2], 5)", expect: "4"}
+      - {call: "count_combinations([1, 2, 5, 10], 100)", expect: "2156"}
+    hints:
+      - "`dp[a]` is the number of handfuls worth `a` using only the coins seen so far."
+      - Which loop must be outside so that one coin is finished before the next begins?
+      - "Inside, go upwards from `coin` to `amount` and do `dp[a] += dp[a - coin]`."
+    solution: |
+      def count_combinations(coins, amount):
+          dp = [1] + [0] * amount
+          for coin in coins:
+              for a in range(coin, amount + 1):
+                  dp[a] += dp[a - coin]
+          return dp[amount]
+    explanation: Handling one coin at a time gives each handful a single fixed order, so it is counted once. Time is O(amount × coins) and space is O(amount).
+  - id: fewest-squares
+    title: Fewest square tiles
+    level: medium
+    prompt: |
+      A **perfect square** is a number like 1, 4, 9 or 16. Write `fewest_squares(n)` that returns the smallest count of perfect squares that add up to `n`. You may repeat squares. `n` is 1 or more.
+
+      `fewest_squares(12)` returns `3`, from `4 + 4 + 4`. Starting with the biggest square gives `9 + 1 + 1 + 1`, which is 4.
+    starter: |
+      def fewest_squares(n):
+          pass
+    tests:
+      - {call: "fewest_squares(12)", expect: "3"}
+      - {call: "fewest_squares(1)", expect: "1"}
+      - {call: "fewest_squares(13)", expect: "2"}
+      - {call: "fewest_squares(7)", expect: "4"}
+      - {call: "fewest_squares(16)", expect: "1"}
+      - {call: "fewest_squares(1000)", expect: "2"}
+    hints:
+      - This is the fewest-coins problem. What are the coins?
+      - "The coins are 1, 4, 9 and so on, up to `n`. The coin 1 means an answer always exists."
+    solution: |
+      def fewest_squares(n):
+          dp = [0] + [float("inf")] * n
+          for a in range(1, n + 1):
+              side = 1
+              while side * side <= a:
+                  dp[a] = min(dp[a], dp[a - side * side] + 1)
+                  side += 1
+          return dp[n]
+    explanation: Each amount `a` tries about √a squares, so the time is O(n√n) and the space is O(n).

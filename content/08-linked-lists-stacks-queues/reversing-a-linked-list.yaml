@@ -1,0 +1,307 @@
+title: Reversing a linked list
+minutes: 25
+summary: Turn every link around in one pass without losing the rest of the list.
+en: |
+  Some students are standing in a line. Each one has a hand on the shoulder of the person in front. Now you want the line to face the other way. Nobody has to change places. Each person only has to put their hand on the shoulder of the person who was behind them.
+
+  Reversing a linked list works the same way. The nodes stay where they are. Only the `next` links turn around.
+
+  ```text
+  before:  1 -> 2 -> 3 -> None
+  after:   None <- 1 <- 2 <- 3
+  ```
+
+  ## The problem
+
+  You are at node 1 and you write `node1.next = None`. That link was the only way to reach node 2. If you did not save node 2 first, the rest of the list is gone.
+
+  ## Three variables
+
+  Keep three names while you walk:
+
+  - `prev`: the part that is already reversed. It starts as `None`.
+  - `curr`: the node you are working on. It starts as the head.
+  - `next_node`: the node after `curr`, saved before you change anything.
+
+  At each node, do four things in this order:
+
+  1. Save the next node: `next_node = curr.next`
+  2. Turn the link around: `curr.next = prev`
+  3. Move `prev` up: `prev = curr`
+  4. Move `curr` up: `curr = next_node`
+
+  When `curr` becomes `None`, every link has been turned. `prev` is standing on the old last node, and that is the **new head**. So you return `prev`, not `head`.
+
+  ## Why it is correct
+
+  Before every step, all nodes behind `curr` form a correct reversed list that starts at `prev`. All nodes from `curr` onwards are untouched. Each step moves one node from the second group to the first. When the second group is empty, the whole list is reversed.
+
+  A statement that stays true on every step of a loop is called an **invariant**. Checking the invariant is a good way to find mistakes in link code.
+
+  ## The recursive way
+
+  You can also say: reverse everything after the head, then attach the head at the end. The second example does this. It is short, but each call waits on the call stack, so it needs O(n) extra space. In Python, a list with a few thousand nodes can cross the recursion limit. Use the loop in real code.
+
+  ## When to use it
+
+  - You need to read a singly linked list from back to front.
+  - You need to reverse only a part, such as the first `k` nodes. The same four steps work. You also have to join the reversed part to the rest.
+  - You want to compare the two halves of a list, as in a palindrome check.
+
+  Reversing changes the original list. If someone else still needs the old order, build a new list or reverse it back afterwards.
+hi: |
+  Kuch students line mein khade hain. Har ek ka haath aage wale ke kandhe par hai. Ab tum chahte ho ki line ulti direction mein ho jaaye. Kisi ko apni jagah badalne ki zaroorat nahi. Bas har student ko apna haath us student ke kandhe par rakhna hai jo pehle uske peeche tha.
+
+  Linked list reverse karna bhi aisa hi hai. Nodes apni jagah par rehte hain. Sirf `next` links ghoom jaate hain.
+
+  ```text
+  pehle:   1 -> 2 -> 3 -> None
+  baad:    None <- 1 <- 2 <- 3
+  ```
+
+  ## Dikkat kahan aati hai
+
+  Maan lo tum node 1 par ho aur tumne `node1.next = None` likh diya. Node 2 tak pahunchne ka wahi ek raasta tha. Agar node 2 ko pehle save nahi kiya, toh baaki poori list haath se gayi.
+
+  ## Teen variables
+
+  Chalte waqt teen naam rakho:
+
+  - `prev`: woh hissa jo already reverse ho chuka hai. Shuru mein `None`.
+  - `curr`: jis node par abhi kaam chal raha hai. Shuru mein head.
+  - `next_node`: `curr` ke baad wala node, jise kuch bhi badalne se pehle save karte hain.
+
+  Har node par yeh chaar kaam isi order mein karo:
+
+  1. Agla node save karo: `next_node = curr.next`
+  2. Link ghumao: `curr.next = prev`
+  3. `prev` ko aage lao: `prev = curr`
+  4. `curr` ko aage lao: `curr = next_node`
+
+  Jab `curr` `None` ho jaaye, tab saare links ghoom chuke hain. `prev` ab purane aakhri node par khada hai, aur wahi **naya head** hai. Isliye `prev` return karte hain, `head` nahi.
+
+  ## Yeh sahi kyun hai
+
+  Har step se pehle, `curr` ke peeche ke saare nodes ek sahi reversed list bana chuke hote hain jo `prev` se shuru hoti hai. `curr` se aage ke nodes ko abhi kisi ne chhua nahi. Har step ek node ko doosre group se pehle group mein le aata hai. Doosra group khaali, toh poori list reverse.
+
+  Aisi baat jo loop ke har step par sach rahe, use **invariant** kehte hain. Link wale code mein galti dhoondhni ho toh invariant check karna bahut kaam aata hai.
+
+  ## Recursive tareeka
+
+  Aise bhi soch sakte ho: head ke baad ka sab kuch reverse karo, phir head ko end mein jod do. Doosra example yahi karta hai. Code chhota hai, lekin har call call stack par wait karti hai, isliye O(n) extra space lagta hai. Python mein kuch hazaar nodes ki list recursion limit paar kar sakti hai. Asli code mein loop use karo.
+
+  ## Kab use karna hai
+
+  - Singly linked list ko peeche se aage ki taraf padhna hai.
+  - Sirf ek hissa reverse karna hai, jaise pehle `k` nodes. Wahi chaar steps chalte hain. Bas reversed hisse ko baaki list se jodna bhi padta hai.
+  - List ke do halves compare karne hain, jaise palindrome check mein.
+
+  Dhyan rahe, reverse karne se original list badal jaati hai. Agar kisi aur ko purana order chahiye, toh nayi list banao, ya kaam ke baad wapas reverse kar do.
+examples:
+  - title: Reverse with a loop
+    note: At every step, `prev` leads the reversed part and `curr` leads the part still to do.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      head = Node(1, Node(2, Node(3, Node(4))))
+
+      prev = None
+      curr = head
+      while curr is not None:
+          next_node = curr.next
+          curr.next = prev
+          prev = curr
+          curr = next_node
+
+      head = prev
+      while head is not None:
+          print(head.val)
+          head = head.next
+  - title: Reverse with recursion
+    note: Nothing turns around until the last node is reached. The links change while the calls return.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def reverse(head):
+          if head is None or head.next is None:
+              return head
+          new_head = reverse(head.next)
+          head.next.next = head
+          head.next = None
+          return new_head
+
+      node = reverse(Node("A", Node("B", Node("C"))))
+      while node is not None:
+          print(node.val)
+          node = node.next
+mistakes:
+  - Changing `curr.next` before saving it. The rest of the list can no longer be reached.
+  - Returning `head` at the end. The old head is now the last node, so you get a list with one item.
+  - Starting `prev` at the head and not at `None`. The old head never gets a proper ending, and the list can go round in a loop.
+complexity:
+  - {what: Reverse with a loop, time: O(n), space: O(1)}
+  - {what: Reverse with recursion, time: O(n), space: O(n)}
+  - {what: Copy to a Python list and rebuild, time: O(n), space: O(n)}
+quiz:
+  - q: Which line must run first inside the loop?
+    options:
+      - "`curr.next = prev`"
+      - "`next_node = curr.next`"
+      - "`prev = curr`"
+      - "`curr = next_node`"
+    answer: 1
+    why: The link must be saved before it is overwritten. If `curr.next = prev` runs first, the way to the remaining nodes is gone.
+  - q: The loop has finished. Which variable refers to the new head?
+    options: ["`head`", "`curr`", "`next_node`", "`prev`"]
+    answer: 3
+    why: "`curr` is `None` when the loop ends, and `prev` is one node behind it, on the old last node. `head` still refers to the old first node, which is now at the end."
+  - q: Why is the loop usually preferred over recursion in Python?
+    options:
+      - It uses O(1) extra space and cannot hit the recursion limit
+      - It has a better time complexity
+      - Recursion cannot change links
+      - Recursion works only on sorted lists
+    answer: 0
+    why: Both take O(n) time. The difference is the call stack, which grows by one call for every node in the recursive version.
+exercises:
+  - id: reverse
+    title: Reverse the list
+    level: easy
+    prompt: |
+      Write `reverse(head)` that reverses a linked list by changing its links, and returns the new head.
+
+      `1 -> 2 -> 3` becomes `3 -> 2 -> 1`. An empty list stays empty, so `reverse(None)` returns `None`.
+
+      Try to write it without looking at the example.
+    support: &support |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def from_list(values):
+          """Make a linked list and return its head."""
+          head = None
+          for val in reversed(values):
+              head = Node(val, head)
+          return head
+
+      def to_list(head):
+          """Read a linked list back into a Python list."""
+          values = []
+          while head is not None:
+              values.append(head.val)
+              head = head.next
+          return values
+    starter: |
+      def reverse(head):
+          pass
+    tests:
+      - {call: "to_list(reverse(from_list([1, 2, 3])))", expect: "[3, 2, 1]"}
+      - {call: "to_list(reverse(from_list([1, 2])))", expect: "[2, 1]"}
+      - {call: "to_list(reverse(from_list([9])))", expect: "[9]"}
+      - {call: "reverse(None)", expect: "None"}
+      - {call: "to_list(reverse(from_list([5, 5, 1, 0])))", expect: "[0, 1, 5, 5]"}
+    hints:
+      - Start with `prev = None` and `curr = head`.
+      - Save `curr.next` before you change it.
+      - Return `prev` when `curr` becomes `None`.
+    solution: |
+      def reverse(head):
+          prev = None
+          curr = head
+          while curr is not None:
+              next_node = curr.next
+              curr.next = prev
+              prev = curr
+              curr = next_node
+          return prev
+    explanation: Each link is turned once, so the time is O(n). Three variables are enough, so the space is O(1).
+  - id: reverse-first-k
+    title: Reverse the first k nodes
+    level: medium
+    prompt: |
+      Write `reverse_first_k(head, k)` that reverses only the first `k` nodes. The rest of the list stays in order and follows them. Return the new head.
+
+      For `1 -> 2 -> 3 -> 4 -> 5` and `k = 3`, the result is `3 -> 2 -> 1 -> 4 -> 5`.
+
+      If `k` is larger than the length, reverse the whole list. If `k` is 0, nothing changes.
+    support: *support
+    starter: |
+      def reverse_first_k(head, k):
+          pass
+    tests:
+      - {call: "to_list(reverse_first_k(from_list([1, 2, 3, 4, 5]), 3))", expect: "[3, 2, 1, 4, 5]"}
+      - {call: "to_list(reverse_first_k(from_list([1, 2, 3]), 10))", expect: "[3, 2, 1]"}
+      - {call: "to_list(reverse_first_k(from_list([1, 2, 3]), 3))", expect: "[3, 2, 1]"}
+      - {call: "to_list(reverse_first_k(from_list([1, 2, 3]), 1))", expect: "[1, 2, 3]"}
+      - {call: "to_list(reverse_first_k(from_list([1, 2, 3]), 0))", expect: "[1, 2, 3]"}
+      - {call: "to_list(reverse_first_k(None, 2))", expect: "[]"}
+    hints:
+      - Run the usual loop, but stop after `k` nodes or when `curr` is `None`.
+      - When the loop stops, `curr` is the first node that was not reversed.
+      - The old head is now the last node of the reversed part. Point it to `curr`. Treat an empty list and `k = 0` first.
+    solution: |
+      def reverse_first_k(head, k):
+          if head is None or k == 0:
+              return head
+          prev = None
+          curr = head
+          done = 0
+          while curr is not None and done < k:
+              next_node = curr.next
+              curr.next = prev
+              prev = curr
+              curr = next_node
+              done += 1
+          head.next = curr
+          return prev
+    explanation: The old head becomes the tail of the reversed part, so it must be joined to `curr`. The time is O(k) and the space is O(1).
+  - id: reverse-between
+    title: Reverse a middle section
+    level: hard
+    prompt: |
+      Write `reverse_between(head, left, right)` that reverses only the nodes from position `left` to position `right`. Positions start at **1** and both ends are included. Return the head of the list.
+
+      For `10 -> 20 -> 30 -> 40 -> 50` with `left = 2` and `right = 4`, the result is `10 -> 40 -> 30 -> 20 -> 50`.
+
+      You can trust that `1 <= left <= right <= length`. When `left` is 1, the head changes.
+    support: *support
+    starter: |
+      def reverse_between(head, left, right):
+          pass
+    tests:
+      - {call: "to_list(reverse_between(from_list([10, 20, 30, 40, 50]), 2, 4))", expect: "[10, 40, 30, 20, 50]"}
+      - {call: "to_list(reverse_between(from_list([1, 2, 3]), 1, 3))", expect: "[3, 2, 1]"}
+      - {call: "to_list(reverse_between(from_list([1, 2, 3]), 1, 2))", expect: "[2, 1, 3]"}
+      - {call: "to_list(reverse_between(from_list([1, 2, 3]), 2, 3))", expect: "[1, 3, 2]"}
+      - {call: "to_list(reverse_between(from_list([1, 2, 3]), 2, 2))", expect: "[1, 2, 3]"}
+      - {call: "to_list(reverse_between(from_list([8]), 1, 1))", expect: "[8]"}
+    hints:
+      - Use a dummy node before the head, then walk to the node just before position `left`. Call it `before`.
+      - Remember `before.next` as `tail`. It is the first node of the section and will become its last.
+      - Reverse `right - left + 1` nodes. Then `before` must point to `prev`, and `tail` must point to `curr`.
+    solution: |
+      def reverse_between(head, left, right):
+          dummy = Node(0, head)
+          before = dummy
+          for _ in range(left - 1):
+              before = before.next
+          tail = before.next
+          prev = None
+          curr = tail
+          for _ in range(right - left + 1):
+              next_node = curr.next
+              curr.next = prev
+              prev = curr
+              curr = next_node
+          before.next = prev
+          tail.next = curr
+          return dummy.next
+    explanation: The section is reversed as usual and then joined at both ends. The dummy covers the case where the section starts at the head. Time is O(right) and space is O(1).

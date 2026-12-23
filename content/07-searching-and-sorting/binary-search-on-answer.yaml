@@ -1,0 +1,308 @@
+title: Binary search on the answer
+minutes: 25
+summary: Guess an answer, test it with a yes or no check, and halve the range of guesses.
+en: |
+  You have 3 days before the exam and 5 chapters of `[12, 7, 15, 9, 10]` pages. You read them in order and never split a chapter across days. What is the smallest daily page limit that lets you finish?
+
+  There is no sorted list here. But there is a sorted set of **possible answers**.
+
+  ## The idea
+
+  Finding the best limit directly is hard. Checking one limit is easy: read chapters until the next one does not fit, then start a new day. Count the days.
+
+  Now look at the checks for different limits:
+
+  ```text
+  limit      15   16   17   18   19   20   21  ...  53
+  finish?    no   no   no   no   yes  yes  yes ...  yes
+  ```
+
+  Once a limit works, every bigger limit works too. The answers go from no to yes and never back. This one-way change is called **monotonic**. It is what binary search needs.
+
+  So the task becomes: find the first yes.
+
+  ## Three things to write
+
+  1. **The range.** The limit cannot be below the longest chapter, 15. It never needs to be above the total, 53.
+  2. **The check.** A function or loop that says yes or no for one guess.
+  3. **The search.** The same loop as the left bound:
+
+  ```python
+  while lo < hi:
+      mid = (lo + hi) // 2
+      if works(mid):
+          hi = mid
+      else:
+          lo = mid + 1
+  ```
+
+  The invariant: `hi` always works, and everything below `lo` fails. When they meet, `lo` is the smallest limit that works.
+
+  ## When you want the largest
+
+  Sometimes small answers work and big ones fail, and you want the **last yes**. Then a working guess moves `lo` up to `mid`, and a failing guess sets `hi = mid - 1`.
+
+  Here you must round up: `mid = (lo + hi + 1) // 2`. If you round down and two values are left, `mid` equals `lo`. Then `lo = mid` changes nothing and the loop never ends.
+
+  ## What it costs
+
+  If the range has `R` possible answers, the loop makes about log R checks. If one check costs O(n), the total is **O(n log R)**. The chapter problem has 39 possible limits, and the example below tests only 5 of them.
+
+  ## When to use it
+
+  Look for words such as "smallest limit so that" or "largest gap so that". Then ask two questions:
+
+  - Can I test one guess quickly?
+  - If a guess works, do all guesses on one side of it work too?
+
+  If the second answer is no, do not use this method. Halving would throw away answers you have not ruled out.
+hi: |
+  Exam mein 3 din bache hain aur 5 chapters hain, `[12, 7, 15, 9, 10]` pages ke. Tum inhe order mein padhoge aur ek chapter ko do dinon mein nahi todoge. Roz ki sabse chhoti page limit kya ho ki sab khatam ho jaaye?
+
+  Yahan koi sorted list nahi hai. Lekin **possible answers** toh sorted hain.
+
+  ## Idea kya hai
+
+  Best limit seedha nikaalna mushkil hai. Par kisi ek limit ko check karna aasaan hai: chapters padhte jao, jab agla chapter fit na ho tab naya din shuru karo. Bas din gin lo.
+
+  Ab alag alag limits ke check dekho:
+
+  ```text
+  limit      15   16   17   18   19   20   21  ...  53
+  khatam?    no   no   no   no   yes  yes  yes ...  yes
+  ```
+
+  Ek baar koi limit kaam kar gayi, toh usse badi har limit bhi kaam karegi. Jawaab no se yes hota hai aur wapas kabhi no nahi hota. Is ek-tarfa badlaav ko **monotonic** kehte hain. Binary search ko bas yahi chahiye.
+
+  Matlab ab kaam itna hai: pehla yes dhoondho.
+
+  ## Teen cheezein likhni hain
+
+  1. **Range.** Limit sabse lambe chapter se kam nahi ho sakti, yaani 15. Aur total se zyada ki kabhi zaroorat nahi, yaani 53.
+  2. **Check.** Ek function ya loop jo ek guess ke liye yes ya no bole.
+  3. **Search.** Wahi left bound wala loop:
+
+  ```python
+  while lo < hi:
+      mid = (lo + hi) // 2
+      if works(mid):
+          hi = mid
+      else:
+          lo = mid + 1
+  ```
+
+  Invariant yeh hai: `hi` hamesha kaam karta hai, aur `lo` se neeche ki har value fail hoti hai. Jab dono mil jaayein, tab `lo` hi sabse chhoti limit hai jo kaam karti hai.
+
+  ## Jab sabse bada answer chahiye
+
+  Kabhi ulta hota hai: chhote answers kaam karte hain, bade fail hote hain, aur tumhe **aakhri yes** chahiye. Tab guess kaam kare toh `lo = mid` karo, aur fail ho toh `hi = mid - 1`.
+
+  Yahan upar ki taraf round karna zaroori hai: `mid = (lo + hi + 1) // 2`. Agar neeche round kiya aur do hi values bachi hain, toh `mid` aur `lo` barabar ho jaayenge. Phir `lo = mid` se kuch nahi badlega aur loop kabhi khatam nahi hoga.
+
+  ## Kitna time lagta hai
+
+  Agar range mein `R` possible answers hain, toh loop lagbhag log R baar check karta hai. Ek check O(n) ka hai toh total **O(n log R)**. Chapters wale sawaal mein 39 possible limits hain, aur neeche wala example unmein se sirf 5 test karta hai.
+
+  ## Kab use karna hai
+
+  Sawaal mein "sabse chhoti limit jisse..." ya "sabse bada gap jisse..." jaisi baat dikhe, toh khud se do sawaal poocho:
+
+  - Kya ek guess ko jaldi test kiya ja sakta hai?
+  - Agar ek guess kaam kare, toh kya uske ek taraf ke saare guesses bhi kaam karenge?
+
+  Agar doosre ka jawaab na hai, toh yeh method mat lagao. Aadha hissa phenkne par aise answers bhi chale jaayenge jinhe tumne check hi nahi kiya.
+examples:
+  - title: Smallest daily page limit
+    note: Each printed line is one guess. The inner loop counts the days that guess needs.
+    code: |
+      pages = [12, 7, 15, 9, 10]
+      days = 3
+
+      lo = max(pages)
+      hi = sum(pages)
+
+      while lo < hi:
+          limit = (lo + hi) // 2
+          used = 1
+          today = 0
+          for i in range(len(pages)):
+              if today + pages[i] > limit:
+                  used += 1
+                  today = 0
+              today += pages[i]
+          print("limit", limit, "needs", used, "days")
+          if used <= days:
+              hi = limit
+          else:
+              lo = limit + 1
+
+      print("Smallest limit:", lo)
+    viz:
+      pages: {as: bars, pointers: [i]}
+  - title: Largest square that fits
+    note: You have 50 tiles and want the biggest square. This is a last-yes search, so `mid` rounds up.
+    code: |
+      tiles = 50
+      lo = 0
+      hi = tiles
+
+      while lo < hi:
+          mid = (lo + hi + 1) // 2
+          if mid * mid <= tiles:
+              print(mid, "fits")
+              lo = mid
+          else:
+              print(mid, "is too big")
+              hi = mid - 1
+
+      print("Side of the square:", lo)
+mistakes:
+  - Starting `lo` too low, such as 0 in the chapter problem. A limit below the longest chapter breaks the check, because that chapter fits on no day.
+  - Rounding `mid` down while writing `lo = mid`. With two values left, the loop never ends.
+  - Using this method when yes and no are mixed up along the range. The search needs a single change point.
+complexity:
+  - {what: "Search over R possible answers, O(n) check", time: O(n log R), space: O(1)}
+  - {what: Trying every possible answer, time: O(n × R), space: O(1)}
+  - {what: Whole-number square root of n, time: O(log n), space: O(1)}
+quiz:
+  - q: What must be true before you can binary search on the answer?
+    options:
+      - The input list is sorted
+      - The yes or no results change direction only once along the range
+      - The answer appears in the input list
+      - The check runs in O(1)
+    answer: 1
+    why: The guesses need one change point, from no to yes or from yes to no. The input can be in any order, as the chapter example shows.
+  - q: You want the smallest limit that works, and the guess `mid` works. What next?
+    options: ["`lo = mid + 1`", "`hi = mid - 1`", "Return `mid` at once", "`hi = mid`"]
+    answer: 3
+    why: "`mid` works, so keep it as a candidate, but a smaller limit may work too. `mid - 1` could discard the real answer, and returning now may give a limit that is too big."
+  - q: In a last-yes search, `lo = 4` and `hi = 5`. Why use `(lo + hi + 1) // 2`?
+    options:
+      - It gives 5, so the range shrinks whatever the check says
+      - It avoids a decimal answer
+      - It tests the smaller value first
+    answer: 0
+    why: Rounding down gives 4. If 4 works, `lo = mid` leaves `lo` at 4 and the loop repeats for ever. `//` already avoids decimals in both versions.
+  - q: The possible answers run from 1 to 1,000,000, and one check reads a list of `n` items. About how many checks are needed?
+    options: ["1,000,000", "`n`", "20", "500,000"]
+    answer: 2
+    why: Halving a range of a million takes about 20 steps. The size of the list decides the cost of each check, not how many checks there are.
+exercises:
+  - id: whole-square-root
+    title: Whole square root
+    level: easy
+    prompt: |
+      Write `whole_root(n)` that returns the largest whole number whose square is not more than `n`. `n` is 0 or more.
+
+      Use binary search. Do not use `** 0.5` or the `math` module.
+
+      `whole_root(20)` returns `4`, because `4 * 4 = 16` fits and `5 * 5 = 25` does not.
+    starter: |
+      def whole_root(n):
+          pass
+    tests:
+      - {call: "whole_root(20)", expect: "4"}
+      - {call: "whole_root(25)", expect: "5"}
+      - {call: "whole_root(0)", expect: "0"}
+      - {call: "whole_root(1)", expect: "1"}
+      - {call: "whole_root(2)", expect: "1"}
+      - {call: "whole_root(1000000000000)", expect: "1000000"}
+    hints:
+      - The answer is between 0 and `n`.
+      - You want the last value that works, so a working `mid` becomes the new `lo`.
+      - Round `mid` up with `(lo + hi + 1) // 2`.
+    solution: |
+      def whole_root(n):
+          lo = 0
+          hi = n
+          while lo < hi:
+              mid = (lo + hi + 1) // 2
+              if mid * mid <= n:
+                  lo = mid
+              else:
+                  hi = mid - 1
+          return lo
+    explanation: "`lo` always works and everything above `hi` fails. The range halves each time, so the time is O(log n) and the space is O(1)."
+  - id: slowest-printer
+    title: Slowest printer speed
+    level: medium
+    prompt: |
+      A shop has some files to print, and `files[i]` is the number of pages in file `i`. A printer set to `speed` prints up to `speed` pages in an hour. Each hour it works on one file only. If that file ends early, the rest of the hour is wasted.
+
+      Write `slowest_speed(files, hours)` that returns the smallest whole-number speed that finishes everything within `hours`.
+
+      `files` is not empty, every file has at least 1 page, and `hours` is at least `len(files)`.
+
+      `slowest_speed([3, 6, 7, 11], 8)` returns `4`. At speed 4 the files take 1 + 2 + 2 + 3 = 8 hours. At speed 3 they take 1 + 2 + 3 + 4 = 10.
+    starter: |
+      def slowest_speed(files, hours):
+          pass
+    tests:
+      - {call: "slowest_speed([3, 6, 7, 11], 8)", expect: "4"}
+      - {call: "slowest_speed([30, 11, 23, 4, 20], 5)", expect: "30"}
+      - {call: "slowest_speed([30, 11, 23, 4, 20], 6)", expect: "23"}
+      - {call: "slowest_speed([10], 3)", expect: "4"}
+      - {call: "slowest_speed([1], 1)", expect: "1"}
+      - {call: "slowest_speed([1, 1, 1], 100)", expect: "1"}
+      - {call: "slowest_speed([1000000000], 2)", expect: "500000000"}
+    hints:
+      - The slowest possible speed is 1. A speed above the biggest file never helps.
+      - "Hours for one file, rounded up, are `(pages + speed - 1) // speed`."
+      - Search for the first speed whose total hours are within the limit.
+    solution: |
+      def slowest_speed(files, hours):
+          lo = 1
+          hi = max(files)
+          while lo < hi:
+              speed = (lo + hi) // 2
+              needed = 0
+              for pages in files:
+                  needed += (pages + speed - 1) // speed
+              if needed <= hours:
+                  hi = speed
+              else:
+                  lo = speed + 1
+          return lo
+    explanation: A faster printer never needs more hours, so the checks go from no to yes once. With biggest file M, the time is O(n log M) and the space is O(1).
+  - id: exam-seats
+    title: Seats far apart
+    level: hard
+    prompt: |
+      `seats` holds the positions of the free seats in one long row, sorted in increasing order with no repeats. You must place `students` students, where `students` is at least 2 and at most `len(seats)`.
+
+      Write `widest_gap(seats, students)` that returns the largest possible value of the smallest gap between any two students.
+
+      `widest_gap([1, 2, 4, 8, 9], 3)` returns `3`. Seats 1, 4 and 8 have gaps of 3 and 4, so the smallest gap is 3. No choice gives 4.
+    starter: |
+      def widest_gap(seats, students):
+          pass
+    tests:
+      - {call: "widest_gap([1, 2, 4, 8, 9], 3)", expect: "3"}
+      - {call: "widest_gap([1, 2], 2)", expect: "1"}
+      - {call: "widest_gap([0, 5, 10], 2)", expect: "10"}
+      - {call: "widest_gap([0, 5, 10], 3)", expect: "5"}
+      - {call: "widest_gap([0, 1, 2, 3], 4)", expect: "1"}
+      - {call: "widest_gap([0, 3, 4, 7, 10, 9000], 4)", expect: "4"}
+    hints:
+      - "Turn it into a check: can everyone sit with a gap of at least `gap`?"
+      - For the check, seat the first student in the first seat. Then always take the earliest seat that is far enough from the last one used.
+      - Small gaps work and big gaps fail, so this is a last-yes search. Round `mid` up.
+    solution: |
+      def widest_gap(seats, students):
+          lo = 1
+          hi = seats[-1] - seats[0]
+          while lo < hi:
+              gap = (lo + hi + 1) // 2
+              placed = 1
+              last = seats[0]
+              for seat in seats:
+                  if seat - last >= gap:
+                      placed += 1
+                      last = seat
+              if placed >= students:
+                  lo = gap
+              else:
+                  hi = gap - 1
+          return lo
+    explanation: Taking the earliest allowed seat leaves the most room for the others, so the check is right. If a gap works, every smaller gap works. With row length D, the time is O(n log D) and the space is O(1).

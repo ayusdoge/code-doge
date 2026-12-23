@@ -1,0 +1,343 @@
+title: Detecting cycles
+minutes: 25
+summary: Find out whether a graph loops back on itself, in both undirected and directed graphs.
+en: |
+  Your program waits for a file that another program has locked. That program is waiting for a printer, and the printer is held by your program. Nobody can move. This is a **deadlock**, and it is a cycle in a graph of "who waits for whom".
+
+  A **cycle** is a path that starts and ends at the same node without using an edge twice. DFS can find one, but the test is different for undirected and directed graphs. Mixing them up is a very common mistake.
+
+  ## Undirected graphs: ignore where you came from
+
+  Walk with DFS. If you see a neighbour that is already visited, there are two possibilities:
+
+  - It is the node you just came from. That is only the same edge seen from the other side. Ignore it.
+  - It is any other node. Then you have found a second way to reach it, so there is a cycle.
+
+  So each call needs to know its **parent**, the node that called it.
+
+  ```text
+  0 --- 1        from 0 to 1, from 1 to 2, from 2 to 3
+        | \      3 sees 1, which is visited and is not
+        2--3     its parent (2), so 1-2-3-1 is a cycle
+  ```
+
+  This assumes that two nodes have at most one edge between them.
+
+  ## Directed graphs: is it on my current path?
+
+  Here "already visited" is not enough. Look at this graph:
+
+  ```text
+  0 -> 1 -> 3
+  0 -> 2 -> 3
+  ```
+
+  Node 3 is reached twice, but you cannot go round in a circle. The arrows only lead forward.
+
+  A directed graph has a cycle when an edge points to a node that is **still open**, meaning that its DFS call has started and not finished. So each node is in one of three states:
+
+  - **new**: not visited yet
+  - **on the path**: its call is still running
+  - **done**: its call has finished, and everything after it was checked
+
+  An edge to a node on the path means a cycle. An edge to a done node is safe. Remember to move a node from "on the path" to "done" when its call ends.
+
+  ## Check every part
+
+  A graph can have separate pieces. In a directed graph, even a connected one, a start node may not reach everything. So loop over all nodes and start a DFS from each one that is still new.
+
+  ## What it costs
+
+  Both versions are a plain DFS with a little extra work, so they take **O(V + E)** time and O(V) space.
+
+  ## Other ways
+
+  Kahn's algorithm, in the next lesson, also detects directed cycles. For undirected graphs where the edges arrive one at a time, union-find is a good fit. It comes later in this stage.
+hi: |
+  Tumhara program ek file ka wait kar raha hai jo doosre program ne lock kar rakhi hai. Woh program printer ka wait kar raha hai, aur printer tumhare program ke paas hai. Ab koi bhi aage nahi badh sakta. Ise **deadlock** kehte hain, aur "kaun kiska wait kar raha hai" wale graph mein yeh ek cycle hai.
+
+  **Cycle** matlab aisa path jo jis node se shuru ho usi par khatam ho, bina koi edge do baar use kiye. DFS ise dhoondh sakta hai, lekin undirected aur directed graph ka test alag hota hai. Dono ko mix kar dena bahut common galti hai.
+
+  ## Undirected graph: jahan se aaye ho use ignore karo
+
+  DFS se chalo. Agar koi neighbour pehle se visited mile, toh do hi baatein ho sakti hain:
+
+  - Woh wahi node hai jahan se tum abhi aaye ho. Yeh toh bas wahi edge hai, doosri side se dikh rahi hai. Ignore karo.
+  - Woh koi aur node hai. Matlab us tak pahunchne ka doosra raasta mil gaya, yaani cycle hai.
+
+  Isliye har call ko apna **parent** pata hona chahiye, yaani woh node jisne use call kiya.
+
+  ```text
+  0 --- 1        0 se 1, 1 se 2, 2 se 3
+        | \      3 ko 1 dikha, jo visited hai aur uska
+        2--3     parent (2) nahi hai, toh 1-2-3-1 cycle hai
+  ```
+
+  Yahan hum maan rahe hain ki do nodes ke beech zyada se zyada ek hi edge hai.
+
+  ## Directed graph: kya woh mere current path par hai?
+
+  Yahan sirf "pehle se visited" kaafi nahi hai. Yeh graph dekho:
+
+  ```text
+  0 -> 1 -> 3
+  0 -> 2 -> 3
+  ```
+
+  Node 3 par do baar pahunchte ho, par gol ghoom kar wapas nahi aa sakte. Arrows sirf aage le jaate hain.
+
+  Directed graph mein cycle tab hoti hai jab koi edge aise node par jaaye jo **abhi khula** hai, yaani uski DFS call shuru ho chuki hai par khatam nahi hui. Toh har node teen mein se ek state mein hota hai:
+
+  - **new**: abhi tak visit nahi hua
+  - **path par**: uski call abhi chal rahi hai
+  - **done**: uski call khatam ho gayi, aur uske aage ka sab check ho gaya
+
+  Edge path wale node par gayi toh cycle hai. Done node par gayi toh koi dikkat nahi. Yaad rahe, call khatam hote hi node ko "path par" se hata kar "done" mein daalna hai.
+
+  ## Har hissa check karo
+
+  Graph alag-alag tukdon mein ho sakta hai. Directed graph toh juda hua ho tab bhi, ek start node se sab tak pahunchna zaroori nahi. Isliye saare nodes par loop chalao, aur jo abhi bhi new hai wahan se DFS shuru karo.
+
+  ## Kitna kharcha hai
+
+  Dono versions simple DFS hi hain, bas thoda sa extra kaam hai. Isliye time **O(V + E)** aur space O(V) hai.
+
+  ## Aur tareeke
+
+  Agle lesson ka Kahn's algorithm bhi directed cycle pakad leta hai. Undirected graph mein edges ek-ek karke aa rahi hon toh union-find achha rehta hai. Woh isi stage mein aage aayega.
+examples:
+  - title: Undirected graph, using the parent
+    note: Node 1 sees 0 and ignores it because 0 is its parent. Node 3 sees 1, and that is a cycle.
+    code: |
+      graph = {0: [1], 1: [0, 2, 3], 2: [1, 3], 3: [2, 1]}
+      seen = set()
+
+      def has_cycle(node, parent):
+          seen.add(node)
+          for nxt in graph[node]:
+              if nxt == parent:
+                  continue
+              if nxt in seen:
+                  print("Edge", node, "-", nxt, "closes a cycle")
+                  return True
+              if has_cycle(nxt, node):
+                  return True
+          return False
+
+      print(has_cycle(0, None))
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+  - title: Directed graph, reached twice but no cycle
+    note: Node 3 is done when node 2 looks at it, so the answer is still False.
+    code: |
+      graph = {0: [1, 2], 1: [3], 2: [3], 3: []}
+      on_path = set()
+      done = set()
+
+      def has_cycle(node):
+          on_path.add(node)
+          for nxt in graph[node]:
+              if nxt in on_path:
+                  return True
+              if nxt not in done and has_cycle(nxt):
+                  return True
+          on_path.remove(node)
+          done.add(node)
+          return False
+
+      found = False
+      for start in graph:
+          if start not in done and has_cycle(start):
+              found = True
+              break
+      print("Cycle?", found)
+    viz:
+      graph: {as: graph, current: node, visited: done}
+  - title: Print the cycle itself
+    note: When the edge points back into `path`, the cycle is everything from that node onwards.
+    code: |
+      graph = {"A": ["B"], "B": ["C", "E"], "C": ["D"], "D": ["B"], "E": []}
+      path = []
+      done = set()
+
+      def find_cycle(node):
+          path.append(node)
+          for nxt in graph[node]:
+              if nxt in path:
+                  return path[path.index(nxt):] + [nxt]
+              if nxt not in done:
+                  cycle = find_cycle(nxt)
+                  if cycle:
+                      return cycle
+          path.pop()
+          done.add(node)
+          return []
+
+      print(find_cycle("A"))
+    viz:
+      graph: {as: graph, current: node, visited: path}
+mistakes:
+  - Using only a `seen` set in a directed graph. Two paths that meet at one node are then reported as a cycle.
+  - Forgetting the parent in an undirected graph. Every single edge then looks like a cycle.
+  - Not taking a node off the current path when its call ends. Later paths then think it is still open.
+  - Starting from node 0 only. The cycle may be in a part that node 0 cannot reach.
+complexity:
+  - {what: "Undirected, DFS with parent", time: O(V + E), space: O(V)}
+  - {what: "Directed, DFS with three states", time: O(V + E), space: O(V)}
+quiz:
+  - q: In an undirected graph with one edge joining 0 and 1, DFS goes from 0 to 1. Node 1 sees 0, which is visited. Is there a cycle?
+    options:
+      - No, because 0 is the parent of 1
+      - Yes, because 0 is already visited
+      - It depends on how the edge was stored
+    answer: 0
+    why: It is the same edge seen from the other end. A visited neighbour means a cycle only when it is not the parent.
+  - q: Does this directed graph have a cycle?
+    code: |
+      graph = {0: [1, 2], 1: [2], 2: []}
+    options:
+      - Yes, because node 2 is reached twice
+      - Yes, because 0, 1 and 2 form a triangle
+      - No, because no path returns to where it started
+      - No, because node 2 has no edges at all
+    answer: 2
+    why: Follow the arrows and you always end at 2. Ignoring directions you would see a triangle, but directions matter here.
+  - q: In a directed graph, DFS meets an edge to a node marked done. What does that mean?
+    options:
+      - There is a cycle
+      - That node was fully checked and this edge does not make a cycle
+      - The node must be explored again
+      - The graph is undirected
+    answer: 1
+    why: A done node could not lead back to a node on the current path, otherwise the cycle would have been found already. Only a node still on the path gives a cycle.
+exercises:
+  - id: network-has-loop
+    title: Loop in the cables
+    level: easy
+    prompt: |
+      Computers `0` to `n - 1` are joined by cables. `cables` is a list of `(a, b)` pairs in an **undirected** graph. There are no repeated cables, and no computer is wired to itself.
+
+      Write `has_loop(n, cables)` that returns `True` if the cables form a cycle anywhere, and `False` if not. The network may be in separate pieces.
+
+      `has_loop(3, [(0, 1), (1, 2), (2, 0)])` returns `True`, and `has_loop(3, [(0, 1), (1, 2)])` returns `False`.
+    starter: |
+      def has_loop(n, cables):
+          pass
+    tests:
+      - {call: "has_loop(3, [(0, 1), (1, 2), (2, 0)])", expect: "True"}
+      - {call: "has_loop(3, [(0, 1), (1, 2)])", expect: "False"}
+      - {call: "has_loop(2, [(0, 1)])", expect: "False"}
+      - {call: "has_loop(6, [(0, 1), (2, 3), (3, 4), (4, 5), (5, 2)])", expect: "True"}
+      - {call: "has_loop(1, [])", expect: "False"}
+      - {call: "has_loop(5, [(0, 1), (0, 2), (0, 3), (0, 4)])", expect: "False"}
+    hints:
+      - Build the adjacency list, then use the first example.
+      - Start a new search from every computer that has not been seen.
+    solution: |
+      def has_loop(n, cables):
+          graph = {}
+          for node in range(n):
+              graph[node] = []
+          for a, b in cables:
+              graph[a].append(b)
+              graph[b].append(a)
+
+          seen = set()
+
+          def dfs(node, parent):
+              seen.add(node)
+              for nxt in graph[node]:
+                  if nxt == parent:
+                      continue
+                  if nxt in seen or dfs(nxt, node):
+                      return True
+              return False
+
+          for start in range(n):
+              if start not in seen and dfs(start, None):
+                  return True
+          return False
+    explanation: A visited neighbour that is not the parent gives a second route, which is a cycle. The time and space are O(V + E), counting the adjacency list.
+  - id: find-deadlock
+    title: Deadlock
+    level: medium
+    prompt: |
+      `waits` is a **directed** adjacency list. `waits["P1"]` lists the programs that `P1` is waiting for. Every program is a key.
+
+      Write `is_deadlocked(waits)` that returns `True` if some programs wait for each other in a cycle, and `False` if not. A program waiting for itself also counts.
+
+      `is_deadlocked({"P1": ["P2"], "P2": ["P1"]})` returns `True`.
+    starter: |
+      def is_deadlocked(waits):
+          pass
+    tests:
+      - {call: 'is_deadlocked({"P1": ["P2"], "P2": ["P1"]})', expect: "True"}
+      - {call: 'is_deadlocked({"P1": ["P2", "P3"], "P2": ["P3"], "P3": []})', expect: "False"}
+      - {call: 'is_deadlocked({"P1": ["P1"]})', expect: "True"}
+      - {call: "is_deadlocked({})", expect: "False"}
+      - {call: 'is_deadlocked({"A": [], "B": ["C"], "C": ["D"], "D": ["B"]})', expect: "True"}
+      - {call: "is_deadlocked({0: [1, 2], 1: [3], 2: [3], 3: [4], 4: []})", expect: "False"}
+    hints:
+      - Being reached twice is not a deadlock. Track which nodes are on the current path.
+      - Use two sets, `on_path` and `done`, and move the node over when its call finishes.
+      - Start from every node that is not done.
+    solution: |
+      def is_deadlocked(waits):
+          on_path = set()
+          done = set()
+
+          def dfs(node):
+              on_path.add(node)
+              for nxt in waits[node]:
+                  if nxt in on_path:
+                      return True
+                  if nxt not in done and dfs(nxt):
+                      return True
+              on_path.remove(node)
+              done.add(node)
+              return False
+
+          for node in waits:
+              if node not in done and dfs(node):
+                  return True
+          return False
+    explanation: An edge to a node on the current path closes a cycle, and done nodes are never explored twice. The time is O(V + E) and the space is O(V).
+  - id: safe-rooms
+    title: Safe rooms
+    level: hard
+    prompt: |
+      A cave has rooms joined by one-way tunnels. `tunnels[room]` lists the rooms you can go to next, and every room is a key. A room is **safe** if every walk starting there must end, whichever tunnels you choose. In other words, you can never get stuck going round forever.
+
+      Write `safe_rooms(tunnels)` that returns a sorted list of the safe rooms.
+
+      `safe_rooms({0: [1], 1: [0, 2], 2: []})` returns `[2]`, because from 0 or 1 you could walk 0, 1, 0, 1 forever. A room with no tunnels is safe.
+    starter: |
+      def safe_rooms(tunnels):
+          pass
+    tests:
+      - {call: "safe_rooms({0: [1], 1: [0, 2], 2: []})", expect: "[2]"}
+      - {call: "safe_rooms({0: [1, 2], 1: [2], 2: []})", expect: "[0, 1, 2]"}
+      - {call: "safe_rooms({0: [0]})", expect: "[]"}
+      - {call: "safe_rooms({0: [1], 1: [2], 2: [1], 3: [4], 4: []})", expect: "[3, 4]"}
+      - {call: "safe_rooms({})", expect: "[]"}
+      - {call: "safe_rooms({3: [2, 1], 2: [2], 1: []})", expect: "[1]"}
+    hints:
+      - A room is unsafe if it is on a cycle or if any tunnel leads to an unsafe room.
+      - Keep a dictionary `safe`. When you enter a room, set `safe[room] = False`, and change it to `True` only if all its next rooms are safe.
+      - Meeting a room that is still on the path finds `False`, which is exactly the right answer for a cycle.
+    solution: |
+      def safe_rooms(tunnels):
+          safe = {}
+
+          def is_safe(room):
+              if room in safe:
+                  return safe[room]
+              safe[room] = False
+              for nxt in tunnels[room]:
+                  if not is_safe(nxt):
+                      return False
+              safe[room] = True
+              return True
+
+          return sorted(room for room in tunnels if is_safe(room))
+    explanation: Each room is worked out once and stored. False covers both "still on the path" and "leads to a cycle". The search is O(V + E), sorting adds O(V log V), and the space is O(V).

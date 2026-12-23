@@ -1,0 +1,319 @@
+title: heapq and top k
+minutes: 25
+summary: Use Python's built-in heap to serve items by priority and find the best k out of many.
+en: |
+  A contest has 100,000 entries and the notice board has space for only the top 10 scores. Sorting everyone works, but you would be arranging 99,990 scores that nobody will read.
+
+  You already know how a heap works inside. Python gives you a ready one in the `heapq` module.
+
+  ## The basic functions
+
+  `heapq` does not create a new type. It works on a normal list and keeps it in heap order.
+
+  ```python
+  import heapq
+
+  heap = []
+  heapq.heappush(heap, 5)          # add, O(log n)
+  heapq.heappush(heap, 2)
+  smallest = heap[0]               # look, O(1)
+  item = heapq.heappop(heap)       # remove the smallest, O(log n)
+
+  nums = [7, 1, 9]
+  heapq.heapify(nums)              # turn a list into a heap, O(n)
+  ```
+
+  These functions build a **min-heap**. Do not use `append` or `sort` tricks in between. Change the list only through `heapq`, or the order breaks.
+
+  ## Priority with extra data
+
+  Push a tuple. Python compares tuples from left to right, so put the priority first: `(priority, name)`. If two priorities are equal, the next part is compared. When that part cannot be compared, or when you want to keep arrival order, add a counter: `(priority, order, item)`.
+
+  ## Largest first
+
+  To get the largest item first, push the negative of each number and change the sign again when you pop. The most negative number belongs to the largest original. This works in every Python version. Python 3.14 also added max-heap functions such as `heappush_max`, but you will see the negative trick in most existing code.
+
+  ## Top k
+
+  This part surprises people: to find the `k` **largest** items, use a **min**-heap of size `k`.
+
+  Think of the notice board. A new score has to beat only the **weakest** score on the board. So the weakest one should be the easiest to reach, and in a min-heap it is at index 0.
+
+  1. Push each number.
+  2. If the heap now has more than `k` items, pop the smallest.
+  3. At the end, the heap holds the `k` largest.
+
+  The heap never has more than `k + 1` items, so the time is **O(n log k)** and the space is O(k). You also do not need all the data at once. It can arrive one item at a time.
+
+  For quick use there are `heapq.nlargest(k, nums)` and `heapq.nsmallest(k, nums)`.
+
+  ## When to use it
+
+  - You repeatedly need the next smallest, while new items come in: task schedulers, or shortest paths in the graphs stage.
+  - You need the top `k` and `k` is much smaller than `n`.
+  - You want to merge several sorted lists.
+
+  If you need the smallest just once, `min` is simpler. If you need everything in order, `sorted` is simpler and usually faster.
+hi: |
+  Ek contest mein 100,000 entries hain, aur notice board par sirf top 10 scores ki jagah hai. Sabko sort karna chalega, lekin tum un 99,990 scores ko bhi order mein laga rahe ho jinhe koi padhega hi nahi.
+
+  Heap andar se kaise kaam karta hai, yeh tum jaante ho. Python tumhe bana-banaya heap deta hai, `heapq` module mein.
+
+  ## Basic functions
+
+  `heapq` koi naya type nahi banata. Yeh normal list par hi kaam karta hai aur use heap order mein rakhta hai.
+
+  ```python
+  import heapq
+
+  heap = []
+  heapq.heappush(heap, 5)          # add karo, O(log n)
+  heapq.heappush(heap, 2)
+  smallest = heap[0]               # sirf dekho, O(1)
+  item = heapq.heappop(heap)       # sabse chhota nikalo, O(log n)
+
+  nums = [7, 1, 9]
+  heapq.heapify(nums)              # list ko heap banao, O(n)
+  ```
+
+  Yeh functions **min-heap** banate hain. Beech mein `append` ya `sort` wale jugaad mat lagao. List ko sirf `heapq` ke through badlo, warna order toot jaayega.
+
+  ## Priority ke saath extra data
+
+  Tuple push karo. Python tuples ko left se right compare karta hai, isliye priority pehle rakho: `(priority, name)`. Agar do priorities barabar hain, toh agla hissa compare hota hai. Agar woh hissa compare nahi ho sakta, ya tumhe aane ka order bachana hai, toh ek counter daal do: `(priority, order, item)`.
+
+  ## Sabse bada pehle
+
+  Sabse bada item pehle chahiye toh har number ka negative push karo, aur pop karte waqt sign wapas badal do. Jo number original mein sabse bada tha, wahi ab sabse zyada negative hai. Yeh har Python version mein chalta hai. Python 3.14 mein `heappush_max` jaise max-heap functions bhi aa gaye hain, par zyadatar purane code mein tumhe negative wali trick hi dikhegi.
+
+  ## Top k
+
+  Yeh baat logon ko ajeeb lagti hai: `k` **sabse bade** items ke liye size `k` ka **min**-heap use karo.
+
+  Notice board socho. Naye score ko board ke sirf **sabse kamzor** score ko harana hai. Toh sabse kamzor score tak pahunchna sabse aasan hona chahiye, aur min-heap mein woh index 0 par hota hai.
+
+  1. Har number push karo.
+  2. Agar heap mein `k` se zyada items ho gaye, toh sabse chhota pop karo.
+  3. End mein heap mein `k` sabse bade bachenge.
+
+  Heap mein kabhi `k + 1` se zyada items nahi hote, isliye time **O(n log k)** aur space O(k) hai. Saara data ek saath hona bhi zaroori nahi. Ek-ek item aata rahe, tab bhi chalega.
+
+  Jaldi mein kaam karna ho toh `heapq.nlargest(k, nums)` aur `heapq.nsmallest(k, nums)` bhi hain.
+
+  ## Kab use karna hai
+
+  - Baar-baar agla sabse chhota chahiye aur naye items bhi aa rahe hain: task scheduler, ya graphs stage mein shortest path.
+  - Top `k` chahiye aur `k`, `n` se kaafi chhota hai.
+  - Kai sorted lists ko merge karna hai.
+
+  Agar sabse chhota sirf ek baar chahiye toh `min` zyada simple hai. Agar sab kuch order mein chahiye toh `sorted` zyada simple hai aur aksar fast bhi.
+examples:
+  - title: Top 3 scores
+    note: The root is always the weakest score on the board. Watch it leave when a fourth score comes in.
+    code: |
+      import heapq
+
+      scores = [52, 91, 67, 40, 88, 95]
+      k = 3
+      heap = []
+
+      for score in scores:
+          heapq.heappush(heap, score)
+          if len(heap) > k:
+              out = heapq.heappop(heap)
+              print("Added", score, "and dropped", out)
+
+      print("Top", k, "are", sorted(heap, reverse=True))
+    viz:
+      heap: {as: heap}
+  - title: Patients by priority
+    note: Priority 1 is the most urgent. The counter keeps arrival order when two priorities are equal.
+    code: |
+      import heapq
+
+      arrivals = [(3, "Asha"), (1, "Ravi"), (2, "Meena"), (1, "Kabir")]
+      heap = []
+      order = 0
+
+      for priority, name in arrivals:
+          heapq.heappush(heap, (priority, order, name))
+          order += 1
+
+      while heap:
+          priority, order, name = heapq.heappop(heap)
+          print(name, "with priority", priority)
+  - title: Largest first with negative numbers
+    note: The heap stores -9 for 9. The sign is changed back when printing.
+    code: |
+      import heapq
+
+      nums = [4, 9, 2, 7]
+      heap = []
+      for num in nums:
+          heapq.heappush(heap, -num)
+
+      print("Inside the heap:", heap)
+      while heap:
+          print(-heapq.heappop(heap))
+    viz:
+      heap: {as: heap}
+mistakes:
+  - Looping over a heap list and expecting sorted order. Only popping gives sorted order.
+  - Using a max-heap of all items for the top k. It works but needs O(n) space. A min-heap of size k is enough.
+  - "Writing `heap.heappush(5)`. The functions belong to the module, so it is `heapq.heappush(heap, 5)`."
+  - Forgetting to change the sign back after popping from a heap of negative numbers.
+complexity:
+  - {what: heappush and heappop, time: O(log n), space: O(1)}
+  - {what: heapify, time: O(n), space: O(1)}
+  - {what: Top k with a heap of size k, time: O(n log k), space: O(k)}
+  - {what: Top k by sorting everything, time: O(n log n), space: O(n)}
+quiz:
+  - q: You want the 10 largest numbers out of a million. Which heap is best?
+    options:
+      - A max-heap of size 10
+      - A min-heap of size 10
+      - A min-heap of all the numbers
+      - A sorted heap of size 100
+    answer: 1
+    why: Each new number must beat the weakest of the current ten, and a min-heap keeps that one at index 0. A max-heap of size 10 shows you the strongest, which is not the one to throw out.
+  - q: What does this print?
+    code: |
+      import heapq
+      h = [5, 3, 8]
+      heapq.heapify(h)
+      heapq.heappush(h, 1)
+      print(heapq.heappop(h), h[0])
+    options: ["5 3", "1 5", "1 3", "3 5"]
+    answer: 2
+    why: The smallest item, 1, is popped. The smallest of the rest is 3, and it is now at index 0.
+  - q: Why push `(priority, order, name)` and not just `(priority, name)`?
+    options:
+      - Tuples need three parts to be put in a heap
+      - It makes `heappush` O(1)
+      - It turns the heap into a max-heap
+      - Equal priorities then leave in arrival order
+    answer: 3
+    why: When priorities are equal, the next part decides. With only a name, equal priorities would leave in alphabetical order. Two parts do work, they just give a different order.
+exercises:
+  - id: k-largest
+    title: The k largest
+    level: easy
+    prompt: |
+      Write `k_largest(nums, k)` that returns the `k` largest numbers, from largest to smallest. Use a heap that never keeps more than `k` numbers after each step.
+
+      `k_largest([4, 9, 1, 7], 2)` returns `[9, 7]`.
+
+      Repeated values count separately, so `k_largest([5, 5, 1], 2)` is `[5, 5]`. If `k` is larger than the list, return all the numbers. `k` can be 0.
+    starter: |
+      import heapq
+
+      def k_largest(nums, k):
+          pass
+    tests:
+      - {call: "k_largest([4, 9, 1, 7], 2)", expect: "[9, 7]"}
+      - {call: "k_largest([5, 5, 1], 2)", expect: "[5, 5]"}
+      - {call: "k_largest([3, 1], 5)", expect: "[3, 1]"}
+      - {call: "k_largest([3, 1], 0)", expect: "[]"}
+      - {call: "k_largest([], 3)", expect: "[]"}
+      - {call: "k_largest([-7, -2, -9, -4], 3)", expect: "[-2, -4, -7]"}
+    hints:
+      - Push every number, and pop once whenever the heap has more than `k` items.
+      - The numbers in the heap are not in sorted order. Sort those few at the end with `reverse=True`.
+    solution: |
+      import heapq
+
+      def k_largest(nums, k):
+          heap = []
+          for num in nums:
+              heapq.heappush(heap, num)
+              if len(heap) > k:
+                  heapq.heappop(heap)
+          return sorted(heap, reverse=True)
+    explanation: Only a number that is smaller than `k` others is ever thrown out. Time is O(n log k) and space is O(k).
+  - id: merge-lists
+    title: Merge sorted lists
+    level: medium
+    prompt: |
+      Write `merge_lists(lists)`. `lists` holds several lists, each already sorted in increasing order. Return one sorted list with all the items.
+
+      `merge_lists([[1, 4, 7], [2, 5], [3]])` returns `[1, 2, 3, 4, 5, 7]`.
+
+      Some of the lists may be empty, and `lists` itself may be empty. Use a heap that holds at most one item from each list at a time.
+    starter: |
+      import heapq
+
+      def merge_lists(lists):
+          pass
+    tests:
+      - {call: "merge_lists([[1, 4, 7], [2, 5], [3]])", expect: "[1, 2, 3, 4, 5, 7]"}
+      - {call: "merge_lists([[], [1], []])", expect: "[1]"}
+      - {call: "merge_lists([])", expect: "[]"}
+      - {call: "merge_lists([[2, 2], [2]])", expect: "[2, 2, 2]"}
+      - {call: "merge_lists([[-3, 0, 10], [-5, 20]])", expect: "[-5, -3, 0, 10, 20]"}
+      - {call: "merge_lists([[1, 2, 3]])", expect: "[1, 2, 3]"}
+    hints:
+      - The next item of the answer must be the first unused item of one of the lists.
+      - Push `(value, which, position)`, where `which` is the number of the list and `position` is the place inside it.
+      - After popping an item, push the next item from the same list, if there is one.
+    solution: |
+      import heapq
+
+      def merge_lists(lists):
+          heap = []
+          for which in range(len(lists)):
+              if lists[which]:
+                  heapq.heappush(heap, (lists[which][0], which, 0))
+          result = []
+          while heap:
+              value, which, position = heapq.heappop(heap)
+              result.append(value)
+              position += 1
+              if position < len(lists[which]):
+                  heapq.heappush(heap, (lists[which][position], which, position))
+          return result
+    explanation: With `n` items in `k` lists, each item enters and leaves a heap of size at most `k`. The time is O(n log k), and the heap takes O(k) space besides the answer.
+  - id: running-median
+    title: Median so far
+    level: hard
+    prompt: |
+      The **median** is the middle number when the numbers are sorted. If the count is even, it is the average of the two middle numbers.
+
+      Write `running_median(nums)` that returns a list with the median after each number has arrived.
+
+      `running_median([5, 2, 8, 1])` returns `[5, 3.5, 5, 3.5]`. After four numbers the sorted order is 1, 2, 5, 8, so the median is `(2 + 5) / 2 = 3.5`.
+
+      An empty list gives `[]`. Do not sort again for each number.
+    starter: |
+      import heapq
+
+      def running_median(nums):
+          pass
+    tests:
+      - {call: "running_median([5, 2, 8, 1])", expect: "[5, 3.5, 5, 3.5]"}
+      - {call: "running_median([1, 2, 3])", expect: "[1, 1.5, 2]"}
+      - {call: "running_median([3, 2, 1])", expect: "[3, 2.5, 2]"}
+      - {call: "running_median([4, 4, 4, 4])", expect: "[4, 4, 4, 4]"}
+      - {call: "running_median([-5, 10, -5])", expect: "[-5, 2.5, -5]"}
+      - {call: "running_median([])", expect: "[]"}
+    hints:
+      - "Split the numbers into two halves. You need the largest of the lower half and the smallest of the upper half."
+      - Keep the lower half in a max-heap (negative numbers) and the upper half in a min-heap.
+      - Push each number to `low`, move the largest of `low` to `high`, and if `high` is now bigger than `low`, move its smallest back.
+    solution: |
+      import heapq
+
+      def running_median(nums):
+          low = []
+          high = []
+          medians = []
+          for num in nums:
+              heapq.heappush(low, -num)
+              heapq.heappush(high, -heapq.heappop(low))
+              if len(high) > len(low):
+                  heapq.heappush(low, -heapq.heappop(high))
+              if len(low) > len(high):
+                  medians.append(-low[0])
+              else:
+                  medians.append((-low[0] + high[0]) / 2)
+          return medians
+    explanation: The middle values are always at the front of the two heaps, whose sizes differ by at most one. Each number costs O(log n), so the total is O(n log n) time and O(n) space.

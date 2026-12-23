@@ -1,0 +1,292 @@
+title: "House robber: take it or skip it"
+minutes: 25
+summary: Solve problems where picking one item blocks its neighbour, and find out which items were picked.
+en: |
+  This is a famous puzzle with a silly story. A thief walks down a street of houses. Each house has some cash. If two houses **next to each other** are robbed on the same night, the alarm rings. How much can the thief take safely?
+
+  ```text
+  money = [5, 1, 2, 9, 3]
+  ```
+
+  Taking every second house looks smart. Positions 0, 2 and 4 give `5 + 2 + 3 = 10`. Positions 1 and 3 also give `1 + 9 = 10`. But positions 0 and 3 give `5 + 9 = 14`. Sometimes it pays to skip two houses in a row, so a fixed pattern does not work.
+
+  Trying every selection is slow. Each house is either in or out, so `n` houses have 2ⁿ selections, before you even remove the unsafe ones.
+
+  ## Use the recipe
+
+  1. **Meaning.** `dp[i]` is the most cash you can take from the **first `i` houses**.
+  2. **Choice.** Look at the last of those houses. Skip it or take it.
+     - Skip it: you keep the best from the first `i - 1` houses.
+     - Take it: its neighbour is blocked, so you add its cash to the best from the first `i - 2` houses.
+  3. **Recurrence.** `dp[i] = max(dp[i - 1], dp[i - 2] + money[i - 1])`
+  4. **Base cases.** `dp[0] = 0`, because no houses means no cash. `dp[1] = money[0]`.
+  5. **Fill order.** Left to right.
+  6. **Space.** Only two older boxes are read, so two variables are enough.
+
+  ```text
+  first i houses    0   1   2   3   4   5
+  dp              [ 0,  5,  5,  7, 14, 14 ]
+  ```
+
+  ## Why `money[i - 1]`?
+
+  `dp` counts houses, but `money` uses positions. The first house is at position 0, so the `i`-th house is `money[i - 1]`. The table has one extra box at the front for "no houses at all".
+
+  This "first `i` items" meaning will come back in knapsack and in the string problems. Get used to the `i - 1` now.
+
+  ## Which houses were taken?
+
+  The table gives the amount, not the houses. To find them, start at the last box and walk back:
+
+  - If `dp[i] == dp[i - 1]`, skipping house `i` was just as good, so move to `i - 1`.
+  - If not, house `i` was taken. Note it down and move to `i - 2`.
+
+  You need the full table for this, so do not reduce the space if someone will ask for the choices.
+
+  ## When to use it
+
+  Use this pattern when you go through items in a line, each one is taken or skipped, and taking one blocks only a fixed number of items near it. Examples are shifts that need a rest day after them, or ads that cannot run back to back.
+
+  The recurrence never asks whether the previous house was really taken. It does not need to. `dp[i - 2]` covers only houses that are far enough away, so adding this house is always safe.
+
+  If taking an item blocks things far away, or uses up a shared budget, `dp[i]` alone does not remember enough. You then need a second number in the meaning, which is what knapsack does.
+hi: |
+  Yeh ek mashhoor puzzle hai jiski kahani thodi filmy hai. Ek chor gharon ki line ke saamne se ja raha hai. Har ghar mein kuch cash hai. Agar ek hi raat mein do **bilkul saath wale** ghar loot liye, toh alarm baj jaata hai. Bina alarm bajaye chor zyada se zyada kitna le sakta hai?
+
+  ```text
+  money = [5, 1, 2, 9, 3]
+  ```
+
+  Pehla khayal aata hai ki ek chhod kar ek ghar le lo. Positions 0, 2 aur 4 se `5 + 2 + 3 = 10` milta hai. Positions 1 aur 3 se bhi `1 + 9 = 10`. Lekin positions 0 aur 3 se `5 + 9 = 14` milta hai. Yaani kabhi kabhi lagataar do ghar chhodna faydemand hota hai, toh koi fixed pattern kaam nahi karega.
+
+  Har selection try karna slow hai. Har ghar ya toh andar hai ya bahar, toh `n` gharon ke 2ⁿ selections bante hain, aur unmein se unsafe wale hatane abhi baaki hain.
+
+  ## Recipe lagao
+
+  1. **Meaning.** `dp[i]` matlab **pehle `i` gharon** se zyada se zyada kitna cash mil sakta hai.
+  2. **Choice.** Un gharon mein se aakhri wale ko dekho. Use chhodo ya lo.
+     - Chhoda: toh pehle `i - 1` gharon ka best hi tumhara answer hai.
+     - Liya: toh uska padosi block ho gaya, isliye uska cash pehle `i - 2` gharon ke best mein jodo.
+  3. **Recurrence.** `dp[i] = max(dp[i - 1], dp[i - 2] + money[i - 1])`
+  4. **Base cases.** `dp[0] = 0`, kyunki ghar hi nahi toh cash bhi nahi. `dp[1] = money[0]`.
+  5. **Fill order.** Left se right.
+  6. **Space.** Sirf do purane boxes padhe jaate hain, toh do variables kaafi hain.
+
+  ```text
+  pehle i ghar      0   1   2   3   4   5
+  dp              [ 0,  5,  5,  7, 14, 14 ]
+  ```
+
+  ## `money[i - 1]` kyun?
+
+  `dp` gharon ki ginti rakhta hai, lekin `money` positions se chalta hai. Pehla ghar position 0 par hai, toh `i`-th ghar `money[i - 1]` hua. Table mein shuru mein ek extra box hai jiska matlab hai "ek bhi ghar nahi".
+
+  Yeh "pehle `i` items" wala meaning knapsack mein aur strings wale problems mein phir aayega. `i - 1` ki aadat abhi se daal lo.
+
+  ## Kaunse ghar liye the?
+
+  Table amount batata hai, ghar nahi. Ghar dhoondhne ke liye last box se peeche ki taraf chalo:
+
+  - Agar `dp[i] == dp[i - 1]` hai, toh ghar `i` ko chhodna utna hi achha tha, isliye `i - 1` par jao.
+  - Agar barabar nahi hai, toh ghar `i` liya gaya tha. Use note karo aur `i - 2` par jao.
+
+  Iske liye poora table chahiye. Toh agar koi choices bhi poochhne wala hai, space kam mat karo.
+
+  ## Kab use karna hai
+
+  Yeh pattern tab lagao jab items ek line mein hon, har item ko lena ya chhodna ho, aur ek item lene se sirf aas paas ke ginti ke items block hote hon. Jaise duty shifts jinke baad ek din ka rest zaroori hai, ya ads jo lagataar nahi chal sakte.
+
+  Dhyan do, recurrence kabhi nahi poochhta ki pichhla ghar sach mein liya tha ya nahi. Zaroorat hi nahi hai. `dp[i - 2]` mein sirf woh ghar hain jo kaafi door hain, toh is ghar ko jodna hamesha safe hai.
+
+  Agar ek item lene se door ki cheezein block hoti hain, ya koi common budget kharch hota hai, toh akela `dp[i]` itna yaad nahi rakh paata. Tab meaning mein ek doosra number jodna padta hai. Knapsack mein yahi hoga.
+examples:
+  - title: The most cash without ringing the alarm
+    note: At each `i`, compare the box just before (skip) with the box two before plus this house (take).
+    code: |
+      money = [5, 1, 2, 9, 3]
+      n = len(money)
+      dp = [0] * (n + 1)
+      dp[1] = money[0]
+
+      for i in range(2, n + 1):
+          skip = dp[i - 1]
+          take = dp[i - 2] + money[i - 1]
+          dp[i] = max(skip, take)
+
+      print(dp)
+      print("Most cash:", dp[n])
+    viz:
+      dp: {as: array, pointers: [i]}
+      money: {as: array}
+  - title: Walk back to find the houses
+    note: "In the second loop, `i` moves by 1 after a skipped house and by 2 after a taken one."
+    code: |
+      money = [5, 1, 2, 9, 3]
+      n = len(money)
+      dp = [0] * (n + 1)
+      dp[1] = money[0]
+      for i in range(2, n + 1):
+          dp[i] = max(dp[i - 1], dp[i - 2] + money[i - 1])
+
+      taken = []
+      i = n
+      while i > 0:
+          if dp[i] == dp[i - 1]:
+              i -= 1
+          else:
+              taken.append(i - 1)
+              i -= 2
+
+      taken.reverse()
+      print("Positions taken:", taken)
+    viz:
+      dp: {as: array, pointers: [i]}
+  - title: Two variables are enough
+    note: "`older` and `newer` play the roles of `dp[i - 2]` and `dp[i - 1]`. Starting both at 0 also handles an empty street."
+    code: |
+      money = [5, 1, 2, 9, 3]
+      older = 0
+      newer = 0
+
+      for cash in money:
+          older, newer = newer, max(newer, older + cash)
+          print("house with", cash, "-> best so far", newer)
+
+      print("Most cash:", newer)
+mistakes:
+  - Adding up every second house and taking the larger of the two totals. It fails whenever skipping two houses in a row is better.
+  - "Using `money[i]` with a table that counts the first `i` houses. The `i`-th house sits at position `i - 1`."
+  - "Setting `dp[1] = money[0]` without checking for an empty list. That raises `IndexError`."
+complexity:
+  - {what: Full table, time: O(n), space: O(n)}
+  - {what: Two variables, time: O(n), space: O(1)}
+  - {what: Walking back to list the houses, time: O(n), space: O(n) for the table}
+quiz:
+  - q: "In `max(dp[i - 1], dp[i - 2] + money[i - 1])`, what does `dp[i - 1]` stand for?"
+    options:
+      - Taking house `i`
+      - The cash in the house before house `i`
+      - Skipping house `i` and keeping the earlier best
+      - Taking both house `i` and the one before it
+    answer: 2
+    why: "If house `i` is skipped, the answer is the best from the first `i - 1` houses. The cash of a single house is in `money`, not in `dp`."
+  - q: What is the most cash you can take from `[2, 7, 9, 3, 1]`?
+    options: ["12", "10", "11", "16"]
+    answer: 0
+    why: "Take 2, 9 and 1 for 12. Taking 7 and 3 gives 10. The total 16 is 7 + 9, but those two houses are neighbours."
+  - q: Why is the choice at each house safe even though we never check if the previous house was taken?
+    options:
+      - The previous house always has less cash
+      - "`max` removes unsafe choices by itself"
+      - The thief never takes two houses in total
+      - "Taking house `i` adds only to `dp[i - 2]`, which does not include the neighbour"
+    answer: 3
+    why: "The first `i - 2` houses stop before the neighbour, so the alarm cannot ring. `max` only compares two numbers and knows nothing about safety."
+  - q: When must you keep the full table and not just two variables?
+    options:
+      - When the amounts are large
+      - When you must also say which houses were taken
+      - When the list has an odd length
+    answer: 1
+    why: The walk back reads old boxes all the way to the start. The amounts and the length of the list make no difference.
+exercises:
+  - id: max-loot
+    title: Most cash on the street
+    level: easy
+    prompt: |
+      Write `max_loot(money)` that returns the most cash you can take when no two neighbouring houses may both be taken.
+
+      `max_loot([5, 1, 2, 9, 3])` returns `14`, from `5 + 9`. An empty list returns `0`. Amounts are 0 or more.
+    starter: |
+      def max_loot(money):
+          pass
+    tests:
+      - {call: "max_loot([5, 1, 2, 9, 3])", expect: "14"}
+      - {call: "max_loot([])", expect: "0"}
+      - {call: "max_loot([8])", expect: "8"}
+      - {call: "max_loot([3, 10])", expect: "10"}
+      - {call: "max_loot([4, 1, 1, 4, 1, 1, 4])", expect: "12"}
+      - {call: "max_loot([0, 0, 0])", expect: "0"}
+    hints:
+      - "Skip gives `dp[i - 1]`. Take gives `dp[i - 2] + money[i - 1]`."
+      - Two variables that both start at 0 cover the empty list and the single house for free.
+    solution: |
+      def max_loot(money):
+          older = 0
+          newer = 0
+          for cash in money:
+              older, newer = newer, max(newer, older + cash)
+          return newer
+    explanation: Each house needs one comparison and only two older answers, so the time is O(n) and the space is O(1).
+  - id: circular-street
+    title: Houses in a circle
+    level: medium
+    prompt: |
+      Now the houses stand in a circle, so the **first and the last house are neighbours** too. Write `max_loot_circle(money)` that returns the most cash you can take without taking two neighbours.
+
+      `max_loot_circle([6, 2, 3, 7])` returns `9`, from `2 + 7`. Taking `6 + 7` is not allowed any more.
+
+      An empty list returns `0`. A single house has no neighbour, so you may take it.
+    starter: |
+      def max_loot_circle(money):
+          pass
+    tests:
+      - {call: "max_loot_circle([6, 2, 3, 7])", expect: "9"}
+      - {call: "max_loot_circle([])", expect: "0"}
+      - {call: "max_loot_circle([5])", expect: "5"}
+      - {call: "max_loot_circle([4, 9])", expect: "9"}
+      - {call: "max_loot_circle([3, 4, 3])", expect: "4"}
+      - {call: "max_loot_circle([1, 2, 3, 1])", expect: "4"}
+    hints:
+      - The first and last house can never both be taken. So at least one of them is left out.
+      - Solve the straight street twice, once without the last house and once without the first.
+      - With only one house, both of those lists are empty. Handle that case first.
+    solution: |
+      def max_loot_circle(money):
+          def straight(houses):
+              older = 0
+              newer = 0
+              for cash in houses:
+                  older, newer = newer, max(newer, older + cash)
+              return newer
+
+          if len(money) == 1:
+              return money[0]
+          return max(straight(money[:-1]), straight(money[1:]))
+    explanation: Leaving out one end breaks the circle into a normal street. Two passes take O(n) time. The slices use O(n) space.
+  - id: number-picker
+    title: Number picker
+    level: medium
+    prompt: |
+      You have a list of positive whole numbers. If you pick a number `v`, you earn `v` points for **every** copy of `v` in the list, but every copy of `v - 1` and `v + 1` is thrown away. Keep picking until nothing is left.
+
+      Write `best_points(nums)` that returns the most points you can earn.
+
+      `best_points([2, 2, 3, 3, 3, 4])` returns `9`: picking 3 earns `3 + 3 + 3` and throws away the 2s and the 4. An empty list returns `0`.
+    starter: |
+      def best_points(nums):
+          pass
+    tests:
+      - {call: "best_points([2, 2, 3, 3, 3, 4])", expect: "9"}
+      - {call: "best_points([3, 4, 2])", expect: "6"}
+      - {call: "best_points([])", expect: "0"}
+      - {call: "best_points([5])", expect: "5"}
+      - {call: "best_points([1, 1, 1, 2, 4, 5, 5, 5, 6])", expect: "18"}
+      - {call: "best_points([10, 1, 10])", expect: "21"}
+    hints:
+      - "Let `points[v]` be `v` times the number of copies of `v`."
+      - "Picking `v` blocks `v - 1` and `v + 1`. Where have you seen that before?"
+      - "Treat `points` as a street of houses, from value 0 up to the largest value."
+    solution: |
+      def best_points(nums):
+          if not nums:
+              return 0
+          points = [0] * (max(nums) + 1)
+          for v in nums:
+              points[v] += v
+          older = 0
+          newer = 0
+          for gain in points:
+              older, newer = newer, max(newer, older + gain)
+          return newer
+    explanation: Grouping equal numbers turns this into the house problem. With largest value `m`, the time is O(n + m) and the space is O(m).

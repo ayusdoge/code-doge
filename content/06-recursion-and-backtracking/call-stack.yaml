@@ -1,0 +1,288 @@
+title: The call stack
+minutes: 20
+summary: Picture what Python remembers while function calls wait for each other.
+en: |
+  You are doing your maths homework when your mother calls you to help in the kitchen. While you are there, the doorbell rings. You open the door, then go back to the kitchen, then return to your homework at the exact line where you stopped. The last thing to interrupt you is the first thing you finish.
+
+  Python handles function calls the same way.
+
+  ## Frames
+
+  Each time a function is called, Python makes a **frame** for that call. A frame remembers two things:
+
+  - the call's own variables
+  - the line it was on, so that it can continue later
+
+  Frames are piled one on top of another. This pile is the **call stack**. Only the top frame is running. The ones below are paused, waiting for an answer. When a function returns, its frame is removed and the one below continues.
+
+  ## Each call has its own variables
+
+  In a recursive function, every call uses the same names, but the variables are separate. If `visit(3)` calls `visit(2)`, there are two frames, each with its own `n`. Changing `n` in one does not touch the other.
+
+  ```text
+  visit(1)   n = 1    <- running
+  visit(2)   n = 2       paused
+  visit(3)   n = 3       paused
+  main                   paused
+  ```
+
+  In the visualizer, watch frames appear as calls are made and disappear as they return.
+
+  ## Depth costs memory
+
+  A paused frame takes up memory. If 500 calls wait at the same time, 500 frames are stored. So the space used by recursion depends on the **greatest depth**, not on the total number of calls. Python allows a depth of about 1,000 by default, and then raises a RecursionError.
+
+  ## When a function calls itself twice
+
+  In the Fibonacci numbers `0, 1, 1, 2, 3, 5, 8`, each number is the sum of the two before it.
+
+  ```python
+  def fib(n):
+      if n < 2:
+          return n
+      return fib(n - 1) + fib(n - 2)
+  ```
+
+  The calls now form a tree:
+
+  ```text
+              fib(3)
+             /      \
+         fib(2)    fib(1)
+         /    \
+     fib(1)  fib(0)
+  ```
+
+  Python does not run both sides together. It finishes the whole left side first, and only then starts the right side. So the depth stays small, at most `n` frames.
+
+  The number of calls is another matter. `fib(3)` makes 5 calls, and `fib(30)` makes 2,692,537. The same small problems are solved again and again. The time grows exponentially, and O(2ⁿ) is a safe upper limit. The dynamic programming stage shows how to avoid this.
+
+  ## When depth matters
+
+  Recursion is fine when the depth is small, such as when the input halves each time. If the depth could reach thousands, for example one call for each item of a long list, use a loop.
+hi: |
+  Tum maths ka homework kar rahe ho, tabhi mummy kitchen mein madad ke liye bulati hain. Wahan ho hi ki doorbell baj jaati hai. Tum darwaza kholte ho, phir kitchen wapas, phir homework par wapas, theek usi line par jahan ruke the. Jo kaam sabse baad mein aaya, woh sabse pehle khatam hua.
+
+  Python bhi function calls ko aise hi sambhalta hai.
+
+  ## Frames
+
+  Jab bhi koi function call hota hai, Python us call ke liye ek **frame** banata hai. Frame do cheezein yaad rakhta hai:
+
+  - us call ke apne variables
+  - woh kis line par tha, taaki baad mein wahin se aage chal sake
+
+  Frames ek ke upar ek rakhe jaate hain. Is dher ko **call stack** kehte hain. Sirf sabse upar wala frame chal raha hota hai. Neeche wale ruke hue hain, jawab ka intezaar kar rahe hain. Function return karta hai toh uska frame hat jaata hai aur uske neeche wala aage chalne lagta hai.
+
+  ## Har call ke apne variables
+
+  Recursive function mein har call same naam use karti hai, lekin variables alag alag hote hain. `visit(3)` ne `visit(2)` ko call kiya toh do frames hain, dono ka apna `n`. Ek mein `n` badlo toh doosre par koi asar nahi.
+
+  ```text
+  visit(1)   n = 1    <- chal raha hai
+  visit(2)   n = 2       ruka hua
+  visit(3)   n = 3       ruka hua
+  main                   ruka hua
+  ```
+
+  Visualizer mein dekho ki call hote hi frame aata hai aur return hote hi chala jaata hai.
+
+  ## Depth ka kharcha memory hai
+
+  Ruka hua frame bhi memory leta hai. Ek saath 500 calls ruki hon toh 500 frames store hain. Isliye recursion ka space **sabse zyada depth** par depend karta hai, total calls par nahi. Python by default lagbhag 1,000 ki depth deta hai, uske baad RecursionError aata hai.
+
+  ## Jab function khud ko do baar call kare
+
+  Fibonacci numbers `0, 1, 1, 2, 3, 5, 8` mein har number apne pehle wale do numbers ka sum hai.
+
+  ```python
+  def fib(n):
+      if n < 2:
+          return n
+      return fib(n - 1) + fib(n - 2)
+  ```
+
+  Ab calls ek tree banati hain:
+
+  ```text
+              fib(3)
+             /      \
+         fib(2)    fib(1)
+         /    \
+     fib(1)  fib(0)
+  ```
+
+  Python dono side ek saath nahi chalata. Pehle poori left side khatam karta hai, tab right side shuru karta hai. Isliye depth chhoti rehti hai, zyada se zyada `n` frames.
+
+  Calls ki ginti alag baat hai. `fib(3)` mein 5 calls hoti hain, aur `fib(30)` mein 2,692,537. Wahi chhoti problems baar baar solve hoti hain. Time exponentially badhta hai, aur O(2ⁿ) ek safe upper limit hai. Isse kaise bachna hai, yeh dynamic programming wale stage mein dekhenge.
+
+  ## Depth ki chinta kab karni hai
+
+  Depth chhoti ho toh recursion theek hai, jaise jab input har baar aadha hota ho. Agar depth hazaaron tak ja sakti hai, jaise lambi list ke har item ke liye ek call, toh loop use karo.
+examples:
+  - title: One function waits for another
+    note: "`make_tea` stays paused in the stack while `boil_water` runs."
+    code: |
+      def boil_water(cups):
+          minutes = cups * 2
+          return minutes
+
+      def make_tea(cups):
+          wait = boil_water(cups)
+          return wait + 1
+
+      total = make_tea(2)
+      print("Ready in", total, "minutes")
+  - title: Every call keeps its own n
+    note: "`n` is changed in each call before the next one starts, yet every frame still has its own value on the way back."
+    code: |
+      def visit(n):
+          if n == 0:
+              return
+          n = n - 1
+          visit(n)
+          print("this call has n =", n)
+
+      visit(3)
+  - title: Fibonacci calls itself twice
+    note: The whole `fib(2)` side finishes before the last `fib(1)` begins. The stack never holds more than three `fib` frames.
+    code: |
+      def fib(n):
+          if n < 2:
+              return n
+          left = fib(n - 1)
+          right = fib(n - 2)
+          return left + right
+
+      print("fib(3) =", fib(3))
+mistakes:
+  - Thinking that all the calls share one `n`. Each call has its own copy in its own frame.
+  - Thinking that `return` ends the whole program or all the calls. It ends only the top call, and the one below continues.
+  - Counting every call as memory. Finished frames are gone, so only the calls waiting at the same moment use space.
+complexity:
+  - {what: Recursion with one call per level, time: O(n), space: O(n)}
+  - {what: Plain recursive Fibonacci, time: O(2ⁿ) at most, space: O(n)}
+quiz:
+  - q: "`a()` calls `b()`, and `b()` calls `c()`. While `c` is running, what are `a` and `b` doing?"
+    options:
+      - They have finished and their variables are gone
+      - They are paused, and their frames are still on the stack
+      - They keep running at the same time as `c`
+      - Python starts them again after `c` returns
+    answer: 1
+    why: A call that is waiting for an answer keeps its frame and later continues from the same line. It does not start again from the beginning.
+  - q: What does this print?
+    code: |
+      def f(n):
+          if n == 0:
+              return
+          f(n - 1)
+          print(n, end=" ")
+
+      n = 9
+      f(2)
+      print(n)
+    options: ["2 1 9", "1 2 2", "1 2 9", "0 0 0"]
+    answer: 2
+    why: Each call prints its own `n` on the way back, giving 1 then 2. The `n` in the main program is separate and is still 9.
+  - q: Why does `fib(30)` not hit the recursion limit, although it makes more than 26 lakh calls?
+    options:
+      - Python raises the limit when it is needed
+      - Calls to small numbers are not counted
+      - The limit applies only to functions without a base case
+      - Only about 30 calls are waiting at any one moment
+    answer: 3
+    why: The limit is about depth, not the total. A frame is removed as soon as its call returns, so the stack never gets deeper than about n.
+  - q: Which plan is the riskiest for the recursion limit?
+    options:
+      - One call for each item of a list with 50,000 items
+      - A function that halves its input, starting from 50,000
+      - Recursive `fib(20)`
+      - A normal function called 50,000 times in a loop
+    answer: 0
+    why: One call per item would need 50,000 waiting frames. Halving needs only about 16, and calls in a loop finish before the next one begins.
+exercises:
+  - id: fibonacci
+    title: Fibonacci number
+    level: easy
+    prompt: |
+      Write `fib(n)` that returns the Fibonacci number at position `n`, using recursion. The sequence starts `0, 1, 1, 2, 3, 5, 8`, so `fib(0)` is `0` and `fib(1)` is `1`.
+
+      `fib(6)` returns `8`. `n` is at most 15, so the simple version is fast enough.
+    starter: |
+      def fib(n):
+          pass
+    tests:
+      - {call: "fib(6)", expect: "8"}
+      - {call: "fib(0)", expect: "0"}
+      - {call: "fib(1)", expect: "1"}
+      - {call: "fib(2)", expect: "1"}
+      - {call: "fib(15)", expect: "610"}
+    hints:
+      - There are two base cases, 0 and 1. In both, the answer is `n` itself.
+      - Otherwise add the answers for the two positions before `n`.
+    solution: |
+      def fib(n):
+          if n < 2:
+              return n
+          return fib(n - 1) + fib(n - 2)
+    explanation: The two base cases stop both branches. The time is at most O(2ⁿ) because small problems repeat, while the stack is only O(n) deep.
+  - id: count-fib-calls
+    title: How many calls?
+    level: medium
+    prompt: |
+      Write `fib_calls(n)` that returns how many calls are made in total when the simple recursive `fib(n)` runs, counting the first call.
+
+      `fib(0)` and `fib(1)` answer at once, so each is 1 call. `fib_calls(3)` returns `5`, as in the tree in the lesson.
+
+      Do not use a global counter. `n` is at most 15.
+    starter: |
+      def fib_calls(n):
+          pass
+    tests:
+      - {call: "fib_calls(3)", expect: "5"}
+      - {call: "fib_calls(0)", expect: "1"}
+      - {call: "fib_calls(1)", expect: "1"}
+      - {call: "fib_calls(4)", expect: "9"}
+      - {call: "fib_calls(10)", expect: "177"}
+      - {call: "fib_calls(15)", expect: "1973"}
+    hints:
+      - The number of calls can itself be found by recursion, with the same shape as `fib`.
+      - Count this call, plus all the calls made by each of its two branches.
+    solution: |
+      def fib_calls(n):
+          if n < 2:
+              return 1
+          return 1 + fib_calls(n - 1) + fib_calls(n - 2)
+    explanation: Each call counts itself and everything below it. The counts grow about 1.6 times per step, which is why plain recursive Fibonacci becomes slow so quickly.
+  - id: tower-of-hanoi
+    title: Move the tower
+    level: hard
+    prompt: |
+      A stack of `n` plates, biggest at the bottom, stands on table `"A"`. Move all of them to table `"C"`. You may move one plate at a time, only the top one, and never put a bigger plate on a smaller one. Table `"B"` is free to use.
+
+      Write `hanoi(n, start, end, spare)` that returns the shortest list of moves. Each move is a pair `(from_table, to_table)`.
+
+      `hanoi(2, "A", "C", "B")` returns `[("A", "B"), ("A", "C"), ("B", "C")]`. With `n = 0` there is nothing to move, so return `[]`.
+    starter: |
+      def hanoi(n, start, end, spare):
+          pass
+    tests:
+      - {call: 'hanoi(2, "A", "C", "B")', expect: '[("A", "B"), ("A", "C"), ("B", "C")]'}
+      - {call: 'hanoi(1, "A", "C", "B")', expect: '[("A", "C")]'}
+      - {call: 'hanoi(0, "A", "C", "B")', expect: "[]"}
+      - {call: 'hanoi(3, "A", "C", "B")', expect: '[("A", "C"), ("A", "B"), ("C", "B"), ("A", "C"), ("B", "A"), ("B", "C"), ("A", "C")]'}
+      - {call: 'len(hanoi(10, "A", "C", "B"))', expect: "1023"}
+    hints:
+      - The biggest plate can move only when all the others are out of the way, on the spare table.
+      - "That gives three steps: move `n - 1` plates to the spare, move the biggest, move `n - 1` plates on top of it."
+      - In the first step the spare table is the destination, so the roles of the tables change in the recursive call.
+    solution: |
+      def hanoi(n, start, end, spare):
+          if n == 0:
+              return []
+          moves = hanoi(n - 1, start, spare, end)
+          moves.append((start, end))
+          moves.extend(hanoi(n - 1, spare, end, start))
+          return moves
+    explanation: Each plate added doubles the work and adds one move, giving 2ⁿ - 1 moves. No method can do it in fewer. The stack is only O(n) deep, and the list of moves takes O(2ⁿ) space.

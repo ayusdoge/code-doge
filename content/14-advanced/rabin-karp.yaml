@@ -1,0 +1,311 @@
+title: Rabin-Karp
+minutes: 25
+summary: Compare pieces of text by a rolling number, and check the real letters only when the numbers agree.
+en: |
+  A librarian wants to know if a paragraph from one essay appears inside another. Comparing the paragraph with every position, letter by letter, is slow. It would be nicer if each piece of text had a short number, so that you compare two numbers first.
+
+  That number is a **hash**. You met hashes in the hashing stage: the same input always gives the same hash, and different inputs usually give different ones. **Rabin-Karp** uses a hash that can slide along the text cheaply.
+
+  ## Text as a number
+
+  Start with digits. The pattern `26` is simply the number 26. Long patterns make huge numbers, so keep only the remainder after dividing by some `mod`. With `mod = 13`, the hash of `26` is 0.
+
+  For letters, use `ord(letter)` as the digit and a base such as 256 in place of 10.
+
+  ## Rolling to the next window
+
+  A **window** is the piece of text you are looking at now, as long as the pattern. Take the text `7395826` and move from window `73` to window `39`:
+
+  1. Remove the 7. It is worth `7 * 10`, so `73 - 70 = 3`.
+  2. Shift left by one digit: `3 * 10 = 30`.
+  3. Add the new digit: `30 + 9 = 39`.
+
+  Do this with remainders and each move costs O(1), whatever the length of the window. In Python, `%` with a positive mod never gives a negative result, so the subtraction is safe. Languages such as C and Java can give a negative remainder there and need a correction.
+
+  ## A hash hit is not a match
+
+  Here are all the windows of `7395826`, with the pattern `26` and its hash 0:
+
+  ```text
+  window   73  39  95  58  82  26
+  hash      8   0   4   6   4   0
+                ^                ^
+             false hit       real match
+  ```
+
+  `39` also has hash 0, because 39 is 3 × 13. Two different pieces with the same hash are called a **collision**. So the rule is strict:
+
+  - Hashes differ: the pieces are certainly different. Move on.
+  - Hashes agree: the pieces **may** be equal. Compare the actual letters before you report a match.
+
+  A tiny mod like 13 is only for learning. Use a large prime such as `10**9 + 7`, and false hits become rare for ordinary text. They never become impossible.
+
+  ## What it costs
+
+  Let `n` be the text length and `m` the pattern length. Hashing and rolling take O(n + m). Checking a hit takes up to O(m). With few hits, the total is O(n + m) on average. In the worst case, such as looking for `aaa` in `aaaaaa`, every window is a hit and gets checked, so the time is O(n × m).
+
+  ## When to use it
+
+  For one pattern, KMP gives a guaranteed O(n + m), and `text.find` is easiest of all. Rabin-Karp is useful when you compare **many** windows: finding a repeated piece of a given length, or searching for many patterns of the same length at once by keeping their hashes in a dictionary. If someone may choose the input to break your program, pick the base at random.
+hi: |
+  Ek librarian ko dekhna hai ki ek essay ka paragraph doosre essay ke andar hai ya nahi. Har position par letter by letter compare karna slow hai. Accha hota agar text ke har tukde ka ek chhota sa number hota, taaki pehle bas do numbers compare kar lete.
+
+  Us number ko **hash** kehte hain. Hashing stage mein tumne dekha tha: same input ka hash hamesha same hota hai, aur alag inputs ka aam taur par alag. **Rabin-Karp** aisa hash use karta hai jo text par saste mein aage khisak sakta hai.
+
+  ## Text ko number maano
+
+  Digits se shuru karte hain. Pattern `26` seedha number 26 hai. Lamba pattern bahut bada number ban jaata hai, isliye kisi `mod` se divide karke sirf remainder rakho. `mod = 13` ho toh `26` ka hash 0 hai.
+
+  Letters ke liye digit ki jagah `ord(letter)` lo, aur base 10 ki jagah 256 jaisa kuch rakho.
+
+  ## Agli window par roll karna
+
+  **Window** matlab text ka woh tukda jo tum abhi dekh rahe ho, jiski length pattern jitni hai. Text `7395826` lo, aur window `73` se window `39` par jao:
+
+  1. 7 ko hatao. Uski value `7 * 10` hai, toh `73 - 70 = 3`.
+  2. Ek digit left khiskao: `3 * 10 = 30`.
+  3. Naya digit jodo: `30 + 9 = 39`.
+
+  Yahi kaam remainders ke saath karo toh har move O(1) ka hai, window chahe kitni bhi lambi ho. Python mein positive mod ke saath `%` kabhi negative answer nahi deta, isliye minus karna safe hai. C aur Java jaisi languages mein yahan negative remainder aa sakta hai, aur use theek karna padta hai.
+
+  ## Hash same hona match nahi hota
+
+  `7395826` ki saari windows yeh rahi. Pattern `26` hai aur uska hash 0:
+
+  ```text
+  window   73  39  95  58  82  26
+  hash      8   0   4   6   4   0
+                ^                ^
+            jhootha hit      asli match
+  ```
+
+  `39` ka hash bhi 0 hai, kyunki 39 = 3 × 13. Do alag tukdon ka hash same aa jaaye toh use **collision** kehte hain. Isliye rule pakka hai:
+
+  - Hash alag hain: tukde pakka alag hain. Aage badho.
+  - Hash same hain: tukde **shayad** same hain. Match bolne se pehle asli letters compare karo.
+
+  13 jaisa chhota mod sirf seekhne ke liye hai. `10**9 + 7` jaisa bada prime lo, toh normal text mein jhoothe hits bahut kam ho jaate hain. Lekin impossible kabhi nahi hote.
+
+  ## Cost kitni hai
+
+  Maan lo text ki length `n` hai aur pattern ki `m`. Hash banana aur roll karna O(n + m) hai. Ek hit check karne mein O(m) tak lag sakta hai. Hits kam hon toh average total O(n + m) hai. Worst case mein, jaise `aaaaaa` mein `aaa` dhoondhna, har window hit hai aur har ek check hoti hai, toh time O(n × m) ho jaata hai.
+
+  ## Kab use karna hai
+
+  Ek hi pattern hai toh KMP pakka O(n + m) deta hai, aur `text.find` sabse aasan hai. Rabin-Karp tab kaam aata hai jab **bahut saari** windows compare karni hon: di hui length ka repeat hone wala tukda dhoondhna, ya same length ke bahut saare patterns ek saath dhoondhna, unke hash dictionary mein rakhkar. Agar koi jaan boojhkar aisa input de sakta hai jo tumhara program bigaad de, toh base random chuno.
+examples:
+  - title: Roll a hash over digits
+    note: "Both `39` and `26` have hash 0. Only the comparison of real digits tells them apart."
+    code: |
+      text = "7395826"
+      pattern = "26"
+      mod = 13
+      m = len(pattern)
+
+      high = 10 ** (m - 1) % mod
+      want = int(pattern) % mod
+      have = int(text[:m]) % mod
+
+      for i in range(len(text) - m + 1):
+          window = text[i:i + m]
+          if have != want:
+              print(window, "hash", have)
+          elif window == pattern:
+              print(window, "hash", have, "match at", i)
+          else:
+              print(window, "hash", have, "false hit")
+          if i + m < len(text):
+              have = (have - int(text[i]) * high) * 10 + int(text[i + m])
+              have = have % mod
+  - title: The same idea with letters
+    note: "The hash of `ana` comes back to exactly the same number when the window reaches the second `ana`."
+    code: |
+      text = "banana"
+      pattern = "ana"
+      base = 256
+      mod = 10**9 + 7
+      m = len(pattern)
+
+      def hash_of(piece):
+          value = 0
+          for letter in piece:
+              value = (value * base + ord(letter)) % mod
+          return value
+
+      high = pow(base, m - 1, mod)
+      want = hash_of(pattern)
+      have = hash_of(text[:m])
+      print("pattern hash", want)
+
+      for i in range(len(text) - m + 1):
+          print(text[i:i + m], have)
+          if have == want and text[i:i + m] == pattern:
+              print("Found at", i)
+          if i + m < len(text):
+              have = ((have - ord(text[i]) * high) * base + ord(text[i + m])) % mod
+mistakes:
+  - Reporting a match as soon as the hashes agree. Two different windows can share a hash, so compare the letters too.
+  - "Multiplying the outgoing letter by `base ** m`. The first letter of a window of length `m` is worth `base ** (m - 1)`."
+  - Rolling once more after the last window, which reads past the end of the text.
+  - Hashing every window from the beginning. That is O(n × m) and loses the whole benefit of rolling.
+complexity:
+  - {what: Rolling to the next window, time: O(1), space: O(1)}
+  - {what: "Search, on average with few collisions", time: O(n + m), space: O(1) besides the checked slice}
+  - {what: "Search, worst case", time: O(n × m), space: O(1) besides the checked slice}
+quiz:
+  - q: The window's hash equals the pattern's hash. What do you know?
+    options:
+      - They are certainly equal
+      - They are certainly different
+      - The mod is too small
+      - They may be equal, so the letters must be compared
+    answer: 3
+    why: Equal strings always have equal hashes, but the reverse is not guaranteed. A larger mod makes collisions rarer and still cannot rule them out.
+  - q: "Using base 10 and no mod, the window is `583` and the next digit is 1. Which sum gives the next window?"
+    options:
+      - "`(583 - 3) * 10 + 1`"
+      - "`(583 - 5 * 100) * 10 + 1`"
+      - "`(583 - 5 * 10) * 10 + 1`"
+      - "`583 * 10 + 1`"
+    answer: 1
+    why: "The outgoing digit is the first one, 5, and it is worth 500. That leaves 83, then 831. Forgetting to remove it gives a four-digit number."
+  - q: Which input makes Rabin-Karp slow, even with a very large mod?
+    options:
+      - A pattern that never appears in ordinary English text
+      - A pattern of one letter
+      - "Pattern `aaaa` in a text made only of `a`"
+      - A text where every letter is different
+    answer: 2
+    why: Every window is a real match, so every window is checked letter by letter. The size of the mod cannot help, because these are not collisions.
+exercises:
+  - id: window-hashes
+    title: Hash of every window
+    level: easy
+    prompt: |
+      Write `window_hashes(digits, m, mod)`. `digits` is a string of digits. Return a list with the value of each window of length `m`, modulo `mod`, from left to right.
+
+      `window_hashes("7395", 2, 13)` returns `[8, 0, 4]`, because the windows are 73, 39 and 95.
+
+      Roll from one window to the next. `m` and `mod` are at least 1. If `m` is longer than the string, return `[]`.
+    starter: |
+      def window_hashes(digits, m, mod):
+          pass
+    tests:
+      - {call: 'window_hashes("7395", 2, 13)', expect: "[8, 0, 4]"}
+      - {call: 'window_hashes("123", 3, 1000)', expect: "[123]"}
+      - {call: 'window_hashes("123", 4, 1000)', expect: "[]"}
+      - {call: 'window_hashes("9081", 1, 7)', expect: "[2, 0, 1, 1]"}
+      - {call: 'window_hashes("10001", 3, 100)', expect: "[0, 0, 1]"}
+      - {call: 'window_hashes("7" * 3000, 1500, 9)', expect: "[6] * 1501"}
+    hints:
+      - Build the first window's hash one digit at a time, taking the remainder each time.
+      - "The outgoing digit is worth `10 ** (m - 1) % mod`. Work that out once, before the loop."
+      - "To move on, subtract the outgoing digit's worth, multiply by 10, add the new digit and take the remainder."
+    solution: |
+      def window_hashes(digits, m, mod):
+          if m > len(digits):
+              return []
+          high = pow(10, m - 1, mod)
+          have = 0
+          for i in range(m):
+              have = (have * 10 + int(digits[i])) % mod
+          result = [have]
+          for i in range(m, len(digits)):
+              have = (have - int(digits[i - m]) * high) * 10 + int(digits[i])
+              have = have % mod
+              result.append(have)
+          return result
+    explanation: Each window after the first costs O(1), so the time is O(n). The extra space is the answer list.
+  - id: real-and-false-hits
+    title: Real matches and false hits
+    level: medium
+    prompt: |
+      Write `count_hits(text, pattern, mod)`. Both strings contain only digits. The hash of a string is its value modulo `mod`.
+
+      Return a list `[real, false]`. `real` is how many windows equal the pattern. `false` is how many windows have the same hash as the pattern but are different from it.
+
+      `count_hits("7395826", "26", 13)` returns `[1, 1]`: window `26` is real and `39` is false.
+
+      `pattern` has at least one digit. If it is longer than `text`, return `[0, 0]`.
+    starter: |
+      def count_hits(text, pattern, mod):
+          pass
+    tests:
+      - {call: 'count_hits("7395826", "26", 13)', expect: "[1, 1]"}
+      - {call: 'count_hits("7395826", "26", 1000)', expect: "[1, 0]"}
+      - {call: 'count_hits("1111", "11", 7)', expect: "[3, 0]"}
+      - {call: 'count_hits("12", "123", 7)', expect: "[0, 0]"}
+      - {call: 'count_hits("1234", "99", 1)', expect: "[0, 3]"}
+      - {call: 'count_hits("0100", "00", 5)', expect: "[1, 1]"}
+    hints:
+      - Use the loop from the first example and count in place of printing.
+      - "When the hashes agree, compare `text[i:i + m]` with `pattern` to decide which counter goes up."
+    solution: |
+      def count_hits(text, pattern, mod):
+          m = len(pattern)
+          if m > len(text):
+              return [0, 0]
+          high = pow(10, m - 1, mod)
+          want = 0
+          have = 0
+          for i in range(m):
+              want = (want * 10 + int(pattern[i])) % mod
+              have = (have * 10 + int(text[i])) % mod
+          real = 0
+          false = 0
+          for i in range(len(text) - m + 1):
+              if have == want:
+                  if text[i:i + m] == pattern:
+                      real += 1
+                  else:
+                      false += 1
+              if i + m < len(text):
+                  have = (have - int(text[i]) * high) * 10 + int(text[i + m])
+                  have = have % mod
+          return [real, false]
+    explanation: The hash filters the windows and the letter comparison decides. Rolling costs O(n + m) and each hit costs up to O(m) more. The extra space is O(m) for the slice.
+  - id: first-repeat
+    title: First repeated piece
+    level: hard
+    prompt: |
+      Write `first_repeat(text, k)`. Look at every window of length `k` from left to right. Return the start of the first window that is equal to some earlier window. Windows may overlap. Return `-1` if no window repeats.
+
+      `first_repeat("abcxabc", 3)` returns `4`, because the window at 4 is `abc`, already seen at 0.
+
+      `k` is at least 1 and may be longer than the text. Use a rolling hash with a dictionary, and check the real letters on a hash hit.
+    starter: |
+      def first_repeat(text, k):
+          pass
+    tests:
+      - {call: 'first_repeat("abcxabc", 3)', expect: "4"}
+      - {call: 'first_repeat("aaaa", 2)', expect: "1"}
+      - {call: 'first_repeat("abcdef", 2)', expect: "-1"}
+      - {call: 'first_repeat("abc", 5)', expect: "-1"}
+      - {call: 'first_repeat("banana", 3)', expect: "3"}
+      - {call: 'first_repeat("", 1)', expect: "-1"}
+      - {call: 'first_repeat("abcab", 1)', expect: "3"}
+    hints:
+      - "Keep a dictionary from hash to a list of window starts that had this hash."
+      - For each window, compare its letters with every earlier window in the same list.
+      - If none is equal, add this start to the list and roll on.
+    solution: |
+      def first_repeat(text, k):
+          if k > len(text):
+              return -1
+          base = 256
+          mod = 10**9 + 7
+          high = pow(base, k - 1, mod)
+          have = 0
+          for i in range(k):
+              have = (have * base + ord(text[i])) % mod
+          seen = {}
+          for i in range(len(text) - k + 1):
+              for start in seen.get(have, []):
+                  if text[start:start + k] == text[i:i + k]:
+                      return i
+              seen.setdefault(have, []).append(i)
+              if i + k < len(text):
+                  have = (have - ord(text[i]) * high) * base + ord(text[i + k])
+                  have = have % mod
+          return -1
+    explanation: The dictionary stores hashes and start positions, not n long strings, so it takes O(n) space. Letters are compared only after a hash hit. With few collisions the average time is O(n + k).

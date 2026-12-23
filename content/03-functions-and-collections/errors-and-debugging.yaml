@@ -1,0 +1,313 @@
+title: Errors and debugging
+minutes: 25
+summary: Read an error message, find the wrong line, and handle bad input without crashing.
+en: |
+  You press Run and red text appears. This happens to every programmer, every day. The red text is not telling you off. It tells you what went wrong and on which line.
+
+  ## Three kinds of mistakes
+
+  1. **Syntax error.** Python cannot understand the code, so nothing runs. Common causes are a missing colon, an unclosed bracket or wrong indentation.
+  2. **Runtime error.** The code starts, then hits something impossible, such as dividing by zero. Python calls this an **exception**.
+  3. **Logic error.** There is no red text at all, but the answer is wrong. These are the hardest to find.
+
+  ## Reading a runtime error
+
+  ```python
+  def average(nums):
+      return sum(nums) / len(nums)
+
+  print(average([]))
+  ```
+
+  This app shows:
+
+  ```text
+  line 4, in your program
+  line 2, in average
+  ZeroDivisionError: division by zero
+  ```
+
+  Read it **from the bottom up**. The last line says what happened. The line above says where: line 2, inside `average`. The line above that says who called it. Python on a computer shows the same facts in a longer form called a **traceback**.
+
+  The place where it broke is not always the place to fix. Line 2 failed, but the cause is the empty list sent from line 4.
+
+  ## Errors you will meet often
+
+  - `NameError`: a name Python does not know. Usually a spelling mistake or missing quotes.
+  - `TypeError`: the wrong kind of value, such as `"5" + 2`.
+  - `ValueError`: the right kind but unusable content, such as `int("abc")`.
+  - `IndexError`: a list position that does not exist.
+  - `KeyError`: a dictionary key that does not exist.
+
+  ## Finding a wrong answer
+
+  1. Find the **smallest input** that gives a wrong answer.
+  2. Work out by hand what each variable should be.
+  3. Print the variables inside the loop, or step through in the visualizer. Look for the **first** step where the program and your notebook disagree. The bug is there.
+  4. Change one thing and run again.
+
+  ## Handling errors you expect
+
+  A user may type `abc` where you wanted a number. You can plan for that with `try` and `except`.
+
+  ```python
+  try:
+      age = int("abc")
+  except ValueError:
+      age = 0
+  ```
+
+  Python runs the `try` part. If a `ValueError` happens there, it jumps to the `except` part and carries on. If nothing goes wrong, the `except` part is skipped.
+
+  Always name the error you expect. A bare `except:` also hides real bugs, such as a misspelt variable. Keep the `try` part short for the same reason.
+
+  ## Raising your own
+
+  If your function receives a value that makes no sense, you can stop with a clear message: `raise ValueError("amount must be positive")`. That is better than quietly returning a wrong answer.
+
+  Do not use `try` to cover up something a simple `if` can check. If a list may be empty, check for that.
+hi: |
+  Tum Run dabate ho aur laal text aa jaata hai. Yeh har programmer ke saath roz hota hai. Laal text tumhe daant nahi raha. Woh bata raha hai ki kya gadbad hui aur kis line par.
+
+  ## Teen tarah ki galtiyan
+
+  1. **Syntax error.** Python ko code samajh hi nahi aaya, isliye kuch bhi nahi chala. Aam wajah: colon chhoot gaya, bracket band nahi kiya, ya indentation galat hai.
+  2. **Runtime error.** Code chalna shuru hua, phir kuch aisa aa gaya jo ho hi nahi sakta, jaise zero se divide karna. Python isko **exception** kehta hai.
+  3. **Logic error.** Laal text aata hi nahi, lekin answer galat hai. Inko dhoondhna sabse mushkil hota hai.
+
+  ## Runtime error ko padhna
+
+  ```python
+  def average(nums):
+      return sum(nums) / len(nums)
+
+  print(average([]))
+  ```
+
+  Is app mein yeh dikhega:
+
+  ```text
+  line 4, in your program
+  line 2, in average
+  ZeroDivisionError: division by zero
+  ```
+
+  Isko **neeche se upar** padho. Aakhri line batati hai kya hua. Uske upar wali batati hai kahan hua: line 2, `average` ke andar. Aur usse upar wali batati hai ki usko call kisne kiya tha. Computer par Python yahi baatein thode lambe roop mein dikhata hai, jise **traceback** kehte hain.
+
+  Jahan code toota, zaroori nahi ki theek bhi wahin karna ho. Fail line 2 hui, lekin asli wajah woh khaali list hai jo line 4 se bheji gayi.
+
+  ## Yeh errors baar baar milenge
+
+  - `NameError`: aisa naam jo Python jaanta nahi. Aksar spelling galat hoti hai ya quotes chhoot jaate hain.
+  - `TypeError`: galat type ki value, jaise `"5" + 2`.
+  - `ValueError`: type sahi hai par andar ki cheez kaam ki nahi, jaise `int("abc")`.
+  - `IndexError`: list mein woh position hai hi nahi.
+  - `KeyError`: dictionary mein woh key hai hi nahi.
+
+  ## Galat answer ki wajah dhoondhna
+
+  1. **Sabse chhota input** dhoondho jisme answer galat aata hai.
+  2. Haath se nikaalo ki har variable ki value kya honi chahiye.
+  3. Loop ke andar variables print karo, ya visualizer mein ek ek step chalao. Woh **pehla** step dhoondho jahan program aur tumhari notebook alag ho jaate hain. Bug wahin hai.
+  4. Ek baar mein ek hi cheez badlo, phir dobara chalao.
+
+  ## Jin errors ka andaza ho, unko sambhalna
+
+  Tumne number maanga aur user ne `abc` type kar diya. Iski taiyaari `try` aur `except` se hoti hai.
+
+  ```python
+  try:
+      age = int("abc")
+  except ValueError:
+      age = 0
+  ```
+
+  Python `try` wala hissa chalata hai. Agar wahan `ValueError` aaya, toh seedha `except` wale hisse mein jaata hai aur program aage chalta rehta hai. Kuch galat nahi hua toh `except` wala hissa chhod diya jaata hai.
+
+  Jis error ki umeed hai, uska naam hamesha likho. Khaali `except:` asli bugs ko bhi chhupa deta hai, jaise kisi variable ki galat spelling. Isi wajah se `try` ke andar kam se kam code rakho.
+
+  ## Khud error uthana
+
+  Agar tumhare function ko aisi value mili jiska koi matlab nahi banta, toh saaf message dekar ruk sakte ho: `raise ValueError("amount must be positive")`. Chupchaap galat answer return karne se yeh better hai.
+
+  Jo cheez ek simple `if` se check ho sakti hai, uske liye `try` mat lagao. List khaali ho sakti hai, toh pehle wahi check kar lo.
+examples:
+  - title: Skip values that are not numbers
+    note: "For `\"absent\"`, the jump to `except` happens before `total` is changed."
+    code: |
+      entries = ["45", "absent", "60"]
+      total = 0
+
+      for text in entries:
+          try:
+              number = int(text)
+              total += number
+          except ValueError:
+              print("Skipping", text)
+
+      print("Total:", total)
+  - title: Find a logic error by printing
+    note: "The largest of these is -3, but the program says 0. The printed lines show that `best` never changes, because it started at 0."
+    code: |
+      nums = [-8, -3, -5]
+
+      best = 0
+      for n in nums:
+          if n > best:
+              best = n
+          print("n =", n, "best =", best)
+      print("Wrong answer:", best)
+
+      best = nums[0]
+      for n in nums:
+          if n > best:
+              best = n
+      print("Right answer:", best)
+  - title: Raise an error with a clear message
+    note: "The second call raises an error, so the line that prints `This line is skipped` does not run. `as problem` gives the error a name so that its message can be printed."
+    code: |
+      def half_price(price):
+          if price < 0:
+              raise ValueError("price cannot be negative")
+          return price / 2
+
+      print(half_price(80))
+
+      try:
+          print(half_price(-10))
+          print("This line is skipped")
+      except ValueError as problem:
+          print("Problem:", problem)
+mistakes:
+  - Reading only the first line of an error. The last line says what went wrong, so start there.
+  - "Using a bare `except:` or an `except` with only `pass`. Real bugs then disappear without a trace."
+  - Changing several things at once. If the program starts working, you do not know why, and if it does not, you may have added a new bug.
+quiz:
+  - q: "Which error does `int(\"twelve\")` give?"
+    options: ["`TypeError`", "`NameError`", "`ValueError`", "`SyntaxError`"]
+    answer: 2
+    why: "A string is an allowed type for `int`, but this string's content cannot be turned into a number. A `TypeError` would mean the kind of value was wrong, as in `int([1])`."
+  - q: Your program runs with no red text but prints 12 where you expected 15. What kind of mistake is this?
+    options: [A logic error, A syntax error, A runtime error, It is not a mistake]
+    answer: 0
+    why: Python did exactly what the code said, but the code says the wrong thing. Syntax and runtime errors both produce a message.
+  - q: What does this print?
+    code: |
+      try:
+          print("A")
+          x = 1 / 0
+          print("B")
+      except ZeroDivisionError:
+          print("C")
+      print("D")
+    options: ["A, B, C, D", "A, C, D", "A, C", "C, D"]
+    answer: 1
+    why: "A is printed before the error. Python then leaves the `try` part, so B is skipped. After C, the program carries on normally to D."
+  - q: Why is it better to write `except ValueError:` than just `except:`?
+    options:
+      - It runs faster
+      - Python does not allow a bare `except`
+      - It fixes the error
+      - It does not hide other errors that you did not expect
+    answer: 3
+    why: "A bare `except:` is allowed, but it catches everything, including a misspelt variable name. Naming the error lets surprises show up."
+exercises:
+  - id: fix-count-passed
+    title: Fix the bug
+    level: easy
+    prompt: |
+      `count_passed(marks)` should return how many marks are **40 or more**. The code below runs but gives wrong answers. It contains **two** mistakes. Find them and fix them.
+
+      `count_passed([40, 90, 39])` should return `2`. An empty list should give `0`.
+    starter: |
+      def count_passed(marks):
+          count = 0
+          for i in range(1, len(marks)):
+              if marks[i] > 40:
+                  count += 1
+          return count
+    tests:
+      - {call: "count_passed([40, 90, 39])", expect: "2"}
+      - {call: "count_passed([80])", expect: "1"}
+      - {call: "count_passed([10, 40])", expect: "1"}
+      - {call: "count_passed([])", expect: "0"}
+      - {call: "count_passed([20, 30])", expect: "0"}
+    hints:
+      - "Try the smallest failing input by hand: `[80]`. How many times does the loop run?"
+      - "Now try `[10, 40]`. Is 40 greater than 40?"
+    solution: |
+      def count_passed(marks):
+          count = 0
+          for i in range(len(marks)):
+              if marks[i] >= 40:
+                  count += 1
+          return count
+    explanation: "The loop started at index 1 and skipped the first mark, and `>` left out a mark of exactly 40. Small inputs show each bug separately."
+  - id: to-number
+    title: Safe conversion
+    level: easy
+    prompt: |
+      Write `to_number(text)` that returns `text` converted to a whole number. If it cannot be converted, return `None` and do not crash.
+
+      `to_number("42")` returns `42` and `to_number("abc")` returns `None`. A decimal such as `"3.5"` and an empty string also give `None`, because `int` does not accept them.
+    starter: |
+      def to_number(text):
+          pass
+    tests:
+      - {call: 'to_number("42")', expect: "42"}
+      - {call: 'to_number("abc")', expect: "None"}
+      - {call: 'to_number("-7")', expect: "-7"}
+      - {call: 'to_number("")', expect: "None"}
+      - {call: 'to_number("3.5")', expect: "None"}
+      - {call: 'to_number(" 8 ")', expect: "8"}
+    hints:
+      - "Put `return int(text)` inside a `try`."
+      - "`int` raises a `ValueError` when the text is not a whole number."
+    solution: |
+      def to_number(text):
+          try:
+              return int(text)
+          except ValueError:
+              return None
+    explanation: "Python's own `int` decides what a valid number is, including minus signs and outer spaces. You only handle the case where it refuses."
+  - id: withdraw
+    title: Refuse a bad withdrawal
+    level: medium
+    prompt: |
+      Write `withdraw(balance, amount)` that returns the balance left after taking out `amount`.
+
+      Raise a `ValueError`, with any message you like, if:
+
+      - `amount` is 0 or negative
+      - `amount` is more than `balance`
+
+      `withdraw(500, 200)` returns `300`. `withdraw(500, 500)` is allowed and returns `0`. `withdraw(500, 900)` raises a `ValueError`.
+
+      The tests use the helper `attempt`, which returns the text `"ValueError"` if your function raises one.
+    starter: |
+      def withdraw(balance, amount):
+          pass
+    support: |
+      def attempt(balance, amount):
+          try:
+              return withdraw(balance, amount)
+          except ValueError:
+              return "ValueError"
+    tests:
+      - {call: "withdraw(500, 200)", expect: "300"}
+      - {call: "withdraw(500, 500)", expect: "0"}
+      - {call: "attempt(500, 900)", expect: '"ValueError"'}
+      - {call: "attempt(500, 0)", expect: '"ValueError"'}
+      - {call: "attempt(500, -50)", expect: '"ValueError"'}
+      - {call: "attempt(0, 1)", expect: '"ValueError"'}
+    hints:
+      - "Check the bad cases first, with one `if` for each."
+      - "`raise ValueError(\"not enough money\")` stops the function at once, so no `else` is needed."
+    solution: |
+      def withdraw(balance, amount):
+          if amount <= 0:
+              raise ValueError("amount must be positive")
+          if amount > balance:
+              raise ValueError("not enough money")
+          return balance - amount
+    explanation: Bad requests stop at the top with a clear reason, so the last line only ever runs with sensible values.

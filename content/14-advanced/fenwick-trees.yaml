@@ -1,0 +1,315 @@
+title: Fenwick trees
+minutes: 30
+summary: Keep running totals of a list that changes, with both updates and sums in O(log n).
+en: |
+  A canteen records its sales for each day. All day long the owner asks two things: "add ₹50 to day 3" and "what is the total from day 1 to day 7?"
+
+  - A plain list makes the change in O(1), but adding up a total takes O(n).
+  - Prefix sums give the total in O(1), but one change spoils every later prefix. Repairing them takes O(n).
+
+  A **Fenwick tree**, also called a binary indexed tree, does both in O(log n). It is only a list, and the code is about ten lines.
+
+  ## Each box covers a block
+
+  Number the days from **1**, not 0. Box `i` of the tree stores the total of a block of days that **ends at `i`**. The length of the block is the lowest 1 bit of `i`, worth `i & -i`. For 6, which is `110`, the lowest 1 is worth 2, so box 6 covers days 5 and 6.
+
+  ```text
+  sales    3  2  5  1  4  6  2  7
+  day      1  2  3  4  5  6  7  8
+
+  box 1: day 1        = 3       box 5: day 5        = 4
+  box 2: days 1 to 2  = 5       box 6: days 5 to 6  = 10
+  box 3: day 3        = 5       box 7: day 7        = 2
+  box 4: days 1 to 4  = 11      box 8: days 1 to 8  = 30
+  ```
+
+  Why does `i & -i` work? For bit operators, `-i` is the bits of `i` flipped, plus 1. Everything above the lowest 1 is flipped, so only that lowest 1 survives the AND.
+
+  ## Asking for a total
+
+  To get the total of days 1 to 7, start at box 7. It covers only day 7. Remove the lowest bit to jump to where the previous block ends, and repeat until 0.
+
+  ```text
+  7 = 111  box 7 = 2    (day 7)
+  6 = 110  box 6 = 10   (days 5 to 6)
+  4 = 100  box 4 = 11   (days 1 to 4)
+  0        stop         2 + 10 + 11 = 23
+  ```
+
+  So a query does `i -= i & -i`. Each jump removes one 1 bit, so there are at most about log₂ n jumps.
+
+  For days `left` to `right`, subtract: `prefix(right) - prefix(left - 1)`.
+
+  ## Changing a day
+
+  A change to day 3 must reach every box that covers day 3. Those are 3, 4 and 8. You get from one to the next by **adding** the lowest bit: 3 + 1 = 4, 4 + 4 = 8. Stop after passing `n`.
+
+  An update adds a **difference**. To set a day to a new value, add `new - old`.
+
+  ## Why index 0 is not allowed
+
+  `0 & -0` is 0. An update that starts at 0 would add 0 forever and never end. If your list is 0-indexed, as Python lists are, use `position + 1` inside the tree.
+
+  ## When to use it
+
+  Use it when values change **and** you need running totals, or for counting how many smaller values you have seen, as the last exercise does. If the list never changes, prefix sums are simpler and faster. For the minimum or maximum of any range, use a segment tree. The range trick here depends on subtraction, and you cannot subtract a minimum.
+hi: |
+  Ek canteen har din ki sales likhti hai. Owner din bhar do cheezein poochhta hai: "day 3 mein ₹50 jodo" aur "day 1 se day 7 tak ka total kya hai?"
+
+  - Seedhi list mein change O(1) mein ho jaata hai, lekin total nikaalne mein O(n) lagta hai.
+  - Prefix sums se total O(1) mein milta hai, lekin ek change baad ke saare prefix bigaad deta hai. Unhe theek karne mein O(n) lagta hai.
+
+  **Fenwick tree**, jise binary indexed tree bhi kehte hain, dono kaam O(log n) mein karta hai. Yeh bas ek list hai, aur code lagbhag das lines ka hai.
+
+  ## Har box ek block sambhalta hai
+
+  Days ko **1** se gino, 0 se nahi. Tree ka box `i` ek aise block ka total rakhta hai jo **`i` par khatam** hota hai. Block ki length `i` ke sabse neeche wale 1 bit ki value hai, yaani `i & -i`. 6 binary mein `110` hai, uska sabse neeche wala 1 value 2 ka hai, toh box 6 mein days 5 aur 6 aate hain.
+
+  ```text
+  sales    3  2  5  1  4  6  2  7
+  day      1  2  3  4  5  6  7  8
+
+  box 1: day 1          = 3       box 5: day 5          = 4
+  box 2: days 1 se 2    = 5       box 6: days 5 se 6    = 10
+  box 3: day 3          = 5       box 7: day 7          = 2
+  box 4: days 1 se 4    = 11      box 8: days 1 se 8    = 30
+  ```
+
+  `i & -i` kaam kyun karta hai? Bit operators ke liye `-i` matlab `i` ke saare bits ulte, phir plus 1. Sabse neeche wale 1 ke upar ka sab kuch ulta ho jaata hai, isliye AND ke baad sirf wahi ek 1 bachta hai.
+
+  ## Total nikaalna
+
+  Days 1 se 7 ka total chahiye toh box 7 se shuru karo. Usmein sirf day 7 hai. Lowest bit hatao, toh tum wahan pahunchte ho jahan pichhla block khatam hota hai. 0 aane tak yahi karo.
+
+  ```text
+  7 = 111  box 7 = 2    (day 7)
+  6 = 110  box 6 = 10   (days 5 se 6)
+  4 = 100  box 4 = 11   (days 1 se 4)
+  0        ruk jao      2 + 10 + 11 = 23
+  ```
+
+  Yaani query mein `i -= i & -i` hota hai. Har jump ek 1 bit hatata hai, isliye zyada se zyada lagbhag log₂ n jumps lagte hain.
+
+  Days `left` se `right` tak ka total chahiye toh minus karo: `prefix(right) - prefix(left - 1)`.
+
+  ## Kisi day ko badalna
+
+  Day 3 badla toh yeh change un saare boxes tak jaana chahiye jinmein day 3 aata hai. Woh hain 3, 4 aur 8. Ek se agle par jaane ke liye lowest bit **jodo**: 3 + 1 = 4, 4 + 4 = 8. `n` se aage nikalte hi ruk jao.
+
+  Update hamesha **difference** jodta hai. Kisi day ko nayi value deni ho toh `new - old` add karo.
+
+  ## Index 0 kyun nahi chalta
+
+  `0 & -0` ka answer 0 hai. Update 0 se shuru hua toh har baar 0 hi judega aur loop kabhi khatam nahi hoga. Python ki list 0 se ginti hai, isliye tree ke andar `position + 1` use karo.
+
+  ## Kab use karna hai
+
+  Jab values badalti hon **aur** running totals bhi chahiye hon, tab use karo. Ab tak kitni chhoti values dekhi hain, yeh ginne mein bhi kaam aata hai, jaise aakhri exercise mein. List kabhi badalti hi nahi toh prefix sums zyada simple aur fast hain. Kisi bhi range ka minimum ya maximum chahiye toh segment tree lo. Yahan range nikaalne ki trick minus karne par tiki hai, aur minimum ko minus nahi kar sakte.
+examples:
+  - title: Ask for a prefix total
+    note: "The query visits boxes 7, 6 and 4. Each box is a ready-made total of a whole block."
+    code: |
+      tree = [0, 3, 5, 5, 11, 4, 10, 2, 30]
+
+      i = 7
+      total = 0
+      while i > 0:
+          print("box", i, "adds", tree[i])
+          total += tree[i]
+          i -= i & -i
+
+      print("Days 1 to 7:", total)
+    viz:
+      tree: {as: array, pointers: [i]}
+  - title: Build the tree, then change a day
+    note: "Each `add` climbs through a few boxes. The final update to day 3 touches boxes 3, 4 and 8."
+    code: |
+      sales = [3, 2, 5, 1, 4, 6, 2, 7]
+      n = len(sales)
+      tree = [0] * (n + 1)
+
+      def add(i, amount):
+          while i <= n:
+              tree[i] += amount
+              i += i & -i
+
+      def prefix(i):
+          total = 0
+          while i > 0:
+              total += tree[i]
+              i -= i & -i
+          return total
+
+      for day in range(1, n + 1):
+          add(day, sales[day - 1])
+
+      print(tree)
+      print("Days 3 to 6:", prefix(6) - prefix(2))
+      add(3, 50)
+      print(tree)
+      print("Days 3 to 6:", prefix(6) - prefix(2))
+mistakes:
+  - "Calling `add(0, x)`. The lowest bit of 0 is 0, so the loop never ends. Use positions from 1 to n."
+  - "Mixing up the directions. A query subtracts `i & -i` and an update adds it."
+  - "Passing the new value to `add`. It expects the change, which is the new value minus the old value."
+  - "Making the list with n boxes. Box 0 is unused, so you need n + 1."
+complexity:
+  - {what: Change one value, time: O(log n), space: O(1)}
+  - {what: Prefix or range total, time: O(log n), space: O(1)}
+  - {what: Build with n updates, time: O(n log n), space: O(n)}
+quiz:
+  - q: Which days does box 12 cover? (12 is `1100` in binary.)
+    options: ["Days 1 to 12", "Day 12 only", "Days 9 to 12", "Days 11 to 12"]
+    answer: 2
+    why: "The lowest 1 of 12 is worth 4, so the block has 4 days and ends at 12. Days 1 to 12 is the answer to a prefix query, not what one box stores."
+  - q: In a tree with `n = 8`, which boxes change when you update day 5?
+    options: ["5, 6 and 8", "5 and 4", "5, 6, 7 and 8", "Only 5"]
+    answer: 0
+    why: "5 + 1 = 6, 6 + 2 = 8, and 8 + 8 is past the end. The path 5, 4 is the one a query takes. Box 7 covers day 7 only."
+  - q: How do you find the total of days 4 to 9?
+    options:
+      - "`prefix(9) - prefix(4)`"
+      - "`tree[9] - tree[4]`"
+      - "`prefix(9 - 4)`"
+      - "`prefix(9) - prefix(3)`"
+    answer: 3
+    why: "You must remove days 1 to 3 and keep day 4. `prefix(9) - prefix(4)` removes day 4 as well."
+exercises:
+  - id: boxes-visited
+    title: Boxes on the way
+    level: easy
+    prompt: |
+      Write `boxes_visited(i, n)` for a Fenwick tree with boxes 1 to `n`. Return a list with two lists inside it:
+
+      1. the boxes a prefix query for `i` reads, in the order it reads them
+      2. the boxes an update to position `i` changes, in the order it changes them
+
+      `boxes_visited(5, 8)` returns `[[5, 4], [5, 6, 8]]`.
+
+      `i` is between 1 and `n`.
+    starter: |
+      def boxes_visited(i, n):
+          pass
+    tests:
+      - {call: "boxes_visited(5, 8)", expect: "[[5, 4], [5, 6, 8]]"}
+      - {call: "boxes_visited(7, 8)", expect: "[[7, 6, 4], [7, 8]]"}
+      - {call: "boxes_visited(1, 1)", expect: "[[1], [1]]"}
+      - {call: "boxes_visited(8, 8)", expect: "[[8], [8]]"}
+      - {call: "boxes_visited(3, 20)", expect: "[[3, 2], [3, 4, 8, 16]]"}
+    hints:
+      - "The lowest 1 bit is `i & -i`."
+      - Use one variable for the query path and a fresh copy of `i` for the update path.
+    solution: |
+      def boxes_visited(i, n):
+          query = []
+          j = i
+          while j > 0:
+              query.append(j)
+              j -= j & -j
+          update = []
+          j = i
+          while j <= n:
+              update.append(j)
+              j += j & -j
+          return [query, update]
+    explanation: Both paths have at most about log₂ n + 1 boxes, so time and space are O(log n).
+  - id: canteen-totals
+    title: Canteen totals
+    level: medium
+    prompt: |
+      Write `run_ops(sales, ops)`. `sales` is an ordinary list, so its positions start at **0**. Each item of `ops` is one of these tuples:
+
+      - `("add", position, amount)`: add `amount` to that position
+      - `("sum", left, right)`: find the total from `left` to `right`, both included
+
+      Return the answers of all the `"sum"` operations, in order.
+
+      `run_ops([3, 2, 5], [("sum", 0, 2), ("add", 1, 10), ("sum", 1, 2)])` returns `[10, 17]`.
+
+      Use a Fenwick tree. Amounts can be negative. If there is no `"sum"`, return `[]`.
+    starter: |
+      def run_ops(sales, ops):
+          pass
+    tests:
+      - {call: 'run_ops([3, 2, 5], [("sum", 0, 2), ("add", 1, 10), ("sum", 1, 2)])', expect: "[10, 17]"}
+      - {call: 'run_ops([4], [("sum", 0, 0), ("add", 0, -4), ("sum", 0, 0)])', expect: "[4, 0]"}
+      - {call: 'run_ops([1, 2], [("add", 0, 5)])', expect: "[]"}
+      - {call: 'run_ops([1, 2, 3, 4, 5, 6, 7], [("sum", 2, 5), ("sum", 6, 6), ("add", 6, 1), ("sum", 0, 6)])', expect: "[18, 7, 29]"}
+      - {call: 'run_ops([0] * 1000, [("add", 999, 3), ("sum", 0, 998), ("sum", 999, 999)])', expect: "[0, 3]"}
+    hints:
+      - Write `add` and `prefix` as in the second example, using positions 1 to n.
+      - "Position `p` in the list is position `p + 1` in the tree."
+      - "The total from `left` to `right` is `prefix(right + 1) - prefix(left)`."
+    solution: |
+      def run_ops(sales, ops):
+          n = len(sales)
+          tree = [0] * (n + 1)
+
+          def add(i, amount):
+              while i <= n:
+                  tree[i] += amount
+                  i += i & -i
+
+          def prefix(i):
+              total = 0
+              while i > 0:
+                  total += tree[i]
+                  i -= i & -i
+              return total
+
+          for p in range(n):
+              add(p + 1, sales[p])
+
+          answers = []
+          for kind, a, b in ops:
+              if kind == "add":
+                  add(a + 1, b)
+              else:
+                  answers.append(prefix(b + 1) - prefix(a))
+          return answers
+    explanation: Building takes O(n log n) and each operation takes O(log n). The tree uses O(n) space.
+  - id: count-inversions
+    title: Pairs out of order
+    level: hard
+    prompt: |
+      Write `count_inversions(nums)`. Return how many pairs of positions `i < j` have `nums[i] > nums[j]`. This tells you how far a list is from being sorted.
+
+      `count_inversions([3, 1, 2])` returns `2`: the pairs are (3, 1) and (3, 2).
+
+      Equal values do not count. Numbers can be negative or very large. An empty list gives `0`. Checking every pair is O(n²), so use a Fenwick tree to reach O(n log n).
+    starter: |
+      def count_inversions(nums):
+          pass
+    tests:
+      - {call: "count_inversions([3, 1, 2])", expect: "2"}
+      - {call: "count_inversions([1, 2, 3])", expect: "0"}
+      - {call: "count_inversions([5, 5, 5])", expect: "0"}
+      - {call: "count_inversions([])", expect: "0"}
+      - {call: "count_inversions([10**12, -7, 0, -7])", expect: "4"}
+      - {call: "count_inversions(list(range(1500, 0, -1)))", expect: "1500 * 1499 // 2"}
+    hints:
+      - Replace each number by its rank among the distinct values, starting from 1. Only the order matters.
+      - Go left to right. Box positions are ranks, and the tree counts how many numbers of each rank you have already seen.
+      - "For a number with rank `r`, the earlier numbers that are bigger are `seen so far - prefix(r)`."
+    solution: |
+      def count_inversions(nums):
+          rank = {}
+          for value in sorted(set(nums)):
+              rank[value] = len(rank) + 1
+          n = len(rank)
+          tree = [0] * (n + 1)
+          total = 0
+          for seen in range(len(nums)):
+              r = rank[nums[seen]]
+              not_bigger = 0
+              i = r
+              while i > 0:
+                  not_bigger += tree[i]
+                  i -= i & -i
+              total += seen - not_bigger
+              i = r
+              while i <= n:
+                  tree[i] += 1
+                  i += i & -i
+          return total
+    explanation: Ranks turn any values into positions 1 to n. For each number, one query counts earlier values that are not bigger and one update records it. The time is O(n log n) and the space is O(n).

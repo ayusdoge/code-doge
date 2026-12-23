@@ -1,0 +1,294 @@
+title: What Python operations cost
+minutes: 30
+summary: Know which everyday list, string, set and dictionary operations are cheap and which hide a loop.
+en: |
+  Think of people sitting in a row of numbered seats. If someone joins at the far end, nobody moves. If someone insists on seat 0, everyone must shift by one. In Python the two requests look equally short:
+
+  ```python
+  row = ["B", "C", "D"]
+  row.append("E")
+  row.insert(0, "A")
+  ```
+
+  The first is cheap. The second moves every item. One line of code is not one step, so you need to know which lines hide a loop. The costs here are for CPython, the standard Python.
+
+  ## Lists
+
+  A list keeps its items side by side in numbered slots.
+
+  | Operation | Cost | Why |
+  |---|---|---|
+  | `nums[i]`, `nums[i] = x`, `len(nums)` | O(1) | goes straight to the slot, and the length is stored |
+  | `nums.append(x)` | O(1) amortised | explained below |
+  | `nums.pop()` | O(1) amortised | nothing has to shift |
+  | `nums.insert(0, x)`, `nums.pop(0)` | O(n) | every other item shifts |
+  | `x in nums`, `nums.index(x)`, `nums.remove(x)` | O(n) | looks one by one |
+  | `nums[a:b]` | O(k) | copies the `k` items in the slice |
+  | `min`, `max`, `sum`, `nums.copy()` | O(n) | visits every item |
+  | `nums.sort()`, `sorted(nums)` | O(n log n) | explained in the sorting stage |
+
+  Inserting or deleting in the middle shifts only the items **after** that place, so near the end it is cheap. In the worst case it is O(n).
+
+  ## What "amortised" means
+
+  A list keeps some spare slots at the end. An append normally fills one of them, which is O(1). When there are none left, Python may have to move the whole list to a bigger space, and that one append costs O(n).
+
+  The new space is bigger **in proportion** to the list, so the longer the list, the rarer the moves. Spread the cost of all moves over all appends and each append pays only a small fixed amount. That average over a long series is called **amortised** O(1).
+
+  ## Sets and dictionaries
+
+  `x in s`, `s.add(x)`, `d[key]`, `d[key] = v` and `key in d` are all O(1) **on average**. Python calculates a position from the value itself and goes there, without looking through everything. The hashing stage shows how. In a very unlucky case these can become O(n), but you can normally rely on O(1).
+
+  So for many membership checks, build a set once with `set(nums)`, which is O(n), and then check against that.
+
+  ## Strings
+
+  A string cannot be changed, so `text + "a"` builds a **new** string and copies the old characters. Doing that in a loop copies 1, then 2, then 3 characters and so on, which adds up to O(n²).
+
+  Collect the pieces in a list and join them once, which is O(n) in total:
+
+  ```python
+  parts = []
+  for ch in "abc":
+      parts.append(ch.upper())
+  word = "".join(parts)
+  ```
+
+  CPython can sometimes extend a string without copying, so a small test may look fast. That shortcut does not always apply, so do not depend on it.
+
+  ## When it matters
+
+  For 20 items, write whatever is clearest. It matters when the operation sits **inside a loop** or the data is large. The first thing to look for in slow Python code is `in` on a list, `pop(0)`, or a slice inside a loop.
+hi: |
+  Socho log numbered seats ki ek line mein baithe hain. Koi sabse end mein aakar baitha toh kisi ko hilna nahi pada. Lekin kisi ne zid ki ki mujhe seat 0 chahiye, toh sabko ek ek seat khisakna padega. Python mein dono cheezein ek jaisi chhoti dikhti hain:
+
+  ```python
+  row = ["B", "C", "D"]
+  row.append("E")
+  row.insert(0, "A")
+  ```
+
+  Pehla sasta hai. Doosra har item ko hilata hai. Code ki ek line ka matlab ek step nahi hota, isliye pata hona chahiye ki kis line ke andar loop chhupa hai. Yahan jo costs hain woh CPython ke liye hain, yaani standard Python.
+
+  ## Lists
+
+  List apne items ko numbered slots mein ek doosre ke bagal mein rakhti hai.
+
+  | Operation | Cost | Kyun |
+  |---|---|---|
+  | `nums[i]`, `nums[i] = x`, `len(nums)` | O(1) | seedha slot par jaata hai, aur length pehle se store hai |
+  | `nums.append(x)` | O(1) amortised | neeche samjhaya hai |
+  | `nums.pop()` | O(1) amortised | kisi ko khisakna nahi padta |
+  | `nums.insert(0, x)`, `nums.pop(0)` | O(n) | baaki saare items khisakte hain |
+  | `x in nums`, `nums.index(x)`, `nums.remove(x)` | O(n) | ek ek karke dekhta hai |
+  | `nums[a:b]` | O(k) | slice ke `k` items copy hote hain |
+  | `min`, `max`, `sum`, `nums.copy()` | O(n) | har item par jaata hai |
+  | `nums.sort()`, `sorted(nums)` | O(n log n) | sorting wale stage mein samjhenge |
+
+  Beech mein insert ya delete karne par sirf **uske baad wale** items khisakte hain, isliye end ke paas yeh sasta hai. Worst case O(n) hai.
+
+  ## "Amortised" ka matlab
+
+  List apne end mein kuch khaali slots bachakar rakhti hai. Aam taur par append ek khaali slot bhar deta hai, yaani O(1). Jab khaali slots khatam ho jaate hain, tab Python ko shayad poori list uthakar badi jagah le jaani pade, aur us ek append ka kharcha O(n) hota hai.
+
+  Nayi jagah list ke size ke **hisaab se** badi hoti hai. Isliye list jitni lambi, shift karna utna hi kam baar hota hai. Saari shifting ka kharcha saare appends mein baant do, toh har append ke hisse mein ek chhota fixed kharcha aata hai. Lambi series ke is average ko **amortised** O(1) kehte hain.
+
+  ## Sets aur dictionaries
+
+  `x in s`, `s.add(x)`, `d[key]`, `d[key] = v` aur `key in d`, yeh sab **average mein** O(1) hain. Python value se hi ek position calculate karta hai aur seedha wahan jaata hai, sab kuch dekhne ki zaroorat nahi. Kaise hota hai, yeh hashing wale stage mein dekhenge. Kismat bahut hi kharab ho toh yeh O(n) bhi ho sakte hain, lekin aam taur par O(1) maan kar chalo.
+
+  Toh agar baar baar check karna hai ki item hai ya nahi, ek baar `set(nums)` bana lo, jo O(n) hai, aur phir usi mein check karo.
+
+  ## Strings
+
+  String badal nahi sakti, isliye `text + "a"` ek **nayi** string banata hai aur purane characters copy karta hai. Loop mein yahi karoge toh pehle 1, phir 2, phir 3 characters copy honge, aur aise jodte jodte O(n²) ho jaata hai.
+
+  Iski jagah tukde ek list mein jama karo aur end mein ek baar join karo. Total O(n) lagega:
+
+  ```python
+  parts = []
+  for ch in "abc":
+      parts.append(ch.upper())
+  word = "".join(parts)
+  ```
+
+  CPython kabhi kabhi string ko bina copy kiye bhi lamba kar leta hai, isliye chhote test mein yeh fast lag sakta hai. Yeh shortcut har baar nahi chalta, toh iske bharose mat raho.
+
+  ## Farak kab padta hai
+
+  20 items hain toh jo sabse saaf dikhe wahi likho. Farak tab padta hai jab operation **loop ke andar** ho ya data bada ho. Python code slow ho toh sabse pehle yeh dhoondho: list par `in`, `pop(0)`, ya loop ke andar slice.
+examples:
+  - title: Why append is cheap on average
+    note: "This model doubles the room each time it is full. Real CPython adds a smaller share, but the idea is the same. 9 appends cause 15 copies in all, fewer than 2 each."
+    code: |
+      room = 1
+      used = 0
+      copies = 0
+
+      for number in range(1, 10):
+          if used == room:
+              copies += used
+              room *= 2
+              print("Append", number, "moves", used, "items to a room of", room)
+          used += 1
+
+      print("Items:", used, "Copies in total:", copies)
+  - title: What insert(0) does behind the scenes
+    note: "Every item moves one slot to the right before the new one can go in. With n items that is n moves."
+    code: |
+      row = ["B", "C", "D", "E"]
+      row.append(None)
+      moves = 0
+
+      for i in range(len(row) - 1, 0, -1):
+          row[i] = row[i - 1]
+          moves += 1
+      row[0] = "A"
+
+      print(row)
+      print("Moves:", moves)
+    viz:
+      row: {as: array, pointers: [i]}
+  - title: Characters copied when building a string
+    note: "This counts the characters written if every `+` makes a full new string. For 6 letters it is 21, but a single join writes only 6."
+    code: |
+      word = "python"
+
+      text = ""
+      written = 0
+      for ch in word:
+          text = text + ch
+          written += len(text)
+      print("With +:", text, "characters written:", written)
+
+      parts = []
+      for ch in word:
+          parts.append(ch)
+      joined = "".join(parts)
+      print("With join:", joined, "characters written:", len(joined))
+mistakes:
+  - "Using `pop(0)` in a loop to go through a list from the front. Every call shifts the rest, which makes it O(n²)."
+  - "Checking `x in some_list` thousands of times. Turn the list into a set once, before the loop."
+  - "Writing `if x in set(nums)` inside the loop. The set is then built again every time, which is O(n) for each check."
+  - "Assuming a short line is a cheap line. `nums[1:]` copies almost the whole list."
+complexity:
+  - {what: "List: read, write, `len`", time: O(1), space: O(1)}
+  - {what: "List: `append` and `pop()`", time: O(1) amortised, space: O(1) amortised}
+  - {what: "List: `insert(0, x)` and `pop(0)`", time: O(n), space: O(1) amortised}
+  - {what: "List: `in`", time: O(n), space: O(1)}
+  - {what: "List: slice of k items", time: O(k), space: O(k)}
+  - {what: "Set and dict: `in`, add, look up", time: "O(1) average, O(n) worst", space: O(1) amortised}
+  - {what: "Building a string of n characters with `+` in a loop", time: O(n²) worst case, space: O(n)}
+  - {what: "Building a string of n characters with `join`", time: O(n), space: O(n)}
+quiz:
+  - q: "`nums` has a million items. Which line is the slowest?"
+    options: ["`nums.append(5)`", "`nums[500000]`", "`nums.insert(0, 5)`", "`len(nums)`"]
+    answer: 2
+    why: "Inserting at the front shifts all million items. Reading from the middle looks as if it needs a walk, but Python goes straight to the slot."
+  - q: "What does it mean that `append` is amortised O(1)?"
+    options:
+      - "Most appends are cheap, a few are costly, and the average over many is constant"
+      - Every single append takes exactly the same time
+      - "It is O(n), but Python hides it"
+      - It is O(1) only for lists of numbers
+    answer: 0
+    why: "Now and then the list has to move to a bigger space, which costs O(n). Those moves are rare enough for the average to stay constant. That is different from every append being equal."
+  - q: What is the worst-case cost of this code, where both lists have n items?
+    code: |
+      a = [1, 2, 3]
+      b = [3, 4, 5]
+      common = []
+      for x in a:
+          if x in b:
+              common.append(x)
+    options: ["O(n)", "O(log n)", "O(1)", "O(n²)"]
+    answer: 3
+    why: "`x in b` can look at all n items of a list, and it runs n times. It would be O(n) on average if `b` were a set."
+  - q: "What is the cost of `nums[2:7]` when `nums` has n items and n is large?"
+    options:
+      - "O(n), because the list is long"
+      - "O(1) in terms of n, because it always copies 5 items"
+      - "O(n²)"
+      - "Nothing, because a slice does not copy"
+    answer: 1
+    why: "A slice costs the number of items it copies, which is 5 here whatever n is. It does copy: changing the slice does not change the original list."
+exercises:
+  - id: last-k
+    title: The last k items
+    level: easy
+    prompt: |
+      Write `last_items(nums, k)` that returns a new list with the last `k` items in their original order. Use one slice, so that the cost is O(k).
+
+      `last_items([4, 8, 1, 9], 2)` returns `[1, 9]`. If `k` is 0, return `[]`. If `k` is larger than the list, return all the items. `k` is never negative.
+    starter: |
+      def last_items(nums, k):
+          pass
+    tests:
+      - {call: "last_items([4, 8, 1, 9], 2)", expect: "[1, 9]"}
+      - {call: "last_items([4, 8, 1, 9], 0)", expect: "[]"}
+      - {call: "last_items([4, 8], 5)", expect: "[4, 8]"}
+      - {call: "last_items([], 3)", expect: "[]"}
+      - {call: "last_items([4, 8, 1], 3)", expect: "[4, 8, 1]"}
+    hints:
+      - "`nums[-k:]` works for most values of `k`."
+      - "When `k` is 0, `nums[-0:]` is the same as `nums[0:]`, which is the whole list. Handle 0 separately."
+    solution: |
+      def last_items(nums, k):
+          if k == 0:
+              return []
+          return nums[-k:]
+    explanation: "The slice copies only the k items it returns, so it costs O(k) time and space even when the list is very long."
+  - id: number-line
+    title: Join the numbers
+    level: easy
+    prompt: |
+      Write `number_line(n)` that returns the numbers from 1 to `n` as one string, with a comma between them. Collect the pieces in a list and join them once. Do not add to a string in the loop.
+
+      `number_line(5)` returns `"1,2,3,4,5"`. `number_line(1)` returns `"1"` and `number_line(0)` returns `""`.
+    starter: |
+      def number_line(n):
+          pass
+    tests:
+      - {call: "number_line(5)", expect: '"1,2,3,4,5"'}
+      - {call: "number_line(1)", expect: '"1"'}
+      - {call: "number_line(0)", expect: '""'}
+      - {call: "number_line(10)", expect: '"1,2,3,4,5,6,7,8,9,10"'}
+      - {call: "len(number_line(100000))", expect: "588894"}
+    hints:
+      - "`join` accepts only strings, so convert each number with `str(i)`."
+      - "The text before `.join` goes between the pieces: `\",\".join(parts)`."
+    solution: |
+      def number_line(n):
+          parts = []
+          for i in range(1, n + 1):
+              parts.append(str(i))
+          return ",".join(parts)
+    explanation: "Each append is O(1) amortised, and the join copies every character once. The total grows with the length of the final string, and `join` puts commas only between the pieces."
+  - id: common-items
+    title: Common items, fast
+    level: medium
+    prompt: |
+      Write `common_items(a, b)` that returns the items of `a` that also appear in `b`, in the order they have in `a`. If an item is repeated in `a`, keep every copy.
+
+      `common_items([5, 1, 5, 7], [7, 5, 2])` returns `[5, 5, 7]`.
+
+      One test has two lists of 100,000 numbers. Checking `x in b` on a list would take billions of steps there. If nothing is common, return `[]`.
+    starter: |
+      def common_items(a, b):
+          pass
+    tests:
+      - {call: "common_items([5, 1, 5, 7], [7, 5, 2])", expect: "[5, 5, 7]"}
+      - {call: "common_items([1, 2], [3, 4])", expect: "[]"}
+      - {call: "common_items([], [1])", expect: "[]"}
+      - {call: "common_items([1], [])", expect: "[]"}
+      - {call: "common_items([3, 2, 1], [1, 2, 3])", expect: "[3, 2, 1]"}
+      - {call: "len(common_items(list(range(100000)), list(range(50000, 150000))))", expect: "50000"}
+    hints:
+      - "Which structure makes `in` cheap?"
+      - "Write `wanted = set(b)` **before** the loop, not inside it."
+      - "Loop over the list `a`, not over a set, so that the order and the repeats are kept."
+    solution: |
+      def common_items(a, b):
+          wanted = set(b)
+          return [x for x in a if x in wanted]
+    explanation: "Building the set takes one pass over `b`. After that, each check is O(1) on average, so the total is O(a + b) in place of O(a × b). The set takes O(b) extra space, and the result takes up to O(a)."

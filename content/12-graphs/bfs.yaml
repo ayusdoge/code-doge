@@ -1,0 +1,330 @@
+title: Breadth-first search
+minutes: 25
+summary: Visit a graph level by level and find the path with the fewest edges.
+en: |
+  You drop a stone in a pond. The ripple reaches everything 1 metre away, then everything 2 metres away, and so on. **Breadth-first search** (BFS) spreads through a graph in the same way.
+
+  Say you want an introduction to someone at a company. First you check your friends. If none of them knows the person, you check friends of friends. You never look at distance 3 before finishing distance 2. So the first time you reach the person, you have used the fewest introductions possible.
+
+  ## The idea
+
+  Keep two things:
+
+  - A **queue** of nodes that are discovered but not yet processed. First in, first out.
+  - A set `seen` of nodes that have already been discovered.
+
+  Then repeat: take a node from the front of the queue, look at its neighbours, and add each unseen one to the back of the queue.
+
+  ```python
+  from collections import deque
+
+  def bfs(graph, start):
+      seen = {start}
+      queue = deque([start])
+      while queue:
+          node = queue.popleft()
+          for nxt in graph[node]:
+              if nxt not in seen:
+                  seen.add(nxt)
+                  queue.append(nxt)
+  ```
+
+  ## Why you need `seen`
+
+  A graph can loop back on itself. If 0 and 1 are neighbours, then without `seen` you go 0, 1, 0, 1 and never stop.
+
+  Mark a node as seen **when you add it to the queue**, not when you take it out. If you wait, several neighbours can add the same node before its turn comes, and the queue fills with copies.
+
+  ## Distances and paths
+
+  A neighbour found from `node` is one edge further away, so `dist[nxt] = dist[node] + 1`. The queue always holds nodes in order of distance, so the first distance you write down is the smallest one. A dictionary `dist` can also do the job of `seen`.
+
+  To recover the actual path, remember who discovered each node in a `parent` dictionary. Then walk backwards from the goal to the start and reverse the result. The third example does this.
+
+  ## What it costs
+
+  Each node enters the queue at most once, and each neighbour list is read once. The time is **O(V + E)**. The queue and the set use O(V) space.
+
+  ## When to use it
+
+  - You want the fewest steps, hops or moves, and **every edge counts the same**.
+  - You want everything within a certain distance.
+
+  If edges have different weights, BFS gives the fewest edges, which may not be the cheapest route. For that you will use Dijkstra's algorithm, later in this stage.
+hi: |
+  Talaab mein patthar daalo toh leher pehle 1 metre tak pahunchti hai, phir 2 metre tak, aur aise hi phailti jaati hai. **Breadth-first search** (BFS) graph mein bilkul aise hi phailta hai.
+
+  Maan lo tumhe kisi company mein ek insaan tak introduction chahiye. Pehle apne friends se poochoge. Unmein se koi nahi jaanta, toh friends ke friends se. Distance 2 wale poore kiye bina distance 3 par nahi jaate. Isliye jab pehli baar us insaan tak pahunchte ho, toh sabse kam introductions mein pahunchte ho.
+
+  ## Idea kya hai
+
+  Do cheezein rakho:
+
+  - Ek **queue**, jismein woh nodes hain jo mil gaye hain par abhi process nahi hue. Jo pehle aaya, woh pehle niklega.
+  - Ek set `seen`, jismein woh saare nodes hain jo ek baar mil chuke hain.
+
+  Ab yahi repeat karo: queue ke aage se ek node nikalo, uske neighbours dekho, aur jo pehle nahi dekha use queue ke peeche laga do.
+
+  ```python
+  from collections import deque
+
+  def bfs(graph, start):
+      seen = {start}
+      queue = deque([start])
+      while queue:
+          node = queue.popleft()
+          for nxt in graph[node]:
+              if nxt not in seen:
+                  seen.add(nxt)
+                  queue.append(nxt)
+  ```
+
+  ## `seen` kyun zaroori hai
+
+  Graph ghoom kar wapas wahin aa sakta hai. Agar 0 aur 1 neighbours hain, toh `seen` ke bina tum 0, 1, 0, 1 karte rahoge aur kabhi rukoge nahi.
+
+  Node ko seen tab mark karo **jab use queue mein daal rahe ho**, nikaalte waqt nahi. Der karoge toh uski baari aane se pehle kai neighbours usi node ko dobara daal denge, aur queue copies se bhar jaayegi.
+
+  ## Distance aur path
+
+  `node` se jo naya neighbour mila, woh ek edge aur door hai, isliye `dist[nxt] = dist[node] + 1`. Queue mein nodes hamesha distance ke order mein rehte hain, toh jo distance pehli baar likha, wahi sabse chhota hai. `dist` dictionary hi `seen` ka kaam bhi kar sakti hai.
+
+  Asli path chahiye toh `parent` dictionary mein yaad rakho ki kis node ko kisne dhoondha. Phir goal se start tak ulta chalo aur result ko reverse kar do. Teesra example yahi karta hai.
+
+  ## Kitna kharcha hai
+
+  Har node queue mein zyada se zyada ek baar jaata hai, aur har neighbour list ek baar padhi jaati hai. Isliye time **O(V + E)** hai. Queue aur set milkar O(V) space lete hain.
+
+  ## Kab use karna hai
+
+  - Sabse kam steps, hops ya moves chahiye, aur **har edge barabar gini jaati hai**.
+  - Kisi node se ek fixed distance ke andar ki saari cheezein chahiye.
+
+  Agar edges ke weights alag-alag hain, toh BFS sabse kam edges wala raasta dega, jo zaroori nahi ki sabse sasta ho. Uske liye isi stage mein aage Dijkstra's algorithm aayega.
+examples:
+  - title: Visit level by level
+    note: Watch the queue. Nodes leave from the front in the same order they were found.
+    code: |
+      from collections import deque
+
+      graph = {0: [1, 2], 1: [0, 3], 2: [0, 3, 4], 3: [1, 2, 5], 4: [2], 5: [3]}
+
+      seen = {0}
+      queue = deque([0])
+      order = []
+
+      while queue:
+          node = queue.popleft()
+          order.append(node)
+          for nxt in graph[node]:
+              if nxt not in seen:
+                  seen.add(nxt)
+                  queue.append(nxt)
+
+      print("Visit order:", order)
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+  - title: Count the hops from one node
+    note: "`dist` stores the number of edges from node 0, and also tells you which nodes are already seen."
+    code: |
+      from collections import deque
+
+      graph = {0: [1, 2], 1: [0, 3], 2: [0, 3, 4], 3: [1, 2, 5], 4: [2], 5: [3]}
+
+      dist = {0: 0}
+      queue = deque([0])
+
+      while queue:
+          node = queue.popleft()
+          for nxt in graph[node]:
+              if nxt not in dist:
+                  dist[nxt] = dist[node] + 1
+                  queue.append(nxt)
+
+      print(dist)
+    viz:
+      graph: {as: graph, current: node, visited: dist}
+  - title: Recover the shortest path
+    note: After the search, the last loop follows `parent` backwards from the goal.
+    code: |
+      from collections import deque
+
+      graph = {"Home": ["Park", "Shop"], "Park": ["Home", "Lake"],
+               "Shop": ["Home", "Bank"], "Bank": ["Shop", "College"],
+               "Lake": ["Park", "College"], "College": ["Lake", "Bank"]}
+
+      parent = {"Home": None}
+      queue = deque(["Home"])
+      while queue:
+          node = queue.popleft()
+          for nxt in graph[node]:
+              if nxt not in parent:
+                  parent[nxt] = node
+                  queue.append(nxt)
+
+      path = []
+      step = "College"
+      while step is not None:
+          path.append(step)
+          step = parent[step]
+      path.reverse()
+      print(path)
+    viz:
+      graph: {as: graph, current: node, visited: parent}
+mistakes:
+  - Marking a node as seen only when it leaves the queue. The same node then gets added several times.
+  - Using `pop()` in place of `popleft()`. That takes the newest node first, so nodes no longer come out in order of distance.
+  - Using BFS for the cheapest route when edges have different weights. BFS counts edges and ignores weights.
+complexity:
+  - {what: BFS on an adjacency list, time: O(V + E), space: O(V)}
+  - {what: BFS on an adjacency matrix, time: O(V²), space: O(V)}
+quiz:
+  - q: BFS starts at 0 and reads neighbours in the listed order. What is the visit order?
+    code: |
+      graph = {0: [2, 1], 1: [0, 3], 2: [0, 4], 3: [1], 4: [2]}
+    options:
+      - 0, 1, 2, 3, 4
+      - 0, 2, 1, 4, 3
+      - 0, 2, 4, 1, 3
+      - 0, 1, 3, 2, 4
+    answer: 1
+    why: Node 0 adds 2, then 1. Node 2 leaves first and adds 4, then node 1 adds 3. The order 0, 2, 4, 1, 3 goes deep before finishing the level, which is depth-first search.
+  - q: What happens if you remove the `seen` check and the graph is 0 joined to 1 both ways?
+    options:
+      - It visits both nodes and stops
+      - It raises a KeyError
+      - It visits only node 0
+      - It never stops
+    answer: 3
+    why: Node 0 adds 1, node 1 adds 0, and so on forever. The queue never becomes empty.
+  - q: When does BFS give the cheapest route?
+    options:
+      - When all edges have the same positive weight
+      - Always
+      - When the graph is directed
+      - When the graph has no cycles
+    answer: 0
+    why: BFS minimises the number of edges. That equals the smallest cost only when each edge costs the same. Having no cycles does not help, since two routes can still have different costs.
+exercises:
+  - id: fewest-hops
+    title: Fewest hops
+    level: easy
+    prompt: |
+      Write `fewest_hops(graph, start, goal)`. `graph` is an adjacency list where every node is a key.
+
+      Return the smallest number of edges on a path from `start` to `goal`. Return `0` if they are the same node, and `-1` if `goal` cannot be reached.
+
+      `fewest_hops({0: [1], 1: [0, 2], 2: [1]}, 0, 2)` returns `2`.
+    starter: |
+      def fewest_hops(graph, start, goal):
+          pass
+    tests:
+      - {call: "fewest_hops({0: [1], 1: [0, 2], 2: [1]}, 0, 2)", expect: "2"}
+      - {call: "fewest_hops({0: [1, 2], 1: [0, 3], 2: [0, 4], 3: [1, 4], 4: [2, 3]}, 0, 4)", expect: "2"}
+      - {call: "fewest_hops({0: [1], 1: [0], 2: []}, 0, 2)", expect: "-1"}
+      - {call: "fewest_hops({7: []}, 7, 7)", expect: "0"}
+      - {call: 'fewest_hops({"A": ["B"], "B": ["C"], "C": []}, "C", "A")', expect: "-1"}
+    hints:
+      - "Keep a `dist` dictionary that starts as `{start: 0}`."
+      - When you find a new neighbour, its distance is one more than the current node's.
+      - After the queue is empty, `goal` is in `dist` only if it was reached.
+    solution: |
+      from collections import deque
+
+      def fewest_hops(graph, start, goal):
+          dist = {start: 0}
+          queue = deque([start])
+          while queue:
+              node = queue.popleft()
+              if node == goal:
+                  return dist[node]
+              for nxt in graph[node]:
+                  if nxt not in dist:
+                      dist[nxt] = dist[node] + 1
+                      queue.append(nxt)
+          return -1
+    explanation: BFS reaches nodes in order of distance, so the first time the goal is reached is by a shortest path. The time is O(V + E) and the space is O(V).
+  - id: people-within
+    title: People within k steps
+    level: medium
+    prompt: |
+      `friends` is an undirected adjacency list. Write `people_within(friends, person, k)` that returns how many **other** people are at most `k` friendships away from `person`.
+
+      With `friends = {"A": ["B"], "B": ["A", "C"], "C": ["B", "D"], "D": ["C"]}`, `people_within(friends, "A", 2)` returns `2`, because B is 1 step away and C is 2 steps away. For `k = 0` the answer is `0`.
+    starter: |
+      def people_within(friends, person, k):
+          pass
+    tests:
+      - {call: 'people_within({"A": ["B"], "B": ["A", "C"], "C": ["B", "D"], "D": ["C"]}, "A", 2)', expect: "2"}
+      - {call: 'people_within({"A": ["B"], "B": ["A", "C"], "C": ["B", "D"], "D": ["C"]}, "A", 0)', expect: "0"}
+      - {call: 'people_within({"A": ["B"], "B": ["A", "C"], "C": ["B", "D"], "D": ["C"]}, "B", 10)', expect: "3"}
+      - {call: 'people_within({"A": []}, "A", 5)', expect: "0"}
+      - {call: "people_within({1: [2, 3], 2: [1, 3], 3: [1, 2, 4], 4: [3]}, 1, 1)", expect: "2"}
+    hints:
+      - Find distances with BFS, as in the second example.
+      - A person at distance `k` does not need to be expanded further.
+      - "`person` is in `dist` too, so leave them out of the count."
+    solution: |
+      from collections import deque
+
+      def people_within(friends, person, k):
+          dist = {person: 0}
+          queue = deque([person])
+          while queue:
+              node = queue.popleft()
+              if dist[node] == k:
+                  continue
+              for nxt in friends[node]:
+                  if nxt not in dist:
+                      dist[nxt] = dist[node] + 1
+                      queue.append(nxt)
+          return len(dist) - 1
+    explanation: The search stops expanding at distance k, so `dist` holds exactly the people within k steps plus the starting person. The worst case is O(V + E) time and O(V) space.
+  - id: word-steps
+    title: Change one letter at a time
+    level: hard
+    prompt: |
+      You may change one letter of a word at a time, and every word you make must be in the list `words`. All words have the same length.
+
+      Write `word_steps(start, goal, words)` that returns the smallest number of changes needed to turn `start` into `goal`, or `-1` if it cannot be done. `goal` must be in `words` too, unless it equals `start`, in which case the answer is `0`. `start` does not have to be in `words`.
+
+      `word_steps("cat", "dog", ["cot", "cog", "dog"])` returns `3`: cat, cot, cog, dog.
+
+      The helper `one_apart(a, b)` is given. It returns `True` if the two words differ in exactly one position.
+    support: |
+      def one_apart(a, b):
+          different = 0
+          for x, y in zip(a, b):
+              if x != y:
+                  different += 1
+          return different == 1
+    starter: |
+      def word_steps(start, goal, words):
+          pass
+    tests:
+      - {call: 'word_steps("cat", "dog", ["cot", "cog", "dog"])', expect: "3"}
+      - {call: 'word_steps("cat", "dog", ["cot", "cog"])', expect: "-1"}
+      - {call: 'word_steps("cat", "cat", [])', expect: "0"}
+      - {call: 'word_steps("cat", "bat", ["bat", "rat"])', expect: "1"}
+      - {call: 'word_steps("lead", "gold", ["load", "goad", "gold", "held", "geld"])', expect: "3"}
+      - {call: 'word_steps("aa", "bb", ["cc", "bb"])', expect: "-1"}
+    hints:
+      - There is a graph here. Each word is a node, and two words are neighbours if they are one letter apart.
+      - You do not have to build the graph first. When you take a word from the queue, loop through `words` to find its neighbours.
+      - From here it is the same as Fewest hops.
+    solution: |
+      from collections import deque
+
+      def word_steps(start, goal, words):
+          dist = {start: 0}
+          queue = deque([start])
+          while queue:
+              word = queue.popleft()
+              if word == goal:
+                  return dist[word]
+              for nxt in words:
+                  if nxt not in dist and one_apart(word, nxt):
+                      dist[nxt] = dist[word] + 1
+                      queue.append(nxt)
+          return -1
+    explanation: Words are nodes and one-letter changes are edges, so BFS gives the fewest changes. With n words of length L, each word is compared with every other, so the time is O(n² × L). `dist` and the queue hold O(n) words.

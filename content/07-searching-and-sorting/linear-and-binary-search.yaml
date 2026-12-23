@@ -1,0 +1,299 @@
+title: Linear and binary search
+minutes: 20
+summary: Find a value by checking one item at a time, or by halving a sorted list.
+en: |
+  Your class has 60 answer sheets in a pile, in no order. To find roll number 42 you check them one by one. Now suppose the pile is sorted by roll number. You would open it near the middle, see roll 30, and ignore everything before it.
+
+  Those are the two searches in this lesson.
+
+  ## Linear search
+
+  Start at position 0 and compare each item with the **target**, the value you want. Stop when you find it or when the list ends.
+
+  - Best case: the target is first. One check, O(1).
+  - Average and worst case: O(n). If the target is missing, you must check all `n` items.
+
+  It works on any list, sorted or not.
+
+  ## Binary search
+
+  This needs a **sorted** list. Keep two positions, `lo` and `hi`. They mark the part that may still hold the target. Look at the middle item.
+
+  - Middle equals the target: done.
+  - Middle is too small: everything up to `mid` is too small as well. Set `lo = mid + 1`.
+  - Middle is too big: everything from `mid` onwards is too big as well. Set `hi = mid - 1`.
+
+  ```text
+  nums = [4, 9, 15, 21, 30, 42, 57]      target = 42
+          lo        mid          hi      21 is too small, lo = 4
+                         lo  mid hi      42 is found at position 5
+  ```
+
+  ## Why it is correct
+
+  An **invariant** is a fact that stays true every time the loop goes round. Here it is: *if the target is in the list, its position is between `lo` and `hi`, both included.*
+
+  It is true at the start, because `lo = 0` and `hi = len(nums) - 1` cover everything. Each move only removes items that cannot be the target. When `lo` becomes greater than `hi`, no positions are left, so the target is not there.
+
+  The invariant also settles two small choices:
+
+  - The loop is `while lo <= hi`. When `lo == hi` one item is still unchecked.
+  - We use `mid + 1` and `mid - 1` because `mid` has already been checked.
+
+  ## Why it is fast
+
+  Each check removes at least half of what is left. For 1,000 items it needs at most 10 checks, and for 1,000,000 items at most 20. That is **O(log n)**. The best case is O(1), when the first middle is the target. The average and worst cases are O(log n).
+
+  ## Which one to use
+
+  - Unsorted list and one search: use linear search. Sorting first costs O(n log n), which is more than one O(n) scan.
+  - Sorted list, or many searches on the same data: use binary search.
+
+  In Python, `x in nums` and `nums.index(x)` on a list are linear searches, even if the list is sorted.
+hi: |
+  Socho class ki 60 answer sheets ka ek dher hai, bina kisi order ke. Roll number 42 dhoondhna hai toh ek ek karke sheet dekhni padegi. Ab maan lo dher roll number ke hisaab se sorted hai. Tab tum seedha beech se khologe, roll 30 dikhega, aur usse pehle wali saari sheets chhod doge.
+
+  Is lesson mein yahi do search hain.
+
+  ## Linear search
+
+  Position 0 se shuru karo aur har item ko **target** se compare karo, yaani us value se jo tumhe chahiye. Mil jaaye toh ruk jao, warna list khatam hone tak chalte raho.
+
+  - Best case: target sabse pehla item hai. Ek hi check, O(1).
+  - Average aur worst case: O(n). Agar target list mein hai hi nahi, toh saare `n` items dekhne padenge.
+
+  Yeh kisi bhi list par chalta hai, sorted ho ya na ho.
+
+  ## Binary search
+
+  Iske liye list **sorted** honi chahiye. Do positions rakho, `lo` aur `hi`. Yeh batati hain ki target ab list ke kis hisse mein ho sakta hai. Phir beech wala item dekho.
+
+  - Beech wala target ke barabar hai: kaam ho gaya.
+  - Beech wala chhota hai: toh `mid` tak ke saare items bhi chhote hi honge. `lo = mid + 1` karo.
+  - Beech wala bada hai: toh `mid` se aage ke saare items bhi bade honge. `hi = mid - 1` karo.
+
+  ```text
+  nums = [4, 9, 15, 21, 30, 42, 57]      target = 42
+          lo        mid          hi      21 chhota hai, lo = 4
+                         lo  mid hi      42 position 5 par mil gaya
+  ```
+
+  ## Yeh sahi kyun hai
+
+  **Invariant** matlab aisi baat jo loop ke har round mein sach rehti hai. Yahan invariant yeh hai: *agar target list mein hai, toh uski position `lo` aur `hi` ke beech hi hai, dono ko milakar.*
+
+  Shuru mein yeh sach hai, kyunki `lo = 0` aur `hi = len(nums) - 1` poori list ko cover karte hain. Uske baad hum sirf wahi items hataate hain jo target ho hi nahi sakte. Jab `lo`, `hi` se bada ho jaaye, tab koi position bachi hi nahi, matlab target list mein nahi hai.
+
+  Isi invariant se do chhote sawaal bhi suljh jaate hain:
+
+  - Loop `while lo <= hi` hai, kyunki `lo == hi` hone par bhi ek item dekhna baaki hai.
+  - `mid + 1` aur `mid - 1` isliye likhte hain kyunki `mid` ko toh hum dekh chuke hain.
+
+  ## Yeh fast kyun hai
+
+  Har check mein bache hue items ka kam se kam aadha hissa hat jaata hai. 1,000 items ke liye zyada se zyada 10 checks, aur 1,000,000 items ke liye zyada se zyada 20. Isi ko **O(log n)** kehte hain. Best case O(1) hai, jab pehla hi middle target nikle. Average aur worst case O(log n) hain.
+
+  ## Kaunsa kab use karein
+
+  - List sorted nahi hai aur bas ek baar dhoondhna hai: linear search lagao. Pehle sort karne mein O(n log n) lagega, jo ek O(n) scan se zyada hai.
+  - List sorted hai, ya usi data mein baar baar dhoondhna hai: binary search lagao.
+
+  Ek baat yaad rakho: Python mein list par `x in nums` aur `nums.index(x)` linear search hi karte hain, chahe list sorted ho.
+examples:
+  - title: Linear search on an unsorted list
+    note: The arrow visits every position from the left until it reaches 30.
+    code: |
+      nums = [21, 4, 57, 9, 30, 15]
+      target = 30
+
+      for i in range(len(nums)):
+          if nums[i] == target:
+              print("Found at position", i, "after", i + 1, "checks")
+              break
+      else:
+          print("Not found")
+    viz:
+      nums: {as: bars, pointers: [i]}
+  - title: Binary search on a sorted list
+    note: The first middle is 21. After that one check, the left four items are out of the search.
+    code: |
+      nums = [4, 9, 15, 21, 30, 42, 57]
+      target = 42
+
+      lo = 0
+      hi = len(nums) - 1
+      checks = 0
+
+      while lo <= hi:
+          mid = (lo + hi) // 2
+          checks += 1
+          if nums[mid] == target:
+              print("Found at position", mid, "after", checks, "checks")
+              break
+          elif nums[mid] < target:
+              lo = mid + 1
+          else:
+              hi = mid - 1
+      else:
+          print("Not found")
+    viz:
+      nums: {as: bars, pointers: [lo, mid, hi]}
+  - title: When the target is missing
+    note: Watch `lo` move past `hi`. That is how the loop knows nothing is left.
+    code: |
+      nums = [4, 9, 15, 21, 30, 42, 57]
+      target = 20
+
+      lo = 0
+      hi = len(nums) - 1
+
+      while lo <= hi:
+          mid = (lo + hi) // 2
+          print("lo", lo, "hi", hi, "middle value", nums[mid])
+          if nums[mid] == target:
+              print("Found")
+              break
+          elif nums[mid] < target:
+              lo = mid + 1
+          else:
+              hi = mid - 1
+      else:
+          print("Not found, lo is", lo, "and hi is", hi)
+    viz:
+      nums: {as: bars, pointers: [lo, mid, hi]}
+mistakes:
+  - Running binary search on an unsorted list. It gives no error, it just misses values that are there.
+  - Writing `while lo < hi` in this version. The loop then stops with one item unchecked, so a list with a single item always says not found.
+  - Writing `lo = mid` in place of `lo = mid + 1`. When `lo` and `mid` are equal, nothing changes and the loop never ends.
+  - Returning "not found" inside the loop as soon as one item does not match, before looking at the rest.
+complexity:
+  - {what: Linear search, time: "O(1) best, O(n) average and worst", space: O(1)}
+  - {what: Binary search on a sorted list, time: "O(1) best, O(log n) average and worst", space: O(1)}
+quiz:
+  - q: "`nums[mid]` is smaller than the target. What is the correct next step?"
+    options: ["`hi = mid - 1`", "`lo = mid`", "`lo = mid + 1`", "`lo = lo + 1`"]
+    answer: 2
+    why: Everything up to and including `mid` is too small, so the search starts after it. `lo = mid` can get stuck, and `lo + 1` removes only one item.
+  - q: At most how many items does binary search check in a sorted list of 1,000 items?
+    options: ["10", "32", "500", "1,000"]
+    answer: 0
+    why: Halving 1,000 again and again leaves nothing after 10 checks. 500 would be the answer if halving happened only once.
+  - q: You have an unsorted list and need to find one value, once. What is cheapest?
+    options:
+      - Sort it, then binary search
+      - Binary search directly
+      - Linear search
+      - Reverse it, then binary search
+    answer: 2
+    why: One scan is O(n). Sorting first costs O(n log n) in general, and binary search on an unsorted list can miss the value.
+  - q: Why is the loop condition `lo <= hi` and not `lo < hi`?
+    options:
+      - It makes the loop finish sooner
+      - When they are equal, one item is still unchecked
+      - It avoids an index error on `mid`
+    answer: 1
+    why: "`lo` and `hi` are both included in the search area, so equal pointers still hold one item. With `<` that item would be skipped."
+exercises:
+  - id: first-position
+    title: First position of a value
+    level: easy
+    prompt: |
+      Write `first_position(items, target)`. The list may be in any order and may contain repeats.
+
+      Return the position of the first item equal to `target`, or `-1` if there is none. Do not use `index`.
+
+      `first_position([7, 3, 9, 3], 3)` returns `1`. An empty list gives `-1`.
+    starter: |
+      def first_position(items, target):
+          pass
+    tests:
+      - {call: "first_position([7, 3, 9, 3], 3)", expect: "1"}
+      - {call: "first_position([7, 3, 9], 7)", expect: "0"}
+      - {call: "first_position([7, 3, 9], 9)", expect: "2"}
+      - {call: "first_position([7, 3, 9], 5)", expect: "-1"}
+      - {call: "first_position([], 1)", expect: "-1"}
+      - {call: 'first_position(["idli", "dosa"], "dosa")', expect: "1"}
+    hints:
+      - Loop over positions with `range(len(items))`.
+      - Return as soon as you see a match. Return `-1` only after the loop ends.
+    solution: |
+      def first_position(items, target):
+          for i in range(len(items)):
+              if items[i] == target:
+                  return i
+          return -1
+    explanation: Returning at the first match guarantees the earliest position. The time is O(n) in the worst case and the extra space is O(1).
+  - id: binary-search
+    title: Binary search
+    level: easy
+    prompt: |
+      Write `binary_search(nums, target)`. `nums` is sorted in increasing order with no repeats.
+
+      Return the position of `target`, or `-1` if it is not there. Halve the search area each time.
+
+      `binary_search([4, 9, 15, 21], 15)` returns `2`. An empty list gives `-1`.
+    starter: |
+      def binary_search(nums, target):
+          pass
+    tests:
+      - {call: "binary_search([4, 9, 15, 21], 15)", expect: "2"}
+      - {call: "binary_search([4, 9, 15, 21], 4)", expect: "0"}
+      - {call: "binary_search([4, 9, 15, 21], 21)", expect: "3"}
+      - {call: "binary_search([4, 9, 15, 21], 10)", expect: "-1"}
+      - {call: "binary_search([4, 9, 15, 21], 99)", expect: "-1"}
+      - {call: "binary_search([8], 8)", expect: "0"}
+      - {call: "binary_search([], 8)", expect: "-1"}
+    hints:
+      - Start with `lo = 0` and `hi = len(nums) - 1`.
+      - Use `while lo <= hi` so that a single remaining item is still checked.
+      - After a failed check, `mid` itself must leave the search area.
+    solution: |
+      def binary_search(nums, target):
+          lo = 0
+          hi = len(nums) - 1
+          while lo <= hi:
+              mid = (lo + hi) // 2
+              if nums[mid] == target:
+                  return mid
+              if nums[mid] < target:
+                  lo = mid + 1
+              else:
+                  hi = mid - 1
+          return -1
+    explanation: If the target exists, it is always between `lo` and `hi`. The area halves each time, so the time is O(log n) and the space is O(1).
+  - id: search-descending
+    title: Search a list that goes down
+    level: medium
+    prompt: |
+      A leaderboard stores scores from highest to lowest, with no repeats.
+
+      Write `find_score(scores, target)` that returns the position of `target`, or `-1` if it is missing. Use binary search and do not reverse or sort the list.
+
+      `find_score([90, 72, 55, 31], 72)` returns `1`. An empty list gives `-1`.
+    starter: |
+      def find_score(scores, target):
+          pass
+    tests:
+      - {call: "find_score([90, 72, 55, 31], 72)", expect: "1"}
+      - {call: "find_score([90, 72, 55, 31], 90)", expect: "0"}
+      - {call: "find_score([90, 72, 55, 31], 31)", expect: "3"}
+      - {call: "find_score([90, 72, 55, 31], 60)", expect: "-1"}
+      - {call: "find_score([5], 5)", expect: "0"}
+      - {call: "find_score([], 5)", expect: "-1"}
+    hints:
+      - The halving stays the same. Only the direction of the move changes.
+      - If the middle score is bigger than the target, the target must be to the right.
+    solution: |
+      def find_score(scores, target):
+          lo = 0
+          hi = len(scores) - 1
+          while lo <= hi:
+              mid = (lo + hi) // 2
+              if scores[mid] == target:
+                  return mid
+              if scores[mid] > target:
+                  lo = mid + 1
+              else:
+                  hi = mid - 1
+          return -1
+    explanation: Binary search needs a predictable order, not an increasing one. Flipping the comparison is enough. Time O(log n), space O(1).

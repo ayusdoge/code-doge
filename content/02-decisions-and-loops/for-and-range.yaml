@@ -1,0 +1,277 @@
+title: For loops and range
+minutes: 18
+summary: Repeat something a known number of times, or once for each character.
+en: |
+  A teacher calls out roll numbers from 1 to 40. The teacher knows the first number, the last number, and that each one is 1 more than the one before. With a `while` loop, you need three separate lines for this. A `for` loop needs one.
+
+  ## Counting with range
+
+  ```python
+  for i in range(4):
+      print(i)
+  ```
+
+  This shows `0`, `1`, `2` and `3`, each on its own line.
+
+  `range(4)` gives four numbers, starting at **0** and stopping **before** 4. The `for` loop takes them one at a time. In each round it puts the next number into `i` and then runs the indented lines. You do not write a start line or an `i = i + 1` line, so you cannot forget them.
+
+  The name `i` is only a habit, short for "index". Any name works.
+
+  ## Three ways to use range
+
+  | Code | Numbers | Meaning |
+  |---|---|---|
+  | `range(5)` | 0, 1, 2, 3, 4 | from 0, stop before 5 |
+  | `range(2, 6)` | 2, 3, 4, 5 | from 2, stop before 6 |
+  | `range(1, 10, 3)` | 1, 4, 7 | from 1, in steps of 3 |
+  | `range(5, 0, -1)` | 5, 4, 3, 2, 1 | count down, stop before 0 |
+
+  The stop value is **never included**. To go from 1 to `n`, write `range(1, n + 1)`.
+
+  If there is nothing to count, as in `range(0)` or `range(5, 2)`, the loop does not run at all. That is not an error.
+
+  ## Going through a string
+
+  `for` can also walk through text, one character at a time:
+
+  ```python
+  for letter in "Pune":
+      print(letter)
+  ```
+
+  Read it as "for each letter in Pune". If you also need the position, loop over the positions: `for i in range(len(word))`, and then use `word[i]`.
+
+  ## Building an answer
+
+  The pattern from the last lesson works here too. Start a variable before the loop and change it inside:
+
+  - **Sum**: start at `0` and add.
+  - **Product**: start at `1` and multiply. If you start at 0, the answer stays 0.
+  - **Count**: start at `0` and add 1 when a condition is true.
+  - **New text**: start with `""`, an empty string, and join a character in each round.
+
+  ## for or while?
+
+  Use `for` when you know the numbers or the characters before you begin. Use `while` when you must keep going until something happens, and you cannot say when that will be.
+hi: |
+  Teacher attendance mein 1 se 40 tak roll numbers bulati hain. Unhe pehla number pata hai, last number pata hai, aur yeh bhi ki har baar 1 badhana hai. `while` loop mein iske liye teen alag lines likhni padti hain. `for` loop mein ek hi line kaafi hai.
+
+  ## range se ginti
+
+  ```python
+  for i in range(4):
+      print(i)
+  ```
+
+  Yeh `0`, `1`, `2` aur `3` dikhata hai, har ek alag line par.
+
+  `range(4)` chaar numbers deta hai, **0** se shuru karke 4 se **pehle** tak. `for` loop unhe ek-ek karke leta hai. Har round mein agla number `i` mein aata hai aur phir indented lines chalti hain. Tumhe na start wali line likhni hai na `i = i + 1`, toh bhoolne ka chance hi nahi.
+
+  `i` naam sirf aadat hai, "index" ka short form. Koi bhi naam chalega.
+
+  ## range ke teen tareeke
+
+  | Code | Numbers | Matlab |
+  |---|---|---|
+  | `range(5)` | 0, 1, 2, 3, 4 | 0 se shuru, 5 se pehle ruko |
+  | `range(2, 6)` | 2, 3, 4, 5 | 2 se shuru, 6 se pehle ruko |
+  | `range(1, 10, 3)` | 1, 4, 7 | 1 se shuru, 3-3 ke step |
+  | `range(5, 0, -1)` | 5, 4, 3, 2, 1 | ulti ginti, 0 se pehle ruko |
+
+  Stop wali value **kabhi shaamil nahi hoti**. 1 se `n` tak jaana hai toh `range(1, n + 1)` likho.
+
+  Agar ginne ke liye kuch hai hi nahi, jaise `range(0)` ya `range(5, 2)`, toh loop ek baar bhi nahi chalta. Yeh error nahi hai.
+
+  ## String ke har character par jaana
+
+  `for` text par bhi chalta hai, ek baar mein ek character:
+
+  ```python
+  for letter in "Pune":
+      print(letter)
+  ```
+
+  Ise aise padho: "Pune ke har letter ke liye". Agar position bhi chahiye, toh positions par loop chalao: `for i in range(len(word))`, aur andar `word[i]` use karo.
+
+  ## Answer banana
+
+  Pichhle lesson wala pattern yahan bhi chalta hai. Loop se pehle variable shuru karo aur andar use badalte jao:
+
+  - **Sum**: `0` se shuru karo aur jodte jao.
+  - **Product**: `1` se shuru karo aur multiply karte jao. 0 se shuru kiya toh answer 0 hi rahega.
+  - **Count**: `0` se shuru karo, aur condition sach hone par 1 jodo.
+  - **Naya text**: `""` yaani khaali string se shuru karo, aur har round mein ek character jodo.
+
+  ## for ya while?
+
+  Jab numbers ya characters pehle se pata hon, `for` use karo. Jab kuch hone tak chalte rehna ho aur pata na ho ki woh kab hoga, tab `while`.
+examples:
+  - title: Multiplication table of 7
+    note: "`range(1, 6)` stops at 5, not 6."
+    code: |
+      number = 7
+      for i in range(1, 6):
+          print(number, "x", i, "=", number * i)
+  - title: Count the vowels
+    note: "`letter` holds a different character in each round, and `count` grows only for vowels."
+    code: |
+      word = "Hyderabad"
+      count = 0
+      for letter in word:
+          if letter in "aeiouAEIOU":
+              count = count + 1
+      print("Vowels:", count)
+  - title: Steps, countdown and factorial
+    note: "`end` keeps the numbers on one line. The product starts at 1, not 0."
+    code: |
+      for n in range(0, 20, 5):
+          print(n, end=" ")
+      print()
+      for n in range(3, 0, -1):
+          print(n, end=" ")
+      print("Go")
+      product = 1
+      for n in range(1, 6):
+          product = product * n
+      print("1 x 2 x 3 x 4 x 5 =", product)
+mistakes:
+  - 'Expecting the stop value to be included. `range(1, 10)` ends at 9; write `range(1, 11)` to reach 10.'
+  - 'Leaving out the step when counting down. `range(5, 0)` is empty; write `range(5, 0, -1)`.'
+  - 'Starting a product at 0. Anything multiplied by 0 is 0, so start at 1.'
+  - 'Writing `for i in 5`. A number is not something you can walk through, so this is a `TypeError`. Write `range(5)`.'
+quiz:
+  - q: What is the last number that this shows?
+    code: |
+      for i in range(2, 10, 3):
+          print(i)
+    options: ["`10`", "`9`", "`7`", "`8`"]
+    answer: 3
+    why: The numbers are 2, 5 and 8. The next would be 11, which is past the stop value.
+  - q: Which `range` gives exactly 1, 2, 3, 4, 5?
+    options: ["`range(5)`", "`range(1, 6)`", "`range(1, 5)`", "`range(0, 5)`"]
+    answer: 1
+    why: "The start is included and the stop is not, so the stop must be 6. `range(5)` has five numbers too, but they start at 0."
+  - q: What does this show?
+    code: |
+      result = ""
+      for ch in "abc":
+          result = ch + result
+      print(result)
+    options: ["`cba`", "`abc`", "`c`", "An empty line"]
+    answer: 0
+    why: "Each new character is placed in front of the old text: `a`, then `ba`, then `cba`. `result + ch` would keep the order as `abc`."
+  - q: How many times do the indented lines run in `for i in range(4, 4)`?
+    options: ["1", "4", "0", "It is an error"]
+    answer: 2
+    why: The loop starts at 4 and must stop before 4, so there is nothing to do. An empty range is allowed and is not an error.
+exercises:
+  - id: times-table
+    title: Times table
+    level: easy
+    prompt: |
+      Read one whole number `n`. Print its table from 1 to 10, one line for each step.
+
+      For the input `6`, the first two lines and the last line are:
+
+      ```text
+      6 x 1 = 6
+      6 x 2 = 12
+      6 x 10 = 60
+      ```
+
+      Your program must print all ten lines. There is one space on each side of `x` and `=`. `n` may be `0` or negative.
+    starter: |
+      n = int(input())
+      print(n, "x", 1, "=", n * 1)
+    tests:
+      - stdin: "6"
+        stdout: "6 x 1 = 6\n6 x 2 = 12\n6 x 3 = 18\n6 x 4 = 24\n6 x 5 = 30\n6 x 6 = 36\n6 x 7 = 42\n6 x 8 = 48\n6 x 9 = 54\n6 x 10 = 60"
+      - stdin: "1"
+        stdout: "1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n1 x 4 = 4\n1 x 5 = 5\n1 x 6 = 6\n1 x 7 = 7\n1 x 8 = 8\n1 x 9 = 9\n1 x 10 = 10"
+      - stdin: "0"
+        stdout: "0 x 1 = 0\n0 x 2 = 0\n0 x 3 = 0\n0 x 4 = 0\n0 x 5 = 0\n0 x 6 = 0\n0 x 7 = 0\n0 x 8 = 0\n0 x 9 = 0\n0 x 10 = 0"
+      - stdin: "-2"
+        stdout: "-2 x 1 = -2\n-2 x 2 = -4\n-2 x 3 = -6\n-2 x 4 = -8\n-2 x 5 = -10\n-2 x 6 = -12\n-2 x 7 = -14\n-2 x 8 = -16\n-2 x 9 = -18\n-2 x 10 = -20"
+    hints:
+      - The starter prints the first line. Which parts of it change from line to line?
+      - 'Use `for i in range(1, 11):`, and write `i` in the places where the starter has `1`.'
+    solution: |
+      n = int(input())
+      for i in range(1, 11):
+          print(n, "x", i, "=", n * i)
+    explanation: The stop value is left out, so `range(1, 11)` gives 1 to 10, and each value makes one line.
+  - id: factorial
+    title: Factorial
+    level: easy
+    prompt: |
+      The factorial of `n` is the product of all whole numbers from 1 to `n`. Read a whole number `n`, which is 0 or more, and print its factorial.
+
+      For the input `5`, the output is `120`, because 1 × 2 × 3 × 4 × 5 = 120. By definition, the factorial of `0` is `1`.
+    starter: |
+      n = int(input())
+      result = 0
+      # Multiply the numbers from 1 to n
+
+      print(result)
+    tests:
+      - {stdin: "5", stdout: "120"}
+      - {stdin: "0", stdout: "1"}
+      - {stdin: "1", stdout: "1"}
+      - {stdin: "3", stdout: "6"}
+      - {stdin: "10", stdout: "3628800"}
+    hints:
+      - The starter begins with the wrong value. What happens when you multiply by 0?
+      - 'The loop needs the numbers 1 to `n`, so the stop value is `n + 1`.'
+    solution: |
+      n = int(input())
+      result = 1
+      for i in range(1, n + 1):
+          result = result * i
+
+      print(result)
+    explanation: Starting at 1 does not affect the product. For `n = 0` the range is empty, so the answer stays 1.
+  - id: count-letter
+    title: Count a letter and its places
+    level: medium
+    prompt: |
+      Read two lines: a word, and then one letter. Print the index of every place where the letter appears, one on each line. After that, print `Count:` and how many times it was found.
+
+      For the inputs `banana` and `n`, the output is:
+
+      ```text
+      2
+      4
+      Count: 2
+      ```
+
+      Indexes start at 0. Capital and small letters are different. If the letter is not in the word, print only `Count: 0`.
+
+      Use a loop, not the `count` method.
+    starter: |
+      word = input()
+      letter = input()
+      count = 0
+      # Look at each index of the word
+
+      print("Count:", count)
+    tests:
+      - {stdin: "banana\nn", stdout: "2\n4\nCount: 2"}
+      - {stdin: "banana\nz", stdout: "Count: 0"}
+      - {stdin: "Asha\na", stdout: "3\nCount: 1"}
+      - {stdin: "ooo\no", stdout: "0\n1\n2\nCount: 3"}
+      - {stdin: "x\nx", stdout: "0\nCount: 1"}
+    hints:
+      - You need the positions, so loop over the indexes and not over the letters.
+      - '`for i in range(len(word)):` gives every index. The character there is `word[i]`.'
+      - When the character matches, print `i` and add 1 to `count`.
+    solution: |
+      word = input()
+      letter = input()
+      count = 0
+      for i in range(len(word)):
+          if word[i] == letter:
+              print(i)
+              count = count + 1
+
+      print("Count:", count)
+    explanation: "`range(len(word))` gives exactly the valid indexes, from 0 to the last one, so no character is missed."

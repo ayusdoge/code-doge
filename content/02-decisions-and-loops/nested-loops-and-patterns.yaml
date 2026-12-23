@@ -1,0 +1,337 @@
+title: Nested loops and patterns
+minutes: 20
+summary: Put one loop inside another to work with rows and columns.
+en: |
+  Think of a clock. For every single step of the hour hand, the minute hand goes around all 60 minutes. Then the hour hand moves one step, and the minute hand goes around **again**, from the beginning.
+
+  A loop inside another loop works like this. It is called a **nested loop**. The **outer** loop is the hour hand, and the **inner** loop is the minute hand.
+
+  ## Watch the order
+
+  ```python
+  for row in range(1, 3):
+      for col in range(1, 4):
+          print(row, col)
+  ```
+
+  ```text
+  1 1
+  1 2
+  1 3
+  2 1
+  2 2
+  2 3
+  ```
+
+  `row` stays at 1 while `col` goes through 1, 2 and 3. Then `row` becomes 2, and `col` starts from 1 again. There are 2 rows with 3 columns, so the inner line runs 2 × 3 = 6 times.
+
+  ## Printing a shape
+
+  Patterns of stars look like a game, but they train the skill you need later for tables, grids and matrices. Always ask two questions:
+
+  1. How many rows are there? That is the outer loop.
+  2. What is in row number `row`? That is the inner loop.
+
+  ```python
+  n = 4
+  for row in range(1, n + 1):
+      for col in range(row):
+          print("*", end="")
+      print()
+  ```
+
+  ```text
+  *
+  **
+  ***
+  ****
+  ```
+
+  Row 1 has 1 star, row 2 has 2, and so on, so the inner loop runs `row` times. `end=""` keeps the stars on the same line. The `print()` after the inner loop ends the row. It is lined up with the inner `for`, so it runs once for each row, not once for each star.
+
+  ## A shorter way
+
+  For rows made of one repeated symbol, you can multiply a string: `print("*" * row)` does the work of the whole inner loop. Learn the two-loop way first. You need it when each place in the row is different, as in a multiplication table.
+
+  ## Finding the rule for a row
+
+  When a shape looks difficult, make a small table for `n = 4`:
+
+  | row | spaces | stars |
+  |---|---|---|
+  | 1 | 3 | 1 |
+  | 2 | 2 | 3 |
+  | 3 | 1 | 5 |
+  | 4 | 0 | 7 |
+
+  Now look for the rule. Spaces are `n - row`, and stars are `2 * row - 1`. That is a pyramid, and you will see it in the third example.
+
+  ## Two things to remember
+
+  - Give the loops **different variable names**. If both use `i`, the inner loop overwrites the value of the outer one.
+  - `break` leaves only the loop it is written in. The outer loop goes on.
+
+  Nested loops do a lot of work quickly. Two loops of 1,000 rounds each run the inner line 1,000,000 times. In stage 4 you will learn how to measure this.
+hi: |
+  Ghadi ke baare mein socho. Hour hand ek step chalti hai, utni der mein minute hand poore 60 minute ka chakkar laga leti hai. Phir hour hand ek step aage badhti hai, aur minute hand **phir se** shuru se chakkar lagati hai.
+
+  Loop ke andar loop bilkul aise hi chalta hai. Ise **nested loop** kehte hain. **Outer** loop, yaani bahar wala, hour hand hai. **Inner** loop, yaani andar wala, minute hand hai.
+
+  ## Order par dhyan do
+
+  ```python
+  for row in range(1, 3):
+      for col in range(1, 4):
+          print(row, col)
+  ```
+
+  ```text
+  1 1
+  1 2
+  1 3
+  2 1
+  2 2
+  2 3
+  ```
+
+  `row` 1 par ruka rehta hai jab tak `col` 1, 2 aur 3 poore na kar le. Phir `row` 2 hota hai, aur `col` wapas 1 se shuru hota hai. 2 rows hain aur har row mein 3 columns, isliye andar wali line 2 × 3 = 6 baar chalti hai.
+
+  ## Shape print karna
+
+  Stars ke patterns khel jaise lagte hain, lekin inse wahi skill banti hai jo aage tables, grids aur matrices mein chahiye. Hamesha do sawaal poocho:
+
+  1. Kitni rows hain? Yeh outer loop hai.
+  2. Row number `row` mein kya-kya hai? Yeh inner loop hai.
+
+  ```python
+  n = 4
+  for row in range(1, n + 1):
+      for col in range(row):
+          print("*", end="")
+      print()
+  ```
+
+  ```text
+  *
+  **
+  ***
+  ****
+  ```
+
+  Row 1 mein 1 star, row 2 mein 2, aur aise hi aage, isliye inner loop `row` baar chalta hai. `end=""` stars ko ek hi line par rakhta hai. Inner loop ke baad wala `print()` us row ko khatam karta hai. Woh inner `for` ki seedh mein likha hai, isliye har row ke liye ek baar chalta hai, har star ke liye nahi.
+
+  ## Chhota tareeka
+
+  Jis row mein ek hi symbol baar-baar aata hai, wahan string ko multiply kar sakte ho: `print("*" * row)` akela poore inner loop ka kaam kar deta hai. Phir bhi pehle do loops wala tareeka seekho. Jab row ki har jagah par alag cheez ho, jaise multiplication table mein, tab wahi kaam aayega.
+
+  ## Row ka rule kaise nikaalein
+
+  Shape mushkil lage toh `n = 4` ke liye ek chhoti table bana lo:
+
+  | row | spaces | stars |
+  |---|---|---|
+  | 1 | 3 | 1 |
+  | 2 | 2 | 3 |
+  | 3 | 1 | 5 |
+  | 4 | 0 | 7 |
+
+  Ab rule dhoondho. Spaces hain `n - row`, aur stars hain `2 * row - 1`. Yeh pyramid hai, aur teesre example mein yahi banega.
+
+  ## Do baatein yaad rakhna
+
+  - Dono loops ke **variable names alag** rakho. Dono mein `i` use kiya toh inner loop outer wali value ko mita dega.
+  - `break` sirf usi loop se bahar nikaalta hai jisme woh likha hai. Outer loop chalta rehta hai.
+
+  Nested loops mein kaam bahut jaldi badh jaata hai. 1,000 rounds ke do loops hon toh andar wali line 1,000,000 baar chalti hai. Ise naapna stage 4 mein seekhoge.
+examples:
+  - title: Rows and columns
+    note: "`col` starts again from 1 each time `row` changes."
+    code: |
+      for row in range(1, 4):
+          for col in range(1, 5):
+              print(row * col, end=" ")
+          print()
+  - title: A triangle of stars
+    note: The empty `print()` runs once for each row and moves to the next line.
+    code: |
+      n = 4
+      for row in range(1, n + 1):
+          for col in range(row):
+              print("*", end="")
+          print()
+  - title: A pyramid
+    note: Spaces go down by one in each row while stars go up by two.
+    code: |
+      n = 4
+      for row in range(1, n + 1):
+          spaces = n - row
+          stars = 2 * row - 1
+          print(" " * spaces + "*" * stars)
+mistakes:
+  - 'Indenting the empty `print()` too far. Inside the inner loop, it puts every star on its own line.'
+  - Using the same variable name in both loops. The inner loop then overwrites the outer value.
+  - 'Forgetting `end=""` in the inner loop, so every symbol goes to a new line.'
+  - 'Thinking that `break` in the inner loop ends both loops. It ends only the inner one.'
+quiz:
+  - q: How many times is `Hi` shown?
+    code: |
+      for i in range(3):
+          for j in range(4):
+              print("Hi")
+    options: ["`7`", "`4`", "`12`", "`3`"]
+    answer: 2
+    why: For each of the 3 outer rounds, the inner loop runs 4 times, and 3 × 4 = 12. Adding 3 and 4 is the common wrong guess.
+  - q: What does this show?
+    code: |
+      for i in range(1, 4):
+          print(str(i) * i)
+    options:
+      - "`1`, `22`, `333` on three lines"
+      - "`1`, `4`, `9` on three lines"
+      - "`123`, `123`, `123` on three lines"
+      - An error
+    answer: 0
+    why: "`str(i)` is text, so `*` repeats it. You would get 1, 4 and 9 with `i * i`, which multiplies numbers."
+  - q: In the pyramid with `n = 5`, how many spaces come before the stars in row 2?
+    options: ["`2`", "`4`", "`5`", "`3`"]
+    answer: 3
+    why: The rule is `n - row`, which is 5 - 2 = 3. Row 1 has 4 spaces.
+  - q: What does this show?
+    code: |
+      for i in range(2):
+          for j in range(3):
+              if j == 1:
+                  break
+              print(i, j)
+    options:
+      - "`0 0` only"
+      - "`0 0` and then `1 0`"
+      - "`0 0`, `0 2`, `1 0`, `1 2`"
+      - "`0 0`, `0 1`, `1 0`, `1 1`"
+    answer: 1
+    why: "`break` ends the inner loop when `j` is 1, but the outer loop still goes on to `i = 1`. `0 2` would appear only with `continue`."
+exercises:
+  - id: number-triangle
+    title: Number triangle
+    level: easy
+    prompt: |
+      Read one whole number `n`, which is 1 or more. Print `n` rows. Row 1 has the number 1, row 2 has 1 and 2, and so on, with no spaces between the numbers.
+
+      For the input `4`, the output is:
+
+      ```text
+      1
+      12
+      123
+      1234
+      ```
+
+      For `1`, the output is a single line with `1`.
+    starter: |
+      n = int(input())
+      for row in range(1, n + 1):
+          print(row)
+    tests:
+      - {stdin: "4", stdout: "1\n12\n123\n1234"}
+      - {stdin: "1", stdout: "1"}
+      - {stdin: "2", stdout: "1\n12"}
+      - {stdin: "6", stdout: "1\n12\n123\n1234\n12345\n123456"}
+    hints:
+      - Row number `row` contains the numbers from 1 to `row`. That is the inner loop.
+      - 'The inner loop is `for col in range(1, row + 1):`. Use `end=""` when you print `col`.'
+      - 'After the inner loop, an empty `print()` ends the row.'
+    solution: |
+      n = int(input())
+      for row in range(1, n + 1):
+          for col in range(1, row + 1):
+              print(col, end="")
+          print()
+    explanation: The outer loop chooses the row. The inner loop counts from 1 to the row number, so each row is one number longer than the last.
+  - id: hollow-box
+    title: Hollow box
+    level: medium
+    prompt: |
+      Read two whole numbers, one on each line: the number of rows `r` and the number of columns `c`. Both are 1 or more. Print a box with `#` on the border and `.` inside.
+
+      For the inputs `4` and `5`, the output is:
+
+      ```text
+      #####
+      #...#
+      #...#
+      #####
+      ```
+
+      If there are only 1 or 2 rows or columns, every place is on the border, so there are no dots.
+    starter: |
+      r = int(input())
+      c = int(input())
+      for row in range(1, r + 1):
+          for col in range(1, c + 1):
+              print("#", end="")
+          print()
+    tests:
+      - {stdin: "4\n5", stdout: "#####\n#...#\n#...#\n#####"}
+      - {stdin: "3\n3", stdout: "###\n#.#\n###"}
+      - {stdin: "1\n4", stdout: "####"}
+      - {stdin: "3\n1", stdout: "#\n#\n#"}
+      - {stdin: "2\n6", stdout: "######\n######"}
+    hints:
+      - The starter prints a full box. Decide for each place whether it is on the border.
+      - 'A place is on the border if it is in the first row, the last row, the first column or the last column.'
+      - 'Join four comparisons with `or`, starting with `row == 1 or row == r`.'
+    solution: |
+      r = int(input())
+      c = int(input())
+      for row in range(1, r + 1):
+          for col in range(1, c + 1):
+              if row == 1 or row == r or col == 1 or col == c:
+                  print("#", end="")
+              else:
+                  print(".", end="")
+          print()
+    explanation: The two loops visit every place once. The condition uses both `row` and `col` to choose the symbol for that place.
+  - id: count-pairs
+    title: Pairs of dice
+    level: medium
+    prompt: |
+      You roll two dice. Each shows a number from 1 to 6. Read a whole number `target`, and print every way to get that total, one on each line, as the first die, a space, and the second die. Then print `Ways:` and how many there are.
+
+      Go through the first die from 1 to 6, and for each value go through the second die from 1 to 6. For the input `4`, the output is:
+
+      ```text
+      1 3
+      2 2
+      3 1
+      Ways: 3
+      ```
+
+      `1 3` and `3 1` are counted separately. If the total is impossible, print only `Ways: 0`.
+    starter: |
+      target = int(input())
+      ways = 0
+      # Try every pair of dice
+
+      print("Ways:", ways)
+    tests:
+      - {stdin: "4", stdout: "1 3\n2 2\n3 1\nWays: 3"}
+      - {stdin: "7", stdout: "1 6\n2 5\n3 4\n4 3\n5 2\n6 1\nWays: 6"}
+      - {stdin: "2", stdout: "1 1\nWays: 1"}
+      - {stdin: "12", stdout: "6 6\nWays: 1"}
+      - {stdin: "13", stdout: "Ways: 0"}
+      - {stdin: "1", stdout: "Ways: 0"}
+    hints:
+      - Use one loop for each die, with the second loop inside the first.
+      - 'Inside both loops, check whether `first + second == target`.'
+      - 'When it matches, print the pair and add 1 to `ways`.'
+    solution: |
+      target = int(input())
+      ways = 0
+      for first in range(1, 7):
+          for second in range(1, 7):
+              if first + second == target:
+                  print(first, second)
+                  ways = ways + 1
+
+      print("Ways:", ways)
+    explanation: The nested loops try all 6 × 6 = 36 pairs. The outer loop changes slowly, so the pairs come out ordered by the first die.

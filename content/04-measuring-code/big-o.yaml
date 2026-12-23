@@ -1,0 +1,281 @@
+title: Big-O notation
+minutes: 25
+summary: Turn a count of steps into Big-O and use it to predict what happens when the input grows.
+en: |
+  You wrote a program that checks attendance for your class of 60. It feels instant. The college now wants to use it for 6,000 students, which is 100 times more. Will it take 100 times longer? It could be the same time, or it could be 10,000 times longer. Counting steps tells you.
+
+  ## Start with plain counting
+
+  Say the input has `n` items. Look at three pieces of code.
+
+  - **A:** print the first item. That is 1 step, whatever `n` is.
+  - **B:** print every item. That is `n` steps.
+  - **C:** compare every item with every item, using a loop inside a loop. That is `n × n` steps.
+
+  | n | A | B | C |
+  |---|---|---|---|
+  | 10 | 1 | 10 | 100 |
+  | 100 | 1 | 100 | 10,000 |
+  | 1,000 | 1 | 1,000 | 1,000,000 |
+
+  When `n` becomes 10 times bigger, A does not change, B becomes 10 times bigger, and C becomes 100 times bigger. That pattern of growth is what we want to describe.
+
+  ## Only the biggest part matters
+
+  Suppose careful counting gives `n² + 3n + 5` steps. For `n = 1,000` the parts are 1,000,000 and 3,000 and 5. The first part is more than 99% of the total, and its share keeps growing.
+
+  So we do two things:
+
+  1. Keep only the term that grows fastest. `n² + 3n + 5` becomes `n²`.
+  2. Drop the number multiplying it. `3n` becomes `n`. That number changes the time, but it does not change the shape of the growth: double the input and `3n` still doubles.
+
+  ## The notation
+
+  We write the result as **Big-O**. A is O(1), B is O(n), and C is O(n²). Read O(n) as "order n". It means the steps grow **no faster than** in proportion to `n`, once `n` is large.
+
+  ## The sizes you will meet
+
+  | Big-O | Name | Steps for n = 1,000 | If n doubles |
+  |---|---|---|---|
+  | O(1) | constant | 1 | no change |
+  | O(log n) | logarithmic | about 10 | one more step |
+  | O(n) | linear | 1,000 | 2 times |
+  | O(n log n) | n log n | about 10,000 | a little over 2 times |
+  | O(n²) | quadratic | 1,000,000 | 4 times |
+  | O(2ⁿ) | exponential | a number with 302 digits | the count is squared |
+
+  `log n` here means how many times you can cut `n` in half before you reach 1. That is the halving method from the last lesson.
+
+  ## Using it
+
+  As a very rough guide, plain Python does around ten million simple steps in a second. So for `n = 100,000`, an O(n) solution is quick. An O(n²) solution needs ten billion steps, which could take many minutes. You know this **before** writing any code.
+
+  ## What Big-O does not say
+
+  It does not give seconds, and it hides the constant. For small inputs, a simple O(n²) method can beat a complicated O(n log n) one. We also state which case we mean. Unless we say otherwise, it is the **worst case**.
+hi: |
+  Tumne apni class ke 60 students ki attendance check karne ka program likha. Turant chal jaata hai. Ab college isko 6,000 students ke liye use karna chahta hai, yaani 100 guna zyada. Kya time bhi 100 guna lagega? Ho sakta hai utna hi lage, ya phir 10,000 guna lag jaaye. Steps ginne se pata chalta hai.
+
+  ## Pehle seedhi ginti
+
+  Maan lo input mein `n` items hain. Teen tarah ka code dekho.
+
+  - **A:** pehla item print karo. 1 step, `n` kuch bhi ho.
+  - **B:** har item print karo. `n` steps.
+  - **C:** har item ko har item se compare karo, yaani loop ke andar loop. `n × n` steps.
+
+  | n | A | B | C |
+  |---|---|---|---|
+  | 10 | 1 | 10 | 100 |
+  | 100 | 1 | 100 | 10,000 |
+  | 1,000 | 1 | 1,000 | 1,000,000 |
+
+  `n` 10 guna hua toh A wahi raha, B 10 guna hua, aur C 100 guna ho gaya. Steps badhne ka yahi pattern humein bataana hai.
+
+  ## Sirf sabse bada hissa matter karta hai
+
+  Maan lo dhyaan se ginne par `n² + 3n + 5` steps nikle. `n = 1,000` par yeh teen hisse hain 1,000,000 aur 3,000 aur 5. Pehla hissa akela total ka 99% se zyada hai, aur `n` badhne par uska hissa aur badhta hai.
+
+  Isliye hum do kaam karte hain:
+
+  1. Sirf woh term rakho jo sabse tezi se badhti hai. `n² + 3n + 5` ban gaya `n²`.
+  2. Uske aage jo number multiply ho raha hai, usko hata do. `3n` ban gaya `n`. Us number se time badalta hai, lekin badhne ka pattern nahi: input double karo toh `3n` bhi double hi hoga.
+
+  ## Isko likhte kaise hain
+
+  Result ko hum **Big-O** mein likhte hain. A hai O(1), B hai O(n), aur C hai O(n²). O(n) ko "order n" padhte hain. Matlab yeh hai ki `n` bada hone par steps `n` ke hisaab se badhte hain, **usse tez nahi**.
+
+  ## Jo sizes tumhe milenge
+
+  | Big-O | Naam | n = 1,000 par steps | n double hua toh |
+  |---|---|---|---|
+  | O(1) | constant | 1 | koi farak nahi |
+  | O(log n) | logarithmic | lagbhag 10 | ek step zyada |
+  | O(n) | linear | 1,000 | 2 guna |
+  | O(n log n) | n log n | lagbhag 10,000 | 2 guna se thoda zyada |
+  | O(n²) | quadratic | 1,000,000 | 4 guna |
+  | O(2ⁿ) | exponential | 302 digits ka number | ginti ka square ho jaata hai |
+
+  Yahan `log n` ka matlab hai: `n` ko kitni baar aadha karoge ki 1 bach jaaye. Pichhle lesson wala aadha karne ka tareeka yahi tha.
+
+  ## Iska use
+
+  Bahut mota andaza yeh hai ki normal Python ek second mein lagbhag ek crore simple steps kar leta hai. Toh `n = 100,000` ho toh O(n) solution jaldi khatam ho jaayega. O(n²) solution ko das arab, yaani ten billion, steps chahiye, jisme kai minute lag sakte hain. Yeh sab tumhe code likhne se **pehle** pata chal gaya.
+
+  ## Big-O kya nahi batata
+
+  Yeh seconds nahi batata, aur constant ko chhupa deta hai. Chhote input par ek simple O(n²) tareeka kisi complicated O(n log n) tareeke se jaldi khatam ho sakta hai. Yeh bhi batana hota hai ki kaunse case ki baat ho rahi hai. Alag se kuch na kaha jaaye toh matlab **worst case** hai.
+examples:
+  - title: Count the steps of one loop and of two
+    note: "When `n` goes from 3 to 6, the single loop count doubles and the nested loop count becomes 4 times as big."
+    code: |
+      def one_loop(n):
+          steps = 0
+          for i in range(n):
+              steps += 1
+          return steps
+
+      def loop_in_loop(n):
+          steps = 0
+          for i in range(n):
+              for j in range(n):
+                  steps += 1
+          return steps
+
+      for n in [3, 6]:
+          print("n =", n, "->", one_loop(n), "and", loop_in_loop(n))
+  - title: How many times can you halve it?
+    note: "`n` grows 1,000 times from the second call to the third, but the count goes only from 9 to 19."
+    code: |
+      def halvings(n):
+          count = 0
+          while n > 1:
+              n = n // 2
+              count += 1
+          return count
+
+      for n in [8, 1000, 1000000]:
+          print(n, "can be halved", halvings(n), "times")
+  - title: The biggest term takes over
+    note: "Compare the two columns. As `n` grows, `n * n` gets closer and closer to the full count. The last share is a little under 100 and is rounded up."
+    code: |
+      for n in [10, 100, 1000, 10000]:
+          full = n * n + 3 * n + 5
+          share = n * n / full * 100
+          print(n, full, round(share, 1), "percent comes from n * n")
+mistakes:
+  - "Writing O(2n) or O(n + 5). Drop the constants and write O(n)."
+  - "Thinking that O(1) means one step or that it is always fast. It means the count does not grow with `n`."
+  - Reading Big-O as a time in seconds. It describes growth, so two O(n) programs can take very different times.
+complexity:
+  - {what: Read one item, time: O(1), space: O(1)}
+  - {what: "Halve n until 1 is left", time: O(log n), space: O(1)}
+  - {what: Go through all items once, time: O(n), space: O(1)}
+  - {what: Compare every item with every item, time: O(n²), space: O(1)}
+quiz:
+  - q: "A program takes `4n + 100` steps. What is its Big-O?"
+    options: ["O(4n)", "O(n + 100)", "O(n)", "O(1)"]
+    answer: 2
+    why: "Drop the 100 because it does not grow, and drop the 4 because it does not change the shape. O(4n) is not wrong as mathematics, but we always write it in the simplest form."
+  - q: "An O(n²) program takes 1 second for `n = 1,000`. About how long will it take for `n = 10,000`?"
+    options: ["100 seconds", "10 seconds", "1 second", "1,000 seconds"]
+    answer: 0
+    why: "The input is 10 times bigger, so the steps are 10 × 10 = 100 times more. 10 seconds would be right for an O(n) program."
+  - q: Which list goes from slowest growth to fastest growth?
+    options:
+      - "O(n), O(log n), O(n²), O(n log n)"
+      - "O(1), O(n), O(log n), O(n²)"
+      - "O(log n), O(n log n), O(n), O(n²)"
+      - "O(log n), O(n), O(n log n), O(n²)"
+    answer: 3
+    why: "For n = 1,000 these are about 10, 1,000, 10,000 and 1,000,000. O(n log n) is always above O(n), because it is n multiplied by something that grows."
+  - q: "Code reads `nums[0]` and prints it. The list has a million items. What is the cost?"
+    options:
+      - "O(n), because the list has n items"
+      - "O(1), because the work does not depend on the size of the list"
+      - "O(log n), because Python has to find the item"
+      - "O(1,000,000)"
+    answer: 1
+    why: "Python goes directly to a position, so a list of 10 and a list of a million cost the same. The size matters only if the code goes through the items."
+exercises:
+  - id: simplify
+    title: Simplify a step count
+    level: easy
+    prompt: |
+      A program takes `a*n² + b*n + c` steps, where `a`, `b` and `c` are whole numbers, 0 or more, and `c` is at least 1.
+
+      Write `simplify(a, b, c)` that returns its Big-O as one of the strings `"O(n^2)"`, `"O(n)"` or `"O(1)"`.
+
+      `simplify(2, 5, 7)` returns `"O(n^2)"`. `simplify(0, 5, 7)` returns `"O(n)"`, because there is no `n²` part.
+    starter: |
+      def simplify(a, b, c):
+          pass
+    tests:
+      - {call: "simplify(2, 5, 7)", expect: '"O(n^2)"'}
+      - {call: "simplify(0, 5, 7)", expect: '"O(n)"'}
+      - {call: "simplify(0, 0, 500)", expect: '"O(1)"'}
+      - {call: "simplify(1, 0, 1)", expect: '"O(n^2)"'}
+      - {call: "simplify(1, 1000000, 1)", expect: '"O(n^2)"'}
+      - {call: "simplify(0, 1, 99999)", expect: '"O(n)"'}
+    hints:
+      - "Check the fastest-growing term first. Is `a` more than 0?"
+      - "The size of the numbers does not matter, only whether they are zero."
+    solution: |
+      def simplify(a, b, c):
+          if a > 0:
+              return "O(n^2)"
+          if b > 0:
+              return "O(n)"
+          return "O(1)"
+    explanation: "Even with `b` at a million, the squared term wins once `n` is larger than a million. So only the highest term that is present counts."
+  - id: count-halvings
+    title: Halve until 1
+    level: easy
+    prompt: |
+      Write `halvings(n)` that returns how many times `n` can be halved with `//` before it reaches 1. `n` is at least 1.
+
+      `halvings(8)` returns `3`, because 8 becomes 4, then 2, then 1. `halvings(1)` returns `0`. For 10, the values are 5, 2 and 1, so `halvings(10)` returns `3`.
+
+      Try it without looking at the second example.
+    starter: |
+      def halvings(n):
+          pass
+    tests:
+      - {call: "halvings(8)", expect: "3"}
+      - {call: "halvings(1)", expect: "0"}
+      - {call: "halvings(10)", expect: "3"}
+      - {call: "halvings(2)", expect: "1"}
+      - {call: "halvings(1024)", expect: "10"}
+      - {call: "halvings(1000000000)", expect: "29"}
+    hints:
+      - "Use a `while` loop that runs as long as `n > 1`."
+      - "Inside it, do `n = n // 2` and add 1 to a counter."
+    solution: |
+      def halvings(n):
+          count = 0
+          while n > 1:
+              n = n // 2
+              count += 1
+          return count
+    explanation: This count is log n, rounded down. Even a billion needs only 29 halvings, which is why O(log n) methods are so quick.
+  - id: largest-input
+    title: How big an input can you handle?
+    level: medium
+    prompt: |
+      Your program may use at most `budget` steps. Write `largest_n(kind, budget)` that returns the largest whole number `n` that fits.
+
+      `kind` is one of:
+
+      - `"n"`: the program takes `n` steps
+      - `"n^2"`: it takes `n * n` steps
+      - `"2^n"`: it takes `2 ** n` steps
+
+      `budget` is at least 1. `largest_n("n^2", 1000)` returns `31`, because `31 * 31` is 961 and `32 * 32` is 1,024, which is too many. `largest_n("2^n", 1000)` returns `9`.
+    starter: |
+      def largest_n(kind, budget):
+          pass
+    tests:
+      - {call: 'largest_n("n", 1000)', expect: "1000"}
+      - {call: 'largest_n("n^2", 1000)', expect: "31"}
+      - {call: 'largest_n("2^n", 1000)', expect: "9"}
+      - {call: 'largest_n("n^2", 100)', expect: "10"}
+      - {call: 'largest_n("2^n", 1)', expect: "0"}
+      - {call: 'largest_n("n^2", 1)', expect: "1"}
+      - {call: 'largest_n("2^n", 10000000)', expect: "23"}
+    hints:
+      - "For `\"n\"` the answer is the budget itself."
+      - "For the others, start `n` at 0 and keep going while the **next** value, `n + 1`, still fits."
+      - "`while (n + 1) * (n + 1) <= budget:` handles the squared case. The other case looks almost the same."
+    solution: |
+      def largest_n(kind, budget):
+          if kind == "n":
+              return budget
+          n = 0
+          if kind == "n^2":
+              while (n + 1) * (n + 1) <= budget:
+                  n += 1
+          else:
+              while 2 ** (n + 1) <= budget:
+                  n += 1
+          return n
+    explanation: "With ten million steps, O(n) handles ten million items, O(n²) handles about 3,162 and O(2ⁿ) handles only 23. That is why the shape of the growth decides what is possible."

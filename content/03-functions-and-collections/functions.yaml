@@ -1,0 +1,293 @@
+title: Functions
+minutes: 25
+summary: Give a name to a piece of code, pass values into it, and get a result back.
+en: |
+  A canteen sells samosas, tea and sandwiches. For each one you must work out price × quantity and then add ₹5 for packing. You could write that calculation three times. If the packing charge changes, you must then fix it in three places, and you will probably miss one.
+
+  A **function** lets you write the calculation once, give it a name, and use it as often as you like. You have already used functions that Python provides: `print`, `len`, `input` and `int`. Now you will make your own.
+
+  ## Making one and using one
+
+  ```python
+  def bill(price, quantity):
+      total = price * quantity + 5
+      return total
+
+  samosas = bill(15, 4)
+  print(samosas)
+  ```
+
+  - `def` means "define". It tells Python that a function called `bill` exists. The indented lines are its **body**. They do not run yet.
+  - `bill(15, 4)` is a **call**. Now the body runs, with `price` set to 15 and `quantity` set to 4.
+  - `price` and `quantity` are **parameters**, the names inside the function. `15` and `4` are **arguments**, the values you send.
+  - `return total` ends the function and sends the value back. The call `bill(15, 4)` is replaced by `65`, and that gets stored in `samosas`.
+
+  ## print and return are not the same
+
+  This confuses almost everyone at first.
+
+  - `print` shows a value **on the screen** for a human to read. The program cannot use that text again.
+  - `return` hands a value **back to the code** that made the call. Nothing appears on the screen, but the program can store it, add to it or pass it on.
+
+  Think of asking a friend to work out a bill. `print` is your friend shouting the answer across the room. `return` is your friend writing it on a slip and putting it in your hand. Only the slip can be used in the next calculation.
+
+  If a function finishes without a `return`, Python sends back a special value called `None`, which means "nothing here". So `x = show_total()` leaves `None` in `x` if `show_total` only prints.
+
+  In this app, most exercises from now on ask you to write a function. The checker calls it and looks at what it **returns**. A function that prints the right answer but does not return it will fail.
+
+  ## return stops the function
+
+  As soon as Python reaches a `return`, it leaves the function. Lines after it do not run. This is useful: once you know the answer, return it and stop.
+
+  ## Names inside stay inside
+
+  A variable created in a function is **local**. It exists only while that call is running. The `total` inside `bill` cannot be seen from outside, and it will not disturb another variable called `total` in your main program.
+
+  ## Default values
+
+  You can give a parameter a value to use when the caller leaves it out. In `def bill(price, quantity=1)`, the call `bill(20)` uses quantity 1. Parameters with defaults go after the ones without.
+
+  ## When to write a function
+
+  Write one when the same steps appear twice, or when a group of lines does one job you can name. Keep it to that one job. A three-line program that runs once does not need one.
+hi: |
+  Ek canteen mein samosa, chai aur sandwich milte hain. Har cheez ke liye tumhe price × quantity nikalna hai aur phir ₹5 packing ke jodne hain. Tum yeh calculation teen baar likh sakte ho. Lekin kal packing charge badal gaya toh teen jagah theek karna padega, aur ek jagah pakka chhoot jaayegi.
+
+  **Function** ka matlab hai: calculation ek baar likho, usko ek naam do, aur jitni baar chaho use karo. Python ke diye hue functions tum pehle se use kar rahe ho: `print`, `len`, `input` aur `int`. Ab apna khud ka banate hain.
+
+  ## Function banana aur use karna
+
+  ```python
+  def bill(price, quantity):
+      total = price * quantity + 5
+      return total
+
+  samosas = bill(15, 4)
+  print(samosas)
+  ```
+
+  - `def` yaani "define". Isse Python ko pata chalta hai ki `bill` naam ka ek function hai. Uske andar ki indented lines ko **body** kehte hain. Yeh lines abhi nahi chalti.
+  - `bill(15, 4)` ek **call** hai. Ab body chalegi, jisme `price` 15 hoga aur `quantity` 4.
+  - `price` aur `quantity` **parameters** hain, yaani function ke andar ke naam. `15` aur `4` **arguments** hain, yaani jo values tum bhejte ho.
+  - `return total` function ko khatam karta hai aur value wapas bhejta hai. `bill(15, 4)` ki jagah `65` aa jaata hai, aur wahi `samosas` mein store hota hai.
+
+  ## print aur return alag cheezein hain
+
+  Shuru mein lagbhag sabko yahin confusion hota hai.
+
+  - `print` value ko **screen par** dikhata hai, taaki insaan padh sake. Program us text ko dobara use nahi kar sakta.
+  - `return` value ko **us code ko wapas** deta hai jisne call kiya tha. Screen par kuch nahi dikhta, lekin program us value ko store kar sakta hai, usme kuch jod sakta hai, ya aage bhej sakta hai.
+
+  Maan lo tumne dost se bill jodne ko kaha. `print` matlab dost ne door se chilla kar answer bata diya. `return` matlab dost ne parchi par likhkar tumhare haath mein de diya. Agli calculation mein kaam sirf parchi aayegi.
+
+  Agar function bina `return` ke khatam ho jaaye, toh Python ek special value `None` wapas bhejta hai, jiska matlab hai "yahan kuch nahi hai". Isliye agar `show_total` sirf print karta hai, toh `x = show_total()` ke baad `x` mein `None` hoga.
+
+  Is app mein ab se zyadatar exercises mein tumhe function likhna hoga. Checker us function ko call karta hai aur dekhta hai ki usne kya **return** kiya. Agar function ne sahi answer sirf print kiya aur return nahi kiya, toh test fail hoga.
+
+  ## return par function ruk jaata hai
+
+  Python jaise hi `return` tak pahunchta hai, function se bahar aa jaata hai. Uske baad ki lines nahi chalti. Yeh kaam ki baat hai: answer mil gaya toh return karo, aage kuch karne ki zaroorat nahi.
+
+  ## Andar ke naam andar hi rehte hain
+
+  Function ke andar bana variable **local** hota hai. Woh sirf tab tak rehta hai jab tak woh call chal rahi hai. `bill` ke andar wala `total` bahar se nahi dikhta, aur main program mein `total` naam ka doosra variable ho toh usko chhedta bhi nahi.
+
+  ## Default values
+
+  Tum parameter ko pehle se ek value de sakte ho, jo tab use hoti hai jab call karne wala usko chhod de. `def bill(price, quantity=1)` mein `bill(20)` likhoge toh quantity 1 maani jaayegi. Default wale parameters baaki parameters ke baad likhe jaate hain.
+
+  ## Function kab banana chahiye
+
+  Jab same steps do baar aa rahe hon, ya kuch lines milkar ek aisa kaam kar rahi hon jisko tum naam de sako. Ek function se ek hi kaam karao. Teen line ka program jo ek hi baar chalna hai, usme function ki zaroorat nahi.
+examples:
+  - title: One function, called twice
+    note: Watch a new box for `bill` open at each call, with its own `price` and `quantity`, and disappear after `return`.
+    code: |
+      def bill(price, quantity=1):
+          total = price * quantity + 5
+          return total
+
+      samosas = bill(15, 4)
+      tea = bill(10)
+
+      print("Samosas:", samosas)
+      print("Tea:", tea)
+      print("Together:", samosas + tea)
+  - title: print compared with return
+    note: "Both functions work out 10, but only `give_double` leaves a number you can use. `a` ends up as `None`."
+    code: |
+      def show_double(n):
+          print(n * 2)
+
+      def give_double(n):
+          return n * 2
+
+      a = show_double(5)
+      b = give_double(5)
+
+      print("a is", a)
+      print("b is", b)
+      print("b + 1 is", b + 1)
+  - title: Leaving early
+    note: For 72, the second `return` runs and the last line of the function is never reached.
+    code: |
+      def result(marks):
+          if marks < 40:
+              return "Fail"
+          if marks >= 60:
+              return "First class"
+          return "Pass"
+
+      print(result(35))
+      print(result(72))
+      print(result(50))
+mistakes:
+  - Printing the answer inside the function when the caller needs it returned. The caller then receives `None`.
+  - Defining a function and forgetting to call it. The body does not run until you write its name with brackets.
+  - Writing `bill` without brackets. That is the function itself, not its result.
+  - Putting code after a `return` at the same indentation. It can never run.
+quiz:
+  - q: What does this program print?
+    code: |
+      def add(a, b):
+          print(a + b)
+
+      x = add(2, 3)
+      print(x)
+    options:
+      - "`5` and then `5`"
+      - "`5` and then `None`"
+      - "Only `5`"
+      - "Only `None`"
+    answer: 1
+    why: "Calling `add` prints 5. It has no `return`, so `x` gets `None`, and the last line prints that. It would be 5 twice only if `add` also returned the sum."
+  - q: "In `def greet(name):` and `greet(\"Asha\")`, what is `name`?"
+    options:
+      - An argument
+      - A return value
+      - A parameter
+      - A global variable
+    answer: 2
+    why: "`name` is the parameter, the label used inside the function. The value `\"Asha\"` that you send is the argument."
+  - q: What does this print?
+    code: |
+      def check(n):
+          if n > 0:
+              return "positive"
+          return "not positive"
+
+      print(check(7))
+    options:
+      - positive
+      - "positive, then not positive"
+      - not positive
+      - None
+    answer: 0
+    why: "The first `return` ends the function, so the second one is never reached. A function call gives back one result, not one for each `return` line."
+  - q: "`total` is created inside a function. After the function ends, the main program runs `print(total)`, and it has no variable of that name. What happens?"
+    options:
+      - It prints the last value of `total`
+      - It prints `None`
+      - It prints 0
+      - Python stops with a `NameError`
+    answer: 3
+    why: "`total` was local and disappeared when the call ended. `None` is what a function gives back without a `return`. It is not the value of a missing variable."
+exercises:
+  - id: ticket-cost
+    title: Ticket cost
+    level: easy
+    prompt: |
+      Write `ticket_cost(price, people=1)` that **returns** the total cost of the tickets, which is `price` times `people`.
+
+      `ticket_cost(120, 3)` returns `360`. If the number of people is left out, use 1, so `ticket_cost(80)` returns `80`.
+    starter: |
+      def ticket_cost(price, people=1):
+          pass
+    tests:
+      - {call: "ticket_cost(120, 3)", expect: "360"}
+      - {call: "ticket_cost(80)", expect: "80"}
+      - {call: "ticket_cost(50, 0)", expect: "0"}
+      - {call: "ticket_cost(0, 5)", expect: "0"}
+      - {call: "ticket_cost(10, 2) + ticket_cost(5, 2)", expect: "30"}
+    hints:
+      - The default is already in the header, so you only need the calculation.
+      - "Send the answer back with `return`, not `print`."
+    solution: |
+      def ticket_cost(price, people=1):
+          return price * people
+    explanation: The function does one multiplication and returns it, so the caller can add two results together, as the last test does.
+  - id: largest-of-three
+    title: Largest of three
+    level: easy
+    prompt: |
+      Write `largest(a, b, c)` that returns the largest of three numbers. Use `if` and do not use `max`.
+
+      `largest(4, 9, 2)` returns `9`. Some or all of the numbers may be equal: `largest(5, 5, 1)` returns `5`. They may also be negative.
+    starter: |
+      def largest(a, b, c):
+          pass
+    tests:
+      - {call: "largest(4, 9, 2)", expect: "9"}
+      - {call: "largest(8, 1, 3)", expect: "8"}
+      - {call: "largest(1, 2, 3)", expect: "3"}
+      - {call: "largest(5, 5, 1)", expect: "5"}
+      - {call: "largest(-4, -2, -9)", expect: "-2"}
+      - {call: "largest(7, 7, 7)", expect: "7"}
+    hints:
+      - "Keep a variable `best` and start it at `a`."
+      - "If `b` is bigger than `best`, replace it. Then do the same with `c`."
+    solution: |
+      def largest(a, b, c):
+          best = a
+          if b > best:
+              best = b
+          if c > best:
+              best = c
+          return best
+    explanation: "After each `if`, `best` holds the largest number seen so far. After the last one it is the largest of all three."
+  - id: count-primes
+    title: One function using another
+    level: medium
+    prompt: |
+      A **prime** is a whole number greater than 1 that only 1 and itself divide exactly. 2, 3, 5 and 7 are primes.
+
+      Write two functions:
+
+      - `is_prime(n)` returns `True` if `n` is prime and `False` if not.
+      - `count_primes(limit)` returns how many primes there are from 1 to `limit`, including `limit`. It should call `is_prime`.
+
+      `is_prime(7)` returns `True`, `is_prime(1)` returns `False`, and `count_primes(10)` returns `4`.
+    starter: |
+      def is_prime(n):
+          pass
+
+      def count_primes(limit):
+          pass
+    tests:
+      - {call: "is_prime(7)", expect: "True"}
+      - {call: "is_prime(9)", expect: "False"}
+      - {call: "is_prime(2)", expect: "True"}
+      - {call: "is_prime(1)", expect: "False"}
+      - {call: "count_primes(10)", expect: "4"}
+      - {call: "count_primes(1)", expect: "0"}
+      - {call: "count_primes(30)", expect: "10"}
+    hints:
+      - "For `is_prime`, try every divisor from 2 to `n - 1`. If `n % d == 0`, return `False` at once."
+      - "Return `True` only after the loop has finished. Deal with numbers below 2 first."
+      - "In `count_primes`, loop over the numbers and add 1 whenever `is_prime(number)` is true."
+    solution: |
+      def is_prime(n):
+          if n < 2:
+              return False
+          for d in range(2, n):
+              if n % d == 0:
+                  return False
+          return True
+
+      def count_primes(limit):
+          count = 0
+          for number in range(1, limit + 1):
+              if is_prime(number):
+                  count += 1
+          return count
+    explanation: "`is_prime` returns early when it finds a divisor. `count_primes` stays short because the hard part has its own name and has already been tested."

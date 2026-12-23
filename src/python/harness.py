@@ -121,7 +121,7 @@ def same(a, b):
 
 
 def clean(text):
-    return "\n".join(line.rstrip() for line in text.strip().splitlines())
+    return "\n".join(line.rstrip() for line in text.splitlines()).strip("\n")
 
 
 def check(code, support, tests):

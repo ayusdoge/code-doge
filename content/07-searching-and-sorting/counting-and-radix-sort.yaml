@@ -1,0 +1,313 @@
+title: Counting sort and radix sort
+minutes: 25
+summary: Sort whole numbers without comparing them, by counting values or going digit by digit.
+en: |
+  A teacher has 500 quiz papers with marks from 0 to 10. Comparing papers two at a time is slow. A better way is to put 11 boxes on the table, drop each paper into the box for its marks, and collect the boxes in order.
+
+  No paper was compared with another paper.
+
+  Merge sort and quick sort learn the order only by comparing items. Any sort that works like that needs at least about n log n comparisons in the worst case. Counting and radix sort avoid this limit because they use the values themselves.
+
+  ## Counting sort
+
+  Let the numbers be whole numbers from 0 to `k`.
+
+  1. Make a list `counts` with `k + 1` zeros.
+  2. For each number `x`, add 1 to `counts[x]`.
+  3. Go through `counts` from 0 to `k` and write each value as many times as it was counted.
+
+  ```text
+  nums   = [3, 1, 3, 0, 1]
+  counts = [1, 2, 0, 2]        one 0, two 1s, no 2, two 3s
+  result = [0, 1, 1, 3, 3]
+  ```
+
+  Step 2 costs O(n). Step 3 costs O(n + k), because empty boxes must be checked too. The total is **O(n + k)** in the best, average and worst cases.
+
+  ## Sorting records, and stability
+
+  Often the number is only part of a record, such as a name with marks. Then you cannot rebuild items from the counts. Instead, turn counts into **starting positions**: the items with value `v` start after all items with smaller values. This is a running total, like prefix sums.
+
+  Go through the records from left to right, put each one at its start position, and move that position by 1. Equal records are placed in the order they came, so this version is **stable**. It needs O(n + k) extra space.
+
+  ## Radix sort
+
+  If values go up to a billion, a billion boxes is a bad idea. **Radix sort** sorts by one digit at a time: first the ones digit, then tens, then hundreds. Each pass needs only 10 boxes.
+
+  ```text
+  start      362   45    7  610  142   95
+  by ones    610  362  142   45   95    7
+  by tens      7  610  142   45  362   95
+  by hundreds  7   45   95  142  362  610
+  ```
+
+  Each pass must be stable. In the last pass, 7, 45 and 95 all have hundreds digit 0. They stay in the right order only because the earlier passes put them so.
+
+  With `d` digits in the largest number, the time is **O(d × (n + 10))**, usually written O(d × n). This is the same for best, average and worst cases. The extra space is O(n), and radix sort is stable.
+
+  ## When to use them
+
+  - Counting sort: whole numbers in a small range, such as marks, ages or letters.
+  - Radix sort: many whole numbers with few digits.
+  - Not for decimals, or for a few numbers in a huge range. To sort `[5, 1000000000]` by counting, you would need a billion boxes.
+
+  Negative numbers need an extra step: subtract the smallest value from every number first, and add it back at the end.
+hi: |
+  Ek teacher ke paas 500 quiz papers hain, marks 0 se 10 tak. Do do papers ko compare karke sort karna slow hai. Better tareeka: table par 11 dabbe rakho, har paper ko uske marks wale dabbe mein daalo, phir dabbe order mein utha lo.
+
+  Dhyan do, kisi paper ko doosre paper se compare hi nahi kiya.
+
+  Merge sort aur quick sort ko order sirf items compare karke pata chalta hai. Aise har sort ko worst case mein kam se kam lagbhag n log n comparisons chahiye hi. Counting aur radix sort is limit se bach jaate hain, kyunki woh seedha values ka use karte hain.
+
+  ## Counting sort
+
+  Maan lo saare numbers 0 se `k` tak ke whole numbers hain.
+
+  1. `counts` naam ki list banao jisme `k + 1` zero hon.
+  2. Har number `x` ke liye `counts[x]` mein 1 jodo.
+  3. `counts` ko 0 se `k` tak padho, aur har value ko utni baar likho jitna uska count hai.
+
+  ```text
+  nums   = [3, 1, 3, 0, 1]
+  counts = [1, 2, 0, 2]        ek 0, do 1, koi 2 nahi, do 3
+  result = [0, 1, 1, 3, 3]
+  ```
+
+  Step 2 mein O(n) lagta hai. Step 3 mein O(n + k), kyunki khaali dabbe bhi dekhne padte hain. Total **O(n + k)** hai, aur best, average, worst teeno mein yahi rehta hai.
+
+  ## Records sort karna, aur stability
+
+  Aksar number poore record ka bas ek hissa hota hai, jaise naam ke saath marks. Tab sirf counts se items wapas nahi ban sakte. Iski jagah counts ko **starting positions** mein badlo: value `v` wale items un sab ke baad shuru honge jinki value chhoti hai. Yeh running total hai, bilkul prefix sums jaisa.
+
+  Records ko left se right padho, har ek ko uski start position par rakho, aur us position ko 1 aage badha do. Barabar records usi order mein rakhe jaate hain jisme aaye the, isliye yeh version **stable** hai. Isme O(n + k) extra space lagta hai.
+
+  ## Radix sort
+
+  Agar values ek billion tak jaati hain, toh ek billion dabbe banana bekaar idea hai. **Radix sort** ek baar mein ek digit se sort karta hai: pehle ones, phir tens, phir hundreds. Har pass mein sirf 10 dabbe chahiye.
+
+  ```text
+  shuru       362   45    7  610  142   95
+  ones se     610  362  142   45   95    7
+  tens se       7  610  142   45  362   95
+  hundreds se   7   45   95  142  362  610
+  ```
+
+  Har pass stable hona zaroori hai. Aakhri pass mein 7, 45 aur 95, teeno ka hundreds digit 0 hai. Woh sahi order mein isiliye rehte hain kyunki pehle ke passes ne unhe waise rakha tha.
+
+  Sabse bade number mein `d` digits hon toh time **O(d × (n + 10))** hai, jise aam taur par O(d × n) likhte hain. Best, average aur worst teeno mein yahi hai. Extra space O(n) hai, aur radix sort stable hai.
+
+  ## Kab use karna hai
+
+  - Counting sort: chhoti range ke whole numbers, jaise marks, age ya letters.
+  - Radix sort: bahut saare whole numbers jinme digits kam hon.
+  - Decimals ke liye nahi, aur tab bhi nahi jab numbers thode hon par range bahut badi ho. `[5, 1000000000]` ko counting se sort karne ke liye ek billion dabbe chahiye honge.
+
+  Negative numbers ke liye ek extra step hai: pehle har number mein se sabse chhoti value ghatao, aur end mein wapas jod do.
+examples:
+  - title: Counting sort on marks
+    note: The first loop only fills `counts`. The second loop never looks at `nums` again.
+    code: |
+      nums = [3, 1, 3, 0, 1, 4]
+      counts = [0] * (max(nums) + 1)
+
+      for x in nums:
+          counts[x] += 1
+      print("counts", counts)
+
+      result = []
+      for value in range(len(counts)):
+          for _ in range(counts[value]):
+              result.append(value)
+      print("sorted", result)
+    viz:
+      nums: {as: bars}
+      counts: {as: array, pointers: [x, value]}
+      result: {as: bars}
+  - title: Stable counting sort for records
+    note: Ravi and Kabir both have 1 mark. Ravi came first in the input, so he is first in the result.
+    code: |
+      records = [(3, "Asha"), (1, "Ravi"), (3, "Meena"), (1, "Kabir"), (2, "Zoya")]
+
+      counts = [0] * 4
+      for marks, name in records:
+          counts[marks] += 1
+
+      start = [0] * 4
+      for v in range(1, 4):
+          start[v] = start[v - 1] + counts[v - 1]
+      print("start positions", start)
+
+      result = [None] * len(records)
+      for marks, name in records:
+          result[start[marks]] = (marks, name)
+          start[marks] += 1
+
+      for record in result:
+          print(record)
+    viz:
+      counts: {as: array, pointers: [marks]}
+      start: {as: array, pointers: [v, marks]}
+  - title: Radix sort, one digit per pass
+    note: Each printed line is the list after one more digit. It is fully sorted only after the last pass.
+    code: |
+      nums = [362, 45, 7, 610, 142, 95]
+      place = 1
+
+      while max(nums) // place > 0:
+          boxes = [[] for _ in range(10)]
+          for x in nums:
+              digit = x // place % 10
+              boxes[digit].append(x)
+          nums = []
+          for box in boxes:
+              nums.extend(box)
+          print("place", place, nums)
+          place *= 10
+    viz:
+      nums: {as: bars}
+mistakes:
+  - Making `counts` with `max(nums)` boxes. You need `max(nums) + 1`, because 0 also needs a box.
+  - Using counting sort when the range is far bigger than the number of items. Most of the time and memory then goes into empty boxes.
+  - Starting radix sort from the largest digit with this simple method. Later passes on smaller digits then undo the order.
+  - Giving negative numbers to counting sort. `counts[-1]` is the last box in Python, so you get a wrong answer and no error.
+complexity:
+  - {what: Counting sort for plain numbers from 0 to k, time: "O(n + k) best, average and worst", space: O(k) plus the result}
+  - {what: Counting sort for records (stable), time: "O(n + k) best, average and worst", space: O(n + k)}
+  - {what: "Radix sort with d digits, base 10 (stable)", time: "O(d × n) best, average and worst", space: O(n)}
+quiz:
+  - q: How can counting sort beat O(n log n)?
+    options:
+      - It uses recursion on smaller ranges
+      - It does not compare items with each other
+      - It skips repeated values
+      - It uses binary search on the counts
+    answer: 1
+    why: The n log n limit is only for sorts that learn the order by comparing items. Counting sort uses each value directly as a position.
+  - q: You have 1,000 numbers, each between 0 and 1,000,000,000. Why is counting sort a poor choice?
+    options:
+      - It cannot handle repeated values
+      - It needs the list to be sorted first
+      - It would take O(n²) time
+      - It would need about a billion boxes
+    answer: 3
+    why: The cost is O(n + k), and here `k` is a billion. The number of items is small, but every box must be created and checked.
+  - q: Why must every pass of radix sort be stable?
+    options:
+      - So that items with the same current digit keep the order from earlier passes
+      - So that the boxes stay the same size
+      - So that fewer passes are needed
+    answer: 0
+    why: When two numbers share the current digit, their order must come from the smaller digits already sorted. An unstable pass would lose that.
+  - q: How many passes does base 10 radix sort need for `[8, 95, 1200, 47]`?
+    options: ["2", "3", "4", "10"]
+    answer: 2
+    why: The largest number has 4 digits, so there are 4 passes. 10 is the number of boxes in each pass, not the number of passes.
+exercises:
+  - id: counting-sort
+    title: Counting sort
+    level: easy
+    prompt: |
+      Write `counting_sort(nums, biggest)`. Every number is a whole number from 0 to `biggest`, both included.
+
+      Return a new sorted list. Do not use `sorted` or `sort`.
+
+      `counting_sort([3, 1, 3, 0], 4)` returns `[0, 1, 3, 3]`. An empty list gives `[]`.
+    starter: |
+      def counting_sort(nums, biggest):
+          pass
+    tests:
+      - {call: "counting_sort([3, 1, 3, 0], 4)", expect: "[0, 1, 3, 3]"}
+      - {call: "counting_sort([5, 4, 3], 5)", expect: "[3, 4, 5]"}
+      - {call: "counting_sort([2, 2, 2], 2)", expect: "[2, 2, 2]"}
+      - {call: "counting_sort([0], 0)", expect: "[0]"}
+      - {call: "counting_sort([], 10)", expect: "[]"}
+    hints:
+      - You need `biggest + 1` counters, all starting at 0.
+      - After counting, go through the values from 0 to `biggest` and add each one as many times as it was counted.
+    solution: |
+      def counting_sort(nums, biggest):
+          counts = [0] * (biggest + 1)
+          for x in nums:
+              counts[x] += 1
+          result = []
+          for value in range(biggest + 1):
+              for _ in range(counts[value]):
+                  result.append(value)
+          return result
+    explanation: Values are written in increasing order, each as often as it appeared. With `k` as the biggest value, the time is O(n + k) and the counters take O(k) space.
+  - id: sort-temperatures
+    title: Sort temperatures
+    level: medium
+    prompt: |
+      Write `sort_temperatures(temps)`. The list holds whole-number temperatures, and some may be below zero. The gap between the lowest and highest is small.
+
+      Return a new sorted list using counting sort. Do not use `sorted` or `sort`.
+
+      `sort_temperatures([3, -2, 0, -2])` returns `[-2, -2, 0, 3]`. An empty list gives `[]`.
+    starter: |
+      def sort_temperatures(temps):
+          pass
+    tests:
+      - {call: "sort_temperatures([3, -2, 0, -2])", expect: "[-2, -2, 0, 3]"}
+      - {call: "sort_temperatures([-5, -1, -9])", expect: "[-9, -5, -1]"}
+      - {call: "sort_temperatures([31, 29, 30, 29])", expect: "[29, 29, 30, 31]"}
+      - {call: "sort_temperatures([-4])", expect: "[-4]"}
+      - {call: "sort_temperatures([])", expect: "[]"}
+      - {call: "sort_temperatures([1000000002, 1000000000, 1000000001])", expect: "[1000000000, 1000000001, 1000000002]"}
+    hints:
+      - Handle the empty list first, because `min` fails on it.
+      - Let `low = min(temps)`. The box for `t` is `t - low`, which is never negative.
+      - When writing the result, add `low` back.
+    solution: |
+      def sort_temperatures(temps):
+          if not temps:
+              return []
+          low = min(temps)
+          counts = [0] * (max(temps) - low + 1)
+          for t in temps:
+              counts[t - low] += 1
+          result = []
+          for i in range(len(counts)):
+              for _ in range(counts[i]):
+                  result.append(i + low)
+          return result
+    explanation: Subtracting the lowest value makes every box number start from 0. With a gap of k between lowest and highest, the time is O(n + k) and the counters take O(k) space.
+  - id: radix-sort
+    title: Radix sort
+    level: medium
+    prompt: |
+      Write `radix_sort(nums)` for whole numbers that are 0 or more. Return a sorted list by working on one digit at a time, starting from the ones digit.
+
+      Do not use `sorted` or `sort`.
+
+      `radix_sort([170, 45, 9, 802])` returns `[9, 45, 170, 802]`. An empty list gives `[]`.
+    starter: |
+      def radix_sort(nums):
+          pass
+    tests:
+      - {call: "radix_sort([170, 45, 9, 802])", expect: "[9, 45, 170, 802]"}
+      - {call: "radix_sort([10, 1, 100, 1])", expect: "[1, 1, 10, 100]"}
+      - {call: "radix_sort([0, 0])", expect: "[0, 0]"}
+      - {call: "radix_sort([21, 12, 22, 11])", expect: "[11, 12, 21, 22]"}
+      - {call: "radix_sort([1000000000, 999999999, 5])", expect: "[5, 999999999, 1000000000]"}
+      - {call: "radix_sort([])", expect: "[]"}
+    hints:
+      - The digit at a place is `x // place % 10`, where `place` is 1, 10, 100 and so on.
+      - Put each number in one of 10 boxes, then join the boxes from 0 to 9.
+      - Stop when `place` is bigger than the largest number.
+    solution: |
+      def radix_sort(nums):
+          if not nums:
+              return []
+          biggest = max(nums)
+          place = 1
+          while biggest // place > 0:
+              boxes = [[] for _ in range(10)]
+              for x in nums:
+                  boxes[x // place % 10].append(x)
+              nums = []
+              for box in boxes:
+                  nums.extend(box)
+              place *= 10
+          return nums
+    explanation: Adding to the end of a box keeps the earlier order, so every pass is stable. With `d` digits, the time is O(d × n) and the space is O(n).

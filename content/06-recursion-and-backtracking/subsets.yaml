@@ -1,0 +1,314 @@
+title: Subsets
+minutes: 25
+summary: Generate every possible selection with the choose, explore, undo pattern.
+en: |
+  A dosa shop offers three extras: onion, cheese and paneer. You can take any of them, all of them, or none. How many different dosas are possible?
+
+  For each extra there are two answers, **take it** or **skip it**. Three extras give `2 × 2 × 2 = 8` dosas. Each selection is a **subset**. A list of `n` items has 2ⁿ subsets, and the empty one counts too.
+
+  ## A tree of choices
+
+  Go through the items one at a time and make both choices at each:
+
+  ```text
+                      []
+             take A /    \ skip A
+               [A]          []
+         take B / \ skip   take B / \ skip
+          [A,B]   [A]        [B]    []
+  ```
+
+  Every path from top to bottom is one subset. Recursion walks this tree: one call for each point where a decision is made.
+
+  ## Choose, explore, undo
+
+  We keep a single list called `chosen` and use it for the whole tree.
+
+  ```python
+  def explore(i, chosen):
+      if i == len(items):
+          print(chosen)
+          return
+      chosen.append(items[i])      # choose
+      explore(i + 1, chosen)       # explore with it
+      chosen.pop()                 # undo
+      explore(i + 1, chosen)       # explore without it
+  ```
+
+  - **Choose:** take the item.
+  - **Explore:** let recursion handle everything that can follow.
+  - **Undo:** put things back exactly as they were, so that the next choice starts clean.
+
+  This pattern is called **backtracking**. It is like walking through a maze: go down one path, and if you are done with it, walk back to the last turn and try the other.
+
+  ## Why undo is needed
+
+  All the calls share the same `chosen` list. A frame has its own `i`, but `chosen` in every frame is the same list object. If you do not pop, the item stays in the list while you explore the "skip" side, and the answers are wrong.
+
+  ## Save a copy
+
+  To store the subsets, write `result.append(chosen[:])`. If you write `result.append(chosen)`, you store the same list again and again. By the end it has been emptied by all the pops, so every answer would show as `[]`.
+
+  ## Stopping early
+
+  Sometimes you can see that a path cannot work. If you need a total of 10, all the numbers are positive, and you are already at 12, there is no reason to go on. Leaving such a path is called **pruning**. In the worst case it may not help, but in practice it often saves a lot.
+
+  ## What it costs
+
+  There are 2ⁿ subsets, and copying one takes up to n steps, so the time is O(n × 2ⁿ). With 20 items that is already more than 10 lakh subsets. Use this when `n` is about 20 or less, or when pruning is strong.
+hi: |
+  Dosa ki dukaan mein teen extras hain: onion, cheese aur paneer. Tum koi bhi le sakte ho, saare le sakte ho, ya ek bhi nahi. Kitne alag alag dosa ban sakte hain?
+
+  Har extra ke liye do hi jawab hain: **lena hai** ya **chhodna hai**. Teen extras se `2 × 2 × 2 = 8` dosa bante hain. Har selection ek **subset** hai. `n` items ki list ke 2ⁿ subsets hote hain, aur khaali wala bhi gina jaata hai.
+
+  ## Choices ka tree
+
+  Items ko ek ek karke lo, aur har item par dono choices try karo:
+
+  ```text
+                      []
+              A lo /    \ A chhodo
+               [A]          []
+          B lo / \ chhodo   B lo / \ chhodo
+          [A,B]   [A]        [B]    []
+  ```
+
+  Upar se neeche tak ka har raasta ek subset hai. Recursion isi tree par chalta hai: jahan bhi faisla lena hai, wahan ek call.
+
+  ## Choose, explore, undo
+
+  Hum `chosen` naam ki ek hi list rakhte hain aur poore tree mein usi ko use karte hain.
+
+  ```python
+  def explore(i, chosen):
+      if i == len(items):
+          print(chosen)
+          return
+      chosen.append(items[i])      # choose
+      explore(i + 1, chosen)       # item ke saath explore
+      chosen.pop()                 # undo
+      explore(i + 1, chosen)       # item ke bina explore
+  ```
+
+  - **Choose:** item le lo.
+  - **Explore:** uske baad jo bhi ho sakta hai, woh recursion par chhod do.
+  - **Undo:** sab kuch waisa hi kar do jaisa pehle tha, taaki agli choice saaf shuru ho.
+
+  Is pattern ko **backtracking** kehte hain. Bhool bhulaiya mein chalne jaisa hai: ek raaste par jao, woh poora ho jaaye toh pichhle mod tak wapas aao aur doosra raasta try karo.
+
+  ## Undo kyun zaroori hai
+
+  Saari calls same `chosen` list share karti hain. Har frame ka `i` apna hai, lekin `chosen` har frame mein wahi ek list hai. Pop nahi karoge toh "chhodo" wali side explore karte waqt bhi item list mein pada rahega, aur jawab galat aayenge.
+
+  ## Copy save karo
+
+  Subsets store karne hon toh `result.append(chosen[:])` likho. `result.append(chosen)` likhoge toh baar baar wahi ek list store hogi. End tak saare pops use khaali kar chuke honge, toh har jawab `[]` dikhega.
+
+  ## Jaldi rukna
+
+  Kabhi kabhi pehle hi dikh jaata hai ki raasta kaam nahi karega. Total 10 chahiye, saare numbers positive hain, aur tum 12 par pahunch chuke ho, toh aage jaane ka koi matlab nahi. Aise raaste ko beech mein chhod dena **pruning** kehlata hai. Worst case mein shayad fayda na ho, lekin asal mein aksar bahut kaam bach jaata hai.
+
+  ## Kharcha kitna hai
+
+  2ⁿ subsets hain, aur ek ko copy karne mein n steps tak lagte hain, toh time O(n × 2ⁿ) hai. Sirf 20 items par hi 10 lakh se zyada subsets ho jaate hain. Ise tab use karo jab `n` lagbhag 20 ya usse kam ho, ya pruning achhi ho rahi ho.
+examples:
+  - title: Every subset of two extras
+    note: "Watch `chosen` grow at each choose and shrink at each undo, while the stack grows and shrinks with it."
+    code: |
+      items = ["onion", "cheese"]
+
+      def explore(i, chosen):
+          if i == len(items):
+              print(chosen)
+              return
+          chosen.append(items[i])     # choose
+          explore(i + 1, chosen)      # explore with it
+          chosen.pop()                # undo
+          explore(i + 1, chosen)      # explore without it
+
+      explore(0, [])
+    viz:
+      items: {as: array, pointers: [i]}
+  - title: Subsets that add up to a target
+    note: "When `left` drops below 0, the call returns at once without exploring further. That is pruning."
+    code: |
+      nums = [3, 2, 1]
+      result = []
+
+      def explore(i, chosen, left):
+          if left < 0:
+              return
+          if i == len(nums):
+              if left == 0:
+                  result.append(chosen[:])
+              return
+          chosen.append(nums[i])
+          explore(i + 1, chosen, left - nums[i])
+          chosen.pop()
+          explore(i + 1, chosen, left)
+
+      explore(0, [], 3)
+      print(result)
+    viz:
+      nums: {as: array, pointers: [i]}
+mistakes:
+  - Forgetting to undo. The next path then starts with items that belong to the previous one.
+  - "Saving `chosen` in place of `chosen[:]`. All the saved answers are then the same list, which ends up empty."
+  - Forgetting the empty subset. Choosing nothing is also a valid selection.
+complexity:
+  - {what: Generate all subsets, time: O(n × 2ⁿ), space: "O(n) for the stack, plus the results"}
+  - {what: Only count or check them, time: O(2ⁿ), space: O(n)}
+quiz:
+  - q: How many subsets does a list of 5 different items have?
+    options: ["10", "25", "32", "120"]
+    answer: 2
+    why: "Each item is taken or skipped, so there are 2 × 2 × 2 × 2 × 2 = 32. 25 is 5², and 120 is the number of ways to arrange 5 items in order."
+  - q: What does this print?
+    code: |
+      result = []
+
+      def explore(i, chosen):
+          if i == 2:
+              result.append(chosen)
+              return
+          chosen.append(i)
+          explore(i + 1, chosen)
+          chosen.pop()
+          explore(i + 1, chosen)
+
+      explore(0, [])
+      print(result)
+    options:
+      - "`[[], [], [], []]`"
+      - "`[[0, 1], [0], [1], []]`"
+      - "`[[]]`"
+      - "`[[0, 1], [0, 1], [0, 1], [0, 1]]`"
+    answer: 0
+    why: "The same list is stored four times, and it is empty after the last pop. With `chosen[:]` you would get the second option."
+  - q: What is the job of `chosen.pop()` in the pattern?
+    options:
+      - It saves the subset
+      - It ends the recursion
+      - It removes the first item of the list
+      - It puts the shared list back as it was before the choice
+    answer: 3
+    why: "Undo cancels the latest `append`, which is the last item, so the other choice starts from the same state. It does not end anything."
+  - q: You want subsets with total 10 and leave a path as soon as the total passes 10. When could this throw away a correct answer?
+    options:
+      - When the list has repeated numbers
+      - When the list contains negative numbers
+      - When the list is not sorted
+      - Never
+    answer: 1
+    why: A later negative number could bring the total back down to 10. Order and repeats do not matter, because with non-negative numbers the total can never go down.
+exercises:
+  - id: on-off-patterns
+    title: Every on and off pattern
+    level: easy
+    prompt: |
+      A board has `n` switches in a row. Each is off (`0`) or on (`1`). Write `patterns(n)` that returns a list of all patterns as strings of length `n`, in increasing order, so `0` comes before `1` at each position.
+
+      `patterns(2)` returns `["00", "01", "10", "11"]`. With no switches there is one empty pattern, so `patterns(0)` returns `[""]`.
+    starter: |
+      def patterns(n):
+          pass
+    tests:
+      - {call: "patterns(2)", expect: '["00", "01", "10", "11"]'}
+      - {call: "patterns(1)", expect: '["0", "1"]'}
+      - {call: "patterns(0)", expect: '[""]'}
+      - {call: "patterns(3)", expect: '["000", "001", "010", "011", "100", "101", "110", "111"]'}
+      - {call: "len(patterns(10))", expect: "1024"}
+    hints:
+      - "Write a helper `explore(n, chosen, result)` where `chosen` is a list of the characters picked so far."
+      - "When `chosen` has `n` characters, join it and save it."
+      - "Otherwise, for each of `\"0\"` and `\"1\"`: append it, explore, pop it."
+    solution: |
+      def explore(n, chosen, result):
+          if len(chosen) == n:
+              result.append("".join(chosen))
+              return
+          for ch in "01":
+              chosen.append(ch)
+              explore(n, chosen, result)
+              chosen.pop()
+
+      def patterns(n):
+          result = []
+          explore(n, [], result)
+          return result
+    explanation: Every position has two choices, so there are 2ⁿ patterns of n characters. The time is O(n × 2ⁿ), and the stack is O(n) deep.
+  - id: all-subsets
+    title: All subsets
+    level: medium
+    prompt: |
+      Write `subsets(items)` that returns a list of all subsets of `items`. All the items are different. Inside each subset, keep the items in their original order. The subsets themselves may come in any order.
+
+      `subsets([1, 2])` returns `[]`, `[1]`, `[2]` and `[1, 2]`, in any order, inside one list. `subsets([])` returns `[[]]`.
+    starter: |
+      def subsets(items):
+          pass
+    tests:
+      - {call: "sorted(subsets([1, 2]))", expect: "[[], [1], [1, 2], [2]]"}
+      - {call: "sorted(subsets([]))", expect: "[[]]"}
+      - {call: "sorted(subsets([5]))", expect: "[[], [5]]"}
+      - {call: "sorted(subsets([3, 1, 2]))", expect: "[[], [1], [1, 2], [2], [3], [3, 1], [3, 1, 2], [3, 2]]"}
+      - {call: "len(subsets(list(range(10))))", expect: "1024"}
+    hints:
+      - "At each position there are two calls: one with the item in `chosen` and one without it."
+      - When the position reaches the end of the list, save a copy of `chosen`.
+      - "The order is: append, explore, pop, explore."
+    solution: |
+      def explore(items, i, chosen, result):
+          if i == len(items):
+              result.append(chosen[:])
+              return
+          chosen.append(items[i])
+          explore(items, i + 1, chosen, result)
+          chosen.pop()
+          explore(items, i + 1, chosen, result)
+
+      def subsets(items):
+          result = []
+          explore(items, 0, [], result)
+          return result
+    explanation: Each item is taken once and skipped once at every point, which produces all 2ⁿ subsets. Copying them makes the time O(n × 2ⁿ).
+  - id: teams-of-k
+    title: Teams of k
+    level: medium
+    prompt: |
+      Players are numbered 1 to `n`. Write `teams(n, k)` that returns every team of exactly `k` players. Write each team in increasing order, and list the teams in increasing order too.
+
+      `teams(4, 2)` returns `[[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]`.
+
+      `teams(n, 0)` returns `[[]]`. If `k` is greater than `n`, return `[]`.
+    starter: |
+      def teams(n, k):
+          pass
+    tests:
+      - {call: "teams(4, 2)", expect: "[[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]"}
+      - {call: "teams(3, 3)", expect: "[[1, 2, 3]]"}
+      - {call: "teams(3, 1)", expect: "[[1], [2], [3]]"}
+      - {call: "teams(3, 0)", expect: "[[]]"}
+      - {call: "teams(2, 3)", expect: "[]"}
+      - {call: "len(teams(20, 18))", expect: "190"}
+    hints:
+      - "Let `start` be the smallest player still allowed. Loop over the next player to pick, from `start` to `n`."
+      - After picking player `p`, explore with `start = p + 1`, so that teams stay in increasing order and never repeat.
+      - "Prune: if the players left are fewer than the places left, return at once."
+    solution: |
+      def explore(n, k, start, chosen, result):
+          if len(chosen) == k:
+              result.append(chosen[:])
+              return
+          if n - start + 1 < k - len(chosen):
+              return
+          for p in range(start, n + 1):
+              chosen.append(p)
+              explore(n, k, p + 1, chosen, result)
+              chosen.pop()
+
+      def teams(n, k):
+          result = []
+          explore(n, k, 1, [], result)
+          return result
+    explanation: Picking only larger numbers builds each team exactly once. The pruning check returns at once when too few players are left, so no time is spent exploring below such a path.

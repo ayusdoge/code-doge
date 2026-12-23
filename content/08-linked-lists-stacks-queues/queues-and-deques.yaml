@@ -1,0 +1,309 @@
+title: Queues and deques
+minutes: 30
+summary: Serve items in the order they arrive, and add or remove quickly at both ends.
+en: |
+  At a railway ticket counter, the person who came first is served first. New people join at the back. Nobody enters in the middle.
+
+  A **queue** works like this. The rule is called **FIFO**: first in, first out. Adding at the back is called **enqueue**, and removing from the front is called **dequeue**.
+
+  ## Why a list is a poor queue
+
+  You could write `queue.append(x)` to join and `queue.pop(0)` to leave. The answers would be correct. But `pop(0)` removes the first item, and then every other item shifts one place left. With 100,000 people waiting, each departure moves almost 100,000 items. That is O(n) for one removal.
+
+  ## Use deque
+
+  Python's `collections` module has a **deque**, short for double-ended queue and pronounced "deck". It can add and remove at both ends in O(1) time.
+
+  ```python
+  from collections import deque
+
+  queue = deque(["Asha", "Ravi"])
+  queue.append("Meena")       # join at the back
+  first = queue.popleft()     # leave from the front, gives "Asha"
+  ```
+
+  It also has `appendleft` and `pop`. With `append` and `popleft` it is a queue. With `append` and `pop` it is a stack.
+
+  Reading `queue[0]` or `queue[-1]` is fast. Reading an item in the middle of a long deque is O(n), so keep a list if you need that often.
+
+  ## The circular queue
+
+  Suppose you have only 4 fixed slots. After two people leave, slots 0 and 1 are free, but they are at the front. Nothing has to shift. When you go past the last slot, continue again from slot 0. The remainder operator does this:
+
+  ```text
+  back = (front + count) % size
+  ```
+
+  This is called a **circular queue** or ring buffer. `front` is the position of the oldest item and `count` is the number of items inside. Music players and keyboards use ring buffers to hold data for a short time. The second example shows one.
+
+  ## A deque for windows
+
+  Say you want the largest number in every group of `k` neighbours. Keep a deque of positions whose numbers go from large to small. A new number removes smaller ones from the **back**, as in the monotonic stack. Positions that have left the window are removed from the **front**. The front is then always the largest. The last exercise asks you to build this.
+
+  ## When to use it
+
+  - Work must be done in the order it arrived, such as print jobs, orders or messages.
+  - You explore something level by level. Trees and graphs both do this with a queue in later stages.
+  - You need to add and remove at both ends.
+
+  If the newest item should go first, use a stack. If the most **urgent** item should go first, use a heap, which has its own stage later.
+hi: |
+  Railway ticket counter par jo pehle aaya, uska number pehle aata hai. Naye log line ke peeche lagte hain. Beech mein koi nahi ghusta.
+
+  **Queue** aise hi kaam karti hai. Is rule ka naam hai **FIFO**: first in, first out. Peeche add karne ko **enqueue** kehte hain, aur aage se nikalne ko **dequeue**.
+
+  ## List se queue kyun nahi banate
+
+  Line mein lagne ke liye `queue.append(x)` aur nikalne ke liye `queue.pop(0)` likh sakte ho. Answer sahi aayega. Lekin `pop(0)` pehla item hatata hai, aur phir baaki har item ek jagah left khisakta hai. Agar 100,000 log line mein hain, toh har baar kisi ke nikalne par lagbhag 100,000 items hilte hain. Matlab ek removal O(n) ka hai.
+
+  ## deque use karo
+
+  Python ke `collections` module mein **deque** hota hai. Yeh double-ended queue ka short form hai, aur ise "deck" bolte hain. Yeh dono ends par O(1) time mein add aur remove kar sakta hai.
+
+  ```python
+  from collections import deque
+
+  queue = deque(["Asha", "Ravi"])
+  queue.append("Meena")       # peeche lago
+  first = queue.popleft()     # aage se niklo, "Asha" milega
+  ```
+
+  Ismein `appendleft` aur `pop` bhi hain. `append` aur `popleft` use karo toh yeh queue hai. `append` aur `pop` use karo toh stack hai.
+
+  `queue[0]` ya `queue[-1]` padhna fast hai. Lambe deque ke beech ka item padhna O(n) hai. Agar beech ke items baar-baar chahiye toh list rakho.
+
+  ## Circular queue
+
+  Maan lo tumhare paas sirf 4 fixed slots hain. Do log nikal gaye, toh slot 0 aur 1 khaali hain, par woh aage ki taraf hain. Kisi ko khiskane ki zaroorat nahi. Aakhri slot ke aage jaana ho toh wapas slot 0 se shuru ho jao. Yeh kaam remainder operator karta hai:
+
+  ```text
+  back = (front + count) % size
+  ```
+
+  Ise **circular queue** ya ring buffer kehte hain. `front` sabse purane item ki position hai, aur `count` batata hai ki andar kitne items hain. Music player aur keyboard thodi der data rakhne ke liye ring buffer use karte hain. Doosra example yahi dikhata hai.
+
+  ## Window ke liye deque
+
+  Maan lo tumhe `k` padosi numbers ke har group ka sabse bada number chahiye. Positions ka ek deque rakho jismein numbers bade se chhote ki taraf jaate hon. Naya number aaye toh **peeche** se apne se chhote numbers ko hata de, bilkul monotonic stack ki tarah. Jo positions window se bahar ho gayi, unhe **aage** se hatao. Phir front par hamesha sabse bada number hoga. Aakhri exercise mein tumhe yahi banana hai.
+
+  ## Kab use karna hai
+
+  - Kaam usi order mein karna hai jismein aaya, jaise print jobs, orders ya messages.
+  - Kisi cheez ko level by level dekhna hai. Aage ke stages mein trees aur graphs dono queue se yahi karte hain.
+  - Dono ends par add aur remove karna hai.
+
+  Agar sabse naya item pehle chahiye toh stack lo. Agar sabse **urgent** item pehle chahiye toh heap lo, jiska aage apna alag stage hai.
+examples:
+  - title: A ticket counter
+    note: People leave from the front in the order they joined, and Meena joins while others are being served.
+    code: |
+      from collections import deque
+
+      queue = deque(["Asha", "Ravi"])
+      served = 0
+
+      while queue:
+          person = queue.popleft()
+          served += 1
+          print("Serving", person)
+          if person == "Asha":
+              queue.append("Meena")
+              print("Meena joins the line")
+
+      print("Served", served, "people")
+  - title: A circular queue with 4 slots
+    note: E and F are stored in slots 0 and 1 again, because A and B have already left.
+    code: |
+      size = 4
+      slots = [None] * size
+      front = 0
+      count = 0
+
+      for action in ["A", "B", "C", "leave", "leave", "D", "E", "F", "G"]:
+          if action == "leave":
+              print(slots[front], "leaves slot", front)
+              slots[front] = None
+              front = (front + 1) % size
+              count -= 1
+          elif count == size:
+              print("Full, no place for", action)
+          else:
+              back = (front + count) % size
+              slots[back] = action
+              count += 1
+              print(action, "goes to slot", back)
+
+      print(slots, "front is", front)
+    viz:
+      slots: {as: array, pointers: [front, back]}
+mistakes:
+  - Using `list.pop(0)` as a dequeue. It gives the right answer but becomes slow when the queue is long.
+  - Calling `popleft()` on an empty deque. It raises an IndexError, so check `if queue:` first.
+  - Calling `pop()` when you meant `popleft()`. That removes the newest item, and the queue behaves like a stack.
+complexity:
+  - {what: Add or remove at either end of a deque, time: O(1), space: O(1)}
+  - {what: list.pop(0), time: O(n), space: O(1)}
+  - {what: Read the middle of a deque, time: O(n), space: O(1)}
+  - {what: Largest number in every window, time: O(n), space: O(k)}
+quiz:
+  - q: What does this print?
+    code: |
+      from collections import deque
+      d = deque([1, 2, 3])
+      d.append(4)
+      d.popleft()
+      d.appendleft(9)
+      print(list(d))
+    options: ["`[1, 2, 3, 4]`", "`[2, 3, 4, 9]`", "`[9, 1, 2, 3]`", "`[9, 2, 3, 4]`"]
+    answer: 3
+    why: 4 joins at the back, 1 leaves from the front, then 9 is placed at the front. `appendleft` adds on the left side, so 9 does not go to the end.
+  - q: Why is `list.pop(0)` slow for a long queue?
+    options:
+      - It searches for the smallest item
+      - All remaining items shift one place to the left
+      - It makes the list sort itself again
+      - It copies the list twice
+    answer: 1
+    why: List items sit side by side with no gap at the front. After removing the first one, the rest must move, which is O(n).
+  - q: A circular queue has `size = 5`, `front = 3` and `count = 4`. Where does the next item go?
+    options: ["Slot 2", "Slot 4", "Slot 7", "Slot 0"]
+    answer: 0
+    why: "`(3 + 4) % 5` is 2. Slot 7 does not exist, and the remainder is what brings the position back to the start."
+exercises:
+  - id: last-player
+    title: Last player in the circle
+    level: easy
+    prompt: |
+      Friends stand in a circle and count. Every `k`-th person leaves, and counting continues from the next person. Write `last_player(names, k)` that returns the name of the last person left.
+
+      `last_player(["A", "B", "C", "D"], 2)` returns `"A"`. B leaves first, then D, then C.
+
+      `names` has at least one name and `k` is at least 1. With `k = 1`, people leave in order. Use a deque.
+    starter: |
+      from collections import deque
+
+      def last_player(names, k):
+          pass
+    tests:
+      - {call: 'last_player(["A", "B", "C", "D"], 2)', expect: '"A"'}
+      - {call: 'last_player(["A", "B", "C"], 1)', expect: '"C"'}
+      - {call: 'last_player(["Asha"], 5)', expect: '"Asha"'}
+      - {call: 'last_player(["A", "B", "C", "D", "E"], 3)', expect: '"D"'}
+      - {call: 'last_player(["A", "B"], 3)', expect: '"B"'}
+    hints:
+      - A person who is safe goes from the front to the back of the queue.
+      - Move `k - 1` people to the back, then remove the one in front.
+      - Repeat while more than one person is left.
+    solution: |
+      from collections import deque
+
+      def last_player(names, k):
+          queue = deque(names)
+          while len(queue) > 1:
+              for _ in range(k - 1):
+                  queue.append(queue.popleft())
+              queue.popleft()
+          return queue[0]
+    explanation: Moving people from front to back makes the queue behave like a circle. There are `n - 1` rounds with `k` steps each, so the time is O(n × k) and the space is O(n).
+  - id: queue-from-stacks
+    title: A queue made of two stacks
+    level: medium
+    prompt: |
+      Write a class `StackQueue` that behaves like a queue but stores its data only in two Python lists used as stacks. On those lists use only `append`, `pop()`, `[-1]` and checks for empty. Do not use `pop(0)`, `insert` or `deque`.
+
+      - `add(val)` joins at the back.
+      - `remove()` removes the front item and returns it. It returns `None` if the queue is empty.
+
+      Add 1, add 2, then `remove()` returns `1`. Add 3, and the next two calls to `remove()` return `2` and `3`.
+
+      The helper `run_queue` carries out steps and collects what `remove` returns.
+    support: |
+      def run_queue(steps):
+          """A number is added. "remove" calls remove()."""
+          queue = StackQueue()
+          results = []
+          for step in steps:
+              if step == "remove":
+                  results.append(queue.remove())
+              else:
+                  queue.add(step)
+          return results
+    starter: |
+      class StackQueue:
+          def __init__(self):
+              pass
+
+          def add(self, val):
+              pass
+
+          def remove(self):
+              pass
+    tests:
+      - {call: 'run_queue([1, 2, "remove", 3, "remove", "remove"])', expect: "[1, 2, 3]"}
+      - {call: 'run_queue(["remove"])', expect: "[None]"}
+      - {call: 'run_queue([5, "remove", "remove", 6, "remove"])', expect: "[5, None, 6]"}
+      - {call: 'run_queue([1, 2, 3, "remove", 4, 5, "remove", "remove", "remove", "remove"])', expect: "[1, 2, 3, 4, 5]"}
+      - {call: 'run_queue([0, 0, "remove", 1, "remove", "remove"])', expect: "[0, 0, 1]"}
+    hints:
+      - Moving everything from one stack to another reverses the order. The oldest item then comes on top.
+      - Keep an `inbox` for new items and an `outbox` for removing.
+      - Refill the outbox only when it is **empty**. Refilling earlier mixes up the order.
+    solution: |
+      class StackQueue:
+          def __init__(self):
+              self.inbox = []
+              self.outbox = []
+
+          def add(self, val):
+              self.inbox.append(val)
+
+          def remove(self):
+              if not self.outbox:
+                  while self.inbox:
+                      self.outbox.append(self.inbox.pop())
+              if not self.outbox:
+                  return None
+              return self.outbox.pop()
+    explanation: Each item moves from the inbox to the outbox only once. A single `remove` can take O(n), but averaged over all operations the cost is O(1). Space is O(n).
+  - id: window-max
+    title: Largest in every window
+    level: hard
+    prompt: |
+      Write `window_max(nums, k)` that returns the largest number in each group of `k` neighbours, from left to right.
+
+      `window_max([1, 3, 2, 5, 4], 3)` returns `[3, 5, 5]`. The windows are `[1, 3, 2]`, `[3, 2, 5]` and `[2, 5, 4]`.
+
+      `k` is at least 1. If `k` is larger than the list, there is no window, so return `[]`. Aim for O(n) time.
+    starter: |
+      from collections import deque
+
+      def window_max(nums, k):
+          pass
+    tests:
+      - {call: "window_max([1, 3, 2, 5, 4], 3)", expect: "[3, 5, 5]"}
+      - {call: "window_max([4, 3, 2, 1], 2)", expect: "[4, 3, 2]"}
+      - {call: "window_max([7, 2, 9], 1)", expect: "[7, 2, 9]"}
+      - {call: "window_max([5, 5, 5], 3)", expect: "[5]"}
+      - {call: "window_max([1, 2], 5)", expect: "[]"}
+      - {call: "window_max([-4, -2, -6, -8, -3], 3)", expect: "[-2, -2, -3]"}
+      - {call: "window_max([], 2)", expect: "[]"}
+    hints:
+      - Keep **positions** in the deque, with their numbers going from large to small.
+      - Before adding `i`, remove positions from the back while their numbers are not larger than `nums[i]`. They can never be the maximum again.
+      - Remove the front position when it equals `i - k`. From `i = k - 1` onwards, the number at the front is an answer.
+    solution: |
+      from collections import deque
+
+      def window_max(nums, k):
+          window = deque()
+          result = []
+          for i in range(len(nums)):
+              while window and nums[window[-1]] <= nums[i]:
+                  window.pop()
+              window.append(i)
+              if window[0] == i - k:
+                  window.popleft()
+              if i >= k - 1:
+                  result.append(nums[window[0]])
+          return result
+    explanation: Each position enters and leaves the deque at most once, so the time is O(n). The deque never holds more than `k` positions after a step, so it takes O(k) space besides the answer.

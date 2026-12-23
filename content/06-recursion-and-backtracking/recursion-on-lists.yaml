@@ -1,0 +1,290 @@
+title: Recursion on lists
+minutes: 20
+summary: Solve list problems by handling one item and leaving the rest to a smaller call.
+en: |
+  You have a pile of answer sheets to total. You take the top sheet, note its marks, and hand the rest of the pile to a friend: "Give me the total of these." Your friend does the same with the next friend. The person who gets an empty pile says "0".
+
+  Any list can be seen like this: **the first item, and the rest**. The rest is also a list, only shorter. That is exactly what recursion needs.
+
+  ## Three questions
+
+  1. What is the answer for an **empty list**? That is usually the base case.
+  2. What do I do with the **first item**?
+  3. How do I **join** it with the answer for the rest?
+
+  For a total: 0, take its value, add.
+
+  ## Way 1: slice off the rest
+
+  ```python
+  def total(nums):
+      if len(nums) == 0:
+          return 0
+      return nums[0] + total(nums[1:])
+  ```
+
+  This is easy to read, but `nums[1:]` **copies** the rest of the list. The copies have n - 1, n - 2, n - 3 items and so on, so the whole thing takes O(n²) time.
+
+  ## Way 2: pass a position
+
+  ```python
+  def total_from(nums, i):
+      if i == len(nums):
+          return 0
+      return nums[i] + total_from(nums, i + 1)
+  ```
+
+  Every call looks at the same list, and only the position `i` changes. "The rest" now means "everything from `i` onwards". Nothing is copied, so the time is O(n). You start it with `total_from(nums, 0)`.
+
+  Learn this form well. Subsets, permutations and most backtracking use it.
+
+  ## Lists inside lists
+
+  Recursion is really useful when lists contain other lists, and you do not know how deep they go:
+
+  ```text
+  [1, [2, 3], [4, [5]]]
+  ```
+
+  A plain loop handles one level. With recursion you say: if the item is a list, let the same function handle it. Otherwise it is a number. `isinstance(item, list)` tells you which: it is `True` when `item` is a list.
+
+  ## When to use it
+
+  - Nested data: lists in lists, folders, comments with replies.
+  - Problems where each item leads to a choice, as in the next lessons.
+  - Splitting a list into two halves. The depth is then only about log₂ n. Merge sort does this in the next stage.
+
+  ## When not to
+
+  For a simple flat list, prefer a loop. One call per item means n waiting frames, and a list with a few thousand items crosses Python's limit of about 1,000.
+hi: |
+  Tumhare paas answer sheets ka dher hai aur total nikalna hai. Tum upar wali sheet uthate ho, uske marks note karte ho, aur baaki dher ek dost ko de dete ho: "Inka total bata do." Dost bhi yahi karta hai agle dost ke saath. Jise khaali dher milta hai, woh bolta hai "0".
+
+  Kisi bhi list ko aise dekh sakte ho: **pehla item, aur baaki list**. Baaki list bhi ek list hi hai, bas chhoti. Recursion ko yahi toh chahiye.
+
+  ## Teen sawaal
+
+  1. **Khaali list** ka jawab kya hai? Aksar yahi base case hota hai.
+  2. **Pehle item** ke saath kya karna hai?
+  3. Use baaki ke jawab ke saath **kaise jodna** hai?
+
+  Total ke liye: 0, uski value lo, plus karo.
+
+  ## Tareeka 1: baaki list ko slice karo
+
+  ```python
+  def total(nums):
+      if len(nums) == 0:
+          return 0
+      return nums[0] + total(nums[1:])
+  ```
+
+  Padhne mein aasaan hai, lekin `nums[1:]` baaki list ki **copy** banata hai. Copies mein n - 1, n - 2, n - 3 items hote hain aur aise hi aage, toh kul time O(n²) ho jaata hai.
+
+  ## Tareeka 2: position bhejo
+
+  ```python
+  def total_from(nums, i):
+      if i == len(nums):
+          return 0
+      return nums[i] + total_from(nums, i + 1)
+  ```
+
+  Har call usi ek list ko dekhti hai, sirf position `i` badalti hai. "Baaki list" ka matlab ab hai "`i` se aage ka sab kuch". Kuch copy nahi hota, toh time O(n) hai. Shuru `total_from(nums, 0)` se karte ho.
+
+  Is form ko achhe se samajh lo. Subsets, permutations aur zyadatar backtracking isi par chalte hain.
+
+  ## List ke andar list
+
+  Recursion ka asli fayda tab hai jab list ke andar aur lists hon, aur pata na ho kitni gehraai tak hain:
+
+  ```text
+  [1, [2, 3], [4, [5]]]
+  ```
+
+  Ek simple loop ek hi level sambhalta hai. Recursion mein tum kehte ho: item list hai toh yahi function use bhi sambhal le, warna woh number hai. `isinstance(item, list)` yahi batata hai: `item` list ho toh `True`.
+
+  ## Kab use karna hai
+
+  - Nested data: list ke andar list, folders, comments aur unke replies.
+  - Jahan har item par ek choice leni ho, jaise agle lessons mein.
+  - List ko do aadhe hisson mein todna. Tab depth sirf lagbhag log₂ n hoti hai. Merge sort agle stage mein yahi karta hai.
+
+  ## Kab nahi
+
+  Seedhi simple list ke liye loop better hai. Har item par ek call matlab n frames intezaar mein, aur kuch hazaar items ki list Python ki lagbhag 1,000 wali limit paar kar deti hai.
+examples:
+  - title: Total using a position
+    note: "`nums` stays the same in every frame. Only `i` moves forward, and the adding happens on the way back."
+    code: |
+      def total_from(nums, i):
+          if i == len(nums):
+              return 0
+          rest = total_from(nums, i + 1)
+          return nums[i] + rest
+
+      print(total_from([4, 7, 2], 0))
+    viz:
+      nums: {as: array, pointers: [i]}
+  - title: Reverse a list using slices
+    note: Each frame holds its own shorter copy of the list. The first item is added at the end on the way back.
+    code: |
+      def reverse(items):
+          if len(items) == 0:
+              return []
+          first = items[0]
+          rest = reverse(items[1:])
+          return rest + [first]
+
+      print(reverse(["a", "b", "c"]))
+  - title: Total of a nested list
+    note: A new frame opens only when an item is itself a list.
+    code: |
+      def deep_total(items):
+          total = 0
+          for item in items:
+              if isinstance(item, list):
+                  total += deep_total(item)
+              else:
+                  total += item
+          return total
+
+      print(deep_total([1, [2, 3], [4, [5]]]))
+mistakes:
+  - Reading `nums[0]` before checking for an empty list. The last call gets an empty list and raises an IndexError.
+  - "Calling `total_from(nums, i)` in place of `total_from(nums, i + 1)`. The position never moves, so the calls never end."
+  - Using `nums[1:]` on long lists without noticing that every call makes a copy.
+complexity:
+  - {what: Recursion with a position, time: O(n), space: O(n) for the stack}
+  - {what: "Recursion with `nums[1:]`", time: O(n²), space: O(n²) while all the copies wait}
+  - {what: Total of a nested list, time: O(all items and inner lists), space: O(depth of nesting)}
+quiz:
+  - q: What should a recursive total return for an empty list?
+    options: ["`None`", "`[]`", "`0`", "It should raise an error"]
+    answer: 2
+    why: "Adding 0 changes nothing, so the calls above get the right total. With `None`, the next addition would fail."
+  - q: What does this print?
+    code: |
+      def mystery(nums, i):
+          if i == len(nums):
+              return 0
+          rest = mystery(nums, i + 1)
+          if nums[i] > 10:
+              return rest + 1
+          return rest
+
+      print(mystery([5, 20, 11, 10], 0))
+    options: ["2", "31", "3", "0"]
+    answer: 0
+    why: It counts the items greater than 10, which are 20 and 11. The item 10 is not greater than 10. 31 would be their total, but the function adds only 1 for each.
+  - q: Why is passing `i + 1` usually better than passing `nums[1:]`?
+    options:
+      - It needs fewer calls
+      - It needs no base case
+      - It works on lists of any length without a depth limit
+      - It does not copy the list in every call
+    answer: 3
+    why: Both make the same number of calls and have the same depth. The difference is that slicing copies the rest of the list each time.
+  - q: "How many times is `deep_total` called for `[1, [2, 3], [4, [5]]]`, counting the first call?"
+    options: ["5", "4", "3", "8"]
+    answer: 1
+    why: "One call per list: the outer list, `[2, 3]`, `[4, [5]]` and `[5]`. The numbers are added directly, without a call."
+exercises:
+  - id: largest-item
+    title: Largest item
+    level: easy
+    prompt: |
+      Write `largest(nums)` that returns the largest number in the list using recursion. Do not use a loop, or call `max` on the whole list. The list has at least one item.
+
+      `largest([4, 9, 2])` returns `9`.
+
+      You may add a helper function that also takes a position.
+    starter: |
+      def largest(nums):
+          pass
+    tests:
+      - {call: "largest([4, 9, 2])", expect: "9"}
+      - {call: "largest([7])", expect: "7"}
+      - {call: "largest([-8, -3, -5])", expect: "-3"}
+      - {call: "largest([1, 2, 3, 4])", expect: "4"}
+      - {call: "largest([6, 6])", expect: "6"}
+    hints:
+      - An empty list has no largest item, so the base case here is the last item.
+      - "Write `largest_from(nums, i)`: compare `nums[i]` with the largest of everything after it."
+    solution: |
+      def largest_from(nums, i):
+          if i == len(nums) - 1:
+              return nums[i]
+          rest = largest_from(nums, i + 1)
+          if nums[i] > rest:
+              return nums[i]
+          return rest
+
+      def largest(nums):
+          return largest_from(nums, 0)
+    explanation: Each call compares one item with the best of the rest. There are n calls, so the time is O(n), with O(n) stack space.
+  - id: deep-max
+    title: Biggest number at any depth
+    level: medium
+    prompt: |
+      A list may contain numbers and other lists, which may contain more lists. Write `deep_max(items)` that returns the largest number at any depth.
+
+      `deep_max([3, [8, [1]], 5])` returns `8`.
+
+      Some lists may be empty. If there is no number anywhere, return `None`.
+    starter: |
+      def deep_max(items):
+          pass
+    tests:
+      - {call: "deep_max([3, [8, [1]], 5])", expect: "8"}
+      - {call: "deep_max([1, 2, 3])", expect: "3"}
+      - {call: "deep_max([[[[4]]]])", expect: "4"}
+      - {call: "deep_max([-5, [-2, []], -9])", expect: "-2"}
+      - {call: "deep_max([])", expect: "None"}
+      - {call: "deep_max([[], [[]]])", expect: "None"}
+      - {call: "deep_max([0, [-1]])", expect: "0"}
+    hints:
+      - Start with `best = None` and loop over the items.
+      - For an inner list, get its own `deep_max` first. It may be `None`, so check before comparing.
+      - "Use `is None`, not `if not best`, because 0 is a real number here."
+    solution: |
+      def deep_max(items):
+          best = None
+          for item in items:
+              if isinstance(item, list):
+                  value = deep_max(item)
+              else:
+                  value = item
+              if value is not None and (best is None or value > best):
+                  best = value
+          return best
+    explanation: Each list is handled by one call and each number is compared once. The time grows with the number of items and lists, and the stack is as deep as the nesting.
+  - id: flatten
+    title: Flatten a nested list
+    level: medium
+    prompt: |
+      Write `flatten(items)` that returns one flat list with all the numbers of a nested list, in the order they appear from left to right. Do not change the original.
+
+      `flatten([1, [2, [3, 4]], 5])` returns `[1, 2, 3, 4, 5]`. Empty inner lists add nothing.
+    starter: |
+      def flatten(items):
+          pass
+    tests:
+      - {call: "flatten([1, [2, [3, 4]], 5])", expect: "[1, 2, 3, 4, 5]"}
+      - {call: "flatten([1, 2])", expect: "[1, 2]"}
+      - {call: "flatten([])", expect: "[]"}
+      - {call: "flatten([[], [[]], [6]])", expect: "[6]"}
+      - {call: "flatten([[[7]], 8, [9, [10]]])", expect: "[7, 8, 9, 10]"}
+    hints:
+      - Start with an empty `result` and go through the items.
+      - "A number is added with `append`. For an inner list, flatten it first and add its items with `extend`."
+    solution: |
+      def flatten(items):
+          result = []
+          for item in items:
+              if isinstance(item, list):
+                  result.extend(flatten(item))
+              else:
+                  result.append(item)
+          return result
+    explanation: The function trusts itself to flatten each inner list. A number is copied once for each level it sits inside, so the time is at most O(items × depth).

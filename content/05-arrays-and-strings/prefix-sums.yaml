@@ -1,0 +1,269 @@
+title: Prefix sums
+minutes: 20
+summary: Prepare a list once so that the total of any stretch takes a single subtraction.
+en: |
+  A shop writes down its sales every day. The owner keeps asking: "What did we sell from day 2 to day 5? And from day 10 to day 300?" Each answer means adding up a stretch of the list. With thousands of questions, you add the same numbers again and again.
+
+  Think about kilometre stones on a highway. To find the distance between two towns you do not measure the road. You read both stones and subtract.
+
+  ## The idea
+
+  Build a second list of running totals. `prefix[i]` is the total of the **first `i` items**.
+
+  ```text
+  sales  =    [5, 2, 7, 1, 4]
+  prefix = [0, 5, 7, 14, 15, 19]
+  ```
+
+  `prefix[0]` is 0 because the first zero items add up to nothing. So `prefix` is one longer than the list.
+
+  Now the total from index `left` to index `right`, both included, is:
+
+  ```python
+  total = prefix[right + 1] - prefix[left]
+  ```
+
+  `prefix[right + 1]` covers everything up to and including `right`. `prefix[left]` covers everything before `left`. Subtract, and only the middle remains. For index 1 to 3: `prefix[4] - prefix[1]` is `15 - 5 = 10`, and `2 + 7 + 1` is also 10.
+
+  ## What it costs
+
+  Building the list takes O(n) time and O(n) space, once. After that every question is O(1). For `q` questions the total is O(n + q), in place of O(n × q).
+
+  ## Counting stretches with a given total
+
+  How many stretches add up to exactly `k`? A stretch is one running total minus an earlier one. So at each position ask: "How many earlier running totals were equal to `running - k`?" A dictionary that counts the running totals seen so far answers that at once.
+
+  Start the dictionary with `{0: 1}`. That stands for the empty beginning, and without it you would miss every stretch that starts at index 0.
+
+  This works with negative numbers too, which the stretching window could not handle.
+
+  ## When to use it
+
+  - Many questions about totals of stretches, on a list that does not change.
+  - Finding or counting stretches with an exact total.
+  - Comparing what is on the left of a position with what is on the right.
+
+  ## When not to
+
+  If there is only one question, just add up that part. If the list keeps changing, one changed item forces you to fix every running total after it, which is O(n) for each change. Fenwick trees and segment trees, in the last stage, solve that.
+
+  The trick also needs an operation you can undo. Subtraction undoes addition, but nothing undoes `max`, so you cannot get the highest value of a stretch by this method.
+hi: |
+  Ek dukaan roz ki sales likhti hai. Maalik baar baar poochta hai: "Din 2 se din 5 tak kitna bika? Aur din 10 se 300 tak?" Har jawab ke liye list ka ek hissa jodna padta hai. Hazaaron sawaal hon, toh wahi numbers baar baar jodte rahoge.
+
+  Highway ke kilometre wale patthar yaad karo. Do shehron ke beech ki doori jaanne ke liye tum sadak nahi naapte. Dono patthar padhte ho aur minus kar dete ho.
+
+  ## Idea kya hai
+
+  Running totals ki ek doosri list banao. `prefix[i]` matlab **pehle `i` items** ka total.
+
+  ```text
+  sales  =    [5, 2, 7, 1, 4]
+  prefix = [0, 5, 7, 14, 15, 19]
+  ```
+
+  `prefix[0]` 0 hai, kyunki zero items ka total kuch nahi hota. Isliye `prefix` original list se ek item lambi hoti hai.
+
+  Ab index `left` se index `right` tak ka total, dono ko milakar, yeh hai:
+
+  ```python
+  total = prefix[right + 1] - prefix[left]
+  ```
+
+  `prefix[right + 1]` mein shuru se `right` tak sab kuch hai, `right` ko milakar. `prefix[left]` mein `left` se pehle ka sab kuch hai. Minus karo, toh sirf beech ka hissa bachta hai. Index 1 se 3 ke liye: `prefix[4] - prefix[1]` yaani `15 - 5 = 10`, aur `2 + 7 + 1` bhi 10 hi hai.
+
+  ## Kharcha kitna hai
+
+  List banane mein O(n) time aur O(n) space lagta hai, sirf ek baar. Uske baad har sawaal O(1) hai. `q` sawaalon ke liye total O(n + q), jabki pehle O(n × q) lagta.
+
+  ## Kisi total wale stretches ginna
+
+  Kitne stretches ka total exactly `k` hai? Har stretch ek running total minus ek purana running total hota hai. Toh har position par poocho: "Pehle kitni baar running total `running - k` ke barabar tha?" Ek dictionary rakho jo ab tak dekhe hue running totals ko ginti hai, jawab turant mil jaayega.
+
+  Dictionary ko `{0: 1}` se shuru karo. Yeh khaali shuruaat ko dikhata hai. Iske bina woh saare stretches chhoot jaayenge jo index 0 se shuru hote hain.
+
+  Yeh negative numbers ke saath bhi chalta hai, jo phailne-sikudne wali window nahi kar paati thi.
+
+  ## Kab use karna hai
+
+  - List badalti nahi hai aur stretches ke total ke bahut saare sawaal hain.
+  - Exact total wale stretches dhoondhne ya ginne hain.
+  - Kisi position ke left aur right side ko compare karna hai.
+
+  ## Kab nahi
+
+  Sirf ek sawaal hai toh seedha utna hissa jod lo. Agar list badalti rehti hai, toh ek item badalne par uske baad ke saare running totals theek karne padenge, yaani har change par O(n). Iska ilaaj Fenwick tree aur segment tree hain, jo last stage mein aayenge.
+
+  Is trick ko aisa operation chahiye jo undo ho sake. Minus se plus undo ho jaata hai, lekin `max` ko koi undo nahi kar sakta. Isliye kisi stretch ki sabse badi value is tareeke se nahi milegi.
+examples:
+  - title: Build once, then answer by subtracting
+    note: After the first loop, each question is one subtraction, however long the stretch is.
+    code: |
+      sales = [5, 2, 7, 1, 4]
+
+      prefix = [0]
+      for x in sales:
+          prefix.append(prefix[-1] + x)
+      print("prefix:", prefix)
+
+      questions = [(1, 3), (0, 4), (2, 2)]
+      for left, right in questions:
+          total = prefix[right + 1] - prefix[left]
+          print("index", left, "to", right, "=", total)
+    viz:
+      sales: {as: array, pointers: [left, right]}
+  - title: Count stretches with an exact total
+    note: "Watch `seen` fill up. Each time `running - k` is already there, a stretch has ended at `i`."
+    code: |
+      nums = [3, -1, 2, 2]
+      k = 4
+
+      seen = {0: 1}
+      running = 0
+      count = 0
+
+      for i in range(len(nums)):
+          running += nums[i]
+          count += seen.get(running - k, 0)
+          seen[running] = seen.get(running, 0) + 1
+
+      print("Stretches with total", k, ":", count)
+    viz:
+      nums: {as: array, pointers: [i]}
+mistakes:
+  - Writing `prefix[right] - prefix[left]`. That leaves out the item at `right`. With a leading 0, you need `right + 1`.
+  - "Leaving out the 0 at the start, or `{0: 1}` in the dictionary. Stretches that begin at index 0 then come out wrong."
+  - Adding the current running total to the dictionary before looking up `running - k`. When `k` is 0 this counts empty stretches.
+complexity:
+  - {what: Build the prefix list, time: O(n), space: O(n)}
+  - {what: One question after building, time: O(1), space: O(1)}
+  - {what: Count stretches using a dictionary, time: O(n) on average, space: O(n)}
+quiz:
+  - q: "For `nums = [4, 1, 6]`, what is the prefix list with a leading 0?"
+    options:
+      - "`[4, 5, 11]`"
+      - "`[0, 4, 5, 11]`"
+      - "`[0, 4, 1, 6]`"
+      - "`[0, 4, 5, 6]`"
+    answer: 1
+    why: "Each entry is the total of the first `i` items: nothing, then 4, then 4 + 1, then 4 + 1 + 6. `[4, 5, 11]` has the right totals but no leading 0."
+  - q: "`prefix = [0, 3, 8, 10, 17]`. What is the total of the items from index 1 to index 2, both included?"
+    options: ["5", "10", "8", "7"]
+    answer: 3
+    why: "`prefix[3] - prefix[1]` is `10 - 3 = 7`. Using `prefix[2] - prefix[1]` gives 5, which leaves out the item at index 2."
+  - q: When are prefix sums a poor choice?
+    options:
+      - The list has negative numbers
+      - The list is very long and there are many questions
+      - Items in the list change between almost every question
+      - The questions cover stretches of different lengths
+    answer: 2
+    why: Changing one item means repairing all the running totals after it. Negative numbers are fine, because subtraction still undoes addition.
+  - q: "In the counting method, why does the dictionary start as `{0: 1}`?"
+    options:
+      - So that a stretch starting at index 0 can be counted
+      - Because Python cannot look up a key in an empty dictionary
+      - To count the empty stretch as one answer
+      - To make the first lookup faster
+    answer: 0
+    why: "If the running total itself equals `k`, then `running - k` is 0, and that 0 must already be there. An empty dictionary is fine for Python, since `get` returns the default."
+exercises:
+  - id: range-totals
+    title: Answer many questions
+    level: easy
+    prompt: |
+      Write `range_totals(nums, questions)`. Each question is a pair `(left, right)` of valid indexes with `left <= right`. Return a list with the total of `nums[left]` to `nums[right]`, both included, for each question in order.
+
+      `range_totals([5, 2, 7, 1], [(0, 1), (1, 3)])` returns `[7, 10]`. With no questions, return `[]`.
+
+      Add up the list only once.
+    starter: |
+      def range_totals(nums, questions):
+          pass
+    tests:
+      - {call: "range_totals([5, 2, 7, 1], [(0, 1), (1, 3)])", expect: "[7, 10]"}
+      - {call: "range_totals([4], [(0, 0)])", expect: "[4]"}
+      - {call: "range_totals([-3, 3, -3], [(0, 2), (1, 1), (0, 1)])", expect: "[-3, 3, 0]"}
+      - {call: "range_totals([1, 2, 3], [])", expect: "[]"}
+      - {call: "range_totals(list(range(1000)), [(0, 999)] * 3)", expect: "[499500, 499500, 499500]"}
+    hints:
+      - Build `prefix` starting from `[0]`, adding one item at a time.
+      - The answer to `(left, right)` is `prefix[right + 1] - prefix[left]`.
+    solution: |
+      def range_totals(nums, questions):
+          prefix = [0]
+          for x in nums:
+              prefix.append(prefix[-1] + x)
+          answers = []
+          for left, right in questions:
+              answers.append(prefix[right + 1] - prefix[left])
+          return answers
+    explanation: Building takes O(n) and each question O(1), so n items and q questions take O(n + q) time and O(n) extra space.
+  - id: balance-point
+    title: Balance point
+    level: medium
+    prompt: |
+      Write `balance_point(nums)` that returns the first index where the total of everything to its left equals the total of everything to its right. The item at that index belongs to neither side. A side with no items has total 0.
+
+      `balance_point([1, 7, 3, 6, 2])` returns `2`, because `1 + 7 = 8` and `6 + 2 = 8`.
+
+      Return `-1` if there is no such index.
+    starter: |
+      def balance_point(nums):
+          pass
+    tests:
+      - {call: "balance_point([1, 7, 3, 6, 2])", expect: "2"}
+      - {call: "balance_point([5, 1, -1])", expect: "0"}
+      - {call: "balance_point([1, 2, 3])", expect: "-1"}
+      - {call: "balance_point([9])", expect: "0"}
+      - {call: "balance_point([0, 0, 0])", expect: "0"}
+      - {call: "balance_point([])", expect: "-1"}
+    hints:
+      - Find the total of the whole list first.
+      - If you know `left_sum`, the right side is `total - left_sum - nums[i]`.
+    solution: |
+      def balance_point(nums):
+          total = 0
+          for x in nums:
+              total += x
+          left_sum = 0
+          for i in range(len(nums)):
+              if left_sum == total - left_sum - nums[i]:
+                  return i
+              left_sum += nums[i]
+          return -1
+    explanation: One running total is enough here, so you do not need to store the whole prefix list. Two passes give O(n) time and O(1) space.
+  - id: count-stretches
+    title: Count stretches with total k
+    level: hard
+    prompt: |
+      Write `count_stretches(nums, k)` that returns how many non-empty stretches of neighbouring items add up to exactly `k`. Numbers may be negative or zero.
+
+      `count_stretches([1, 2, 1, 2], 3)` returns `3`: indexes 0 to 1, 1 to 2, and 2 to 3.
+
+      Checking every start and end is O(n²). Aim for O(n).
+    starter: |
+      def count_stretches(nums, k):
+          pass
+    tests:
+      - {call: "count_stretches([1, 2, 1, 2], 3)", expect: "3"}
+      - {call: "count_stretches([1, -1, 1], 1)", expect: "3"}
+      - {call: "count_stretches([0, 0], 0)", expect: "3"}
+      - {call: "count_stretches([4, 5], 3)", expect: "0"}
+      - {call: "count_stretches([], 0)", expect: "0"}
+      - {call: "count_stretches([1] * 3000, 1500)", expect: "1501"}
+    hints:
+      - Keep a running total and a dictionary counting how often each running total has appeared.
+      - A stretch ending here has total `k` for every earlier running total equal to `running - k`.
+      - "Start with `{0: 1}`, look up first, and only then record the current running total."
+    solution: |
+      def count_stretches(nums, k):
+          seen = {0: 1}
+          running = 0
+          count = 0
+          for x in nums:
+              running += x
+              count += seen.get(running - k, 0)
+              seen[running] = seen.get(running, 0) + 1
+          return count
+    explanation: Each stretch is matched when its right end is reached. One pass with dictionary lookups takes O(n) time on average and O(n) space.

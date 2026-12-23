@@ -1,0 +1,293 @@
+title: Bitmask DP
+minutes: 35
+summary: Use the bits of one integer to remember which items are done, and solve small ordering problems.
+en: |
+  A delivery rider starts at the shop, visits every customer once and returns to the shop. In which order should they go to travel the least? This is the **travelling salesman problem**.
+
+  Trying every order works for 3 customers, which have 6 orders. For 14 customers there are about 87 billion orders.
+
+  ## What do you really need to remember?
+
+  Suppose the rider has visited customers 1, 2 and 3, and is now standing at 3. They could have gone 1, 2, 3 or 2, 1, 3. For the rest of the trip, that order does not matter. Only two things matter:
+
+  - **which** places are already visited
+  - **where** the rider is now
+
+  So for each such pair, keep only the cheapest cost to get there. That is dynamic programming, and the pair is its **state**.
+
+  ## A set as a number
+
+  "Which places are visited" is a set, and a set of small numbers fits in the bits of one integer. Bit `i` is 1 if place `i` is visited. This integer is a **bitmask**.
+
+  ```text
+  mask = 0b1011     places 0, 1 and 3 are visited, 2 is not
+
+  is place i visited?   mask & (1 << i)
+  visit place i         mask | (1 << i)
+  all n visited         (1 << n) - 1
+  ```
+
+  With `n` places there are `2**n` masks, so masks can be the row numbers of a table.
+
+  ## The table
+
+  `dp[mask][last]` is the least distance to start at the shop, visit exactly the places in `mask`, and end at `last`. Place 0 is the shop, so `dp[1][0] = 0`. Everything else starts at infinity, which means "not reached yet".
+
+  From each reached state, try every place `nxt` that is not in the mask. Its new cost is `dp[mask][last] + dist[last][nxt]`. Keep it if it is smaller.
+
+  Adding a place always makes the mask a larger number. So going through the masks in increasing order means every state is final before you use it.
+
+  ## A worked example
+
+  The distances are 0-1: 4, 0-2: 7, 0-3: 3, 1-2: 2, 1-3: 6 and 2-3: 5.
+
+  ```text
+  visited {0,1,2}, at 2:  0-1-2           4 + 2 = 6
+  visited {0,1,2}, at 1:  0-2-1           7 + 2 = 9
+  visited all, at 3:      from 2: 6 + 5 = 11
+                          from 1: 9 + 6 = 15    keep 11
+  back to the shop:       11 + 3 = 14
+  ```
+
+  Ending at 1 also gives 14, since it is the same loop in reverse. Ending at 2 gives 18. The answer is 14.
+
+  ## What it costs
+
+  There are `2**n * n` states and each tries `n` next places. That is O(2ⁿ × n²) time and O(2ⁿ × n) space. For 15 places it is about 7 million steps, which Python can do. For 25 places it is about 21 billion, which it cannot.
+
+  ## When to use it
+
+  Look for a very small limit, about `n <= 15` in Python, together with "visit all", "assign each" or "use each once". If the limit is large, look for a greedy method or a different DP. If the order truly affects what comes later, the state must remember more than a set.
+hi: |
+  Ek delivery rider shop se nikalta hai, har customer ke paas ek baar jaata hai, aur shop par wapas aata hai. Kis order mein jaaye ki sabse kam distance ho? Ise **travelling salesman problem** kehte hain.
+
+  Har order try karna 3 customers ke liye theek hai, kyunki sirf 6 orders hain. 14 customers ke liye lagbhag 87 billion orders ho jaate hain.
+
+  ## Asal mein yaad kya rakhna hai?
+
+  Maan lo rider customers 1, 2 aur 3 ke paas ja chuka hai aur abhi 3 par khada hai. Woh 1, 2, 3 karke aaya ho ya 2, 1, 3 karke, aage ke raaste ke liye koi fark nahi padta. Sirf do cheezein matter karti hain:
+
+  - **kaunsi** jagah ho chuki hain
+  - rider abhi **kahan** hai
+
+  Toh aise har pair ke liye sirf wahan tak pahunchne ka sabse kam cost rakho. Yahi dynamic programming hai, aur yeh pair uska **state** hai.
+
+  ## Set ko number banao
+
+  "Kaunsi jagah ho chuki hain" ek set hai, aur chhote numbers ka set ek integer ke bits mein aa jaata hai. Jagah `i` visit ho gayi toh bit `i` 1 hai. Is integer ko **bitmask** kehte hain.
+
+  ```text
+  mask = 0b1011     jagah 0, 1 aur 3 ho gayi, 2 baaki hai
+
+  jagah i ho gayi kya?   mask & (1 << i)
+  jagah i visit karo     mask | (1 << i)
+  saari n ho gayi        (1 << n) - 1
+  ```
+
+  `n` jagah hon toh `2**n` masks bante hain, isliye mask seedha table ka row number ban sakta hai.
+
+  ## Table
+
+  `dp[mask][last]` ka matlab hai: shop se nikle, exactly `mask` wali jagahon par gaye, aur `last` par khatam kiya, iska sabse kam distance. Jagah 0 shop hai, isliye `dp[1][0] = 0`. Baaki sab infinity se shuru hota hai, yaani "abhi tak yahan nahi pahunche".
+
+  Jis state tak pahunch chuke ho, wahan se har woh jagah `nxt` try karo jo mask mein nahi hai. Naya cost hai `dp[mask][last] + dist[last][nxt]`. Pehle se kam hai toh rakh lo.
+
+  Nayi jagah jodne se mask hamesha bada number banta hai. Isliye masks ko chhote se bade order mein lo, toh har state use hone se pehle final ho chuka hota hai.
+
+  ## Ek poora example
+
+  Distances yeh hain: 0-1: 4, 0-2: 7, 0-3: 3, 1-2: 2, 1-3: 6 aur 2-3: 5.
+
+  ```text
+  {0,1,2} ho gaye, 2 par ho:  0-1-2           4 + 2 = 6
+  {0,1,2} ho gaye, 1 par ho:  0-2-1           7 + 2 = 9
+  sab ho gaye, 3 par ho:      2 se: 6 + 5 = 11
+                              1 se: 9 + 6 = 15    11 rakho
+  shop par wapas:             11 + 3 = 14
+  ```
+
+  1 par khatam karo toh bhi 14 aata hai, kyunki woh wahi loop ulti direction mein hai. 2 par khatam karo toh 18. Answer 14 hai.
+
+  ## Cost kitni hai
+
+  Total `2**n * n` states hain, aur har ek `n` agli jagah try karta hai. Yaani time O(2ⁿ × n²) aur space O(2ⁿ × n). 15 jagah ke liye lagbhag 7 million steps, jo Python kar lega. 25 jagah ke liye lagbhag 21 billion, jo nahi hoga.
+
+  ## Kab use karna hai
+
+  Limit bahut chhoti ho, Python mein lagbhag `n <= 15`, aur saath mein "sab visit karo", "har ek ko assign karo" ya "har ek ko ek baar use karo" likha ho, toh yeh socho. Limit badi hai toh greedy ya koi aur DP dhoondho. Aur agar order ka asar sach mein aage ke steps par padta hai, toh state mein sirf set rakhna kaafi nahi hoga.
+examples:
+  - title: Masks as sets
+    note: "Counting from 0 to 7 lists every possible set of three names, with no extra work."
+    code: |
+      names = ["Asha", "Bilal", "Chitra"]
+      n = len(names)
+
+      for mask in range(1 << n):
+          chosen = []
+          for i in range(n):
+              if mask & (1 << i):
+                  chosen.append(names[i])
+          print(mask, bin(mask), chosen)
+    viz:
+      names: {as: array, pointers: [i]}
+  - title: Shortest delivery loop
+    note: "Rows of `dp` are masks and columns are the last place. Rows fill from top to bottom. `inf` means that state was never reached."
+    code: |
+      dist = [
+          [0, 4, 7, 3],
+          [4, 0, 2, 6],
+          [7, 2, 0, 5],
+          [3, 6, 5, 0],
+      ]
+      n = len(dist)
+      full = (1 << n) - 1
+      dp = [[float("inf")] * n for _ in range(1 << n)]
+      dp[1][0] = 0
+
+      for mask in range(1, full + 1, 2):
+          for last in range(n):
+              if dp[mask][last] == float("inf"):
+                  continue
+              for nxt in range(n):
+                  if mask & (1 << nxt) == 0:
+                      new = mask | (1 << nxt)
+                      cost = dp[mask][last] + dist[last][nxt]
+                      dp[new][nxt] = min(dp[new][nxt], cost)
+
+      print("All visited, by last place:", dp[full])
+      print("Shortest loop:", min(dp[full][i] + dist[i][0] for i in range(1, n)))
+    viz:
+      dp: {as: grid, row: mask, col: last}
+mistakes:
+  - "Storing only `dp[mask]` for the delivery problem. The cost of the next trip depends on where you are, so `last` must be part of the state."
+  - "Checking a bit with `mask & i`. It must be `mask & (1 << i)`. With `i = 0` the first form is always 0."
+  - Forgetting the trip back to the shop. The table only holds the cost up to the last place.
+  - "Using it for `n = 30`. A table with a billion rows does not fit in memory."
+complexity:
+  - {what: Shortest loop through n places, time: O(2ⁿ × n²), space: O(2ⁿ × n)}
+  - {what: Trying every order, time: O(n!), space: O(n)}
+  - {what: Listing all sets of n items, time: O(2ⁿ × n), space: O(n) for one set at a time}
+quiz:
+  - q: "Places are numbered from 0. Which places are visited when `mask` is `0b10110`?"
+    options: ["1, 2 and 4", "0, 2 and 3", "2, 3 and 5", "1, 3 and 4"]
+    answer: 0
+    why: "Read from the right, starting at 0: bits 1, 2 and 4 are on. Reading from the left gives 0, 2 and 3, which is the common slip."
+  - q: Why is it correct to go through the masks from small to large?
+    options:
+      - Small masks have shorter distances
+      - Python loops cannot go downwards
+      - Adding a place always gives a larger mask, so earlier states are already final
+      - Large masks never change
+    answer: 2
+    why: "Every update goes from a mask to a bigger mask. Size and distance have no such link: a small mask can have a large cost."
+  - q: You raise `n` from 10 to 11 in the delivery problem. The number of masks
+    options: ["goes up by 1", "doubles", "goes up by 11", "goes up 11 times"]
+    answer: 1
+    why: "Each new place may be in or out of the set, so `2**11` is twice `2**10`. Growing 11 times is what happens to the number of orders, `n!`."
+exercises:
+  - id: names-in-mask
+    title: Names in a mask
+    level: easy
+    prompt: |
+      Write `names_in(mask, names)`. Return the list of names whose bit is on in `mask`, in the same order as `names`. Bit `i` stands for `names[i]`.
+
+      `names_in(0b101, ["Asha", "Bilal", "Chitra"])` returns `["Asha", "Chitra"]`.
+
+      `mask` is between 0 and `2**len(names) - 1`.
+    starter: |
+      def names_in(mask, names):
+          pass
+    tests:
+      - {call: 'names_in(0b101, ["Asha", "Bilal", "Chitra"])', expect: '["Asha", "Chitra"]'}
+      - {call: 'names_in(0, ["Asha", "Bilal"])', expect: "[]"}
+      - {call: 'names_in(3, ["Asha", "Bilal"])', expect: '["Asha", "Bilal"]'}
+      - {call: 'names_in(8, ["a", "b", "c", "d"])', expect: '["d"]'}
+      - {call: "names_in(0, [])", expect: "[]"}
+    hints:
+      - "Loop `i` over the positions of `names`."
+      - "Bit `i` is on when `mask & (1 << i)` is not 0."
+    solution: |
+      def names_in(mask, names):
+          chosen = []
+          for i in range(len(names)):
+              if mask & (1 << i):
+                  chosen.append(names[i])
+          return chosen
+    explanation: Each position is checked once, so time is O(n) and the answer takes O(n) space.
+  - id: assign-jobs
+    title: One job each
+    level: medium
+    prompt: |
+      There are `n` people and `n` jobs. `cost[p][j]` is what person `p` charges for job `j`. Every person does exactly one job, and every job is done once. Write `cheapest_assignment(cost)` that returns the smallest total cost.
+
+      `cheapest_assignment([[9, 2, 7], [6, 4, 3], [5, 8, 1]])` returns `9`: person 0 takes job 1, person 1 takes job 0 and person 2 takes job 2, for 2 + 6 + 1.
+
+      `n` is between 1 and 12. Costs are not negative.
+    starter: |
+      def cheapest_assignment(cost):
+          pass
+    tests:
+      - {call: "cheapest_assignment([[9, 2, 7], [6, 4, 3], [5, 8, 1]])", expect: "9"}
+      - {call: "cheapest_assignment([[5]])", expect: "5"}
+      - {call: "cheapest_assignment([[1, 2], [1, 100]])", expect: "3"}
+      - {call: "cheapest_assignment([[0, 0], [0, 0]])", expect: "0"}
+      - {call: "cheapest_assignment([[1, 5, 9], [1, 6, 9], [1, 7, 20]])", expect: "15"}
+      - {call: "cheapest_assignment([[(p * 7 + j * 5) % 11 for j in range(8)] for p in range(8)])", expect: "6"}
+    hints:
+      - "Give jobs to people in order: person 0, then person 1, and so on. The mask holds the jobs already taken."
+      - "The next person is the number of 1s in the mask, `bin(mask).count('1')`. So `dp[mask]` alone is enough."
+      - "For each free job `j`, update `dp[mask | (1 << j)]` with `dp[mask] + cost[person][j]`."
+    solution: |
+      def cheapest_assignment(cost):
+          n = len(cost)
+          full = (1 << n) - 1
+          dp = [float("inf")] * (full + 1)
+          dp[0] = 0
+          for mask in range(full):
+              person = bin(mask).count("1")
+              for j in range(n):
+                  if mask & (1 << j) == 0:
+                      new = mask | (1 << j)
+                      dp[new] = min(dp[new], dp[mask] + cost[person][j])
+          return dp[full]
+    explanation: Which jobs are taken tells you how many people are done, so no second index is needed. The time is O(2ⁿ × n) and the space is O(2ⁿ).
+  - id: one-way-trip
+    title: One-way trip
+    level: hard
+    prompt: |
+      Write `shortest_trip(dist)`. `dist[a][b]` is the distance from place `a` to place `b`, and it may differ from `dist[b][a]`. Start at place 0, visit every other place exactly once, and stop at any place. You do **not** return to the start. Return the smallest total distance.
+
+      With `dist = [[0, 4, 7, 3], [4, 0, 2, 6], [7, 2, 0, 5], [3, 6, 5, 0]]` the answer is `10`, for the order 0, 3, 2, 1.
+
+      There are between 1 and 11 places. For one place return `0`.
+    starter: |
+      def shortest_trip(dist):
+          pass
+    tests:
+      - {call: "shortest_trip([[0, 4, 7, 3], [4, 0, 2, 6], [7, 2, 0, 5], [3, 6, 5, 0]])", expect: "10"}
+      - {call: "shortest_trip([[0]])", expect: "0"}
+      - {call: "shortest_trip([[0, 9], [1, 0]])", expect: "9"}
+      - {call: "shortest_trip([[0, 1, 10], [1, 0, 10], [10, 1, 0]])", expect: "11"}
+      - {call: "shortest_trip([[0, 5, 1], [1, 0, 1], [1, 1, 0]])", expect: "2"}
+      - {call: "shortest_trip([[abs(a - b) for b in range(9)] for a in range(9)])", expect: "8"}
+    hints:
+      - Use the same table and the same loops as the second example.
+      - Only the last line changes. Which part of the final cost do you no longer need?
+      - "The answer is the smallest value in `dp[full]`."
+    solution: |
+      def shortest_trip(dist):
+          n = len(dist)
+          full = (1 << n) - 1
+          dp = [[float("inf")] * n for _ in range(full + 1)]
+          dp[1][0] = 0
+          for mask in range(1, full + 1, 2):
+              for last in range(n):
+                  if dp[mask][last] == float("inf"):
+                      continue
+                  for nxt in range(n):
+                      if mask & (1 << nxt) == 0:
+                          new = mask | (1 << nxt)
+                          cost = dp[mask][last] + dist[last][nxt]
+                          dp[new][nxt] = min(dp[new][nxt], cost)
+          return min(dp[full])
+    explanation: The best cost for all places visited is the smallest entry in the last row, whichever place it ends at. Time is O(2ⁿ × n²) and space is O(2ⁿ × n).

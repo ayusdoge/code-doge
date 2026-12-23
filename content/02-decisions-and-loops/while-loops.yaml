@@ -1,0 +1,300 @@
+title: While loops
+minutes: 18
+summary: Repeat lines of code for as long as a condition is true.
+en: |
+  You put ₹1,000 in a piggy bank and add ₹500 every month. In which month will you have ₹3,000? You could write the same three lines again and again, but you do not know how many times. You need a way to say "keep going **until** I have enough".
+
+  A **loop** runs the same lines many times. Each time through is called an **iteration**, or simply a round.
+
+  ## The while loop
+
+  ```python
+  count = 1
+  while count <= 3:
+      print(count)
+      count = count + 1
+  print("Done")
+  ```
+
+  It looks like an `if`, with a colon and indented lines. The difference is what happens at the end of the indented lines: Python goes **back up** and asks the question again.
+
+  ```text
+  count = 1    1 <= 3 is True    show 1    count becomes 2
+  count = 2    2 <= 3 is True    show 2    count becomes 3
+  count = 3    3 <= 3 is True    show 3    count becomes 4
+  count = 4    4 <= 3 is False   leave the loop, show Done
+  ```
+
+  Writing such a table by hand is called a **dry run**. It is the best habit you can build in programming, and this app is named after it.
+
+  If the condition is `False` the very first time, the indented lines do not run even once.
+
+  ## Three parts of every loop
+
+  1. **Start**: give the variable its first value, before the loop.
+  2. **Condition**: decide whether to go on.
+  3. **Change**: move the variable, so that the condition becomes `False` one day.
+
+  ## Loops that never end
+
+  Forget the third part, and `count` stays 1 forever. The condition is always true, so the loop never stops. This is an **infinite loop**. It happens to everyone. Press **Stop**, and then check which line was supposed to change the variable.
+
+  ## Collecting an answer
+
+  Often you build the answer a little in each round. Start a variable at 0 before the loop, and add to it inside:
+
+  ```python
+  total = 0
+  n = 1
+  while n <= 4:
+      total = total + n
+      n = n + 1
+  print(total)
+  ```
+
+  This shows `10`, which is 1 + 2 + 3 + 4. The line `total = 0` must be **above** the loop. Inside, it would wipe out the total in every round.
+
+  ## When to use while
+
+  Use `while` when you do not know how many rounds you need: until the money is enough, until the number has no digits left, until the user types `stop`. When you know the number of rounds before you start, the `for` loop in the next lesson is shorter.
+hi: |
+  Tumne gullak mein ₹1,000 daale aur ab har mahine ₹500 aur daalte ho. ₹3,000 kaunse mahine mein honge? Wahi teen lines baar-baar likh sakte ho, lekin tumhe pata hi nahi kitni baar likhni hain. Aisa tareeka chahiye jo kahe "**jab tak** paise poore na ho jaayein, chalte raho".
+
+  **Loop** same lines ko kai baar chalata hai. Har ek chakkar ko **iteration** kehte hain, ya seedhe round bol lo.
+
+  ## while loop
+
+  ```python
+  count = 1
+  while count <= 3:
+      print(count)
+      count = count + 1
+  print("Done")
+  ```
+
+  Dikhne mein yeh `if` jaisa hai, wahi colon aur wahi indented lines. Farak wahan aata hai jahan indented lines khatam hoti hain: Python **wapas upar** jaata hai aur sawaal phir se poochta hai.
+
+  ```text
+  count = 1    1 <= 3 True hai     1 dikhao    count 2 ho gaya
+  count = 2    2 <= 3 True hai     2 dikhao    count 3 ho gaya
+  count = 3    3 <= 3 True hai     3 dikhao    count 4 ho gaya
+  count = 4    4 <= 3 False hai    loop se bahar, Done dikhao
+  ```
+
+  Haath se aisi table banane ko **dry run** kehte hain. Programming mein isse achhi aadat koi nahi, aur is app ka naam bhi isi par rakha hai.
+
+  Agar condition pehli baar mein hi `False` nikli, toh indented lines ek baar bhi nahi chalengi.
+
+  ## Har loop ke teen hisse
+
+  1. **Start**: loop se pehle variable ko pehli value do.
+  2. **Condition**: tay karo ki aage chalna hai ya nahi.
+  3. **Change**: variable ko badlo, taaki kabhi na kabhi condition `False` ho jaaye.
+
+  ## Loop jo kabhi rukta nahi
+
+  Teesra hissa bhool gaye toh `count` hamesha 1 hi rahega. Condition hamesha sach rahegi aur loop rukega hi nahi. Ise **infinite loop** kehte hain. Sabke saath hota hai. **Stop** dabao, phir dekho ki variable ko badalne wali line kaunsi honi chahiye thi.
+
+  ## Answer dheere-dheere jodna
+
+  Aksar har round mein answer ka thoda-thoda hissa banta hai. Loop se pehle ek variable ko 0 par rakho, aur andar usme jodte jao:
+
+  ```python
+  total = 0
+  n = 1
+  while n <= 4:
+      total = total + n
+      n = n + 1
+  print(total)
+  ```
+
+  Yeh `10` dikhata hai, yaani 1 + 2 + 3 + 4. `total = 0` wali line loop ke **upar** honi chahiye. Andar likhoge toh har round mein total phir se 0 ho jaayega.
+
+  ## while kab use karein
+
+  Jab pata na ho ki kitne rounds lagenge, tab `while` use karo: jab tak paise poore na hon, jab tak number ke digits khatam na hon, jab tak user `stop` na type kare. Aur jab rounds ki ginti pehle se pata ho, toh agle lesson wala `for` loop chhota padta hai.
+examples:
+  - title: Countdown
+    note: The number goes down in each round, until the condition is false at 0.
+    code: |
+      n = 5
+      while n > 0:
+          print(n)
+          n = n - 1
+      print("Liftoff")
+  - title: Saving up
+    note: Nobody told the program how many months it takes. The condition decides when to stop.
+    code: |
+      money = 1000
+      month = 0
+      while money < 3000:
+          money = money + 500
+          month = month + 1
+          print("Month", month, "money", money)
+      print("Enough after", month, "months")
+  - title: Count the digits of a number
+    note: "`n // 10` removes one digit in each round, so the loop runs once for each digit."
+    code: |
+      n = 7042
+      digits = 0
+      while n > 0:
+          n = n // 10
+          digits = digits + 1
+      print("Digits:", digits)
+mistakes:
+  - Forgetting to change the variable inside the loop. The condition then stays true and the loop never ends.
+  - 'Putting `total = 0` inside the loop. The total is wiped out in every round, so only the last value is left.'
+  - 'Being off by one. `while n < 5` stops before 5, and `while n <= 5` includes it. Dry-run the last round to check.'
+  - 'Changing the variable in the wrong direction, such as `n = n + 1` with `while n > 0`.'
+quiz:
+  - q: How many lines does this show?
+    code: |
+      i = 0
+      while i < 4:
+          print("Hi")
+          i = i + 1
+    options: ["`3`", "`5`", "`4`", "It never stops"]
+    answer: 2
+    why: The loop runs for `i` equal to 0, 1, 2 and 3, which is four rounds. When `i` is 4, the condition is false.
+  - q: What is wrong with this loop?
+    code: |
+      n = 3
+      while n > 0:
+          print(n)
+    options:
+      - "`n` never changes, so it runs forever"
+      - It never runs, because `n` starts at 3
+      - "`while` needs an `else`"
+      - Nothing is wrong
+    answer: 0
+    why: Nothing inside the loop makes `n` smaller, so `n > 0` stays true. Adding `n = n - 1` inside the loop fixes it.
+  - q: What does this show?
+    code: |
+      n = 10
+      while n < 5:
+          print(n)
+          n = n + 1
+      print("End")
+    options: ["`10` and `End`", "`End`", "Nothing", "It never stops"]
+    answer: 1
+    why: The condition is false the first time, so the loop is skipped. The last `print` is outside the loop and still runs.
+  - q: What does this show?
+    code: |
+      total = 0
+      n = 2
+      while n <= 6:
+          total = total + n
+          n = n + 2
+      print(total)
+    options: ["`6`", "`20`", "`8`", "`12`"]
+    answer: 3
+    why: "`n` is 2, 4 and then 6, and the sum is 12. `6` leaves out the last round, which does run because 6 is equal to 6."
+exercises:
+  - id: sum-to-n
+    title: Sum from 1 to n
+    level: easy
+    prompt: |
+      Read one whole number `n`, which is 0 or more. Use a `while` loop to add the numbers from 1 to `n`, and print the total.
+
+      For the input `4`, the output is `10`, because 1 + 2 + 3 + 4 = 10. For `0` there is nothing to add, so the output is `0`.
+    starter: |
+      n = int(input())
+      total = 0
+      # Write the loop
+
+      print(total)
+    tests:
+      - {stdin: "4", stdout: "10"}
+      - {stdin: "1", stdout: "1"}
+      - {stdin: "0", stdout: "0"}
+      - {stdin: "10", stdout: "55"}
+      - {stdin: "100", stdout: "5050"}
+    hints:
+      - Make a second variable that starts at 1 and goes up to `n`.
+      - 'In each round, add that variable to `total`, and then make it bigger by 1.'
+    solution: |
+      n = int(input())
+      total = 0
+      number = 1
+      while number <= n:
+          total = total + number
+          number = number + 1
+
+      print(total)
+    explanation: "`number` takes each value from 1 to `n` once. When `n` is 0 the condition is false at the start, so the total stays 0."
+  - id: digit-sum
+    title: Sum of digits
+    level: medium
+    prompt: |
+      Read one whole number that is 0 or more. It can have any number of digits. Print the sum of its digits.
+
+      For the input `7042`, the output is `13`, because 7 + 0 + 4 + 2 = 13. For `0`, the output is `0`.
+
+      Use `%` and `//` inside a `while` loop.
+    starter: |
+      n = int(input())
+      total = 0
+      # Take off one digit at a time
+
+      print(total)
+    tests:
+      - {stdin: "7042", stdout: "13"}
+      - {stdin: "0", stdout: "0"}
+      - {stdin: "9", stdout: "9"}
+      - {stdin: "1000000", stdout: "1"}
+      - {stdin: "99999", stdout: "45"}
+    hints:
+      - '`n % 10` is the last digit. `n // 10` is the number without it.'
+      - Go on while there are digits left, which means while `n` is greater than 0.
+    solution: |
+      n = int(input())
+      total = 0
+      while n > 0:
+          total = total + n % 10
+          n = n // 10
+
+      print(total)
+    explanation: Each round adds the last digit and then removes it. The number gets shorter each time, so it must reach 0.
+  - id: shopping-until-done
+    title: Add prices until 0
+    level: medium
+    prompt: |
+      A shopkeeper types the price of each item, one whole number on each line. After the last item, the shopkeeper types `0`.
+
+      Print two lines: the number of items and the total price. For the typed lines `40`, `25`, `10` and `0`, the output is:
+
+      ```text
+      Items: 3
+      Total: 75
+      ```
+
+      The final `0` is not an item. If the first line is `0`, both answers are `0`.
+    starter: |
+      items = 0
+      total = 0
+      price = int(input())
+      # Repeat until price is 0
+
+      print("Items:", items)
+      print("Total:", total)
+    tests:
+      - {stdin: "40\n25\n10\n0", stdout: "Items: 3\nTotal: 75"}
+      - {stdin: "0", stdout: "Items: 0\nTotal: 0"}
+      - {stdin: "99\n0", stdout: "Items: 1\nTotal: 99"}
+      - {stdin: "5\n5\n5\n5\n5\n0", stdout: "Items: 5\nTotal: 25"}
+    hints:
+      - 'The loop should run while `price != 0`.'
+      - Inside the loop, count the item and add its price.
+      - 'The last line inside the loop must read the next price, or the loop will never end.'
+    solution: |
+      items = 0
+      total = 0
+      price = int(input())
+      while price != 0:
+          items = items + 1
+          total = total + price
+          price = int(input())
+
+      print("Items:", items)
+      print("Total:", total)
+    explanation: The first price is read before the loop, and the next one at the end of each round. So the condition always checks a price that has not been counted yet.

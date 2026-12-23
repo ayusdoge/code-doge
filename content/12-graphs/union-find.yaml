@@ -1,0 +1,341 @@
+title: Union-find
+minutes: 25
+summary: Keep track of which things are in the same group while new connections keep arriving.
+en: |
+  Two villages get joined by a new road. Then two more, and so on, one road at a time. In between, people keep asking: "Can I drive from village 3 to village 8 yet?"
+
+  You could run a BFS for every question, but each one may walk through the whole map. **Union-find** (also called a disjoint set) answers in almost constant time.
+
+  ## The idea
+
+  Each group picks one member as its **leader**. Two villages are in the same group if they have the same leader.
+
+  Store one list, `parent`. `parent[x]` is the member that `x` points to. A leader points to itself. At the start everyone is alone, so `parent[x] = x` for all.
+
+  There are two operations:
+
+  - `find(x)`: follow the parents until you reach the leader.
+  - `union(a, b)`: find both leaders and make one point to the other.
+
+  ```python
+  parent = [0, 1, 2, 3]
+
+  def find(x):
+      while parent[x] != x:
+          x = parent[x]
+      return x
+
+  def union(a, b):
+      parent[find(a)] = find(b)
+  ```
+
+  Notice that `union` joins the **leaders**, not `a` and `b` themselves. If you wrote `parent[a] = b`, `a` would leave its old group behind.
+
+  ## Keeping it fast
+
+  With bad luck the pointers form one long chain, and `find` takes O(n). Two small changes fix this.
+
+  - **Path compression**: after finding the leader, point every node on the way directly to it. The next `find` is short.
+  - **Union by size**: attach the smaller group under the larger one. Chains then grow slowly.
+
+  With both, a long series of operations costs almost constant time per operation. The exact bound is O(α(n)), where α(n) grows so slowly that it is at most 4 for any input you will ever see.
+
+  ## Bonus: it finds cycles
+
+  Before joining `a` and `b`, compare their leaders. If they are the **same**, a route between them already exists, so this edge closes a cycle. This works for undirected graphs only.
+
+  ## When to use it
+
+  - Connections are added over time and you keep asking "same group?"
+  - You need the number of groups. Start at `n` and subtract 1 for each union that really joins two groups.
+  - Kruskal's algorithm in the next lesson depends on it.
+
+  ## When not to
+
+  - Edges get **removed**. Union-find can join groups but cannot split them.
+  - You need the route itself. It only says that a route exists.
+  - The edges have directions. It treats every edge as two-way.
+hi: |
+  Do gaon ek nayi road se jud gaye. Phir do aur, aise hi ek-ek karke roads banti rahti hain. Beech-beech mein log poochte hain: "Kya ab gaon 3 se gaon 8 tak gaadi se ja sakte hain?"
+
+  Har sawaal par BFS chala sakte ho, lekin har baar shayad poora map ghoomna pade. **Union-find** (ise disjoint set bhi kehte hain) lagbhag constant time mein jawab de deta hai.
+
+  ## Idea kya hai
+
+  Har group apne ek member ko **leader** chunta hai. Do gaon ka leader same hai, toh woh ek hi group mein hain.
+
+  Ek list rakho, `parent`. `parent[x]` batata hai ki `x` kis member ki taraf point karta hai. Leader khud ko point karta hai. Shuru mein sab akele hain, isliye sabke liye `parent[x] = x`.
+
+  Do operations hain:
+
+  - `find(x)`: parents ke peeche chalte jao jab tak leader na mil jaaye.
+  - `union(a, b)`: dono ke leaders dhoondho aur ek ko doosre ki taraf point kara do.
+
+  ```python
+  parent = [0, 1, 2, 3]
+
+  def find(x):
+      while parent[x] != x:
+          x = parent[x]
+      return x
+
+  def union(a, b):
+      parent[find(a)] = find(b)
+  ```
+
+  Dhyan do, `union` **leaders** ko jodta hai, seedha `a` aur `b` ko nahi. Agar `parent[a] = b` likh diya, toh `a` apne purane group ko peeche chhod kar chala jaayega.
+
+  ## Ise fast rakhna
+
+  Kismat kharab ho toh pointers ki ek lambi chain ban jaati hai, aur `find` O(n) le leta hai. Do chhote badlaav ise theek kar dete hain.
+
+  - **Path compression**: leader milne ke baad, raaste ke har node ko seedha leader par point kara do. Agli baar `find` chhota ho jaayega.
+  - **Union by size**: chhote group ko bade group ke neeche lagao. Isse chain dheere-dheere hi badhti hai.
+
+  Dono saath lagao toh bahut saare operations mein har operation ka average lagbhag constant time aata hai. Exact bound O(α(n)) hai, jahan α(n) itna dheere badhta hai ki kisi bhi asli input ke liye 4 se zyada nahi hota.
+
+  ## Bonus: cycle bhi pakadta hai
+
+  `a` aur `b` ko jodne se pehle unke leaders compare karo. Agar leader **same** hai, toh unke beech raasta pehle se hai, yaani yeh edge ek cycle bana degi. Yeh sirf undirected graph mein chalta hai.
+
+  ## Kab use karna hai
+
+  - Connections time ke saath judte ja rahe hain, aur baar-baar poochna hai "same group mein hain kya?"
+  - Groups ki ginti chahiye. `n` se shuru karo, aur jo bhi union sach mein do groups ko jode, uske liye 1 ghata do.
+  - Agle lesson ka Kruskal's algorithm isi par chalta hai.
+
+  ## Kab nahi
+
+  - Edges **hat** bhi rahi hon. Union-find groups jod sakta hai, tod nahi sakta.
+  - Asli route chahiye. Yeh bas itna batata hai ki raasta hai.
+  - Edges ki direction ho. Yeh har edge ko dono taraf wali maanta hai.
+examples:
+  - title: Join groups and ask questions
+    note: A leader is a box that holds its own position. Each union changes just one box.
+    code: |
+      parent = [0, 1, 2, 3, 4]
+
+      def find(x):
+          while parent[x] != x:
+              x = parent[x]
+          return x
+
+      def union(a, b):
+          parent[find(a)] = find(b)
+
+      union(0, 1)
+      union(3, 4)
+      print("0 and 4 together?", find(0) == find(4))
+      union(1, 3)
+      print("0 and 4 together?", find(0) == find(4))
+      print(parent)
+    viz:
+      parent: {as: array, pointers: [x]}
+  - title: Path compression flattens a chain
+    note: After one find, every node on the way points straight at the leader.
+    code: |
+      # A long chain: 4 -> 3 -> 2 -> 1 -> 0
+      parent = [0, 0, 1, 2, 3]
+
+      def find(x):
+          root = x
+          while parent[root] != root:
+              root = parent[root]
+          while x != root:
+              nxt = parent[x]
+              parent[x] = root
+              x = nxt
+          return root
+
+      print("Before:", parent)
+      print("Leader of 4:", find(4))
+      print("After:", parent)
+    viz:
+      parent: {as: array, pointers: [x, root]}
+  - title: Union by size, and counting groups
+    note: The last road joins two villages that are already connected, so the number of groups stays the same.
+    code: |
+      n = 5
+      parent = list(range(n))
+      size = [1] * n
+      groups = n
+
+      def find(x):
+          if parent[x] != x:
+              parent[x] = find(parent[x])
+          return parent[x]
+
+      for a, b in [(0, 1), (2, 3), (1, 2), (3, 0)]:
+          a = find(a)
+          b = find(b)
+          if a == b:
+              print("Already connected")
+              continue
+          if size[a] < size[b]:
+              a, b = b, a
+          parent[b] = a
+          size[a] += size[b]
+          groups -= 1
+          print("Groups left:", groups)
+    viz:
+      parent: {as: array, pointers: [a, b]}
+mistakes:
+  - Writing `parent[a] = b` in place of joining the leaders. The rest of the group of `a` gets left behind.
+  - Comparing `parent[a] == parent[b]` to test for the same group. Only the leaders from `find` can be compared.
+  - Lowering the group count on every union, even when both were already in the same group.
+complexity:
+  - {what: "find or union with both improvements, averaged", time: "O(α(n)), almost constant", space: O(1)}
+  - {what: "find with neither improvement, worst case", time: O(n), space: O(1)}
+  - {what: Storage for n items, time: O(n) to set up, space: O(n)}
+quiz:
+  - q: Which items are leaders here?
+    code: |
+      parent = [1, 1, 1, 4, 4]
+    options:
+      - 0, 2 and 3
+      - Only 1
+      - 1 and 4
+      - All of them
+    answer: 2
+    why: A leader points to itself, and only `parent[1] == 1` and `parent[4] == 4`. So there are two groups, {0, 1, 2} and {3, 4}.
+  - q: Before joining `a` and `b` in an undirected graph, you see that `find(a) == find(b)`. What does it mean?
+    options:
+      - This edge closes a cycle
+      - "`a` and `b` are the same node"
+      - "`a` is the leader of `b`"
+      - One of them is not in any group
+    answer: 0
+    why: They are already connected by some route, so another edge makes a cycle. The leader may be a third node.
+  - q: Which job is union-find not suited for?
+    options:
+      - Counting groups while roads are being added
+      - Checking whether two people are connected
+      - Finding an edge that closes a loop in an undirected graph
+      - Handling roads that are later removed
+    answer: 3
+    why: Once two groups are joined, the structure does not remember where the join was, so it cannot undo it. The other three are exactly what it is for.
+exercises:
+  - id: count-networks
+    title: Count the networks
+    level: easy
+    prompt: |
+      There are `n` computers, numbered `0` to `n - 1`. `cables` is a list of `(a, b)` pairs, and each cable works both ways.
+
+      Write `count_networks(n, cables)` that returns how many separate networks there are. A computer with no cable is a network on its own. Cables may repeat. Use union-find.
+
+      `count_networks(4, [(0, 1), (1, 2)])` returns `2`.
+    starter: |
+      def count_networks(n, cables):
+          pass
+    tests:
+      - {call: "count_networks(4, [(0, 1), (1, 2)])", expect: "2"}
+      - {call: "count_networks(3, [])", expect: "3"}
+      - {call: "count_networks(3, [(0, 1), (1, 0), (0, 1)])", expect: "2"}
+      - {call: "count_networks(0, [])", expect: "0"}
+      - {call: "count_networks(4, [(0, 1), (2, 3), (1, 2), (3, 0)])", expect: "1"}
+      - {call: "count_networks(5000, [(i + 1, i) for i in range(4999)])", expect: "1"}
+    hints:
+      - Start the count at `n`.
+      - For each cable, find both leaders. If they differ, join them and subtract 1.
+      - Add path compression or union by size, so that long chains do not slow you down.
+    solution: |
+      def count_networks(n, cables):
+          parent = list(range(n))
+
+          def find(x):
+              while parent[x] != x:
+                  parent[x] = parent[parent[x]]
+                  x = parent[x]
+              return x
+
+          groups = n
+          for a, b in cables:
+              a = find(a)
+              b = find(b)
+              if a != b:
+                  parent[a] = b
+                  groups -= 1
+          return groups
+    explanation: Each cable that joins two different networks lowers the count by 1. This `find` shortens the path as it walks, by pointing each node it stops at to its grandparent. Even without union by size, that keeps the average cost of a cable at O(log n) or better. The space is O(n).
+  - id: first-extra-cable
+    title: The first unnecessary cable
+    level: medium
+    prompt: |
+      Computers `0` to `n - 1` are connected by adding `cables` one at a time, in the given order. A cable `(a, b)` is unnecessary if `a` and `b` were already connected, directly or through others.
+
+      Write `first_extra(n, cables)` that returns the first unnecessary cable as the tuple that was given, or `None` if there is none.
+
+      `first_extra(3, [(0, 1), (1, 2), (0, 2)])` returns `(0, 2)`.
+    starter: |
+      def first_extra(n, cables):
+          pass
+    tests:
+      - {call: "first_extra(3, [(0, 1), (1, 2), (0, 2)])", expect: "(0, 2)"}
+      - {call: "first_extra(3, [(0, 1), (1, 2)])", expect: "None"}
+      - {call: "first_extra(5, [(0, 1), (2, 3), (1, 2), (3, 0), (3, 4), (4, 0)])", expect: "(3, 0)"}
+      - {call: "first_extra(2, [(0, 1), (1, 0)])", expect: "(1, 0)"}
+      - {call: "first_extra(1, [])", expect: "None"}
+    hints:
+      - Look at the leaders of `a` and `b` before you join them.
+      - Keep the original `a` and `b`, because you must return them. Store the leaders in other variables.
+    solution: |
+      def first_extra(n, cables):
+          parent = list(range(n))
+
+          def find(x):
+              if parent[x] != x:
+                  parent[x] = find(parent[x])
+              return parent[x]
+
+          for a, b in cables:
+              leader_a = find(a)
+              leader_b = find(b)
+              if leader_a == leader_b:
+                  return (a, b)
+              parent[leader_a] = leader_b
+          return None
+    explanation: If both ends already have the same leader, a route exists and the cable closes a cycle. Path compression keeps the average cost per cable at O(log n) or better, and the space is O(n).
+  - id: everyone-connected
+    title: When did everyone become connected?
+    level: medium
+    prompt: |
+      A group of `n` people, numbered `0` to `n - 1`, make friends over time. `events` is a list of `(time, a, b)`: at that time `a` and `b` became friends. The events are **not** in order of time, and all times are positive and different.
+
+      Write `connected_at(n, events)` that returns the earliest time at which everyone is connected through friendships. Return `-1` if that never happens, and `0` if `n` is `1`.
+
+      `connected_at(3, [(8, 1, 2), (3, 0, 1)])` returns `8`.
+    starter: |
+      def connected_at(n, events):
+          pass
+    tests:
+      - {call: "connected_at(3, [(8, 1, 2), (3, 0, 1)])", expect: "8"}
+      - {call: "connected_at(3, [(5, 0, 1), (2, 0, 1)])", expect: "-1"}
+      - {call: "connected_at(1, [])", expect: "0"}
+      - {call: "connected_at(4, [(9, 0, 3), (1, 0, 1), (4, 2, 3), (6, 1, 2), (7, 0, 2)])", expect: "6"}
+      - {call: "connected_at(2, [(12, 1, 0)])", expect: "12"}
+      - {call: "connected_at(2, [])", expect: "-1"}
+    hints:
+      - Sort the events by time first.
+      - Count the groups. Everyone is connected at the moment the count becomes 1.
+    solution: |
+      def connected_at(n, events):
+          if n == 1:
+              return 0
+          parent = list(range(n))
+
+          def find(x):
+              if parent[x] != x:
+                  parent[x] = find(parent[x])
+              return parent[x]
+
+          groups = n
+          for time, a, b in sorted(events):
+              a = find(a)
+              b = find(b)
+              if a != b:
+                  parent[a] = b
+                  groups -= 1
+                  if groups == 1:
+                      return time
+          return -1
+    explanation: Handling events in time order, the answer is the event that leaves a single group. With E events, sorting takes O(E log E), which is the largest cost apart from the O(n) set-up. The space is O(n + E).

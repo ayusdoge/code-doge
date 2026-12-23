@@ -1,0 +1,333 @@
+title: Quick sort
+minutes: 30
+summary: Sort in place by putting one value in its final position and repeating on both sides.
+en: |
+  The sports teacher picks one student and says: "Everyone shorter than you, go left. Everyone else, go right." That student is now standing in exactly the right place, even though nobody else is in order yet. Do the same on each side and the whole line gets sorted.
+
+  That is quick sort. The chosen item is called the **pivot**.
+
+  ## Partition
+
+  **Partition** means moving smaller items to the left of the pivot and the rest to the right. Here is a simple way that uses the last item as the pivot. `store` marks where the next small item goes, and `j` reads each item.
+
+  ```text
+  pivot = 5
+  [7, 2, 9, 4, 3, 8, 5]    start, store = 0
+  [2, 7, 9, 4, 3, 8, 5]    2 is small, swap it to position 0
+  [2, 4, 9, 7, 3, 8, 5]    4 is small, swap it to position 1
+  [2, 4, 3, 7, 9, 8, 5]    3 is small, swap it to position 2
+  [2, 4, 3, 5, 9, 8, 7]    put the pivot at store, position 3
+  ```
+
+  The invariant while `j` moves: items before `store` are less than the pivot, and items from `store` to `j - 1` are greater than or equal to it.
+
+  The two sides are not sorted yet, but 5 will never move again. Partition reads each item once, so it is O(n).
+
+  ## The full sort
+
+  Partition, then call the same function on the left side and on the right side. A side with 0 or 1 items is the base case. Leave the pivot out of both calls. There is no merge step.
+
+  ## What it costs
+
+  - **Best case O(n log n).** The pivot lands near the middle each time, so there are about log n levels of O(n) work.
+  - **Average case O(n log n).** Random splits are uneven, but good enough.
+  - **Worst case O(n²).** The pivot is always the smallest or largest item. One side is empty and the other has `n - 1` items.
+
+  With the last item as pivot, an already sorted list causes the worst case. So pick a **random pivot**: swap a random item into the last place first. The worst case is still possible, but no fixed input causes it every time.
+
+  One input still hurts: many equal values. If all items are equal, this partition puts everything on one side, whatever pivot you choose. A **three-way partition** fixes that. It makes three groups: smaller, equal and larger. The equal group is finished at once.
+
+  ## Space and stability
+
+  No second list is needed. But the recursive calls use the call stack: O(log n) on average and O(n) in the worst case.
+
+  This quick sort is **not stable**. Its long swaps can jump over equal items.
+
+  ## When to use it
+
+  Use it when memory matters and you do not need stability. If you need a guaranteed O(n log n) or a stable result, use merge sort. The partition idea is useful by itself too. It can find the k-th smallest item without sorting everything.
+hi: |
+  PT teacher ek student ko chunte hain aur bolte hain: "Jo isse chhote hain, left mein jao. Baaki sab right mein." Ab woh student bilkul apni sahi jagah par khada hai, chahe baaki line abhi order mein na ho. Dono taraf yahi dohrao aur poori line sort ho jaayegi.
+
+  Yahi quick sort hai. Jis item ko chuna, use **pivot** kehte hain.
+
+  ## Partition
+
+  **Partition** ka matlab hai chhote items ko pivot ke left mein aur baaki ko right mein bhejna. Ek simple tareeka yeh hai jisme last item pivot banta hai. `store` batata hai ki agla chhota item kahan jaayega, aur `j` har item padhta hai.
+
+  ```text
+  pivot = 5
+  [7, 2, 9, 4, 3, 8, 5]    shuru, store = 0
+  [2, 7, 9, 4, 3, 8, 5]    2 chhota hai, position 0 par swap
+  [2, 4, 9, 7, 3, 8, 5]    4 chhota hai, position 1 par swap
+  [2, 4, 3, 7, 9, 8, 5]    3 chhota hai, position 2 par swap
+  [2, 4, 3, 5, 9, 8, 7]    pivot ko store par rakho, position 3
+  ```
+
+  Jab tak `j` chal raha hai, invariant yeh hai: `store` se pehle ke items pivot se chhote hain, aur `store` se `j - 1` tak ke items pivot se bade ya barabar hain.
+
+  Dono sides abhi sorted nahi hain, lekin 5 ab kabhi nahi hilega. Partition har item ko ek baar padhta hai, isliye O(n) hai.
+
+  ## Poora sort
+
+  Partition karo, phir left side aur right side par yahi function call karo. Jis side mein 0 ya 1 item ho, woh base case hai. Pivot ko dono calls se bahar rakho. Yahan merge wala step hota hi nahi.
+
+  ## Kitna time lagta hai
+
+  - **Best case O(n log n).** Pivot har baar lagbhag beech mein aata hai, toh O(n) kaam wale lagbhag log n levels bante hain.
+  - **Average case O(n log n).** Random splits ekdum barabar nahi hote, par kaam chal jaata hai.
+  - **Worst case O(n²).** Pivot har baar sabse chhota ya sabse bada item nikalta hai. Ek side khaali, aur doosri mein `n - 1` items.
+
+  Last item ko pivot banaoge toh pehle se sorted list par hi worst case aa jaayega. Isliye **random pivot** lo: pehle kisi random item ko last jagah par swap kar do. Worst case ab bhi ho sakta hai, par koi ek fixed input use har baar nahi la sakta.
+
+  Ek input phir bhi dikkat deta hai: bahut saari barabar values. Agar saare items barabar hain, toh pivot koi bhi lo, yeh partition sabko ek hi side mein daal dega. Iska ilaaj hai **three-way partition**. Isme teen group bante hain: chhote, barabar aur bade. Barabar wala group turant final ho jaata hai.
+
+  ## Space aur stability
+
+  Doosri list nahi chahiye. Lekin recursive calls call stack par jagah leti hain: average mein O(log n), worst case mein O(n).
+
+  Yeh quick sort **stable nahi** hai. Door ke swaps barabar items ke upar se kood sakte hain.
+
+  ## Kab use karna hai
+
+  Jab memory bachani ho aur stability ki zaroorat na ho, tab ise use karo. Agar pakka O(n log n) chahiye ya stable result chahiye, toh merge sort lo. Partition ka idea akela bhi kaam aata hai. Usse poori list sort kiye bina k-th smallest item mil sakta hai.
+examples:
+  - title: One partition
+    note: "`store` moves only when a value smaller than the pivot is found. At the end, 5 is in its final place."
+    code: |
+      nums = [7, 2, 9, 4, 3, 8, 5]
+      pivot = nums[-1]
+      store = 0
+
+      for j in range(len(nums) - 1):
+          if nums[j] < pivot:
+              nums[store], nums[j] = nums[j], nums[store]
+              store += 1
+
+      nums[store], nums[-1] = nums[-1], nums[store]
+      print(nums)
+      print("pivot", pivot, "is at position", store)
+    viz:
+      nums: {as: bars, pointers: [store, j]}
+  - title: The full quick sort
+    note: "`lo` and `hi` show which part each call is working on. Each printed line shows one more pivot in its final place."
+    code: |
+      def quick_sort(nums, lo, hi):
+          if lo >= hi:
+              return
+          pivot = nums[hi]
+          store = lo
+          for j in range(lo, hi):
+              if nums[j] < pivot:
+                  nums[store], nums[j] = nums[j], nums[store]
+                  store += 1
+          nums[store], nums[hi] = nums[hi], nums[store]
+          print("pivot", pivot, "placed at", store, nums)
+          quick_sort(nums, lo, store - 1)
+          quick_sort(nums, store + 1, hi)
+
+      marks = [4, 9, 2, 8, 3, 5]
+      quick_sort(marks, 0, len(marks) - 1)
+      print(marks)
+    viz:
+      nums: {as: bars, pointers: [lo, store, j, hi]}
+      marks: {as: bars}
+  - title: Three-way partition with a random pivot
+    note: The pivot can differ between runs, so the middle line changes. The items equal to the pivot always end up together.
+    code: |
+      import random
+
+      nums = [4, 9, 4, 1, 4, 7]
+      pivot = random.choice(nums)
+
+      small = 0
+      i = 0
+      big = len(nums) - 1
+      while i <= big:
+          if nums[i] < pivot:
+              nums[small], nums[i] = nums[i], nums[small]
+              small += 1
+              i += 1
+          elif nums[i] > pivot:
+              nums[i], nums[big] = nums[big], nums[i]
+              big -= 1
+          else:
+              i += 1
+
+      print("pivot", pivot)
+      print(nums)
+      print("equal part:", nums[small:big + 1])
+    viz:
+      nums: {as: bars, pointers: [small, i, big]}
+mistakes:
+  - Including the pivot in a recursive call, such as `quick_sort(nums, lo, store)`. If the pivot is the largest item, the same call repeats until a `RecursionError`.
+  - Always using the first or last item as the pivot. A sorted list then takes O(n²) time, and with a few thousand items Python stops with a `RecursionError`.
+  - Moving `i` forward after swapping with `big` in the three-way version. The item that just arrived has not been checked yet.
+  - Saying quick sort uses O(1) space. It needs no second list, but the recursive calls take O(log n) space on average.
+complexity:
+  - {what: One partition, time: O(n), space: O(1)}
+  - {what: Quick sort (not stable), time: "O(n log n) best and average, O(n²) worst", space: "O(log n) average, O(n) worst"}
+quiz:
+  - q: What is certain after one partition?
+    options:
+      - The left side is sorted
+      - The pivot is in its final sorted position
+      - The pivot is in the middle of the list
+      - Both sides have the same size
+    answer: 1
+    why: Everything smaller is on its left and nothing smaller is on its right, so it never needs to move. The sides are still in any order, and their sizes depend on the pivot.
+  - q: The pivot is always the last item. Which input causes the worst case?
+    options:
+      - A list whose last item is the middle value each time
+      - A randomly shuffled list
+      - An already sorted list
+    answer: 2
+    why: In a sorted list the last item is the largest, so one side is always empty. That gives n levels and O(n²) time.
+  - q: What does a random pivot give you?
+    options:
+      - No fixed input is slow every time
+      - The worst case becomes O(n log n)
+      - The sort becomes stable
+      - The recursion is no longer needed
+    answer: 0
+    why: The average becomes O(n log n) for any list of different values. Bad luck can still give O(n²), so the worst case itself does not change.
+  - q: You must sort records by city and keep equal cities in their old order. Which sort fits?
+    options:
+      - Quick sort with a random pivot
+      - Quick sort with the last item as pivot
+      - Selection sort with swaps
+      - Merge sort
+    answer: 3
+    why: Keeping the old order of equal items needs a stable sort, and merge sort is stable. The pivot choice does not change the stability of quick sort.
+exercises:
+  - id: partition
+    title: Partition around the last item
+    level: easy
+    prompt: |
+      Write `partition(nums)`. The list is not empty and has no repeats. Use its last item as the pivot.
+
+      Rearrange the list in place so that smaller items are before the pivot and larger items are after it. Return the new position of the pivot. The order inside each side does not matter.
+
+      For `[7, 2, 9, 4, 5]` the pivot is 5. The call returns `2`, because two items are smaller. The tests use the helper `check`, which gives the position and whether the list is split correctly.
+    support: |
+      def check(func, nums):
+          pivot = nums[-1]
+          before = sorted(nums)
+          p = func(nums)
+          if p is None:
+              return p, False
+          ok = nums[p] == pivot and sorted(nums) == before
+          ok = ok and all(x < pivot for x in nums[:p])
+          ok = ok and all(x > pivot for x in nums[p + 1:])
+          return p, ok
+    starter: |
+      def partition(nums):
+          pass
+    tests:
+      - {call: "check(partition, [7, 2, 9, 4, 5])", expect: "(2, True)"}
+      - {call: "check(partition, [1, 2, 3])", expect: "(2, True)"}
+      - {call: "check(partition, [3, 2, 1])", expect: "(0, True)"}
+      - {call: "check(partition, [6])", expect: "(0, True)"}
+      - {call: "check(partition, [-3, 8, -7, 0])", expect: "(2, True)"}
+    hints:
+      - Keep `store`, the place where the next smaller item goes. Start it at 0.
+      - Loop over every item except the last. Swap smaller ones to `store`.
+      - At the end, swap the pivot with the item at `store`.
+    solution: |
+      def partition(nums):
+          pivot = nums[-1]
+          store = 0
+          for j in range(len(nums) - 1):
+              if nums[j] < pivot:
+                  nums[store], nums[j] = nums[j], nums[store]
+                  store += 1
+          nums[store], nums[-1] = nums[-1], nums[store]
+          return store
+    explanation: Everything before `store` is smaller than the pivot, so the pivot belongs at `store`. One pass gives O(n) time and O(1) space.
+  - id: sort-three-kinds
+    title: Sort three kinds of tickets
+    level: medium
+    prompt: |
+      A list has only the values `0`, `1` and `2`, for low, normal and urgent tickets. Write `sort_tickets(tickets)` that sorts it in place and returns it.
+
+      Use one pass with a three-way partition. Do not use `sorted`, `sort` or counting.
+
+      `sort_tickets([2, 0, 1, 2, 0])` returns `[0, 0, 1, 2, 2]`. The list may be empty or miss some of the values.
+    starter: |
+      def sort_tickets(tickets):
+          pass
+    tests:
+      - {call: "sort_tickets([2, 0, 1, 2, 0])", expect: "[0, 0, 1, 2, 2]"}
+      - {call: "sort_tickets([1, 1, 1])", expect: "[1, 1, 1]"}
+      - {call: "sort_tickets([2, 0])", expect: "[0, 2]"}
+      - {call: "sort_tickets([2, 2, 0, 0])", expect: "[0, 0, 2, 2]"}
+      - {call: "sort_tickets([])", expect: "[]"}
+      - {call: "(lambda a: sort_tickets(a) is a)([1, 0])", expect: "True"}
+    hints:
+      - Treat 1 as the pivot. 0 goes to the front and 2 goes to the back.
+      - Use `small`, `i` and `big`, and run while `i <= big`.
+      - After swapping a 2 to the back, do not move `i`. The new item is unchecked.
+    solution: |
+      def sort_tickets(tickets):
+          small = 0
+          i = 0
+          big = len(tickets) - 1
+          while i <= big:
+              if tickets[i] == 0:
+                  tickets[small], tickets[i] = tickets[i], tickets[small]
+                  small += 1
+                  i += 1
+              elif tickets[i] == 2:
+                  tickets[i], tickets[big] = tickets[big], tickets[i]
+                  big -= 1
+              else:
+                  i += 1
+          return tickets
+    explanation: Items before `small` are 0, items from `small` to `i - 1` are 1, and items after `big` are 2. Every step shrinks the unchecked part by one, so the time is O(n) and the space is O(1).
+  - id: kth-smallest
+    title: The k-th smallest
+    level: hard
+    prompt: |
+      Write `kth_smallest(nums, k)` that returns the k-th smallest number. `k` starts from 1 and is at most `len(nums)`. Repeated values count separately.
+
+      Do not sort the whole list. Partition, then continue only on the side that holds the answer. You may change the order of `nums`.
+
+      `kth_smallest([7, 2, 9, 4], 2)` returns `4`, and `kth_smallest([5, 5, 1], 3)` returns `5`.
+    starter: |
+      def kth_smallest(nums, k):
+          pass
+    tests:
+      - {call: "kth_smallest([7, 2, 9, 4], 2)", expect: "4"}
+      - {call: "kth_smallest([7, 2, 9, 4], 1)", expect: "2"}
+      - {call: "kth_smallest([7, 2, 9, 4], 4)", expect: "9"}
+      - {call: "kth_smallest([5, 5, 1], 3)", expect: "5"}
+      - {call: "kth_smallest([-8], 1)", expect: "-8"}
+      - {call: "kth_smallest(list(range(5000)), 2500)", expect: "2499"}
+    hints:
+      - In a sorted list, the answer would be at position `k - 1`.
+      - After a partition the pivot is at its final position. Compare that position with `k - 1`.
+      - Use a loop with `lo` and `hi`, and swap a random item into position `hi` before each partition.
+    solution: |
+      import random
+
+      def kth_smallest(nums, k):
+          lo = 0
+          hi = len(nums) - 1
+          target = k - 1
+          while True:
+              r = random.randint(lo, hi)
+              nums[r], nums[hi] = nums[hi], nums[r]
+              pivot = nums[hi]
+              store = lo
+              for j in range(lo, hi):
+                  if nums[j] < pivot:
+                      nums[store], nums[j] = nums[j], nums[store]
+                      store += 1
+              nums[store], nums[hi] = nums[hi], nums[store]
+              if store == target:
+                  return nums[store]
+              if store < target:
+                  lo = store + 1
+              else:
+                  hi = store - 1
+    explanation: Only one side is kept each time, so with different values the average work is about n + n/2 + n/4 and so on, which is O(n). The worst case is O(n²), and many equal values also cause it. The loop uses O(1) space.

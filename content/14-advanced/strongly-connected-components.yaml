@@ -1,0 +1,317 @@
+title: Strongly connected components
+minutes: 35
+summary: Split a directed graph into groups where everyone can reach everyone else.
+en: |
+  In a college, some students forward messages to others. Asha forwards to Bilal, Bilal to Chitra, and Chitra back to Asha. If any one of them hears some news, all three will. Chitra also forwards to Dev, but nothing ever comes back from Dev. So Dev is not in their group.
+
+  Draw each student as a node and each "forwards to" as an arrow. A **strongly connected component**, or SCC, is a largest possible group in which every node can reach every other node by following arrows. A node that has no such partner is a component on its own.
+
+  ```text
+  0 -> 1 -> 2 -> 3 -> 4
+  ^         |    ^    |
+  +---------+    +----+
+
+  components: {0, 1, 2} and {3, 4}
+  ```
+
+  In an undirected graph one DFS from a node finds its whole group. With arrows that fails. A DFS from 0 reaches all five nodes, though 3 and 4 cannot come back.
+
+  ## Kosaraju's algorithm
+
+  We use **Kosaraju's algorithm**. It is two rounds of DFS.
+
+  1. Run DFS on the graph. When a node is **finished**, meaning everything reachable from it has been explored, append it to a list.
+  2. Reverse every arrow. Take the nodes from **last finished to first**. From each node not yet visited, run DFS on the reversed graph. Everything it reaches is one component.
+
+  On the graph above, round 1 from node 0 finishes in the order `4, 3, 2, 1, 0`. Round 2 starts with 0. In the reversed graph, 0 leads to 2 and 2 leads to 1, which gives `{0, 1, 2}`. Next comes 3, which reaches 4 and gives `{3, 4}`.
+
+  ## Why the two rounds work
+
+  Imagine each component squeezed into one big dot. The dots can never form a cycle. If they did, all those nodes could reach each other and would be one component.
+
+  Now suppose an arrow goes from group X to group Y. Whichever group DFS enters first, the last node to finish in X always finishes after every node in Y. So the node that finishes last overall lies in a group that **no other group points into**.
+
+  Reverse the arrows and that group has no way **out**. A DFS that starts there collects its own group and nothing else. Mark those nodes as used, and the same argument applies to the rest.
+
+  Reversing does not change the groups themselves. If two nodes can reach each other, they still can when all the arrows are turned around.
+
+  ## Tarjan's algorithm
+
+  Tarjan's algorithm finds the same components in one DFS, by tracking the earliest node each one can get back to. It has the same O(V + E) cost and is a little harder to get right. Learn Kosaraju first.
+
+  ## A warning about recursion
+
+  Python stops at about 1,000 nested calls by default. A long chain of nodes will hit that limit. For large graphs, write the DFS with your own stack.
+
+  ## When to use it
+
+  Use it when arrows matter and you ask "who can reach each other?" Examples are pages that link to each other, one-way roads, and tasks that depend on each other in a circle. For undirected graphs, plain DFS or union-find is enough.
+hi: |
+  Ek college mein kuch students messages doosron ko forward karte hain. Asha Bilal ko forward karti hai, Bilal Chitra ko, aur Chitra wapas Asha ko. Teeno mein se kisi ek ko bhi news mili, toh teeno ko mil jaayegi. Chitra Dev ko bhi forward karti hai, lekin Dev se wapas kuch nahi aata. Isliye Dev unke group mein nahi hai.
+
+  Har student ko node maano aur har "forward karta hai" ko arrow. **Strongly connected component**, yaani SCC, sabse bada aisa group hai jismein har node arrows follow karke har doosre node tak pahunch sakta hai. Jis node ka aisa koi saathi nahi, woh akela hi ek component hai.
+
+  ```text
+  0 -> 1 -> 2 -> 3 -> 4
+  ^         |    ^    |
+  +---------+    +----+
+
+  components: {0, 1, 2} aur {3, 4}
+  ```
+
+  Undirected graph mein ek node se ek DFS poora group de deta hai. Arrows ke saath yeh nahi chalta. 0 se DFS paanchon nodes tak pahunch jaata hai, jabki 3 aur 4 wapas aa hi nahi sakte.
+
+  ## Kosaraju ka algorithm
+
+  Hum yahan **Kosaraju's algorithm** use kar rahe hain. Ismein DFS ke do rounds hote hain.
+
+  1. Graph par DFS chalao. Jab koi node **finish** ho, yaani usse jahan jahan ja sakte the sab dekh liya, tab use ek list mein append karo.
+  2. Saare arrows ulte kar do. Nodes ko **sabse baad mein finish hue se sabse pehle wale** ki taraf lo. Jo node abhi visit nahi hua, usse reversed graph par DFS chalao. Woh jahan jahan pahunche, woh sab ek component hai.
+
+  Upar wale graph mein round 1 node 0 se shuru hota hai aur finish order `4, 3, 2, 1, 0` aata hai. Round 2 mein pehle 0 aata hai. Reversed graph mein 0 se 2 aur 2 se 1 jaate hain, toh `{0, 1, 2}` mil gaya. Phir 3 aata hai, jo 4 tak jaata hai, toh `{3, 4}` mil gaya.
+
+  ## Do rounds kaam kyun karte hain
+
+  Har component ko daba kar ek bada dot samjho. Yeh dots kabhi cycle nahi bana sakte. Agar banate, toh woh saare nodes ek doosre tak pahunch sakte aur ek hi component hote.
+
+  Ab maan lo group X se group Y ki taraf arrow hai. DFS pehle kisi bhi group mein ghuse, X ka aakhri finish hone wala node hamesha Y ke har node ke baad finish hota hai. Isliye jo node sabse aakhir mein finish hua, woh aise group mein hai jiske **andar kisi doosre group se koi arrow nahi aata**.
+
+  Arrows ulte karo toh us group se **bahar** jaane ka koi raasta nahi bachta. Wahan se DFS chalaya toh sirf wahi group milega, aur kuch nahi. Un nodes ko used mark karo, aur baaki graph par yahi baat phir se laagu hoti hai.
+
+  Arrows ulte karne se group khud nahi badalte. Do nodes ek doosre tak pahunch sakte hain, toh saare arrows palatne ke baad bhi pahunch sakte hain.
+
+  ## Tarjan ka algorithm
+
+  Tarjan's algorithm yahi components ek hi DFS mein nikaal deta hai. Woh yaad rakhta hai ki har node se sabse pehle dekhe gaye kis node tak wapas ja sakte hain. Cost wahi O(V + E) hai, bas sahi likhna thoda mushkil hai. Pehle Kosaraju seekho.
+
+  ## Recursion ki ek warning
+
+  Python by default lagbhag 1,000 nested calls par ruk jaata hai. Nodes ki lambi chain hui toh yeh limit aa jaayegi. Bade graph ke liye DFS apne stack se likho.
+
+  ## Kab use karna hai
+
+  Jab arrows ki direction matter karti ho aur sawaal ho "kaun kaun ek doosre tak pahunch sakta hai?" Jaise ek doosre ko link karne wale pages, one-way roads, ya aise tasks jo gol gol ek doosre par depend karte hain. Undirected graph ke liye normal DFS ya union-find kaafi hai.
+examples:
+  - title: "Round 1: the finishing order"
+    note: "A node is added to `order` only when its call ends, so node 0 starts first and finishes last."
+    code: |
+      graph = {0: [1], 1: [2], 2: [0, 3], 3: [4], 4: [3]}
+      seen = set()
+      order = []
+
+      def visit(node):
+          seen.add(node)
+          for other in graph[node]:
+              if other not in seen:
+                  visit(other)
+          order.append(node)
+
+      for start in graph:
+          if start not in seen:
+              visit(start)
+
+      print("Finished:", order)
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+  - title: "Round 2: collect groups on the reversed graph"
+    note: "The arrow from 2 to 3 now points from 3 to 2, so the search from 0 cannot leak into the other group."
+    code: |
+      graph = {0: [1], 1: [2], 2: [0, 3], 3: [4], 4: [3]}
+      order = [4, 3, 2, 1, 0]
+
+      back = {node: [] for node in graph}
+      for node in graph:
+          for other in graph[node]:
+              back[other].append(node)
+      print("Reversed:", back)
+
+      seen = set()
+
+      def collect(node, group):
+          seen.add(node)
+          group.append(node)
+          for other in back[node]:
+              if other not in seen:
+                  collect(other, group)
+
+      for start in reversed(order):
+          if start not in seen:
+              group = []
+              collect(start, group)
+              print("Component:", group)
+    viz:
+      back: {as: graph, current: node, visited: seen}
+mistakes:
+  - Appending a node to the order when you enter it. Kosaraju needs the moment it finishes, after all its neighbours.
+  - Running round 2 on the original graph. The search then leaks into other groups.
+  - Going through the order from first finished to last. Round 2 must start from the node that finished last.
+  - Starting DFS from one node only. Some nodes may not be reachable from it, so loop over all of them.
+complexity:
+  - {what: "Kosaraju, both rounds", time: O(V + E), space: O(V + E) for the reversed graph}
+  - {what: "Tarjan, one round", time: O(V + E), space: O(V)}
+quiz:
+  - q: "The arrows are 0 → 1, 1 → 2 and 2 → 1. What are the components?"
+    options:
+      - "`{0, 1, 2}`"
+      - "`{0}`, `{1}` and `{2}`"
+      - "`{0}` and `{1, 2}`"
+      - "`{0, 1}` and `{2}`"
+    answer: 2
+    why: Nodes 1 and 2 reach each other. Node 0 can reach both, but nothing leads back to 0. Being connected in one direction is not enough.
+  - q: Why does round 2 use the reversed graph?
+    options:
+      - The group that finished last has no arrows leaving it once they are reversed
+      - Reversing makes the DFS faster
+      - The original graph has been destroyed by round 1
+      - Reversing merges small groups into larger ones
+    answer: 0
+    why: The search is then trapped inside one group at a time. Reversing never changes which nodes belong together.
+  - q: A directed graph with 6 nodes has no cycle at all. How many strongly connected components does it have?
+    options: ["0", "1", "It depends on the arrows", "6"]
+    answer: 3
+    why: Two different nodes in one component would mean a cycle through both. With no cycle, each node is a component on its own, wherever the arrows go.
+exercises:
+  - id: reverse-graph
+    title: Turn the arrows around
+    level: easy
+    prompt: |
+      Write `reverse_graph(graph)`. `graph` is a dictionary where every node is a key and its value is the list of nodes it points to. Return a new dictionary with every arrow reversed.
+
+      Every node must still be a key, even if nothing points to it. Sort each list in increasing order.
+
+      `reverse_graph({0: [1, 2], 1: [2], 2: []})` returns `{0: [], 1: [0], 2: [0, 1]}`.
+    starter: |
+      def reverse_graph(graph):
+          pass
+    tests:
+      - {call: "reverse_graph({0: [1, 2], 1: [2], 2: []})", expect: "{0: [], 1: [0], 2: [0, 1]}"}
+      - {call: "reverse_graph({})", expect: "{}"}
+      - {call: "reverse_graph({5: []})", expect: "{5: []}"}
+      - {call: "reverse_graph({2: [0], 1: [0], 0: [0]})", expect: "{0: [0, 1, 2], 1: [], 2: []}"}
+      - {call: "reverse_graph({0: [1], 1: [0]})", expect: "{0: [1], 1: [0]}"}
+    hints:
+      - Start with an empty list for every node.
+      - "An arrow from `a` to `b` becomes an arrow from `b` to `a`, so append `a` to the list of `b`."
+    solution: |
+      def reverse_graph(graph):
+          back = {node: [] for node in graph}
+          for node in sorted(graph):
+              for other in graph[node]:
+                  back[other].append(node)
+          return back
+    explanation: Visiting the nodes in sorted order keeps every new list sorted. Time is O(V log V + E) because of the sort, and the new graph takes O(V + E) space.
+  - id: find-components
+    title: Find the groups
+    level: medium
+    prompt: |
+      Write `components(graph)` that returns the strongly connected components of a directed graph. Every node is a key in `graph`, and its value is the list of nodes it points to.
+
+      Sort the nodes inside each component, and sort the list of components.
+
+      `components({0: [1], 1: [2], 2: [0, 3], 3: [4], 4: [3]})` returns `[[0, 1, 2], [3, 4]]`.
+
+      An empty graph gives `[]`. The graph has at most 100 nodes, so recursion is fine.
+    starter: |
+      def components(graph):
+          pass
+    tests:
+      - {call: "components({0: [1], 1: [2], 2: [0, 3], 3: [4], 4: [3]})", expect: "[[0, 1, 2], [3, 4]]"}
+      - {call: "components({})", expect: "[]"}
+      - {call: "components({0: [1], 1: [2], 2: []})", expect: "[[0], [1], [2]]"}
+      - {call: "components({3: [1], 1: [3], 2: [2]})", expect: "[[1, 3], [2]]"}
+      - {call: "components({0: [], 1: [0, 2], 2: [1, 0]})", expect: "[[0], [1, 2]]"}
+      - {call: "components({0: [2], 1: [0], 2: [1, 3], 3: [4], 4: [5], 5: [3], 6: [5]})", expect: "[[0, 1, 2], [3, 4, 5], [6]]"}
+    hints:
+      - Join the two examples. The first gives the finishing order and the second gives the groups.
+      - Use a fresh `seen` set for the second round.
+      - Sort each group before you add it, and sort the whole list at the end.
+    solution: |
+      def components(graph):
+          back = {node: [] for node in graph}
+          for node in graph:
+              for other in graph[node]:
+                  back[other].append(node)
+
+          def visit(node, links, seen, out):
+              seen.add(node)
+              for other in links[node]:
+                  if other not in seen:
+                      visit(other, links, seen, out)
+              out.append(node)
+
+          order = []
+          seen = set()
+          for node in graph:
+              if node not in seen:
+                  visit(node, graph, seen, order)
+
+          result = []
+          seen = set()
+          for node in reversed(order):
+              if node not in seen:
+                  group = []
+                  visit(node, back, seen, group)
+                  result.append(sorted(group))
+          return sorted(result)
+    explanation: One helper serves both rounds, because the order inside a group does not matter. Kosaraju costs O(V + E), and sorting the output adds O(V log V). Space is O(V + E).
+  - id: fewest-people-to-tell
+    title: Fewest people to tell
+    level: hard
+    prompt: |
+      `forwards` is a dictionary. Every student is a key, and the value is the list of students they forward every message to. Write `fewest_to_tell(forwards)`. Return the smallest number of students you must tell directly so that everyone gets the news.
+
+      In `{0: [1], 1: [0, 2], 2: [], 3: [2]}` the answer is `2`. Tell 0 or 1, and also tell 3, because nobody forwards to 3.
+
+      An empty dictionary gives `0`. There are at most 100 students.
+    starter: |
+      def fewest_to_tell(forwards):
+          pass
+    tests:
+      - {call: "fewest_to_tell({0: [1], 1: [0, 2], 2: [], 3: [2]})", expect: "2"}
+      - {call: "fewest_to_tell({})", expect: "0"}
+      - {call: "fewest_to_tell({0: [], 1: [], 2: []})", expect: "3"}
+      - {call: "fewest_to_tell({0: [1], 1: [2], 2: [0]})", expect: "1"}
+      - {call: "fewest_to_tell({0: [1], 1: [0], 2: [3], 3: [2, 0]})", expect: "1"}
+      - {call: "fewest_to_tell({4: [4], 5: [4]})", expect: "1"}
+    hints:
+      - Telling one person in a component is as good as telling all of them.
+      - A component needs telling only if no arrow enters it from another component.
+      - Give every student a component number. Then look at each arrow, and if its two ends have different numbers, the second one's component is already covered.
+    solution: |
+      def fewest_to_tell(forwards):
+          back = {node: [] for node in forwards}
+          for node in forwards:
+              for other in forwards[node]:
+                  back[other].append(node)
+
+          def visit(node, links, seen, out):
+              seen.add(node)
+              for other in links[node]:
+                  if other not in seen:
+                      visit(other, links, seen, out)
+              out.append(node)
+
+          order = []
+          seen = set()
+          for node in forwards:
+              if node not in seen:
+                  visit(node, forwards, seen, order)
+
+          number = {}
+          count = 0
+          seen = set()
+          for node in reversed(order):
+              if node not in seen:
+                  group = []
+                  visit(node, back, seen, group)
+                  for member in group:
+                      number[member] = count
+                  count += 1
+
+          covered = set()
+          for node in forwards:
+              for other in forwards[node]:
+                  if number[node] != number[other]:
+                      covered.add(number[other])
+          return count - len(covered)
+    explanation: Squeezed components form a graph without cycles, so every component can be reached from one that has no incoming arrow. Those are exactly the ones you must tell. Time and space are O(V + E).

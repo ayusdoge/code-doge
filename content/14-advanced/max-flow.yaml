@@ -1,0 +1,384 @@
+title: Maximum flow
+minutes: 40
+summary: Find how much can move through a network, and which edges are holding it back.
+en: |
+  Water runs from a tank `S` to a town `T` through pipes. Each pipe has a **capacity**, the most litres per second it can carry. How much water can reach the town every second?
+
+  ```text
+  S -> A  3        A -> C  3        C -> T  3
+  S -> B  4        A -> D  2        D -> T  4
+                   B -> C  4
+  ```
+
+  `S` is the **source** and `T` is the **sink**. A **flow** says how much goes through each pipe. No pipe may exceed its capacity, and at every point in the middle, what comes in must go out.
+
+  ## First try: fill one path at a time
+
+  Find a path from `S` to `T` with space left. Send as much as its narrowest pipe allows. That amount is the **bottleneck** of the path. Repeat until no path is left.
+
+  Take S-A-C-T. The bottleneck is 3, so send 3. Now S-A is full and C-T is full. From B you can still reach C, but C has no space to T. We are stuck at 3.
+
+  Yet 5 is possible. The first path was a poor choice, because A could have sent some of its water through D.
+
+  ## Residual edges: permission to undo
+
+  The fix is to let a later path **take back** an earlier decision. When you send `x` along `u -> v`:
+
+  - reduce the space left on `u -> v` by `x`
+  - increase the space on the reverse edge `v -> u` by `x`
+
+  The reverse edge is not a real pipe. Using it means "send `x` less from `u` to `v`". The graph of all the space left, forward and backward, is the **residual graph**.
+
+  After sending 3 along S-A-C-T, the edge C -> A has space 3. Now there is a new path:
+
+  ```text
+  S -> B -> C -> A -> D -> T      space 4, 4, 3, 2, 4     send 2
+                 ^
+             undo 2 of the 3 that went A -> C
+  ```
+
+  In plain words, B now feeds C with 2 litres, so A sends those 2 through D instead. The total is 3 + 2 = **5**.
+
+  ## Edmonds-Karp
+
+  Repeating "find a path in the residual graph, send the bottleneck" is the **Ford-Fulkerson** method. **Edmonds-Karp** is the same method with one rule: find each path with **BFS**, so it always has the fewest edges. That rule limits the number of rounds to O(V × E). Each BFS costs O(E), so the total is O(V × E²), however large the capacities are.
+
+  ## The link with the minimum cut
+
+  A **cut** is a set of pipes whose removal separates `S` from `T`. All water must cross it, so the flow can never be more than the capacity of any cut.
+
+  When no path is left, mark everything `S` can still reach in the residual graph. Here that is S, B, C and A. The original pipes going from marked to unmarked are A-D (2) and C-T (3). They are full, and they add up to 5, which is exactly the flow.
+
+  So the largest flow equals the smallest cut. This is the **max-flow min-cut theorem**. It also proves that your answer cannot be improved.
+
+  ## When to use it
+
+  Use it for traffic or network limits, for finding the weakest set of links, and for matching, such as students to projects with every capacity equal to 1. If the question is about the shortest or cheapest single path, use BFS or Dijkstra.
+hi: |
+  Paani tank `S` se town `T` tak pipes se jaata hai. Har pipe ki ek **capacity** hai, yaani ek second mein zyada se zyada kitne litre ja sakta hai. Town tak har second kitna paani pahunch sakta hai?
+
+  ```text
+  S -> A  3        A -> C  3        C -> T  3
+  S -> B  4        A -> D  2        D -> T  4
+                   B -> C  4
+  ```
+
+  `S` ko **source** kehte hain aur `T` ko **sink**. **Flow** batata hai ki kis pipe se kitna ja raha hai. Kisi pipe mein capacity se zyada nahi ja sakta, aur beech ki har jagah par jitna aaya utna hi bahar jaana chahiye.
+
+  ## Pehli koshish: ek ek path bharo
+
+  `S` se `T` tak aisa path dhoondho jismein jagah bachi ho. Uske sabse patle pipe jitna paani bhejo. Is amount ko path ka **bottleneck** kehte hain. Jab tak path milta rahe, repeat karo.
+
+  S-A-C-T lo. Bottleneck 3 hai, toh 3 bhejo. Ab S-A bhar gaya aur C-T bhi. B se C tak ja sakte ho, lekin C se T tak jagah nahi hai. Hum 3 par atak gaye.
+
+  Jabki 5 possible hai. Pehla path accha choice nahi tha, kyunki A apna thoda paani D se bhej sakta tha.
+
+  ## Residual edges: undo karne ki permission
+
+  Ilaaj yeh hai ki baad wala path pehle ka decision **wapas le** sake. Jab `u -> v` par `x` bhejo:
+
+  - `u -> v` par bachi jagah `x` se kam karo
+  - ulti edge `v -> u` par jagah `x` se badhao
+
+  Ulti edge koi asli pipe nahi hai. Use lene ka matlab hai "`u` se `v` ko `x` kam bhejo". Aage aur peeche, dono taraf ki bachi hui jagah ka jo graph banta hai, use **residual graph** kehte hain.
+
+  S-A-C-T par 3 bhejne ke baad edge C -> A par 3 ki jagah ban gayi. Ab ek naya path milta hai:
+
+  ```text
+  S -> B -> C -> A -> D -> T      jagah 4, 4, 3, 2, 4     2 bhejo
+                 ^
+             A -> C par gaye 3 mein se 2 wapas lo
+  ```
+
+  Seedhi bhasha mein: ab C ko 2 litre B de raha hai, toh A apne woh 2 litre D se bhej deta hai. Total 3 + 2 = **5**.
+
+  ## Edmonds-Karp
+
+  "Residual graph mein path dhoondho, bottleneck jitna bhejo" ko repeat karna **Ford-Fulkerson** method hai. **Edmonds-Karp** wahi method hai, bas ek rule ke saath: har path **BFS** se dhoondho, taaki usmein hamesha sabse kam edges hon. Is rule se rounds O(V × E) se zyada nahi hote. Har BFS O(E) ka hai, toh total O(V × E²), capacities chahe kitni bhi badi hon.
+
+  ## Minimum cut se rishta
+
+  **Cut** aise pipes ka set hai jinhe hata do toh `S` aur `T` alag ho jaate hain. Saara paani cut se hokar hi jaata hai, isliye flow kisi bhi cut ki capacity se zyada nahi ho sakta.
+
+  Jab koi path na bache, toh residual graph mein `S` se abhi bhi jahan jahan pahunch sakte ho, sabko mark karo. Yahan woh S, B, C aur A hain. Marked se unmarked ki taraf jaane wale original pipes hain A-D (2) aur C-T (3). Dono full hain, aur unka total 5 hai, bilkul flow ke barabar.
+
+  Yaani sabse bada flow sabse chhote cut ke barabar hota hai. Yeh **max-flow min-cut theorem** hai. Isse yeh bhi pakka ho jaata hai ki tumhara answer aur behtar nahi ho sakta.
+
+  ## Kab use karna hai
+
+  Traffic ya network ki limit nikaalni ho, sabse kamzor links dhoondhne hon, ya matching karni ho, jaise students ko projects dena jahan har capacity 1 hai, tab use karo. Sawaal sirf ek sabse chhote ya saste path ka hai toh BFS ya Dijkstra lo.
+examples:
+  - title: Edmonds-Karp with an undo step
+    note: "The second path goes from C to A, against the original pipe. That is the residual edge at work."
+    code: |
+      from collections import deque
+
+      left = {
+          "S": {"A": 3, "B": 4},
+          "A": {"C": 3, "D": 2},
+          "B": {"C": 4},
+          "C": {"T": 3},
+          "D": {"T": 4},
+          "T": {},
+      }
+      for u in list(left):
+          for v in list(left[u]):
+              left[v].setdefault(u, 0)
+
+      total = 0
+      while True:
+          parent = {"S": None}
+          queue = deque(["S"])
+          while queue and "T" not in parent:
+              node = queue.popleft()
+              for other in left[node]:
+                  if other not in parent and left[node][other] > 0:
+                      parent[other] = node
+                      queue.append(other)
+          if "T" not in parent:
+              break
+
+          path = ["T"]
+          while path[-1] != "S":
+              path.append(parent[path[-1]])
+          path.reverse()
+
+          send = min(left[path[i]][path[i + 1]] for i in range(len(path) - 1))
+          for i in range(len(path) - 1):
+              left[path[i]][path[i + 1]] -= send
+              left[path[i + 1]][path[i]] += send
+          total += send
+          print("-".join(path), "sends", send)
+
+      print("Maximum flow:", total)
+    viz:
+      left: {as: graph, current: node, visited: parent}
+  - title: Read the minimum cut from the leftovers
+    note: "`left` is the residual graph after the first example ends. The two pipes that cross from marked to unmarked add up to the flow."
+    code: |
+      pipes = {
+          "S": {"A": 3, "B": 4},
+          "A": {"C": 3, "D": 2},
+          "B": {"C": 4},
+          "C": {"T": 3},
+          "D": {"T": 4},
+          "T": {},
+      }
+      left = {
+          "S": {"A": 0, "B": 2},
+          "A": {"C": 2, "D": 0, "S": 3},
+          "B": {"C": 2, "S": 2},
+          "C": {"T": 0, "A": 1, "B": 2},
+          "D": {"T": 2, "A": 2},
+          "T": {"C": 3, "D": 2},
+      }
+
+      marked = {"S"}
+      stack = ["S"]
+      while stack:
+          node = stack.pop()
+          for other in left[node]:
+              if left[node][other] > 0 and other not in marked:
+                  marked.add(other)
+                  stack.append(other)
+      print("S can reach:", sorted(marked))
+
+      total = 0
+      for u in pipes:
+          for v in pipes[u]:
+              if u in marked and v not in marked:
+                  print("cut", u, "->", v, "capacity", pipes[u][v])
+                  total += pipes[u][v]
+      print("Cut total:", total)
+    viz:
+      left: {as: graph, current: node, visited: marked}
+mistakes:
+  - Leaving out the reverse edges. The code still runs, but it can stop too early with a flow that is too small.
+  - Sending the largest capacity on the path. Only the smallest space left on the path can get through.
+  - "Following an edge with 0 space left in the BFS. Check that the space is greater than 0."
+  - Finding the minimum cut by collecting every full pipe. Only pipes from the reachable side to the other side belong to it.
+complexity:
+  - {what: "One BFS, when every node has an edge", time: O(E), space: O(V)}
+  - {what: "Edmonds-Karp, total", time: O(V × E²), space: O(V + E)}
+  - {what: Reading the minimum cut afterwards, time: O(V + E), space: O(V)}
+quiz:
+  - q: "You send 4 units along an edge `u -> v` of capacity 10. What does the residual graph hold for this pair?"
+    options:
+      - "`u -> v` has 6 and `v -> u` has 0"
+      - "`u -> v` has 10 and `v -> u` has 4"
+      - "`u -> v` has 4 and `v -> u` has 6"
+      - "`u -> v` has 6 and `v -> u` has 4"
+    answer: 3
+    why: "6 more can go forward, and the 4 already sent can be taken back. Leaving the reverse at 0 is the mistake that makes the algorithm get stuck."
+  - q: What does Edmonds-Karp add to the Ford-Fulkerson method?
+    options:
+      - Reverse edges
+      - It always picks a path with the fewest edges, using BFS
+      - It always picks the path with the largest bottleneck
+      - It removes the full edges from the graph for good
+    answer: 1
+    why: Reverse edges are already part of Ford-Fulkerson. The BFS rule is what gives a bound on the rounds that does not depend on the capacities.
+  - q: The pipes of some cut have capacities 6 and 5. What can you say about the maximum flow?
+    options:
+      - It is at most 11
+      - It is exactly 11
+      - It is at least 11
+      - It is at most 6
+    answer: 0
+    why: All flow must cross the cut, so 11 is a limit. It is exactly 11 only if this happens to be the smallest cut.
+exercises:
+  - id: path-bottleneck
+    title: Narrowest pipe
+    level: easy
+    prompt: |
+      Write `bottleneck(pipes, path)`. `pipes[u][v]` is the space left from `u` to `v`. `path` is a list of at least two nodes. Return how much can be sent along the whole path.
+
+      If some step of the path has no pipe at all, return `0`.
+
+      `bottleneck({"S": {"A": 5}, "A": {"T": 2}, "T": {}}, ["S", "A", "T"])` returns `2`.
+
+      Every node on the path is a key in `pipes`.
+    starter: |
+      def bottleneck(pipes, path):
+          pass
+    tests:
+      - {call: 'bottleneck({"S": {"A": 5}, "A": {"T": 2}, "T": {}}, ["S", "A", "T"])', expect: "2"}
+      - {call: 'bottleneck({"S": {"T": 7}, "T": {}}, ["S", "T"])', expect: "7"}
+      - {call: 'bottleneck({"S": {"A": 5}, "A": {}, "T": {}}, ["S", "A", "T"])', expect: "0"}
+      - {call: 'bottleneck({"S": {"A": 0}, "A": {"T": 9}, "T": {}}, ["S", "A", "T"])', expect: "0"}
+      - {call: 'bottleneck({1: {2: 8}, 2: {3: 6}, 3: {4: 9}, 4: {}}, [1, 2, 3, 4])', expect: "6"}
+    hints:
+      - "Look at each neighbouring pair, `path[i]` and `path[i + 1]`."
+      - "`pipes[u].get(v, 0)` gives 0 when there is no pipe."
+    solution: |
+      def bottleneck(pipes, path):
+          smallest = float("inf")
+          for i in range(len(path) - 1):
+              space = pipes[path[i]].get(path[i + 1], 0)
+              smallest = min(smallest, space)
+          return smallest
+    explanation: The path can carry only as much as its tightest step. One pass gives O(length of the path) time and O(1) space.
+  - id: maximum-flow
+    title: Maximum flow
+    level: medium
+    prompt: |
+      Write `max_flow(pipes, source, sink)` with Edmonds-Karp. `pipes[u][v]` is the capacity of the pipe from `u` to `v`. Every node is a key. Return the largest total flow from `source` to `sink`.
+
+      For the network in this lesson the answer is `5`.
+
+      `source` and `sink` are different. Return `0` if the sink cannot be reached. Pipes may exist in both directions between two nodes. Do not change `pipes`.
+    starter: |
+      from collections import deque
+
+      def max_flow(pipes, source, sink):
+          pass
+    tests:
+      - {call: 'max_flow({"S": {"A": 3, "B": 4}, "A": {"C": 3, "D": 2}, "B": {"C": 4}, "C": {"T": 3}, "D": {"T": 4}, "T": {}}, "S", "T")', expect: "5"}
+      - {call: 'max_flow({"S": {"A": 4}, "A": {}, "T": {}}, "S", "T")', expect: "0"}
+      - {call: 'max_flow({"S": {"T": 1000000}, "T": {}}, "S", "T")', expect: "1000000"}
+      - {call: "max_flow({0: {1: 10, 2: 10}, 1: {2: 1, 3: 10}, 2: {1: 1, 3: 10}, 3: {}}, 0, 3)", expect: "20"}
+      - {call: "max_flow({0: {1: 1, 2: 1}, 1: {3: 1, 4: 1}, 2: {3: 1}, 3: {5: 1}, 4: {5: 1}, 5: {}}, 0, 5)", expect: "2"}
+      - {call: '(lambda p: (max_flow(p, "S", "T"), p))({"S": {"T": 2}, "T": {}})', expect: '(2, {"S": {"T": 2}, "T": {}})'}
+    hints:
+      - "Copy the network first: `left = {u: dict(pipes[u]) for u in pipes}`. Then add missing reverse edges with space 0."
+      - Run BFS from the source over edges with space left, and store each node's parent.
+      - Walk back from the sink to find the bottleneck, then walk back again to update both directions.
+    solution: |
+      from collections import deque
+
+      def max_flow(pipes, source, sink):
+          left = {u: dict(pipes[u]) for u in pipes}
+          for u in pipes:
+              for v in pipes[u]:
+                  left[v].setdefault(u, 0)
+
+          total = 0
+          while True:
+              parent = {source: None}
+              queue = deque([source])
+              while queue and sink not in parent:
+                  node = queue.popleft()
+                  for other in left[node]:
+                      if other not in parent and left[node][other] > 0:
+                          parent[other] = node
+                          queue.append(other)
+              if sink not in parent:
+                  return total
+
+              send = float("inf")
+              v = sink
+              while v != source:
+                  send = min(send, left[parent[v]][v])
+                  v = parent[v]
+              v = sink
+              while v != source:
+                  left[parent[v]][v] -= send
+                  left[v][parent[v]] += send
+                  v = parent[v]
+              total += send
+    explanation: Each round uses a shortest path with space left and allows later rounds to undo part of it. The time is O(V × E²) and the residual graph takes O(V + E) space.
+  - id: roads-to-close
+    title: Roads to close
+    level: hard
+    prompt: |
+      The police want to stop all traffic from `source` to `sink` by closing roads. Closing the road from `u` to `v` costs `roads[u][v]`, which is at least 1. Write `roads_to_close(roads, source, sink)` that returns the cheapest set of roads as a **sorted** list of `(u, v)` tuples.
+
+      More than one set can be cheapest. Return the one found by this rule: after the maximum flow, mark every node `source` can still reach in the residual graph, and take the roads from marked to unmarked nodes. This always gives the same answer, whichever maximum flow you found.
+
+      For the network in this lesson the answer is `[("A", "D"), ("C", "T")]`.
+
+      Every node is a key, and `source` and `sink` are different. If the sink cannot be reached, return `[]`.
+    starter: |
+      from collections import deque
+
+      def roads_to_close(roads, source, sink):
+          pass
+    tests:
+      - {call: 'roads_to_close({"S": {"A": 3, "B": 4}, "A": {"C": 3, "D": 2}, "B": {"C": 4}, "C": {"T": 3}, "D": {"T": 4}, "T": {}}, "S", "T")', expect: '[("A", "D"), ("C", "T")]'}
+      - {call: 'roads_to_close({"S": {"A": 4}, "A": {}, "T": {}}, "S", "T")', expect: "[]"}
+      - {call: "roads_to_close({0: {1: 5}, 1: {2: 5}, 2: {}}, 0, 2)", expect: "[(0, 1)]"}
+      - {call: "roads_to_close({0: {1: 9}, 1: {2: 2, 3: 3}, 2: {4: 9}, 3: {4: 9}, 4: {}}, 0, 4)", expect: "[(1, 2), (1, 3)]"}
+      - {call: "roads_to_close({0: {1: 7}, 1: {0: 4, 2: 6}, 2: {1: 8}}, 0, 2)", expect: "[(1, 2)]"}
+    hints:
+      - Start from your maximum flow code. The total itself is not needed.
+      - When BFS fails to reach the sink, its `parent` dictionary already holds exactly the marked nodes.
+      - "Check the **original** roads: keep `(u, v)` when `u` is marked and `v` is not."
+    solution: |
+      from collections import deque
+
+      def roads_to_close(roads, source, sink):
+          left = {u: dict(roads[u]) for u in roads}
+          for u in roads:
+              for v in roads[u]:
+                  left[v].setdefault(u, 0)
+
+          while True:
+              parent = {source: None}
+              queue = deque([source])
+              while queue and sink not in parent:
+                  node = queue.popleft()
+                  for other in left[node]:
+                      if other not in parent and left[node][other] > 0:
+                          parent[other] = node
+                          queue.append(other)
+              if sink not in parent:
+                  break
+
+              send = float("inf")
+              v = sink
+              while v != source:
+                  send = min(send, left[parent[v]][v])
+                  v = parent[v]
+              v = sink
+              while v != source:
+                  left[parent[v]][v] -= send
+                  left[v][parent[v]] += send
+                  v = parent[v]
+
+          cut = []
+          for u in roads:
+              for v in roads[u]:
+                  if u in parent and v not in parent:
+                      cut.append((u, v))
+          return sorted(cut)
+    explanation: By the max-flow min-cut theorem, the roads leaving the reachable side cost exactly as much as the maximum flow, and no cheaper set can exist. The flow dominates the time at O(V × E²), and the space is O(V + E).

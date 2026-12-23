@@ -1,0 +1,272 @@
+title: Recursion basics
+minutes: 20
+summary: Write a function that solves a problem by calling itself on a smaller version of it.
+en: |
+  You are standing in a long ticket queue and want to know your position. You cannot see the front. So you ask the person ahead, "What is your position?" They do not know either, so they ask the person ahead of them. The question travels forward until it reaches the first person, who simply says "1". Then the answers come back: 2, 3, 4, and finally yours.
+
+  Nobody counted the whole queue. Each person did one small step: take the answer from ahead and add 1.
+
+  A function that works like this, by calling itself on a smaller problem, is **recursive**.
+
+  ## The two parts
+
+  ```python
+  def position(people_ahead):
+      if people_ahead == 0:
+          return 1
+      return position(people_ahead - 1) + 1
+  ```
+
+  - **Base case:** the version so small that you know the answer at once. Here, nobody is ahead, so the position is 1.
+  - **Recursive case:** make the problem smaller, let the function solve that, and use its answer to build yours.
+
+  Every recursive function needs both, and each call must move **closer** to the base case.
+
+  ## How to write one
+
+  Take factorial. `4!` means `4 × 3 × 2 × 1`.
+
+  1. What is the smallest input? `0! = 1`.
+  2. Suppose the function already works for `n - 1`. How do you get the answer for `n`? Multiply by `n`.
+
+  ```python
+  def factorial(n):
+      if n == 0:
+          return 1
+      return n * factorial(n - 1)
+  ```
+
+  Step 2 feels like cheating, but it is the main skill. Do not try to follow every call in your head. Check the base case, check that one step is right, and the rest follows: 0 works, so 1 works, so 2 works, and so on.
+
+  ## Before or after the call
+
+  Code written **before** the recursive call runs on the way in, starting from the biggest problem. Code written **after** it runs on the way back, starting from the smallest. The first example shows both.
+
+  ## If it never stops
+
+  Leave out the base case and the function keeps calling itself. Python stops it after about 1,000 unfinished calls:
+
+  ```text
+  RecursionError: maximum recursion depth exceeded
+  ```
+
+  When you see this, first check the base case. Then check that the input really gets smaller.
+
+  ## When to use it
+
+  Use recursion when a problem contains smaller copies of itself: folders inside folders, trees, or trying all combinations. For simply counting or adding along a line, a loop is just as clear and uses less memory. We start with such small problems only because they are easy to watch.
+hi: |
+  Tum ticket ki lambi line mein khade ho aur apna number jaanna chahte ho. Aage ka sira dikhta nahi. Toh tum aage wale se poochte ho, "Tumhara number kya hai?" Use bhi nahi pata, toh woh apne aage wale se poochta hai. Sawaal aage badhta jaata hai, jab tak sabse pehle insaan tak na pahunch jaaye. Woh seedha bolta hai "1". Phir jawab wapas aate hain: 2, 3, 4, aur aakhir mein tumhara.
+
+  Kisi ne poori line nahi gini. Har insaan ne ek chhota sa kaam kiya: aage se jawab liya aur 1 jod diya.
+
+  Jo function is tarah chhoti problem par khud ko hi call karta hai, use **recursive** kehte hain.
+
+  ## Do hisse
+
+  ```python
+  def position(people_ahead):
+      if people_ahead == 0:
+          return 1
+      return position(people_ahead - 1) + 1
+  ```
+
+  - **Base case:** itni chhoti problem ki jawab turant pata ho. Yahan aage koi nahi hai, toh position 1 hai.
+  - **Recursive case:** problem ko chhota karo, function ko use solve karne do, aur uske jawab se apna jawab banao.
+
+  Har recursive function mein dono chahiye, aur har call ko base case ke **paas** jaana chahiye.
+
+  ## Likhna kaise hai
+
+  Factorial lo. `4!` ka matlab hai `4 × 3 × 2 × 1`.
+
+  1. Sabse chhota input kya hai? `0! = 1`.
+  2. Maan lo function `n - 1` ke liye pehle se sahi chalta hai. Ab `n` ka jawab kaise banega? `n` se multiply kar do.
+
+  ```python
+  def factorial(n):
+      if n == 0:
+          return 1
+      return n * factorial(n - 1)
+  ```
+
+  Step 2 cheating jaisa lagta hai, lekin asli skill yahi hai. Har call ko dimaag mein follow karne ki koshish mat karo. Base case check karo, ek step check karo, baaki apne aap ho jaata hai: 0 sahi hai toh 1 sahi hai, 1 sahi hai toh 2 sahi hai, aur aise hi aage.
+
+  ## Call se pehle ya call ke baad
+
+  Recursive call se **pehle** likha code andar jaate waqt chalta hai, yaani sabse badi problem se shuru. Call ke **baad** likha code wapas aate waqt chalta hai, yaani sabse chhoti problem se shuru. Pehle example mein dono dikhenge.
+
+  ## Agar ruke hi nahi
+
+  Base case bhool gaye toh function khud ko call karta hi rahega. Lagbhag 1,000 adhoori calls ke baad Python use rok deta hai:
+
+  ```text
+  RecursionError: maximum recursion depth exceeded
+  ```
+
+  Yeh dikhe toh pehle base case dekho. Phir dekho ki input sach mein chhota ho raha hai ya nahi.
+
+  ## Kab use karna hai
+
+  Recursion tab use karo jab problem ke andar usi ke chhote roop hon: folder ke andar folder, trees, ya saare combinations try karna. Sirf ek line mein ginna ya jodna ho toh loop utna hi saaf hai aur memory bhi kam leta hai. Hum aisi chhoti problems se sirf isliye shuru kar rahe hain kyunki inhe dekhna aasaan hai.
+examples:
+  - title: On the way in, on the way back
+    note: "The \"in\" lines count down before each call. The \"back\" lines appear in the opposite order as the calls finish."
+    code: |
+      def visit(n):
+          if n == 0:
+              print("base case")
+              return
+          print("in", n)
+          visit(n - 1)
+          print("back", n)
+
+      visit(3)
+  - title: Factorial
+    note: Four calls wait, one inside another, until `factorial(0)` returns 1. Then each multiplies and returns.
+    code: |
+      def factorial(n):
+          if n == 0:
+              return 1
+          smaller = factorial(n - 1)
+          return n * smaller
+
+      print(factorial(4))
+  - title: Your place in the queue
+    note: Watch the answer grow by 1 each time a call returns.
+    code: |
+      def position(people_ahead):
+          if people_ahead == 0:
+              return 1
+          answer_from_ahead = position(people_ahead - 1)
+          return answer_from_ahead + 1
+
+      print("I am number", position(3))
+mistakes:
+  - Leaving out the base case, or writing one that is never reached. Both end in a RecursionError.
+  - Calling the function with the same input, such as `factorial(n)` inside `factorial(n)`. The problem must get smaller.
+  - Forgetting `return` before the result of the recursive case. The function then gives back `None`.
+complexity:
+  - {what: Factorial of n by recursion, time: O(n), space: O(n) for waiting calls}
+  - {what: Factorial of n with a loop, time: O(n), space: O(1)}
+quiz:
+  - q: What is the base case for?
+    options:
+      - To make the function run faster
+      - To give the function its first input
+      - To handle wrong input from the user
+      - To answer the smallest problem directly, so that the calls stop
+    answer: 3
+    why: Without a case that returns without calling again, the calls never end. It has nothing to do with speed or checking the input.
+  - q: What does this print?
+    code: |
+      def show(n):
+          if n == 0:
+              return
+          show(n - 1)
+          print(n, end=" ")
+
+      show(3)
+    options: ["3 2 1", "1 2 3", "0 1 2 3", "3"]
+    answer: 1
+    why: The print comes after the recursive call, so it runs on the way back, smallest first. You would get 3 2 1 if the print came before the call.
+  - q: What is wrong with this function?
+    code: |
+      def total(n):
+          if n == 0:
+              return 0
+          n + total(n - 1)
+    options:
+      - The last line needs `return`
+      - The base case should return 1
+      - It should call `total(n + 1)`
+      - A function cannot use its own name
+    answer: 0
+    why: "The sum is worked out and then thrown away, so `total(1)` returns `None`. Bigger inputs fail when Python tries to add a number to that `None`."
+  - q: "`factorial(5)` calls itself until it reaches `factorial(0)`. How many calls are made in total, counting the first?"
+    options: ["5", "4", "6", "120"]
+    answer: 2
+    why: "The calls are for 5, 4, 3, 2, 1 and 0, which makes 6. Answering 5 forgets the base case, which is also a call. 120 is the result, not the number of calls."
+exercises:
+  - id: sum-to-n
+    title: Add up to n
+    level: easy
+    prompt: |
+      Write `sum_to(n)` that returns `1 + 2 + ... + n` using recursion. `n` is 0 or more, and `sum_to(0)` is `0`.
+
+      `sum_to(4)` returns `10`.
+    starter: |
+      def sum_to(n):
+          pass
+    tests:
+      - {call: "sum_to(4)", expect: "10"}
+      - {call: "sum_to(0)", expect: "0"}
+      - {call: "sum_to(1)", expect: "1"}
+      - {call: "sum_to(10)", expect: "55"}
+      - {call: "sum_to(100)", expect: "5050"}
+    hints:
+      - What is the answer when `n` is 0? That is your base case.
+      - If you already had `sum_to(n - 1)`, what would you add to it?
+    solution: |
+      def sum_to(n):
+          if n == 0:
+              return 0
+          return n + sum_to(n - 1)
+    explanation: Each call handles one number and leaves the rest to a smaller call. There are n + 1 calls, so the time is O(n), and the waiting calls take O(n) space.
+  - id: digit-sum
+    title: Sum of digits
+    level: easy
+    prompt: |
+      Write `digit_sum(n)` that returns the sum of the digits of `n`, using recursion. `n` is a whole number, 0 or more.
+
+      `digit_sum(472)` returns `13`, because `4 + 7 + 2 = 13`.
+    starter: |
+      def digit_sum(n):
+          pass
+    tests:
+      - {call: "digit_sum(472)", expect: "13"}
+      - {call: "digit_sum(0)", expect: "0"}
+      - {call: "digit_sum(9)", expect: "9"}
+      - {call: "digit_sum(1000)", expect: "1"}
+      - {call: "digit_sum(99999)", expect: "45"}
+    hints:
+      - "`n % 10` is the last digit and `n // 10` is the number without it."
+      - A number below 10 is its own digit sum.
+    solution: |
+      def digit_sum(n):
+          if n < 10:
+              return n
+          return n % 10 + digit_sum(n // 10)
+    explanation: Each call removes one digit, so the number of calls equals the number of digits. That is O(log n) time and space.
+  - id: power
+    title: Power
+    level: medium
+    prompt: |
+      Write `power(base, exp)` that returns `base` multiplied by itself `exp` times. `exp` is a whole number, 0 or more, and anything to the power 0 is `1`. Use recursion, not `**` or `pow`.
+
+      `power(2, 5)` returns `32`.
+
+      One of the tests uses `exp = 5000`. Reducing `exp` by 1 each time would need too many waiting calls, so find a way to halve it.
+    starter: |
+      def power(base, exp):
+          pass
+    tests:
+      - {call: "power(2, 5)", expect: "32"}
+      - {call: "power(7, 0)", expect: "1"}
+      - {call: "power(5, 1)", expect: "5"}
+      - {call: "power(-3, 3)", expect: "-27"}
+      - {call: "power(0, 4)", expect: "0"}
+      - {call: "power(2, 5000) == 2 ** 5000", expect: "True"}
+    hints:
+      - "`2^10` is `2^5 × 2^5`, so you need to work out `2^5` only once."
+      - Store the result of `power(base, exp // 2)` in a variable and multiply it by itself.
+      - If `exp` is odd, one more `base` is left over. Multiply by it.
+    solution: |
+      def power(base, exp):
+          if exp == 0:
+              return 1
+          half = power(base, exp // 2)
+          if exp % 2 == 0:
+              return half * half
+          return half * half * base
+    explanation: The exponent halves on every call, so there are only about log₂(exp) calls. That is O(log exp) multiplications and O(log exp) waiting calls.

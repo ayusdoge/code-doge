@@ -1,0 +1,303 @@
+title: Knapsack
+minutes: 35
+summary: Choose items for the best total value under a weight limit, and know exactly why the loop direction matters.
+en: |
+  You are packing a bag for a trip. The bag can hold 6 kg. Each item has a weight and a value to you, and there is **one piece of each**.
+
+  ```text
+  item      A    B    C
+  weight    2    3    4
+  value    30   50   60
+  ```
+
+  B gives the most value per kg, so greedy packs B first and then A, for 80. But A and C weigh exactly 6 and give 90. Taking the best-looking item first can waste room.
+
+  This is the **0/1 knapsack**: each item is taken 0 times or 1 time.
+
+  ## Use the recipe
+
+  "Best value from the first `i` items" is not enough, because we must also know how much room is left. So the meaning needs two numbers.
+
+  1. **Meaning.** `dp[i][w]` is the best value using only the first `i` items in a bag that holds up to `w` kg.
+  2. **Choice.** Skip item `i` or take it.
+  3. **Recurrence.** Skip gives `dp[i - 1][w]`. Take gives `dp[i - 1][w - weight] + value`, allowed only if `weight <= w`. Keep the larger.
+  4. **Base cases.** With no items, the value is 0 for every `w`.
+  5. **Fill order.** Row by row. Each row reads only the row above.
+  6. **Space.** One row is enough, if you are careful.
+
+  ## Why the one-row loop runs backwards
+
+  With one list, the update is:
+
+  ```text
+  dp[w] = max(dp[w], dp[w - weight] + value)
+  ```
+
+  In the 2D table, `take` reads the row **above**, where this item has not been considered. In one list, `dp[w - weight]` must therefore still hold its **old** value.
+
+  - **Going from high `w` to low `w`:** `w - weight` is smaller than `w`, so the loop has not reached it yet in this round. It is still the old value. The item is used at most once.
+  - **Going from low to high:** `dp[w - weight]` was updated a moment ago and may already contain this item. Adding it again uses the item twice, or more.
+
+  So the backward loop is not a style choice. It protects the old row. In the full 2D table either direction is fine, because the old row is kept separately.
+
+  ## Unlimited pieces: go forwards
+
+  In the **unbounded knapsack** you may take any number of each item, as with coins. There you *want* `dp[w - weight]` to include the current item, so you go from low to high. One piece: backwards. Unlimited pieces: forwards.
+
+  ## Is it really fast?
+
+  With `n` items and capacity `W`, the table has about `n × W` boxes, so the time is **O(n × W)**. For 40 items and capacity 1,000 that is about 40,000 boxes. Trying every selection would mean 2⁴⁰, about a trillion.
+
+  But look at `W` closely. It is a number's **value**, not the size of the input. Write one more zero at the end of `W` and the input grows by one digit, while the work grows ten times. An algorithm like this is called **pseudo-polynomial**. It is good when `W` is small and useless when `W` is a huge number. Nobody knows a method for 0/1 knapsack whose time is polynomial in the length of the input.
+
+  ## When to use it
+
+  Look for a limit (weight, money, time) and a yes-or-no choice for each item. The limit must be a whole number that is not too big, since it becomes a table index. If you may take **part** of an item, greedy by value per kg is correct and simpler.
+hi: |
+  Tum trip ke liye bag pack kar rahe ho. Bag mein 6 kg aa sakta hai. Har item ka ek weight hai aur tumhare liye ek value hai, aur **har item ka sirf ek piece** hai.
+
+  ```text
+  item      A    B    C
+  weight    2    3    4
+  value    30   50   60
+  ```
+
+  B har kg par sabse zyada value deta hai, toh greedy pehle B rakhega, phir A, aur total 80 banega. Lekin A aur C ka weight poora 6 hai aur value 90. Jo item sabse achha dikhe use pehle lene se jagah waste ho sakti hai.
+
+  Isko **0/1 knapsack** kehte hain: har item ya toh 0 baar liya jaata hai ya 1 baar.
+
+  ## Recipe lagao
+
+  Sirf "pehle `i` items se best value" bolna kaafi nahi hai, kyunki yeh bhi pata hona chahiye ki jagah kitni bachi hai. Isliye meaning mein do numbers lagenge.
+
+  1. **Meaning.** `dp[i][w]` matlab sirf pehle `i` items use karke, `w` kg tak ke bag mein best value kitni ban sakti hai.
+  2. **Choice.** Item `i` ko chhodo ya lo.
+  3. **Recurrence.** Chhoda toh `dp[i - 1][w]`. Liya toh `dp[i - 1][w - weight] + value`, lekin tabhi jab `weight <= w` ho. Dono mein se bada rakho.
+  4. **Base cases.** Ek bhi item nahi hai toh har `w` ke liye value 0 hai.
+  5. **Fill order.** Row by row. Har row sirf apne upar wali row padhti hai.
+  6. **Space.** Ek row kaafi hai, bas thoda sambhal kar.
+
+  ## Ek row wala loop ulta kyun chalta hai
+
+  Ek hi list ho toh update yeh hai:
+
+  ```text
+  dp[w] = max(dp[w], dp[w - weight] + value)
+  ```
+
+  2D table mein `take` **upar wali** row padhta hai, jahan is item ke baare mein abhi socha hi nahi gaya. Toh ek list mein bhi `dp[w - weight]` ke andar **purani** value hi honi chahiye.
+
+  - **Bade `w` se chhote `w` ki taraf chalo:** `w - weight`, `w` se chhota hai, toh is round mein loop abhi wahan pahuncha hi nahi. Wahan purani value hi hai. Item zyada se zyada ek baar lagta hai.
+  - **Chhote se bade ki taraf chalo:** `dp[w - weight]` abhi abhi update hua hai aur usmein yeh item pehle se ho sakta hai. Phir se joda toh wahi item do baar, ya usse bhi zyada baar lag gaya.
+
+  Matlab ulta loop koi style ki baat nahi hai. Woh purani row ko bachata hai. Poore 2D table mein koi bhi direction chalegi, kyunki purani row alag rakhi hui hai.
+
+  ## Unlimited pieces: seedha chalo
+
+  **Unbounded knapsack** mein har item jitni baar chaaho le sakte ho, bilkul coins ki tarah. Wahan tum *chahte* ho ki `dp[w - weight]` mein yeh item pehle se shaamil ho, isliye chhote se bade ki taraf chalo. Ek piece: ulta. Unlimited pieces: seedha.
+
+  ## Kya yeh sach mein fast hai?
+
+  `n` items aur capacity `W` ho toh table mein lagbhag `n × W` boxes hain, toh time **O(n × W)** hai. 40 items aur 1,000 capacity ke liye yeh lagbhag 40,000 boxes hue. Har selection try karte toh 2⁴⁰ hote, yaani lagbhag ek trillion.
+
+  Lekin `W` ko dhyan se dekho. Yeh ek number ki **value** hai, input ka size nahi. `W` ke end mein ek zero aur laga do, toh input sirf ek digit badha, par kaam das guna ho gaya. Aise algorithm ko **pseudo-polynomial** kehte hain. `W` chhota ho toh badhiya hai, `W` bahut bada number ho toh kisi kaam ka nahi. 0/1 knapsack ka aisa koi tareeka aaj tak kisi ko nahi pata jiska time input ki length mein polynomial ho.
+
+  ## Kab use karna hai
+
+  Do cheezein dhoondho: ek limit (weight, paisa, time) aur har item par haan ya na wali choice. Limit whole number honi chahiye aur bahut badi nahi, kyunki wahi table ka index banti hai. Agar item ka **ek hissa** bhi le sakte ho, toh value per kg wala greedy sahi bhi hai aur aasaan bhi.
+examples:
+  - title: Fill the table item by item
+    note: "Row `i` may use the first `i` items. Every new box reads only the row above it."
+    code: |
+      weights = [2, 3, 4]
+      values = [30, 50, 60]
+      capacity = 6
+      n = len(weights)
+      dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+      for i in range(1, n + 1):
+          weight = weights[i - 1]
+          value = values[i - 1]
+          for w in range(capacity + 1):
+              dp[i][w] = dp[i - 1][w]
+              if weight <= w:
+                  dp[i][w] = max(dp[i][w], dp[i - 1][w - weight] + value)
+
+      for row in dp:
+          print(row)
+      print("Best value:", dp[n][capacity])
+    viz:
+      dp: {as: grid, row: i, col: w}
+  - title: One row, filled backwards
+    note: "`w` moves from right to left, so the box it reads on the left still belongs to the previous item."
+    code: |
+      weights = [2, 3, 4]
+      values = [30, 50, 60]
+      capacity = 6
+      dp = [0] * (capacity + 1)
+
+      for i in range(len(weights)):
+          weight = weights[i]
+          value = values[i]
+          for w in range(capacity, weight - 1, -1):
+              dp[w] = max(dp[w], dp[w - weight] + value)
+          print(dp)
+
+      print("Best value:", dp[capacity])
+    viz:
+      dp: {as: array, pointers: [w]}
+  - title: What goes wrong if you go forwards
+    note: There is one item of 2 kg worth 30. Backwards uses it once. Forwards packs the same item three times and claims 90.
+    code: |
+      weight = 2
+      value = 30
+      capacity = 6
+
+      dp = [0] * (capacity + 1)
+      for w in range(capacity, weight - 1, -1):
+          dp[w] = max(dp[w], dp[w - weight] + value)
+      print("Backwards:", dp)
+
+      dp = [0] * (capacity + 1)
+      for w in range(weight, capacity + 1):
+          dp[w] = max(dp[w], dp[w - weight] + value)
+      print("Forwards: ", dp)
+    viz:
+      dp: {as: array, pointers: [w]}
+mistakes:
+  - Running the one-row loop forwards when each item exists only once. The same item then gets packed again and again.
+  - "Reading `dp[i - 1][w - weight]` without checking `weight <= w`. A negative index reads from the end of the row and gives a wrong value with no error."
+  - Picking items by value per kg. That is correct only when you may take part of an item.
+  - Calling O(n × W) polynomial. It depends on the value of `W`, so a capacity with a few more digits makes the table enormous.
+complexity:
+  - {what: 0/1 knapsack with a 2D table, time: O(n × W), space: O(n × W)}
+  - {what: 0/1 or unbounded knapsack with one row, time: O(n × W), space: O(W)}
+  - {what: Trying every selection, time: O(2ⁿ) or more, space: O(n)}
+quiz:
+  - q: "In the one-row 0/1 knapsack, why does `w` go from high to low?"
+    options:
+      - It finds the answer earlier and can stop
+      - Large capacities are more important
+      - "So `dp[w - weight]` still holds the value from before this item"
+      - Python loops are faster in reverse
+    answer: 2
+    why: The box on the left must not contain the current item yet. Both directions do the same amount of work, so speed is not the reason.
+  - q: "One item has weight 3 and value 10. What is `dp` after this **forward** loop?"
+    code: |
+      dp = [0] * 7
+      for w in range(3, 7):
+          dp[w] = max(dp[w], dp[w - 3] + 10)
+    options:
+      - "`[0, 0, 0, 10, 10, 10, 20]`"
+      - "`[0, 0, 0, 10, 10, 10, 10]`"
+      - "`[10, 10, 10, 10, 10, 10, 10]`"
+      - "`[0, 0, 0, 10, 20, 30, 40]`"
+    answer: 0
+    why: "At `w = 6` the loop reads `dp[3]`, which already holds this item, so it is counted twice. The second option is what the backward loop gives."
+  - q: Why is O(n × W) called pseudo-polynomial?
+    options:
+      - Because it is only an estimate
+      - Because it needs a 2D table
+      - Because it is slower than trying every selection
+      - "Because the time grows with the value of `W`, and one more digit makes it about ten times bigger"
+    answer: 3
+    why: "Input length counts digits. Each extra digit in `W` multiplies the work by about ten, which is exponential growth in the number of digits. The formula itself is exact, not an estimate."
+  - q: You may cut items and take any fraction of them. What is the right tool?
+    options:
+      - 0/1 knapsack with a 2D table
+      - Greedy, taking the highest value per kg first
+      - Unbounded knapsack
+    answer: 1
+    why: With fractions you can always fill the leftover room with part of the next item, so nothing is wasted and greedy is best. The DP versions only handle whole items.
+exercises:
+  - id: pack-the-bag
+    title: Pack the bag
+    level: easy
+    prompt: |
+      Write `pack_bag(weights, values, capacity)` that returns the best total value that fits in the bag. Item `i` weighs `weights[i]` and is worth `values[i]`. Each item can be taken **at most once**. Weights are positive whole numbers.
+
+      `pack_bag([2, 3, 4], [30, 50, 60], 6)` returns `90`, from the items weighing 2 and 4. With no items, or a capacity of `0`, the answer is `0`.
+    starter: |
+      def pack_bag(weights, values, capacity):
+          pass
+    tests:
+      - {call: "pack_bag([2, 3, 4], [30, 50, 60], 6)", expect: "90"}
+      - {call: "pack_bag([], [], 10)", expect: "0"}
+      - {call: "pack_bag([1, 2], [5, 6], 0)", expect: "0"}
+      - {call: "pack_bag([2], [30], 6)", expect: "30"}
+      - {call: "pack_bag([5, 6], [10, 20], 4)", expect: "0"}
+      - {call: "pack_bag([1, 3, 4, 5], [10, 40, 50, 70], 8)", expect: "110"}
+    hints:
+      - "Start with one row of zeros, with `capacity + 1` boxes."
+      - "For each item, compare skipping it, `dp[w]`, with taking it, `dp[w - weight] + value`."
+      - "Loop `w` from `capacity` down to `weight`, so that each item is used once."
+    solution: |
+      def pack_bag(weights, values, capacity):
+          dp = [0] * (capacity + 1)
+          for i in range(len(weights)):
+              for w in range(capacity, weights[i] - 1, -1):
+                  dp[w] = max(dp[w], dp[w - weights[i]] + values[i])
+          return dp[capacity]
+    explanation: Going backwards keeps the previous item's row safe on the left. Time is O(n × W) and space is O(W).
+  - id: unlimited-stock
+    title: Unlimited stock
+    level: medium
+    prompt: |
+      A shop now has **unlimited pieces** of every item. Write `fill_truck(weights, values, capacity)` that returns the best total value a truck with this capacity can carry. You may take any item any number of times. Weights are positive whole numbers.
+
+      `fill_truck([2, 3, 4], [30, 50, 60], 6)` returns `100`, from two pieces of the 3 kg item. The truck does not have to be full.
+    starter: |
+      def fill_truck(weights, values, capacity):
+          pass
+    tests:
+      - {call: "fill_truck([2, 3, 4], [30, 50, 60], 6)", expect: "100"}
+      - {call: "fill_truck([5], [10], 4)", expect: "0"}
+      - {call: "fill_truck([2], [30], 6)", expect: "90"}
+      - {call: "fill_truck([], [], 5)", expect: "0"}
+      - {call: "fill_truck([3, 5], [4, 7], 11)", expect: "15"}
+      - {call: "fill_truck([1, 4], [1, 9], 7)", expect: "12"}
+    hints:
+      - Only one thing changes from the 0/1 version.
+      - "You want `dp[w - weight]` to already include this item. Which direction gives you that?"
+    solution: |
+      def fill_truck(weights, values, capacity):
+          dp = [0] * (capacity + 1)
+          for i in range(len(weights)):
+              for w in range(weights[i], capacity + 1):
+                  dp[w] = max(dp[w], dp[w - weights[i]] + values[i])
+          return dp[capacity]
+    explanation: Going forwards reads boxes that were already updated with this item, so it can be taken again. Time is O(n × W) and space is O(W).
+  - id: fair-split
+    title: Fair split
+    level: medium
+    prompt: |
+      Two friends want to share some packets so that both get the same total weight. No packet can be opened. Write `can_split(packets)` that returns `True` if this is possible and `False` if not. Weights are positive whole numbers.
+
+      `can_split([3, 1, 1, 2, 2, 1])` returns `True`, because `3 + 2 = 5` and `1 + 1 + 2 + 1 = 5`. `can_split([2, 2, 3, 5])` returns `False`. For an empty list return `True`, since both get nothing.
+    starter: |
+      def can_split(packets):
+          pass
+    tests:
+      - {call: "can_split([3, 1, 1, 2, 2, 1])", expect: "True"}
+      - {call: "can_split([2, 2, 3, 5])", expect: "False"}
+      - {call: "can_split([])", expect: "True"}
+      - {call: "can_split([4])", expect: "False"}
+      - {call: "can_split([6, 6])", expect: "True"}
+      - {call: "can_split([1, 2, 5])", expect: "False"}
+    hints:
+      - If the total is odd, the answer is `False` at once. Otherwise one friend must get exactly half.
+      - "Let `dp[s]` say whether some of the packets seen so far add up to exactly `s`. `dp[0]` is `True`."
+      - "Each packet exists once, so loop `s` backwards. `dp[s]` becomes `True` if `dp[s - packet]` is `True`."
+    solution: |
+      def can_split(packets):
+          total = sum(packets)
+          if total % 2 == 1:
+              return False
+          half = total // 2
+          dp = [True] + [False] * half
+          for packet in packets:
+              for s in range(half, packet - 1, -1):
+                  if dp[s - packet]:
+                      dp[s] = True
+          return dp[half]
+    explanation: This is a 0/1 knapsack that asks "possible or not" where the other asked "how much". Going forwards would wrongly make 6 from `2 + 2 + 2`. Time is O(n × half) and space is O(half).

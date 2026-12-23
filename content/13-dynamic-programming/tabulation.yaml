@@ -1,0 +1,291 @@
+title: Tabulation
+minutes: 25
+summary: Turn a recursive DP into a loop that fills a table, using a six-step recipe.
+en: |
+  In the last lesson you climbed stairs from the top down. `ways(5)` asked for `ways(4)`, which asked for `ways(3)`, and so on. The first real answers came from the bottom.
+
+  So why not start at the bottom? Work out the answer for 0 steps, then 1, then 2, and write each one in a list. By the time you need an older answer, it is already sitting there.
+
+  ```text
+  steps     0   1   2   3   4   5
+  dp      [ 1,  1,  2,  3,  5,  8 ]
+                        └───┴── 3 + 5 = 8
+  ```
+
+  This is **tabulation**. The list is called the **table**, and by habit it is named `dp`. There is no recursion, so there is no recursion limit.
+
+  ## The full recipe
+
+  Use these six steps for every DP problem in this stage. Here they are for the stairs:
+
+  1. **Meaning.** Say in words what one box holds. "`dp[i]` is the number of ways to climb `i` steps."
+  2. **Choice.** The last move was a jump of 1 or a jump of 2.
+  3. **Recurrence.** `dp[i] = dp[i - 1] + dp[i - 2]`
+  4. **Base cases.** `dp[0] = 1` and `dp[1] = 1`.
+  5. **Fill order.** Each box needs boxes to its left, so go from left to right.
+  6. **Space.** Each box needs only the last two boxes, so two variables can replace the list.
+
+  Step 1 matters most. If you cannot finish the sentence "`dp[i]` is ...", stop and fix that before writing code. Most broken DP programs have a blurry meaning.
+
+  ## A second problem, same recipe
+
+  Now each step has a toll. You pay `cost[i]` when you leave step `i`, then jump 1 or 2 steps. You may start on step 0 or step 1. What is the least you can pay to get past the last step?
+
+  1. **Meaning.** `dp[i]` is the least money spent to arrive at step `i`.
+  2. **Choice.** I arrived from step `i - 1` or from step `i - 2`.
+  3. **Recurrence.** `dp[i] = min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2])`
+  4. **Base cases.** `dp[0] = 0` and `dp[1] = 0`, since you may start on either one.
+  5. **Fill order.** Left to right.
+  6. **Space.** Two variables are enough.
+
+  Counting problems usually **add** the choices. "Best" problems take the `min` or `max` of them.
+
+  ## Saving space
+
+  In the stairs table, once `dp[5]` is known, nobody will look at `dp[0]` again. Keep only the last two values and slide them forward. Space falls from O(n) to **O(1)**. The third example does this.
+
+  Do this step last. The full table is easier to debug, and you need it if you must report which choices were made.
+
+  ## Memo or table?
+
+  - **Memoization** is close to the recursion you first think of, and it solves only the subproblems it needs. It can hit the recursion limit.
+  - **Tabulation** has no recursion limit and makes saving space easy. You have to work out the fill order yourself.
+
+  Both solve each subproblem once, so the time is usually the same. If you are stuck, write the memo version first and then turn it into a table.
+hi: |
+  Pichle lesson mein tumne seedhi upar se neeche socha tha. `ways(5)` ne `ways(4)` se poocha, usne `ways(3)` se, aur aise hi aage. Lekin asli answers sabse pehle neeche se aaye the.
+
+  Toh seedha neeche se hi shuru kyun na karein? Pehle 0 steps ka answer nikaalo, phir 1 ka, phir 2 ka, aur har answer ek list mein likhte jao. Jab purane answer ki zaroorat padegi, woh pehle se wahan likha milega.
+
+  ```text
+  steps     0   1   2   3   4   5
+  dp      [ 1,  1,  2,  3,  5,  8 ]
+                        └───┴── 3 + 5 = 8
+  ```
+
+  Isko **tabulation** kehte hain. List ko **table** bolte hain, aur aadat se iska naam `dp` rakha jaata hai. Recursion hai hi nahi, toh recursion limit ka jhanjhat bhi nahi.
+
+  ## Poori recipe
+
+  Is stage ke har DP problem mein yahi chhe steps chalao. Seedhi wale problem ke liye yeh aise dikhte hain:
+
+  1. **Meaning.** Shabdon mein bolo ki ek box mein kya rakha hai. "`dp[i]` matlab `i` steps chadhne ke kitne tareeke hain."
+  2. **Choice.** Aakhri move 1 ka jump tha ya 2 ka jump.
+  3. **Recurrence.** `dp[i] = dp[i - 1] + dp[i - 2]`
+  4. **Base cases.** `dp[0] = 1` aur `dp[1] = 1`.
+  5. **Fill order.** Har box ko apne left wale boxes chahiye, toh left se right bharo.
+  6. **Space.** Har box ko sirf pichhle do boxes chahiye, toh list ki jagah do variables kaafi hain.
+
+  Step 1 sabse zaroori hai. Agar tum "`dp[i]` matlab ..." wala sentence poora nahi kar pa rahe, toh ruko aur pehle wahi theek karo. Zyadatar galat DP programs mein meaning hi dhundhla hota hai.
+
+  ## Doosra problem, wahi recipe
+
+  Ab har step par toll lagta hai. Step `i` ko chhodte waqt `cost[i]` dena padta hai, phir 1 ya 2 steps ka jump maar sakte ho. Shuru step 0 ya step 1, kahin se bhi kar sakte ho. Last step ke paar jaane mein kam se kam kitna paisa lagega?
+
+  1. **Meaning.** `dp[i]` matlab step `i` tak pahunchne mein kam se kam kitna kharcha hua.
+  2. **Choice.** Main step `i - 1` se aaya ya step `i - 2` se.
+  3. **Recurrence.** `dp[i] = min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2])`
+  4. **Base cases.** `dp[0] = 0` aur `dp[1] = 0`, kyunki dono mein se kahin se bhi shuru kar sakte ho.
+  5. **Fill order.** Left se right.
+  6. **Space.** Do variables kaafi hain.
+
+  Jahan ginna hota hai, wahan aam taur par choices ko **add** karte hain. Jahan "best" chahiye, wahan `min` ya `max` lete hain.
+
+  ## Space bachana
+
+  Seedhi wale table mein ek baar `dp[5]` mil gaya, toh `dp[0]` ko phir koi nahi dekhega. Isliye sirf aakhri do values rakho aur unhe aage khiskaate jao. Space O(n) se ghatkar **O(1)** ho jaata hai. Teesra example yahi karta hai.
+
+  Yeh step sabse aakhir mein karo. Poora table debug karna aasaan hota hai, aur agar yeh batana ho ki kaunsi choices li thi, toh table chahiye hi hoga.
+
+  ## Memo ya table?
+
+  - **Memoization** us recursion ke kareeb hai jo dimaag mein pehle aata hai, aur sirf wahi subproblems solve karta hai jinki zaroorat hai. Lekin recursion limit se takra sakta hai.
+  - **Tabulation** mein recursion limit nahi hai aur space bachana aasaan hai. Bas fill order tumhe khud sochna padta hai.
+
+  Dono har subproblem ek hi baar solve karte hain, toh time aam taur par same hota hai. Atak jao toh pehle memo wala version likho, phir usko table mein badlo.
+examples:
+  - title: Count the ways to climb, from the bottom up
+    note: Each new box is the sum of the two boxes just before `i`.
+    code: |
+      n = 6
+      dp = [0] * (n + 1)
+      dp[0] = 1
+      dp[1] = 1
+
+      for i in range(2, n + 1):
+          dp[i] = dp[i - 1] + dp[i - 2]
+
+      print(dp)
+      print("Ways:", dp[n])
+    viz:
+      dp: {as: array, pointers: [i]}
+  - title: Cheapest way up a toll staircase
+    note: The table has one more box than `cost`, because the goal is the place just past the last step.
+    code: |
+      cost = [4, 1, 6, 2, 5]
+      n = len(cost)
+      dp = [0] * (n + 1)
+
+      for i in range(2, n + 1):
+          from_one = dp[i - 1] + cost[i - 1]
+          from_two = dp[i - 2] + cost[i - 2]
+          dp[i] = min(from_one, from_two)
+
+      print(dp)
+      print("Least toll:", dp[n])
+    viz:
+      dp: {as: array, pointers: [i]}
+      cost: {as: array}
+  - title: The stairs with two variables
+    note: "`older` and `newer` hold the last two boxes of the table. Everything before them is forgotten."
+    code: |
+      n = 6
+      older = 1
+      newer = 1
+
+      for i in range(2, n + 1):
+          older, newer = newer, older + newer
+          print("ways to climb", i, "=", newer)
+mistakes:
+  - "Making the table with `[0] * n` when you need the box `dp[n]`. Positions 0 to `n` are `n + 1` boxes."
+  - Setting `dp[1]` when `n` is 0. The table then has only one box and Python raises `IndexError`.
+  - Filling in an order where a box is read before it is ready. The code runs, but it quietly uses the starting zeros.
+complexity:
+  - {what: Stairs or tolls with a full table, time: O(n), space: O(n)}
+  - {what: Stairs or tolls with two variables, time: O(n), space: O(1)}
+quiz:
+  - q: What should you decide first when you start a DP problem?
+    options:
+      - How to save space
+      - What one box of the table means, in words
+      - Whether to use a `for` or a `while` loop
+      - The size of the largest input
+    answer: 1
+    why: The recurrence, the base cases and the order all follow from the meaning. Saving space is the last step, not the first.
+  - q: "What is `dp` after this code?"
+    code: |
+      dp = [0] * 5
+      dp[0] = 1
+      dp[1] = 2
+      for i in range(2, 5):
+          dp[i] = dp[i - 1] + dp[i - 2]
+    options: ["`[1, 2, 3, 5, 8]`", "`[1, 1, 2, 3, 5]`", "`[1, 2, 3, 4, 5]`", "`[1, 2, 0, 0, 0]`"]
+    answer: 0
+    why: The loop adds the two boxes before `i`, giving 3, 5 and 8. The second option would need `dp[1] = 1`.
+  - q: Suppose `dp[i]` needs `dp[i + 1]` and `dp[i + 2]`. In which order should you fill the table?
+    options:
+      - From left to right
+      - In any order
+      - Even positions first
+      - From right to left
+    answer: 3
+    why: The boxes you read must be ready first, and here they are on the right. Going left to right would read boxes that are still empty.
+  - q: Which is a real advantage of tabulation over memoization?
+    options:
+      - It does not need a recurrence
+      - It always has a smaller Big-O time
+      - It cannot hit Python's recursion limit
+    answer: 2
+    why: A loop does not add calls to the stack. Both methods need the same recurrence, and their Big-O time is usually equal.
+exercises:
+  - id: stairs-three
+    title: Stairs with three jumps
+    level: easy
+    prompt: |
+      You can now climb 1, 2 or 3 steps at a time. Write `count_ways(n)` that returns the number of different ways to climb exactly `n` steps. Use a table.
+
+      `count_ways(3)` returns `4`: `1+1+1`, `1+2`, `2+1` and `3`. `count_ways(0)` returns `1`. `n` is 0 or more.
+    starter: |
+      def count_ways(n):
+          pass
+    tests:
+      - {call: "count_ways(3)", expect: "4"}
+      - {call: "count_ways(0)", expect: "1"}
+      - {call: "count_ways(1)", expect: "1"}
+      - {call: "count_ways(2)", expect: "2"}
+      - {call: "count_ways(5)", expect: "13"}
+      - {call: "count_ways(3000) % 1000", expect: "377"}
+    hints:
+      - "`dp[i]` is the number of ways to climb `i` steps, and `dp[0]` is 1."
+      - The last jump was 1, 2 or 3 steps. Add the boxes for all three.
+      - For small `i`, some jumps are too long. Add `dp[i - jump]` only when `jump <= i`.
+    solution: |
+      def count_ways(n):
+          dp = [0] * (n + 1)
+          dp[0] = 1
+          for i in range(1, n + 1):
+              for jump in (1, 2, 3):
+                  if jump <= i:
+                      dp[i] += dp[i - jump]
+          return dp[n]
+    explanation: Each of the `n` boxes adds at most three older boxes, so the time is O(n) and the space is O(n). The check on `jump` means small values of `n` need no special case.
+  - id: least-toll
+    title: Least toll with little memory
+    level: medium
+    prompt: |
+      Solve the toll staircase without a table. Write `least_toll(cost)`. You pay `cost[i]` when you leave step `i`, then move up 1 or 2 steps. You may start on step 0 or step 1. Return the least you can pay to get past the last step.
+
+      Use only a few variables, not a list.
+
+      `least_toll([4, 1, 6, 2, 5])` returns `3`: start on step 1, pay 1, jump to step 3, pay 2, jump past the end. With zero steps or one step the answer is `0`.
+    starter: |
+      def least_toll(cost):
+          pass
+    tests:
+      - {call: "least_toll([4, 1, 6, 2, 5])", expect: "3"}
+      - {call: "least_toll([])", expect: "0"}
+      - {call: "least_toll([9])", expect: "0"}
+      - {call: "least_toll([7, 3])", expect: "3"}
+      - {call: "least_toll([1, 50, 1, 1, 50, 1])", expect: "4"}
+      - {call: "least_toll([0, 0, 0])", expect: "0"}
+    hints:
+      - Start with `older = 0` and `newer = 0`. They are the least money spent to arrive at steps 0 and 1.
+      - "For each `i` from 2 to `len(cost)`, the new value is `min(newer + cost[i - 1], older + cost[i - 2])`."
+      - Update both variables in one line so that no old value is lost.
+    solution: |
+      def least_toll(cost):
+          older = 0
+          newer = 0
+          for i in range(2, len(cost) + 1):
+              older, newer = newer, min(newer + cost[i - 1], older + cost[i - 2])
+          return newer
+    explanation: Only the last two boxes of the table are ever read, so two variables replace it. Time is O(n) and space is O(1).
+  - id: shrink-to-one
+    title: Shrink to one
+    level: medium
+    prompt: |
+      Start with a whole number `n`. In one move you can do any one of these:
+
+      - subtract 1
+      - divide by 2, if the number is even
+      - divide by 3, if it divides exactly
+
+      Write `fewest_moves(n)` that returns the smallest number of moves needed to reach 1. `n` is 1 or more.
+
+      `fewest_moves(10)` returns `3`: `10 → 9 → 3 → 1`. Halving first gives `10 → 5 → 4 → 2 → 1`, which is 4 moves, so grabbing the biggest cut is not always best.
+    starter: |
+      def fewest_moves(n):
+          pass
+    tests:
+      - {call: "fewest_moves(10)", expect: "3"}
+      - {call: "fewest_moves(1)", expect: "0"}
+      - {call: "fewest_moves(2)", expect: "1"}
+      - {call: "fewest_moves(5)", expect: "3"}
+      - {call: "fewest_moves(27)", expect: "3"}
+      - {call: "fewest_moves(2000)", expect: "10"}
+    hints:
+      - "`dp[i]` is the fewest moves needed to bring `i` down to 1. So `dp[1]` is 0."
+      - Subtracting 1 is always allowed, so begin with `dp[i] = dp[i - 1] + 1`.
+      - Then see if `dp[i // 2] + 1` or `dp[i // 3] + 1` is smaller, when that division is allowed.
+    solution: |
+      def fewest_moves(n):
+          dp = [0] * (n + 1)
+          for i in range(2, n + 1):
+              best = dp[i - 1]
+              if i % 2 == 0:
+                  best = min(best, dp[i // 2])
+              if i % 3 == 0:
+                  best = min(best, dp[i // 3])
+              dp[i] = best + 1
+          return dp[n]
+    explanation: Every number from 2 to `n` compares at most three older answers, so the time is O(n) and the space is O(n). Two variables are not enough here, because `dp[i // 3]` lies far back.

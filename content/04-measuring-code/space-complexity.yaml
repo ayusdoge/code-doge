@@ -1,0 +1,287 @@
+title: Space complexity
+minutes: 20
+summary: Work out how much extra memory a program needs, and trade memory for speed on purpose.
+en: |
+  You want to know the highest score in a long cricket series. You can copy every score into a notebook and then look for the biggest one. Or you can keep one number on a sticky note and replace it whenever a higher score comes along.
+
+  Both give the same answer after reading every score once. But the notebook gets longer with every match, and the sticky note does not. Memory in a program works the same way.
+
+  ## What we count
+
+  **Space complexity** says how the memory a program needs grows with the input. We use the same Big-O notation, but we count stored values, not steps.
+
+  Usually we count only the **extra** space, meaning what your code creates in addition to the input it was given. In this course "space" means extra space, and a result list that you build and return is included in it. Some books leave the result out, so when you give an answer, say what you counted.
+
+  ## O(1): a fixed number of variables
+
+  ```python
+  def largest(nums):
+      best = nums[0]
+      for x in nums:
+          if x > best:
+              best = x
+      return best
+  ```
+
+  There are two variables, `best` and `x`, for 10 items or for 10 million. Reusing a variable takes no more room. Extra space: O(1).
+
+  ## O(n): a collection that grows with the input
+
+  ```python
+  def doubled(nums):
+      result = []
+      for x in nums:
+          result.append(x * 2)
+      return result
+  ```
+
+  `result` ends up as long as `nums`. Extra space: O(n). A set of items already seen, or a dictionary of counts, can also grow to `n` entries.
+
+  A grid with `n` rows and `n` columns stores `n × n` values, so it is O(n²).
+
+  ## Copies that are easy to miss
+
+  These each create a new list: `nums[:]`, `nums.copy()`, `sorted(nums)`, `nums[1:]` and `nums + [5]`. A new name, as in `b = nums`, does not. It costs O(1).
+
+  ## In place
+
+  An algorithm works **in place** if it changes the input itself and uses very little extra space, usually O(1). The second example reverses a list by swapping items. Be careful: the original order is gone. If the caller still needs it, make a copy and accept the O(n).
+
+  ## Trading space for time
+
+  To check a list for duplicates you can compare every pair: O(n²) time and O(1) space. Or you can remember what you have seen in a set: O(n) time and O(n) space. The second uses more memory and is far faster.
+
+  This trade appears throughout DSA. Memory is usually cheap enough to spend. It begins to matter with very large inputs. A list of a million items needs about 8 MB on a normal 64-bit Python just for its slots, but a 100,000 × 100,000 grid needs ten billion slots, which will not fit on a normal laptop.
+
+  ## One more place memory goes
+
+  Each function call that has not finished yet also takes memory. This hardly matters now, but it will when functions call themselves in the recursion stage.
+hi: |
+  Tumhe ek lambi cricket series ka sabse bada score jaanna hai. Ek tareeka: saare scores notebook mein likhte jao, phir sabse bada dhoondho. Doosra tareeka: ek sticky note par sirf ek number rakho, aur jab bhi usse bada score aaye, usko badal do.
+
+  Dono mein har score ek baar padha aur answer same aaya. Lekin notebook har match ke saath lambi hoti jaati hai, sticky note nahi. Program ki memory bhi aise hi chalti hai.
+
+  ## Hum kya ginte hain
+
+  **Space complexity** batati hai ki input badhne par program ki memory kaise badhti hai. Likhte Big-O mein hi hain, bas yahan steps nahi, store ki hui values ginte hain.
+
+  Aam taur par sirf **extra** space ginte hain, yaani input ke alawa tumhare code ne jo banaya. Is course mein "space" ka matlab extra space hai, aur jo result list tum banakar return karte ho woh bhi usme gini jaati hai. Kuch books result ko nahi ginti, isliye answer dete waqt bata do ki tumne kya gina.
+
+  ## O(1): gine chune variables
+
+  ```python
+  def largest(nums):
+      best = nums[0]
+      for x in nums:
+          if x > best:
+              best = x
+      return best
+  ```
+
+  Yahan do hi variables hain, `best` aur `x`, chahe 10 items hon ya ek crore. Usi variable ko dobara use karne se zyada jagah nahi lagti. Extra space: O(1).
+
+  ## O(n): collection jo input ke saath badhti hai
+
+  ```python
+  def doubled(nums):
+      result = []
+      for x in nums:
+          result.append(x * 2)
+      return result
+  ```
+
+  End mein `result` utni hi lambi ho jaati hai jitni `nums`. Extra space: O(n). Dekhe hue items ka set, ya counts ki dictionary, yeh bhi `n` entries tak badh sakte hain.
+
+  Jis grid mein `n` rows aur `n` columns hain, usme `n × n` values hain, toh woh O(n²) hai.
+
+  ## Copies jo aasani se dikhti nahi
+
+  Yeh sab nayi list banate hain: `nums[:]`, `nums.copy()`, `sorted(nums)`, `nums[1:]` aur `nums + [5]`. Sirf naya naam dena, jaise `b = nums`, nayi list nahi banata. Uska kharcha O(1) hai.
+
+  ## In place
+
+  Algorithm **in place** tab hota hai jab woh input ko hi badalta hai aur extra space bahut kam leta hai, aam taur par O(1). Doosra example items swap karke list ko ulta karta hai. Dhyaan rakho: purana order chala gaya. Agar kisi ko baad mein woh order chahiye, toh pehle copy banao aur O(n) space de do.
+
+  ## Space dekar time bachana
+
+  List mein duplicate hai ya nahi, yeh har pair compare karke dekh sakte ho: O(n²) time, O(1) space. Ya jo dekh chuke ho usko set mein yaad rakho: O(n) time, O(n) space. Doosre mein memory zyada lagti hai, lekin woh kahin zyada fast hai.
+
+  Yeh lena dena DSA mein har jagah milega. Zyadatar memory itni sasti hoti hai ki kharch kar sakte hain. Farak bahut bade input par padta hai. Das lakh items ki list ko normal 64-bit Python mein sirf apne slots ke liye lagbhag 8 MB chahiye. Lekin 100,000 × 100,000 ki grid mein das arab, yaani ten billion, slots honge, jo normal laptop mein aayenge hi nahi.
+
+  ## Memory ek aur jagah lagti hai
+
+  Jo function call abhi khatam nahi hui, woh bhi memory leti hai. Abhi isse khaas farak nahi padta, lekin recursion wale stage mein, jab functions khud ko call karenge, tab padega.
+examples:
+  - title: Sticky note or notebook
+    note: "Both find 88. `best` stays a single number, while `notebook` becomes as long as the input."
+    code: |
+      scores = [45, 88, 12, 67]
+
+      best = scores[0]
+      for s in scores:
+          if s > best:
+              best = s
+
+      notebook = []
+      for s in scores:
+          notebook.append(s)
+
+      print("Sticky note:", best, "using 1 stored value")
+      print("Notebook:", max(notebook), "using", len(notebook), "stored values")
+  - title: Reverse in place
+    note: "Items are swapped inside the same list. Only `left` and `right` are extra, however long the list is."
+    code: |
+      nums = [1, 2, 3, 4, 5]
+
+      left = 0
+      right = len(nums) - 1
+      while left < right:
+          nums[left], nums[right] = nums[right], nums[left]
+          left += 1
+          right -= 1
+
+      print(nums)
+    viz:
+      nums: {as: array, pointers: [left, right]}
+  - title: Same list or a new one?
+    note: "`same` costs nothing extra. `copy` is a second list, so changing `nums` does not affect it."
+    code: |
+      nums = [3, 1, 2]
+      same = nums
+      copy = nums[:]
+
+      nums.append(9)
+
+      print("same:", same)
+      print("copy:", copy)
+mistakes:
+  - "Forgetting that a slice such as `nums[1:]` makes a new list. Inside a loop this costs both time and space."
+  - Counting the input as extra space. Count what your code adds.
+  - Changing the input in place when the caller still needs the original.
+complexity:
+  - {what: Largest item with one variable, time: O(n), space: O(1)}
+  - {what: Reverse in place by swapping, time: O(n), space: O(1)}
+  - {what: "Copy a list, or build a new one of the same length", time: O(n), space: O(n)}
+  - {what: Build an n by n grid, time: O(n²), space: O(n²)}
+quiz:
+  - q: How much extra space does this function use?
+    code: |
+      def total(nums):
+          s = 0
+          for x in nums:
+              s += x
+          return s
+    options:
+      - "O(n), because the loop runs n times"
+      - "O(n), because the list has n items"
+      - "O(n²)"
+      - "O(1), because there are only a few variables"
+    answer: 3
+    why: "The loop takes O(n) time, but it reuses the same variables. The list is the input, so it is not extra."
+  - q: "Which line does **not** make a new list?"
+    options: ["`b = a[:]`", "`b = a`", "`b = sorted(a)`", "`b = a + []`"]
+    answer: 1
+    why: "`b = a` only gives the same list a second name. `a + []` looks as if it does nothing, but it builds a full copy."
+  - q: "Method 1 takes O(n²) time and O(1) space. Method 2 takes O(n) time and O(n) space. With n = 100,000 on a normal laptop, which is usually better?"
+    options:
+      - Method 1, because it uses less memory
+      - They are equal, because the costs balance out
+      - "Method 2, because 100,000 stored values are cheap and 10 billion steps are not"
+      - "Method 1, because O(1) is the best Big-O"
+    answer: 2
+    why: "100,000 values are a few megabytes, but 10 billion steps take many minutes in Python. Time and space are separate costs, so an O(1) in one does not make up for the other."
+  - q: "What does \"in place\" mean?"
+    options:
+      - The input itself is changed, with very little extra memory
+      - The program does not use any variables
+      - The result is returned in the same order
+      - The program uses no loops
+    answer: 0
+    why: "The work happens inside the list you were given. A few variables, such as two positions, are allowed."
+exercises:
+  - id: double-in-place
+    title: Double in place
+    level: easy
+    prompt: |
+      Write `double_all(nums)` that doubles every number **in the same list** and then returns that list. Do not build a new list.
+
+      `double_all([1, 5, -2])` returns `[2, 10, -4]`. An empty list stays empty. One test checks that you returned the same list and not a new one.
+    starter: |
+      def double_all(nums):
+          pass
+    tests:
+      - {call: "double_all([1, 5, -2])", expect: "[2, 10, -4]"}
+      - {call: "double_all([])", expect: "[]"}
+      - {call: "double_all([0])", expect: "[0]"}
+      - {call: "double_all([3, 3])", expect: "[6, 6]"}
+      - {call: "(lambda a: double_all(a) is a)([1, 2])", expect: "True"}
+    hints:
+      - "`for x in nums: x = x * 2` only changes the variable `x`, not the list."
+      - "Loop over the indexes and store with `nums[i] = ...`."
+    solution: |
+      def double_all(nums):
+          for i in range(len(nums)):
+              nums[i] = nums[i] * 2
+          return nums
+    explanation: Each slot is overwritten where it is. The time is O(n) and the extra space is O(1).
+  - id: fibonacci-two-variables
+    title: Keep only what you need
+    level: medium
+    prompt: |
+      The Fibonacci numbers start `0, 1, 1, 2, 3, 5, 8`. After the first two, each is the sum of the two before it.
+
+      Write `fib(n)` that returns the number at position `n`, counting from 0. So `fib(0)` is `0`, `fib(1)` is `1` and `fib(6)` is `8`.
+
+      You could store all of them in a list, which takes O(n) space. Do it with O(1) extra space, without a list.
+    starter: |
+      def fib(n):
+          pass
+    tests:
+      - {call: "fib(6)", expect: "8"}
+      - {call: "fib(0)", expect: "0"}
+      - {call: "fib(1)", expect: "1"}
+      - {call: "fib(2)", expect: "1"}
+      - {call: "fib(10)", expect: "55"}
+      - {call: "fib(90)", expect: "2880067194370816120"}
+    hints:
+      - To find the next number you only need the last two.
+      - "Start with `a = 0` and `b = 1`. Each round, `a` becomes the old `b`, and `b` becomes the old `a + b`."
+      - "`a, b = b, a + b` does both at once. After `n` rounds the answer is in `a`."
+    solution: |
+      def fib(n):
+          a = 0
+          b = 1
+          for _ in range(n):
+              a, b = b, a + b
+          return a
+    explanation: "Older numbers are never needed again, so two variables replace a whole list. The time is O(n) and the space goes from O(n) to O(1)."
+  - id: reverse-part
+    title: Reverse part of a list
+    level: medium
+    prompt: |
+      Write `reverse_part(nums, start, end)` that reverses only the items from index `start` to index `end`, **including both**. Work in place with O(1) extra space, so do not use slices. Return the same list.
+
+      `reverse_part([1, 2, 3, 4, 5], 1, 3)` returns `[1, 4, 3, 2, 5]`.
+
+      Both indexes are valid and `start` is never greater than `end`. If they are equal, nothing changes.
+    starter: |
+      def reverse_part(nums, start, end):
+          pass
+    tests:
+      - {call: "reverse_part([1, 2, 3, 4, 5], 1, 3)", expect: "[1, 4, 3, 2, 5]"}
+      - {call: "reverse_part([1, 2, 3, 4], 0, 3)", expect: "[4, 3, 2, 1]"}
+      - {call: "reverse_part([7], 0, 0)", expect: "[7]"}
+      - {call: "reverse_part([1, 2, 3], 1, 1)", expect: "[1, 2, 3]"}
+      - {call: "reverse_part([1, 2, 3, 4], 2, 3)", expect: "[1, 2, 4, 3]"}
+      - {call: "(lambda a: reverse_part(a, 0, 1) is a)([1, 2])", expect: "True"}
+    hints:
+      - This is the second example with different starting positions.
+      - "Swap `nums[start]` and `nums[end]`, then move both one step inwards while `start < end`."
+    solution: |
+      def reverse_part(nums, start, end):
+          while start < end:
+              nums[start], nums[end] = nums[end], nums[start]
+              start += 1
+              end -= 1
+          return nums
+    explanation: The two positions are the only extra values. Each swap fixes two items, so the time depends on the length of the part and the extra space is O(1).

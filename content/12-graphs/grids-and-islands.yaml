@@ -1,0 +1,324 @@
+title: Grids and islands
+minutes: 25
+summary: Treat a grid of cells as a graph and explore it with DFS or BFS.
+en: |
+  Look at a satellite photo cut into squares. Each square is land (`1`) or water (`0`). How many separate islands are there?
+
+  ```text
+  1 1 0 0
+  0 1 0 1
+  0 0 0 1
+  ```
+
+  Your eye says two. For a program, this is the same as counting connected groups in a graph. You only have to notice that the grid **is** a graph.
+
+  ## The grid is already a graph
+
+  - Each cell `(r, c)` is a node.
+  - Two cells that share a side are neighbours: up, down, left, right.
+
+  You do not need to build an adjacency list. You can work out the neighbours when you need them:
+
+  ```python
+  steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+  r, c = 2, 3
+  for dr, dc in steps:
+      nr = r + dr
+      nc = c + dc
+      print(nr, nc)
+  ```
+
+  ## Stay inside the grid
+
+  A cell on the border has fewer than four neighbours. Before you read `grid[nr][nc]`, check `0 <= nr < rows and 0 <= nc < cols`.
+
+  Python makes this mistake hard to notice. `grid[-1]` is not an error. It is the last row, so forgetting the check quietly joins the top edge to the bottom edge.
+
+  ## Counting islands
+
+  Go through every cell. When you find land you have not seen, that is a new island. Run DFS from it to mark all its land, so you do not count it again.
+
+  You can keep a `seen` set of `(r, c)` pairs, or change the grid itself by turning visited land into `0`. Changing the grid saves the set, but it destroys the input. Ask before doing that in an interview. This trick of spreading from a cell to its matching neighbours is called **flood fill**.
+
+  ## DFS or BFS here?
+
+  For marking an area, both work. For the **fewest steps** through a maze, use BFS, as with any unweighted graph.
+
+  Sometimes many cells start at once, such as several fires spreading together. Put **all** of them in the queue at the beginning, each with distance 0. This is called **multi-source BFS**, and each cell gets the distance to its nearest starting cell.
+
+  ## What it costs
+
+  A grid with R rows and C columns has R × C nodes with at most 4 neighbours each. Both searches take **O(R × C)** time. Recursive DFS on a large area can go too deep for Python, so use a stack or a queue for big grids.
+hi: |
+  Ek satellite photo socho jo chhote squares mein kati hui hai. Har square ya toh zameen hai (`1`) ya paani (`0`). Alag-alag kitne islands hain?
+
+  ```text
+  1 1 0 0
+  0 1 0 1
+  0 0 0 1
+  ```
+
+  Aankh se dekho toh do dikhte hain. Program ke liye yeh wahi kaam hai jo graph mein connected groups ginna tha. Bas yeh pehchaanna hai ki grid khud ek graph **hai**.
+
+  ## Grid pehle se hi graph hai
+
+  - Har cell `(r, c)` ek node hai.
+  - Jin do cells ki ek side common hai, woh neighbours hain: upar, neeche, left, right.
+
+  Adjacency list banane ki zaroorat nahi. Jab chahiye tab neighbours nikaal lo:
+
+  ```python
+  steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+  r, c = 2, 3
+  for dr, dc in steps:
+      nr = r + dr
+      nc = c + dc
+      print(nr, nc)
+  ```
+
+  ## Grid ke andar hi raho
+
+  Border wale cell ke chaar se kam neighbours hote hain. `grid[nr][nc]` padhne se pehle check karo: `0 <= nr < rows and 0 <= nc < cols`.
+
+  Python mein yeh galti aasaani se pakad mein nahi aati. `grid[-1]` error nahi deta. Woh aakhri row de deta hai, toh check bhool gaye toh upar wala kinara chupchaap neeche wale kinare se jud jaata hai.
+
+  ## Islands ginna
+
+  Har cell par jao. Jab aisi zameen mile jo pehle nahi dekhi, toh woh naya island hai. Wahan se DFS chala kar uski saari zameen mark kar do, taaki woh dobara na gini jaaye.
+
+  Mark karne ke liye `(r, c)` pairs ka `seen` set rakh sakte ho, ya grid ko hi badal do, yaani dekhi hui zameen ko `0` kar do. Grid badalne se set bach jaata hai, lekin input kharab ho jaata hai. Interview mein aisa karne se pehle pooch lena. Ek cell se uske jaise neighbours mein phailne ki is trick ko **flood fill** kehte hain.
+
+  ## Yahan DFS ya BFS?
+
+  Kisi area ko mark karna ho toh dono chalenge. Maze mein **sabse kam steps** chahiye toh BFS lo, jaise har unweighted graph mein.
+
+  Kabhi-kabhi kai cells ek saath shuru hote hain, jaise kai jagah lagi aag ek saath phail rahi ho. Tab **saare** starting cells ko shuru mein hi queue mein daal do, sabka distance 0. Ise **multi-source BFS** kehte hain, aur isse har cell ko apne sabse paas wale starting cell ka distance milta hai.
+
+  ## Kitna kharcha hai
+
+  R rows aur C columns ke grid mein R × C nodes hote hain, aur har ek ke zyada se zyada 4 neighbours. Dono searches **O(R × C)** time leti hain. Bade area par recursive DFS Python ki limit se zyada gehra ja sakta hai, isliye bade grid mein stack ya queue use karo.
+examples:
+  - title: Count the islands
+    note: Each new island is found once. DFS then turns its land into 0 so it is never counted again.
+    code: |
+      grid = [
+          [1, 1, 0],
+          [0, 0, 0],
+          [0, 1, 1],
+      ]
+      rows = len(grid)
+      cols = len(grid[0])
+
+      def sink(r, c):
+          if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:
+              return
+          grid[r][c] = 0
+          sink(r - 1, c)
+          sink(r + 1, c)
+          sink(r, c - 1)
+          sink(r, c + 1)
+
+      islands = 0
+      for r in range(rows):
+          for c in range(cols):
+              if grid[r][c] == 1:
+                  islands += 1
+                  sink(r, c)
+
+      print("Islands:", islands)
+    viz:
+      grid: {as: grid, row: r, col: c}
+  - title: Fewest steps through a maze
+    note: In `steps`, walls are -1 and unvisited cells are 0. The numbers grow outwards from the start, which is marked 1.
+    code: |
+      from collections import deque
+
+      steps = [
+          [1, 0, 0],
+          [-1, -1, 0],
+          [0, 0, 0],
+      ]
+      queue = deque([(0, 0)])
+
+      while queue:
+          r, c = queue.popleft()
+          for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+              nr = r + dr
+              nc = c + dc
+              if 0 <= nr < 3 and 0 <= nc < 3 and steps[nr][nc] == 0:
+                  steps[nr][nc] = steps[r][c] + 1
+                  queue.append((nr, nc))
+
+      for row in steps:
+          print(row)
+      print("Moves to the bottom-left cell:", steps[2][0] - 1)
+    viz:
+      steps: {as: grid, row: r, col: c}
+mistakes:
+  - Checking `grid[nr][nc]` before checking that `nr` and `nc` are inside. A negative index does not fail in Python, it reads from the other end.
+  - Mixing up rows and columns. `len(grid)` is the number of rows, and `len(grid[0])` is the number of columns.
+  - Calling DFS in all four directions without marking the cell first. Two land cells then call each other until the recursion limit.
+complexity:
+  - {what: Count islands on an R × C grid, time: O(R × C), space: O(R × C) at worst}
+  - {what: Shortest path in a maze with BFS, time: O(R × C), space: O(R × C)}
+quiz:
+  - q: How many islands are here, if only cells sharing a side are joined?
+    code: |
+      grid = [[1, 0, 1],
+              [0, 1, 0],
+              [1, 0, 1]]
+    options: ["1", "5", "2", "4"]
+    answer: 1
+    why: No two land cells share a side, so each of the 5 is its own island. You would get 1 only if diagonal cells counted as neighbours.
+  - q: You are at row 0 and forget the boundary check. What does `grid[r - 1][c]` read?
+    options:
+      - It raises an IndexError
+      - It gives None
+      - The cell in the last row, same column
+      - The cell itself
+    answer: 2
+    why: The index is -1, and Python counts negative indexes from the end. An IndexError happens only when you go past the bottom or the right side.
+  - q: Three fires start at different cells and spread one step per minute. How do you find when each cell burns?
+    options:
+      - Run one BFS with all three cells in the queue at the start
+      - Run DFS from any one of them
+      - Run BFS from the middle fire only
+    answer: 0
+    why: Starting all three at distance 0 makes the search spread from them together, so each cell gets its nearest fire. DFS does not visit cells in order of distance.
+exercises:
+  - id: flood-fill
+    title: Paint bucket
+    level: easy
+    prompt: |
+      This is the paint bucket tool. Write `flood_fill(image, r, c, color)`. `image` is a grid of numbers. Change the cell `(r, c)` to `color`, along with every cell that is connected to it (up, down, left, right) through cells of the **same original number**.
+
+      Change `image` in place and return it. If the cell already has that color, return the image unchanged.
+
+      `flood_fill([[1, 1], [0, 1]], 0, 0, 5)` returns `[[5, 5], [0, 5]]`.
+    starter: |
+      def flood_fill(image, r, c, color):
+          pass
+    tests:
+      - {call: "flood_fill([[1, 1], [0, 1]], 0, 0, 5)", expect: "[[5, 5], [0, 5]]"}
+      - {call: "flood_fill([[1, 0], [0, 1]], 0, 0, 7)", expect: "[[7, 0], [0, 1]]"}
+      - {call: "flood_fill([[2, 2], [2, 2]], 1, 1, 2)", expect: "[[2, 2], [2, 2]]"}
+      - {call: "flood_fill([[3]], 0, 0, 4)", expect: "[[4]]"}
+      - {call: "flood_fill([[1, 0, 1], [1, 0, 1], [1, 0, 1]], 1, 2, 9)", expect: "[[1, 0, 9], [1, 0, 9], [1, 0, 9]]"}
+    hints:
+      - Save the original number before you change anything.
+      - Stop when the cell is outside the grid or holds a different number.
+      - If the original number equals `color`, painted cells look unpainted and the search never ends. Return early.
+    solution: |
+      def flood_fill(image, r, c, color):
+          old = image[r][c]
+          if old == color:
+              return image
+
+          def fill(r, c):
+              if r < 0 or r >= len(image) or c < 0 or c >= len(image[0]):
+                  return
+              if image[r][c] != old:
+                  return
+              image[r][c] = color
+              fill(r - 1, c)
+              fill(r + 1, c)
+              fill(r, c - 1)
+              fill(r, c + 1)
+
+          fill(r, c)
+          return image
+    explanation: Painting a cell also marks it as visited. Each cell is painted at most once, so the time is O(R × C), and the call stack can also reach O(R × C).
+  - id: largest-island
+    title: Largest island
+    level: medium
+    prompt: |
+      Write `largest_island(grid)`. `grid` has `1` for land and `0` for water. Cells are joined up, down, left and right.
+
+      Return the number of cells in the largest island, or `0` if there is no land. The grid has at least one row and one column.
+
+      `largest_island([[1, 1, 0], [0, 0, 1]])` returns `2`.
+    starter: |
+      def largest_island(grid):
+          pass
+    tests:
+      - {call: "largest_island([[1, 1, 0], [0, 0, 1]])", expect: "2"}
+      - {call: "largest_island([[0, 0], [0, 0]])", expect: "0"}
+      - {call: "largest_island([[1]])", expect: "1"}
+      - {call: "largest_island([[1, 0, 1], [0, 1, 0], [1, 0, 1]])", expect: "1"}
+      - {call: "largest_island([[1, 1, 1], [1, 0, 1], [1, 1, 1]])", expect: "8"}
+      - {call: "largest_island([[1, 0, 0], [0, 0, 0], [0, 0, 1], [1, 0, 1]])", expect: "2"}
+    hints:
+      - Start from the island counting example.
+      - Make the recursive function return the number of land cells it sank.
+      - That is 1 for the cell itself plus the answers from its four sides, or 0 for water and outside cells.
+    solution: |
+      def largest_island(grid):
+          rows = len(grid)
+          cols = len(grid[0])
+
+          def sink(r, c):
+              if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:
+                  return 0
+              grid[r][c] = 0
+              return 1 + sink(r - 1, c) + sink(r + 1, c) + sink(r, c - 1) + sink(r, c + 1)
+
+          best = 0
+          for r in range(rows):
+              for c in range(cols):
+                  best = max(best, sink(r, c))
+          return best
+    explanation: Each land cell is counted once and then becomes water. The time is O(R × C), and the recursion uses up to O(R × C) space.
+  - id: fire-spread
+    title: Fire in the field
+    level: hard
+    prompt: |
+      A field is a grid where `0` is bare ground, `1` is dry grass and `2` is burning grass. Every minute, each burning cell sets fire to the grass directly up, down, left and right of it. Fire cannot cross bare ground.
+
+      Write `minutes_to_burn(field)` that returns how many minutes pass until no unburnt grass is left. Return `-1` if some grass never burns, and `0` if there is no unburnt grass at the start. The field has at least one row and one column.
+
+      `minutes_to_burn([[2, 1, 1], [0, 0, 1]])` returns `3`.
+    starter: |
+      def minutes_to_burn(field):
+          pass
+    tests:
+      - {call: "minutes_to_burn([[2, 1, 1], [0, 0, 1]])", expect: "3"}
+      - {call: "minutes_to_burn([[2, 1, 1, 1, 2]])", expect: "2"}
+      - {call: "minutes_to_burn([[2, 0, 1]])", expect: "-1"}
+      - {call: "minutes_to_burn([[0, 0], [0, 2]])", expect: "0"}
+      - {call: "minutes_to_burn([[1]])", expect: "-1"}
+      - {call: "minutes_to_burn([[1, 1, 1], [1, 2, 1], [1, 1, 1]])", expect: "2"}
+      - {call: "minutes_to_burn([[0]])", expect: "0"}
+    hints:
+      - Use multi-source BFS. Put every burning cell in the queue at the start with minute 0.
+      - Count the dry grass first, and reduce the count each time a cell catches fire.
+      - Store `(r, c, minute)` in the queue. The last cell to catch fire gives the answer.
+    solution: |
+      from collections import deque
+
+      def minutes_to_burn(field):
+          rows = len(field)
+          cols = len(field[0])
+          queue = deque()
+          grass = 0
+          for r in range(rows):
+              for c in range(cols):
+                  if field[r][c] == 2:
+                      queue.append((r, c, 0))
+                  elif field[r][c] == 1:
+                      grass += 1
+
+          minute = 0
+          while queue:
+              r, c, minute = queue.popleft()
+              for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                  nr = r + dr
+                  nc = c + dc
+                  if 0 <= nr < rows and 0 <= nc < cols and field[nr][nc] == 1:
+                      field[nr][nc] = 2
+                      grass -= 1
+                      queue.append((nr, nc, minute + 1))
+
+          if grass > 0:
+              return -1
+          return minute
+    explanation: All fires start together, so BFS reaches each cell at the minute it burns. The queue is in time order, so the last minute taken out is the largest. The time and space are O(R × C).

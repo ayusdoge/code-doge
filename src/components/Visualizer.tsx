@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Step, TraceResult, Viz } from '../types'
-import { Picture, show } from './drawings'
+import { describeChange, Picture, show } from './drawings'
 import { Editor } from './Editor'
 
 const SPEEDS = { Slow: 1600, Normal: 800, Fast: 300 }
@@ -14,10 +14,11 @@ function narrate(step: Step, prev?: Step): string {
   if (!prev) return next
   if (step.frames.length > prev.frames.length) return `${top(step).name} was called. ${next}`
   if (step.frames.length < prev.frames.length) return `Back in ${top(step).name}. ${next}`
-  const old = new Map(top(prev).vars.map(([k, v]) => [k, show(v, prev.heap)]))
+  const old = new Map(top(prev).vars)
   const changes = top(step).vars.flatMap(([k, v]) => {
-    const now = show(v, step.heap)
-    return !old.has(k) ? [`${k} is now ${now}`] : old.get(k) !== now ? [`${k} changed from ${old.get(k)} to ${now}`] : []
+    const before = old.get(k), now = show(v, step.heap)
+    if (!before) return [now.length > 90 ? `${k} was created` : `${k} is now ${now}`]
+    return show(before, prev.heap) !== now ? [describeChange(k, before, prev.heap, v, step.heap)] : []
   })
   return (changes.length ? changes.slice(0, 3).join(', ') + '. ' : '') + next
 }

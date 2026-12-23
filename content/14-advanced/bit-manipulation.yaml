@@ -1,0 +1,278 @@
+title: Bit manipulation
+minutes: 25
+summary: Read, set and combine the individual bits of an integer, including negative ones.
+en: |
+  A hostel corridor has four lights. You could store them as `[True, False, True, False]`. Or you could store all four in one number, where each binary digit is one light.
+
+  A computer already keeps every integer in binary, as a row of 0s and 1s called **bits**. Bit 0 is the rightmost and is worth 1. Bit 1 is worth 2, bit 2 is worth 4, and so on.
+
+  ```text
+  bit number   3 2 1 0
+  worth        8 4 2 1
+  5 =          0 1 0 1     (4 + 1)
+  ```
+
+  In Python, `bin(5)` gives `'0b101'`, and you can write the number 5 as `0b101`.
+
+  ## The six operators
+
+  - `a & b` (AND): 1 only where both bits are 1.
+  - `a | b` (OR): 1 where at least one bit is 1.
+  - `a ^ b` (XOR): 1 where the bits differ.
+  - `~a` (NOT): flips every bit.
+  - `a << k`: moves bits left by `k` places, the same as multiplying by `2**k`.
+  - `a >> k`: moves bits right by `k` places, the same as `a // 2**k`.
+
+  ## Working on one bit
+
+  `1 << i` is a number with only bit `i` switched on. It is called a **mask**, because it picks out the bit you care about.
+
+  ```text
+  check bit i     n & (1 << i) != 0
+  switch it on    n | (1 << i)
+  switch it off   n & ~(1 << i)
+  flip it         n ^ (1 << i)
+  ```
+
+  ## Two tricks worth remembering
+
+  **XOR cancels pairs.** `x ^ x` is 0 and `x ^ 0` is `x`. If you XOR a whole list, every value that appears twice disappears, whatever the order.
+
+  **`n & (n - 1)` removes the lowest 1.** Take 12, which is `1100`. Subtracting 1 gives `1011`: the lowest 1 becomes 0 and the zeros after it become 1s. AND keeps only the part before it, `1000`. So a positive number is a power of two exactly when `n & (n - 1)` is 0.
+
+  ## Negative numbers in Python
+
+  In C or Java an `int` usually has 32 bits. Python integers have no fixed size and never overflow. For bit operators, Python treats a negative number as having **endless 1s on the left**. This is the two's complement rule, where `~n` equals `-n - 1`.
+
+  ```text
+  5  =  ...00000101
+  ~5 =  ...11111010  = -6
+  -5 =  ...11111011
+  ```
+
+  `bin(-5)` does not show this. It gives `'-0b101'`, a minus sign and the bits of 5. To see the pattern in a fixed width, cut it with a mask: `-5 & 0xFF` keeps the last 8 bits and gives 251. (`0xFF` is 255, eight 1s.) For 32 bits use `0xFFFFFFFF`.
+
+  Also, `>>` rounds down, so `-5 >> 1` is `-3`, and `-1 >> 1` stays `-1` forever.
+
+  ## When to use it
+
+  Use bits for a small set of on/off choices, for cancelling pairs, and for the bitmask DP lesson later. For ordinary code, a list or set of names is easier to read. Do not write `n >> 1` in place of `n // 2` hoping for speed.
+hi: |
+  Hostel ke corridor mein chaar lights hain. Tum unhe `[True, False, True, False]` ki tarah store kar sakte ho. Ya phir chaaron ko ek hi number mein rakh sakte ho, jahan har binary digit ek light hai.
+
+  Computer har integer ko pehle se hi binary mein rakhta hai, yaani 0 aur 1 ki ek line. In digits ko **bits** kehte hain. Bit 0 sabse right wala hai aur uski value 1 hai. Bit 1 ki value 2, bit 2 ki 4, aur aise hi aage.
+
+  ```text
+  bit number   3 2 1 0
+  value        8 4 2 1
+  5 =          0 1 0 1     (4 + 1)
+  ```
+
+  Python mein `bin(5)` se `'0b101'` milta hai, aur tum 5 ko seedha `0b101` bhi likh sakte ho.
+
+  ## Chhe operators
+
+  - `a & b` (AND): sirf wahan 1 jahan dono bits 1 hain.
+  - `a | b` (OR): wahan 1 jahan kam se kam ek bit 1 hai.
+  - `a ^ b` (XOR): wahan 1 jahan dono bits alag hain.
+  - `~a` (NOT): har bit ko ulta kar deta hai.
+  - `a << k`: bits ko `k` jagah left khiskata hai, yaani `2**k` se multiply.
+  - `a >> k`: bits ko `k` jagah right khiskata hai, yaani `a // 2**k`.
+
+  ## Ek bit par kaam karna
+
+  `1 << i` aisa number hai jismein sirf bit `i` on hai. Ise **mask** kehte hain, kyunki yeh usi bit ko pakadta hai jo tumhe chahiye.
+
+  ```text
+  bit i check karo   n & (1 << i) != 0
+  on karo            n | (1 << i)
+  off karo           n & ~(1 << i)
+  ulta karo          n ^ (1 << i)
+  ```
+
+  ## Do tricks jo yaad rakhni hain
+
+  **XOR pairs ko cancel kar deta hai.** `x ^ x` hota hai 0, aur `x ^ 0` hota hai `x`. Poori list ka XOR lo, toh jo value do baar aayi hai woh gayab ho jaati hai, order chahe jo bhi ho.
+
+  **`n & (n - 1)` sabse neeche wala 1 hata deta hai.** 12 lo, jo `1100` hai. 1 ghatao toh `1011` milta hai: sabse right wala 1 ab 0 ban gaya, aur uske baad ke zeros 1 ban gaye. AND karne par sirf usse pehle ka hissa bachta hai, `1000`. Isliye positive number power of two tabhi hai jab `n & (n - 1)` zero ho.
+
+  ## Python mein negative numbers
+
+  C ya Java mein `int` aam taur par 32 bits ka hota hai. Python ke integer ka koi fixed size nahi hai, aur woh kabhi overflow nahi karta. Bit operators ke liye Python maanta hai ki negative number ke **left mein 1s kabhi khatam nahi hote**. Yeh two's complement ka rule hai, jismein `~n` barabar hota hai `-n - 1` ke.
+
+  ```text
+  5  =  ...00000101
+  ~5 =  ...11111010  = -6
+  -5 =  ...11111011
+  ```
+
+  `bin(-5)` yeh pattern nahi dikhata. Woh `'-0b101'` deta hai, matlab minus sign aur 5 ke bits. Fixed width mein pattern dekhna ho toh mask se kaato: `-5 & 0xFF` aakhri 8 bits rakhta hai aur 251 deta hai. (`0xFF` matlab 255, yaani aath 1s.) 32 bits ke liye `0xFFFFFFFF` lagao.
+
+  Ek baat aur: `>>` hamesha neeche ki taraf round karta hai. Isliye `-5 >> 1` ka answer `-3` hai, aur `-1 >> 1` hamesha `-1` hi rehta hai.
+
+  ## Kab use karna hai
+
+  Chhote on/off choices ka set rakhna ho, pairs cancel karne hon, ya aage wala bitmask DP karna ho, tab bits kaam aate hain. Normal code mein list ya naamon ka set padhna zyada aasan hai. Speed ke chakkar mein `n // 2` ki jagah `n >> 1` mat likho.
+examples:
+  - title: Four lights in one number
+    note: "Compare the printed bits line by line. Each operation changes only one position."
+    code: |
+      lights = 0b0101
+      print("start     ", bin(lights))
+
+      lights = lights | (1 << 1)
+      print("1 on      ", bin(lights))
+
+      lights = lights & ~(1 << 0)
+      print("0 off     ", bin(lights))
+
+      lights = lights ^ (1 << 3)
+      print("3 flipped ", bin(lights))
+
+      print("Is 2 on?  ", lights & (1 << 2) != 0)
+  - title: Find the value that has no partner
+    note: The running XOR looks random in the middle, but 7 and 3 both cancel by the end.
+    code: |
+      nums = [7, 3, 5, 3, 7]
+
+      result = 0
+      for i in range(len(nums)):
+          result = result ^ nums[i]
+          print("after", nums[i], "result is", result)
+
+      print("Alone:", result)
+    viz:
+      nums: {as: array, pointers: [i]}
+  - title: Count the 1s, then look at a negative number
+    note: The loop runs once per 1, not once per bit. The last lines show why a negative number needs a mask first.
+    code: |
+      n = 0b101100
+      count = 0
+      while n > 0:
+          print(bin(n))
+          n = n & (n - 1)
+          count += 1
+      print("Ones:", count)
+
+      print(bin(-5), ~5, -5 >> 1)
+      last8 = -5 & 0xFF
+      print(last8, bin(last8))
+mistakes:
+  - "Running `while n:` with `n = n & (n - 1)` on a negative number. It has endless 1s, so the loop never stops. Mask it to 32 bits first."
+  - "Forgetting brackets with `+`. Python does `+` before `<<`, so `1 << i + 1` means `1 << (i + 1)`, not `(1 << i) + 1`."
+  - "Calling 0 a power of two. `0 & -1` is 0, so you must also check `n > 0`."
+  - "Using `^` for powers. In Python `2 ^ 3` is 1. The power operator is `**`."
+complexity:
+  - {what: One bit operation on an ordinary-sized integer, time: O(1), space: O(1)}
+  - {what: "Counting 1s with n & (n - 1)", time: O(number of 1s), space: O(1)}
+  - {what: XOR of a list of n ordinary-sized integers, time: O(n), space: O(1)}
+quiz:
+  - q: What is `~7` in Python?
+    options: ["`-7`", "`0`", "`-8`", "`8`"]
+    answer: 2
+    why: "`~n` is always `-n - 1`, so `~7` is -8. The answer would be 0 only if Python integers were three bits wide, and they are not."
+  - q: Which line switches **off** bit `i` of `n` and leaves the other bits alone?
+    options:
+      - "`n & ~(1 << i)`"
+      - "`n ^ (1 << i)`"
+      - "`n & (1 << i)`"
+      - "`n - (1 << i)`"
+    answer: 0
+    why: "The mask `~(1 << i)` has 1s everywhere except bit `i`. XOR and subtraction are tempting, but they only work if the bit was already on."
+  - q: What does this print?
+    code: |
+      print(-1 >> 10)
+    options: ["`0`", "`-1`", "`-1024`", "An error"]
+    answer: 1
+    why: "-1 is 1s all the way to the left, so shifting right brings in more 1s. It is the same as `-1 // 1024`, which rounds down to -1."
+  - q: You XOR all the numbers in `[4, 9, 4, 9, 4]`. What do you get?
+    options: ["`0`", "`9`", "`30`", "`4`"]
+    answer: 3
+    why: Two of the 4s cancel and both 9s cancel, which leaves one 4. An odd number of copies always leaves one behind.
+exercises:
+  - id: power-of-two
+    title: Power of two
+    level: easy
+    prompt: |
+      Write `is_power_of_two(n)`. Return `True` if the integer `n` is 1, 2, 4, 8, 16 and so on, and `False` otherwise. Do not use a loop.
+
+      `is_power_of_two(8)` returns `True` and `is_power_of_two(12)` returns `False`.
+
+      `n` can be zero or negative. Those are never powers of two.
+    starter: |
+      def is_power_of_two(n):
+          pass
+    tests:
+      - {call: "is_power_of_two(8)", expect: "True"}
+      - {call: "is_power_of_two(12)", expect: "False"}
+      - {call: "is_power_of_two(1)", expect: "True"}
+      - {call: "is_power_of_two(0)", expect: "False"}
+      - {call: "is_power_of_two(-8)", expect: "False"}
+      - {call: "is_power_of_two(2 ** 100)", expect: "True"}
+    hints:
+      - How many 1s does a power of two have in binary?
+      - "`n & (n - 1)` removes one 1. What must be left?"
+      - Handle zero and negative numbers with a separate check, `n > 0`.
+    solution: |
+      def is_power_of_two(n):
+          return n > 0 and n & (n - 1) == 0
+    explanation: A power of two has exactly one 1, so removing it leaves 0. That is O(1) time and space for ordinary-sized integers.
+  - id: missing-roll-number
+    title: Missing roll number
+    level: medium
+    prompt: |
+      A class has roll numbers `0` to `n`. One answer sheet is missing. Write `missing_roll(rolls)`, where `rolls` holds the other `n` roll numbers in any order. Return the missing one.
+
+      Use XOR and no extra list or set.
+
+      `missing_roll([3, 0, 1])` returns `2`.
+
+      An empty list means the class had only roll number 0, so return `0`.
+    starter: |
+      def missing_roll(rolls):
+          pass
+    tests:
+      - {call: "missing_roll([3, 0, 1])", expect: "2"}
+      - {call: "missing_roll([0, 1, 2])", expect: "3"}
+      - {call: "missing_roll([1])", expect: "0"}
+      - {call: "missing_roll([])", expect: "0"}
+      - {call: "missing_roll([5, 2, 0, 1, 4, 6, 7])", expect: "3"}
+    hints:
+      - Imagine XOR-ing every number from 0 to `n` together with every number in the list. Which ones appear twice?
+      - The positions of the list give you 0 to `n - 1` for free. Start the result at `len(rolls)` to include `n`.
+    solution: |
+      def missing_roll(rolls):
+          result = len(rolls)
+          for i in range(len(rolls)):
+              result = result ^ i ^ rolls[i]
+          return result
+    explanation: Every roll number that is present appears twice, once as a position and once as a value, and cancels. Only the missing one stays. O(n) time, O(1) space.
+  - id: ones-in-32-bits
+    title: Ones in 32 bits
+    level: medium
+    prompt: |
+      Write `count_ones(n)` that returns how many 1s there are in the **32-bit** pattern of `n`.
+
+      `n` fits in a signed 32-bit integer, so it can be negative. `count_ones(11)` returns `3`, because 11 is `1011`. `count_ones(-1)` returns `32`, because -1 is 32 ones in a row.
+    starter: |
+      def count_ones(n):
+          pass
+    tests:
+      - {call: "count_ones(11)", expect: "3"}
+      - {call: "count_ones(0)", expect: "0"}
+      - {call: "count_ones(-1)", expect: "32"}
+      - {call: "count_ones(-5)", expect: "31"}
+      - {call: "count_ones(-2 ** 31)", expect: "1"}
+      - {call: "count_ones(2 ** 31 - 1)", expect: "31"}
+    hints:
+      - First turn a negative number into the non-negative number with the same last 32 bits.
+      - "`n & 0xFFFFFFFF` does that. Then remove one 1 at a time until nothing is left."
+    solution: |
+      def count_ones(n):
+          n = n & 0xFFFFFFFF
+          count = 0
+          while n:
+              n = n & (n - 1)
+              count += 1
+          return count
+    explanation: The mask makes the number finite and non-negative. The loop then runs once per 1, which is at most 32 times, so time and space are O(1).

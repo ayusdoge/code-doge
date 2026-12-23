@@ -103,7 +103,7 @@ if (isMainThread) {
   })))
   if (missing.length) console.log(`MISSING ${missing.join(', ')}`)
   console.log(`${total - failed}/${wanted.length} lessons pass`)
-  process.exit(failed || missing.length ? 1 : 0)
+  process.exitCode = failed || missing.length ? 1 : 0
 } else {
   const { loadHarness } = await import('./harness.mjs')
   const h = await loadHarness()

@@ -1,0 +1,321 @@
+title: Minimum spanning trees
+minutes: 30
+summary: Connect every node for the lowest total cost, using Kruskal's or Prim's algorithm.
+en: |
+  Five villages need electricity. You know the cost of laying a line between certain pairs. Every village must be connected, directly or through others, and you want to spend as little as possible. Which lines do you build?
+
+  You will never build a loop. If the lines form a cycle, you can remove one of them and everyone is still connected. So the answer is a **tree**.
+
+  A **spanning tree** is a set of edges that connects all `V` nodes without any cycle. It always has exactly `V - 1` edges. A **minimum spanning tree** (MST) is one with the lowest total weight.
+
+  The graph must be **undirected** and **connected**. If it is in separate pieces, no spanning tree exists.
+
+  ## Kruskal: cheapest edge first
+
+  1. Sort all edges by cost.
+  2. Go through them. If an edge joins two different groups, take it. If both ends are already in the same group, skip it, because it would make a cycle.
+  3. Stop when you have `V - 1` edges.
+
+  "Are they in the same group?" is exactly the question that union-find answers.
+
+  ## Prim: grow one tree
+
+  1. Start with any node.
+  2. Among all edges going from the tree to a node outside it, take the cheapest. Add that node.
+  3. Repeat until every node is inside.
+
+  A min-heap hands you the cheapest edge. The code looks almost like Dijkstra, with one difference: the heap holds the cost of **that single edge**, not the total distance from the start.
+
+  ## Why being greedy works
+
+  Split the nodes into any two sets. Some edge has to cross between them, and taking a cheapest crossing edge is always safe. If a spanning tree used a costlier crossing edge, you could swap it for the cheap one and lower the total. Both algorithms only ever take such an edge.
+
+  If all weights are different there is exactly one MST. With equal weights there may be several, all with the same total.
+
+  ## This is not shortest paths
+
+  An MST makes the **total** of all edges small. The route between two particular nodes inside it may be longer than necessary. For routes, use Dijkstra.
+
+  ## Which one?
+
+  - **Kruskal** suits a list of edges and sparse graphs. Sorting takes O(E log E).
+  - **Prim** with a heap suits an adjacency list, and takes O(E log V). For a very dense graph there is a version without a heap that takes O(V²).
+
+  Use an MST for cables, pipes, roads or any network where everything must be connected at the lowest total cost.
+hi: |
+  Paanch gaon mein bijli pahunchani hai. Kuch pairs ke beech line bichhane ka cost pata hai. Har gaon juda hona chahiye, seedha ya doosre gaon se hokar, aur kharcha kam se kam ho. Kaunsi lines banaoge?
+
+  Loop toh kabhi nahi banaoge. Agar lines se cycle ban rahi hai, toh unmein se ek hata do, sab phir bhi jude rahenge. Isliye jawab ek **tree** hota hai.
+
+  **Spanning tree** matlab edges ka aisa set jo saare `V` nodes ko bina kisi cycle ke jod de. Usmein hamesha exactly `V - 1` edges hoti hain. Jiska total weight sabse kam ho, woh **minimum spanning tree** (MST) hai.
+
+  Graph **undirected** aur **connected** hona chahiye. Agar woh alag-alag tukdon mein hai, toh koi spanning tree ban hi nahi sakta.
+
+  ## Kruskal: sabse sasti edge pehle
+
+  1. Saari edges ko cost se sort karo.
+  2. Ek-ek karke dekho. Edge do alag groups ko jodti hai toh le lo. Dono ends pehle se same group mein hain toh chhod do, kyunki cycle ban jaayegi.
+  3. `V - 1` edges ho jaayein toh ruk jao.
+
+  "Kya dono same group mein hain?" Yahi sawaal toh union-find solve karta hai.
+
+  ## Prim: ek hi tree ko badhao
+
+  1. Kisi bhi node se shuru karo.
+  2. Tree se bahar ke nodes tak jaane wali saari edges mein se sabse sasti lo. Us node ko tree mein jod do.
+  3. Jab tak saare nodes andar na aa jaayein, repeat karo.
+
+  Sabse sasti edge min-heap se milti hai. Code lagbhag Dijkstra jaisa hai, bas ek farak hai: heap mein **sirf us ek edge** ka cost hota hai, start se total distance nahi.
+
+  ## Greedy kaam kyun karta hai
+
+  Nodes ko kaise bhi do sets mein baant do. Dono ke beech koi na koi edge toh leni hi padegi, aur unmein se sabse sasti lena hamesha safe hai. Agar kisi spanning tree ne mehengi wali li hai, toh use sasti wali se badal kar total kam kar sakte ho. Dono algorithms hamesha aisi hi edge uthate hain.
+
+  Saare weights alag hon toh MST ek hi hota hai. Kuch weights barabar hon toh kai MST ho sakte hain, par sabka total same hoga.
+
+  ## Yeh shortest path nahi hai
+
+  MST saari edges ka **total** kam karta hai. Uske andar kinhi do nodes ke beech ka raasta zaroorat se lamba ho sakta hai. Raasta chahiye toh Dijkstra use karo.
+
+  ## Kaunsa lena hai?
+
+  - **Kruskal** tab achha hai jab edges ki list mili ho ya graph sparse ho. Sorting mein O(E log E) lagta hai.
+  - Heap wala **Prim** adjacency list ke saath achha baithta hai, aur O(E log V) leta hai. Bahut dense graph ke liye bina heap wala version bhi hai, jo O(V²) leta hai.
+
+  Cables, pipes, roads, ya koi bhi network jahan sabko kam se kam total cost mein jodna ho, wahan MST lagao.
+examples:
+  - title: Kruskal with union-find
+    note: "The picture shows the tree as it grows. The edges 0-2 and 1-3 are skipped because their ends are already connected."
+    code: |
+      edges = [(3, 0, 2), (1, 0, 1), (6, 1, 3), (2, 1, 2), (5, 3, 4), (4, 2, 3)]
+      n = 5
+      parent = list(range(n))
+      tree = {0: [], 1: [], 2: [], 3: [], 4: []}
+
+      def find(x):
+          while parent[x] != x:
+              x = parent[x]
+          return x
+
+      total = 0
+      for cost, a, b in sorted(edges):
+          if find(a) == find(b):
+              print("Skip", a, "-", b)
+              continue
+          parent[find(a)] = find(b)
+          tree[a].append((b, cost))
+          tree[b].append((a, cost))
+          total += cost
+          print("Take", a, "-", b, "for", cost)
+
+      print("Total cost:", total)
+    viz:
+      tree: {as: graph}
+      parent: {as: array}
+  - title: Prim with a heap
+    note: It is the same graph and gives the same total, but the tree always grows out from node 0.
+    code: |
+      import heapq
+
+      graph = {0: [(1, 1), (2, 3)], 1: [(0, 1), (2, 2), (3, 6)],
+               2: [(0, 3), (1, 2), (3, 4)], 3: [(1, 6), (2, 4), (4, 5)],
+               4: [(3, 5)]}
+
+      inside = set()
+      total = 0
+      heap = [(0, 0)]
+
+      while heap:
+          cost, node = heapq.heappop(heap)
+          if node in inside:
+              continue
+          inside.add(node)
+          total += cost
+          print("Add node", node, "for", cost)
+          for nxt, w in graph[node]:
+              if nxt not in inside:
+                  heapq.heappush(heap, (w, nxt))
+
+      print("Total cost:", total)
+    viz:
+      graph: {as: graph, current: node, visited: inside}
+mistakes:
+  - Pushing `cost + w` into the heap in Prim's algorithm. That is Dijkstra, and it builds a different tree.
+  - Taking the `V - 1` cheapest edges without checking for cycles. They may form a loop and leave some node out.
+  - Forgetting that the graph may be disconnected. Check that you really took `V - 1` edges.
+  - Using an MST to find the shortest route between two nodes.
+complexity:
+  - {what: Kruskal with union-find, time: O(E log E), space: O(V + E)}
+  - {what: Prim with a heap, time: O(E log V), space: O(V + E)}
+  - {what: "Prim without a heap, for dense graphs", time: O(V²), space: O(V)}
+quiz:
+  - q: A connected graph has 10 nodes and 25 edges. How many edges are in its minimum spanning tree?
+    options: ["10", "9", "25", "15"]
+    answer: 1
+    why: A tree on V nodes always has V - 1 edges. A tenth edge would create a cycle.
+  - q: The edges are A-B 2, B-C 2 and A-C 3. What is true?
+    options:
+      - The MST contains A-C because it is a direct edge
+      - The MST has a total cost of 7
+      - The route from A to C inside the MST is the shortest one
+      - "The MST costs 4, but its route from A to C is not the shortest"
+    answer: 3
+    why: The MST takes A-B and B-C for 4. Going from A to C inside it also costs 4, while the direct edge costs 3. An MST does not promise shortest routes.
+  - q: In Kruskal's algorithm, when do you skip an edge?
+    options:
+      - When both ends already have the same leader
+      - When its cost equals that of an earlier edge
+      - When one of its ends is already in the tree
+    answer: 0
+    why: The same leader means already connected, so the edge would form a cycle. One end being connected is normal, and that is how the tree grows.
+  - q: What does Prim's algorithm put in the heap for a neighbour?
+    options:
+      - The total distance from the start
+      - The number of edges from the start
+      - The cost of the single edge that leads to it
+    answer: 2
+    why: Prim wants the cheapest edge that leaves the tree. Using the total distance would turn it into Dijkstra.
+exercises:
+  - id: power-lines
+    title: Power lines
+    level: easy
+    prompt: |
+      Villages are `0` to `n - 1`. `lines` is a list of `(a, b, cost)`: a two-way power line can be built between `a` and `b` at that cost.
+
+      Write `cheapest_grid(n, lines)` that returns the lowest total cost of connecting all the villages, or `-1` if it is impossible. For a single village the cost is `0`. `n` is at least 1.
+
+      `cheapest_grid(3, [(0, 1, 4), (1, 2, 1), (0, 2, 2)])` returns `3`.
+    starter: |
+      def cheapest_grid(n, lines):
+          pass
+    tests:
+      - {call: "cheapest_grid(3, [(0, 1, 4), (1, 2, 1), (0, 2, 2)])", expect: "3"}
+      - {call: "cheapest_grid(3, [(0, 1, 4)])", expect: "-1"}
+      - {call: "cheapest_grid(1, [])", expect: "0"}
+      - {call: "cheapest_grid(2, [(0, 1, 9), (1, 0, 5)])", expect: "5"}
+      - {call: "cheapest_grid(5, [(0, 1, 1), (1, 2, 1), (2, 0, 1), (3, 4, 10), (2, 3, 20)])", expect: "32"}
+      - {call: "cheapest_grid(4, [(0, 1, 1), (1, 2, 1), (0, 2, 1)])", expect: "-1"}
+    hints:
+      - The cost comes last in each tuple, so sort with a key.
+      - Take a line only if `find(a)` and `find(b)` are different.
+      - Count the lines you take. If there are fewer than `n - 1` at the end, some village is not connected.
+    solution: |
+      def cheapest_grid(n, lines):
+          parent = list(range(n))
+
+          def find(x):
+              if parent[x] != x:
+                  parent[x] = find(parent[x])
+              return parent[x]
+
+          total = 0
+          taken = 0
+          for a, b, cost in sorted(lines, key=lambda line: line[2]):
+              a = find(a)
+              b = find(b)
+              if a != b:
+                  parent[a] = b
+                  total += cost
+                  taken += 1
+          if taken < n - 1:
+              return -1
+          return total
+    explanation: This is Kruskal's algorithm. Sorting dominates, so the time is O(E log E), plus O(V) for the parent list. The space is O(V + E), because `sorted` makes a new list.
+  - id: extra-lines
+    title: Some lines already exist
+    level: medium
+    prompt: |
+      This time some lines are already built. `built` is a list of `(a, b)` pairs that cost nothing more. `options` is a list of `(a, b, cost)` lines that you may add. All lines are two-way.
+
+      Write `extra_cost(n, built, options)` that returns the lowest **additional** cost of connecting villages `0` to `n - 1`, or `-1` if it is impossible. Costs are not negative.
+
+      `extra_cost(4, [(0, 1)], [(1, 2, 5), (0, 2, 3), (2, 3, 4)])` returns `7`.
+    starter: |
+      def extra_cost(n, built, options):
+          pass
+    tests:
+      - {call: "extra_cost(4, [(0, 1)], [(1, 2, 5), (0, 2, 3), (2, 3, 4)])", expect: "7"}
+      - {call: "extra_cost(3, [(0, 1), (1, 2)], [(0, 2, 1)])", expect: "0"}
+      - {call: "extra_cost(3, [(0, 1), (1, 0)], [])", expect: "-1"}
+      - {call: "extra_cost(3, [], [(0, 1, 2), (1, 2, 2), (0, 2, 2)])", expect: "4"}
+      - {call: "extra_cost(4, [(0, 1), (2, 3)], [(0, 1, 1), (0, 3, 8), (1, 2, 6)])", expect: "6"}
+      - {call: "extra_cost(1, [], [])", expect: "0"}
+    hints:
+      - Join the ends of all built lines before you look at any option.
+      - Then run Kruskal on the options as usual.
+      - Built lines may contain loops, so count the groups that are left, not the lines.
+    solution: |
+      def extra_cost(n, built, options):
+          parent = list(range(n))
+
+          def find(x):
+              if parent[x] != x:
+                  parent[x] = find(parent[x])
+              return parent[x]
+
+          groups = n
+          for a, b in built:
+              a = find(a)
+              b = find(b)
+              if a != b:
+                  parent[a] = b
+                  groups -= 1
+
+          total = 0
+          for a, b, cost in sorted(options, key=lambda line: line[2]):
+              a = find(a)
+              b = find(b)
+              if a != b:
+                  parent[a] = b
+                  groups -= 1
+                  total += cost
+
+          if groups > 1:
+              return -1
+          return total
+    explanation: Built lines act like edges of cost 0, so they are joined first. With B built lines and P options, the time is about O(P log P + (n + B) log n), and the space is O(n + P).
+  - id: connect-points
+    title: Connect the points
+    level: hard
+    prompt: |
+      `points` is a list of different `(x, y)` positions of water taps. A pipe between two taps costs `|x1 - x2| + |y1 - y2|`, and any two taps may be joined.
+
+      Write `pipe_cost(points)` that returns the lowest total cost of connecting all the taps. Return `0` if there are no taps or only one.
+
+      `pipe_cost([(0, 0), (0, 3), (4, 0)])` returns `7`.
+    starter: |
+      def pipe_cost(points):
+          pass
+    tests:
+      - {call: "pipe_cost([(0, 0), (0, 3), (4, 0)])", expect: "7"}
+      - {call: "pipe_cost([(5, 5)])", expect: "0"}
+      - {call: "pipe_cost([])", expect: "0"}
+      - {call: "pipe_cost([(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)])", expect: "20"}
+      - {call: "pipe_cost([(-1, -1), (1, 1)])", expect: "4"}
+      - {call: "pipe_cost([(0, 0), (1, 0), (2, 0), (10, 0)])", expect: "10"}
+    hints:
+      - Every pair of taps is an edge, so the graph is dense. Prim lets you work out the costs as you go.
+      - Start with tap 0 and push the cost to every tap that is not yet inside.
+      - You can also make all the pairs and run Kruskal.
+    solution: |
+      import heapq
+
+      def pipe_cost(points):
+          if not points:
+              return 0
+          inside = set()
+          total = 0
+          heap = [(0, 0)]
+          while len(inside) < len(points):
+              cost, i = heapq.heappop(heap)
+              if i in inside:
+                  continue
+              inside.add(i)
+              total += cost
+              x, y = points[i]
+              for j in range(len(points)):
+                  if j not in inside:
+                      extra = abs(x - points[j][0]) + abs(y - points[j][1])
+                      heapq.heappush(heap, (extra, j))
+          return total
+    explanation: This is Prim's algorithm on a graph where every pair has an edge. For n taps there are about n² / 2 pushes, so the time is O(n² log n) and the heap can hold O(n²) items.

@@ -1,0 +1,254 @@
+title: Input and conversion
+minutes: 15
+summary: Read what the user types and turn it into a number when you need one.
+en: |
+  A ticket machine that can only sell one ticket to one place is not much use. It has to **ask** you where you are going and how many tickets you want. So far, our programs have not asked for much. Now they will.
+
+  ## Asking a question
+
+  ```python
+  name = input("Your name? ")
+  print("Hello", name)
+  ```
+
+  `input()` does three things. It shows the message in its brackets, it reads one line that the user has typed, and it hands that line to your program. Here we store it in `name`. The message is called a **prompt**, and you may leave it out.
+
+  In this app, you type your answers in the **input box** before you press Run. Put each answer on its own line: the first `input()` takes the first line, the second `input()` takes the second line, and so on. If a program asks for more lines than you typed, it stops with an `EOFError`. EOF means "end of file", or simply "nothing left to read".
+
+  ## The surprise: input is always text
+
+  ```python
+  a = input()
+  b = input()
+  print(a + b)
+  ```
+
+  Type `2` and `3`, and this shows `23`, not `5`. `input()` always gives a **string**, even when you type digits. For strings, `+` means "join them end to end".
+
+  ## Converting
+
+  To do maths, change the text into a number first:
+
+  - `int("25")` gives the whole number `25`
+  - `float("7.5")` gives the decimal number `7.5`
+  - `str(25)` goes the other way and gives the text `"25"`
+
+  You can wrap `int` around `input`:
+
+  ```python
+  age = int(input("Age? "))
+  print("Next year:", age + 1)
+  ```
+
+  Read it from the inside out. `input` gets the text, `int` turns it into a number, and `=` stores it.
+
+  ## When conversion fails
+
+  `int("ten")` stops the program with a `ValueError`, because Python cannot read English number words. `int("7.5")` fails too: text with a decimal point needs `float`. Extra spaces at the ends are fine, so `int(" 25 ")` works.
+
+  But `int(7.9)`, with a real number and no quotes, gives `7`. It cuts off the decimal part and does not round.
+
+  ## Which one should I use?
+
+  - Counting things, such as people or marks: `int`
+  - Measuring things, such as height or petrol: `float`
+  - Names, phone numbers and PIN codes: leave them as text. You never add two phone numbers, and `int("0755")` would drop the zero at the front.
+hi: |
+  Aisi ticket machine kis kaam ki jo sirf ek jagah ka ek hi ticket de? Use tumse **poochna** padega ki kahan jaana hai aur kitne ticket chahiye. Ab tak hamare programs ne zyada kuch poocha nahi tha. Ab poochenge.
+
+  ## Sawaal poochna
+
+  ```python
+  name = input("Your name? ")
+  print("Hello", name)
+  ```
+
+  `input()` teen kaam karta hai. Bracket mein likha message dikhata hai, user ki type ki hui ek line padhta hai, aur woh line tumhare program ko de deta hai. Yahan humne use `name` mein store kiya. Us message ko **prompt** kehte hain, aur chaho toh use chhod bhi sakte ho.
+
+  Is app mein Run dabane se pehle apne answers **input box** mein likhne hote hain. Har answer alag line par likho: pehla `input()` pehli line lega, doosra `input()` doosri line, aur aise hi aage. Agar program ne tumhari likhi lines se zyada maang li, toh woh `EOFError` dekar ruk jaayega. EOF matlab "end of file", yaani padhne ke liye ab kuch bacha nahi.
+
+  ## Yahan sab atakte hain: input hamesha text hota hai
+
+  ```python
+  a = input()
+  b = input()
+  print(a + b)
+  ```
+
+  `2` aur `3` type karo, toh yeh `23` dikhayega, `5` nahi. Tum digits type karo tab bhi `input()` hamesha **string** hi deta hai. Aur strings ke liye `+` ka matlab hai "dono ko ek ke peeche ek jod do".
+
+  ## Convert karna
+
+  Maths karni hai toh pehle text ko number mein badlo:
+
+  - `int("25")` se poora number `25` milta hai
+  - `float("7.5")` se decimal number `7.5` milta hai
+  - `str(25)` ulta kaam karta hai, isse text `"25"` milta hai
+
+  `input` ke bahar seedha `int` laga sakte ho:
+
+  ```python
+  age = int(input("Age? "))
+  print("Next year:", age + 1)
+  ```
+
+  Ise andar se bahar ki taraf padho. `input` text laata hai, `int` use number banata hai, aur `=` use store karta hai.
+
+  ## Jab conversion fail ho jaaye
+
+  `int("ten")` par program `ValueError` dekar ruk jaata hai, kyunki Python English mein likhe number nahi samajhta. `int("7.5")` bhi fail hota hai: decimal point wale text ke liye `float` chahiye. Aage-peeche extra space ho toh dikkat nahi, isliye `int(" 25 ")` chal jaata hai.
+
+  Lekin `int(7.9)`, jahan quotes nahi hain aur andar asli number hai, `7` deta hai. Yeh decimal wala hissa kaat deta hai, round nahi karta.
+
+  ## Kaunsa kab use karein
+
+  - Ginne wali cheezein, jaise log ya marks: `int`
+  - Naapne wali cheezein, jaise height ya petrol: `float`
+  - Naam, phone number aur PIN code: inhe text hi rehne do. Do phone numbers ko koi jodta nahi, aur `int("0755")` aage wala zero uda dega.
+examples:
+  - title: Ask for a name and a city
+    note: The first `input()` takes the first typed line, and the second takes the next one.
+    stdin: "Asha\nPune"
+    code: |
+      name = input("Name? ")
+      city = input("City? ")
+      print("Hello", name, "from", city)
+  - title: Text joins, numbers add
+    note: The same two typed values give two different answers.
+    stdin: "2\n3"
+    code: |
+      a = input("First: ")
+      b = input("Second: ")
+      print("As text:", a + b)
+      print("As numbers:", int(a) + int(b))
+  - title: Petrol bill
+    note: Litres can have a decimal part, so this uses `float`.
+    stdin: "2.5\n100"
+    code: |
+      litres = float(input("Litres? "))
+      rate = float(input("Rate? "))
+      print("Pay:", litres * rate)
+mistakes:
+  - 'Forgetting to convert. `input() + 1` stops with a `TypeError`, because Python will not add a number to text.'
+  - 'Using `int` on text with a decimal point. `int("7.5")` is a `ValueError`; use `float("7.5")`.'
+  - 'Converting without storing the result. A line with only `int(age)` does not change `age`. Write `age = int(age)`.'
+  - 'Typing two answers on one line of the input box when the program calls `input()` twice. Each call reads a whole line.'
+quiz:
+  - q: The user types `4` and then `5`. What does this show?
+    code: |
+      a = input()
+      b = input()
+      print(a + b)
+    options: ["`45`", "`9`", "`4 5`", "An error"]
+    answer: 0
+    why: Both values are strings, so `+` joins them with nothing in between. You would get `9` only after converting both with `int`.
+  - q: Which line reads a whole number and stores it, ready for maths?
+    options:
+      - "`n = input(int())`"
+      - "`int(n) = input()`"
+      - "`n = int(input())`"
+      - "`n = input()`"
+    answer: 2
+    why: "`input()` runs first and gives text, and `int` then turns that text into a number. The last option also works for reading, but `n` would be a string."
+  - q: What is `int(9.8)`?
+    options: ["`10`", "`9`", "`9.0`", "A `ValueError`"]
+    answer: 1
+    why: "`int` cuts off everything after the point and does not round, so it is not 10. The error happens with the text `\"9.8\"`, not with the number `9.8`."
+  - q: Why is it better to keep a phone number as a string?
+    options:
+      - Python cannot store a 10-digit whole number
+      - "`int` fails on long numbers"
+      - Strings are shorter to type
+      - You never do maths with it, and `int` would drop zeros at the front
+    answer: 3
+    why: "Python's whole numbers can be far longer than 10 digits, so size is not the problem. Losing a leading zero changes the phone number."
+exercises:
+  - id: age-next-year
+    title: Age next year
+    level: easy
+    prompt: |
+      Read one whole number, a person's age now. Print the age they will be next year, on a line by itself.
+
+      If the input is `18`, the output is `19`. A newborn baby's age is `0`, and the output is then `1`.
+
+      A prompt inside `input()` is optional. The checker ignores it.
+    starter: |
+      age = input()
+      # Turn age into a number, then print the age next year
+    tests:
+      - {stdin: "18", stdout: "19"}
+      - {stdin: "0", stdout: "1"}
+      - {stdin: "99", stdout: "100"}
+      - {stdin: "9", stdout: "10"}
+    hints:
+      - 'Right now `age` holds text. `int(age)` gives you the number.'
+      - 'You can also convert while reading: `age = int(input())`.'
+    solution: |
+      age = int(input())
+      print(age + 1)
+    explanation: Once the text has been converted with `int`, `+ 1` does real addition.
+  - id: marks-total
+    title: Total of three subjects
+    level: easy
+    prompt: |
+      Read three lines, each with a whole number: the marks in three subjects. Print the total like this:
+
+      `Total: 240`
+
+      That is the output for the inputs `80`, `75` and `85`. There is one space after the colon. Marks can be `0`.
+    starter: |
+      a = input()
+      b = input()
+      c = input()
+      print("Total:", a + b + c)
+    tests:
+      - {stdin: "80\n75\n85", stdout: "Total: 240"}
+      - {stdin: "0\n0\n0", stdout: "Total: 0"}
+      - {stdin: "1\n2\n3", stdout: "Total: 6"}
+      - {stdin: "100\n100\n100", stdout: "Total: 300"}
+    hints:
+      - Run the starter and look at the answer. It joins the marks because they are strings.
+      - Convert each of the three values with `int` before adding.
+    solution: |
+      a = int(input())
+      b = int(input())
+      c = int(input())
+      print("Total:", a + b + c)
+    explanation: Each line is converted as it is read, so `+` adds three numbers and does not join three strings.
+  - id: electricity-bill
+    title: Electricity bill
+    level: medium
+    prompt: |
+      Read three lines:
+
+      1. the customer's name
+      2. the units used, a whole number
+      3. the price of one unit, which may have a decimal point
+
+      Print two lines. For the inputs `Kabir`, `120` and `6.5`, the output is:
+
+      ```text
+      Customer: Kabir
+      Amount: 780.0
+      ```
+
+      The amount is units multiplied by the price. Treat the price as a `float` even when it looks whole, so the amount always shows a decimal point. If no units were used, the amount is `0.0`.
+    starter: |
+      name = input()
+      # Read the units and the price, then print the two lines
+    tests:
+      - {stdin: "Kabir\n120\n6.5", stdout: "Customer: Kabir\nAmount: 780.0"}
+      - {stdin: "Sara Khan\n10\n5", stdout: "Customer: Sara Khan\nAmount: 50.0"}
+      - {stdin: "Dev\n0\n7.25", stdout: "Customer: Dev\nAmount: 0.0"}
+      - {stdin: "Lata\n3\n2.5", stdout: "Customer: Lata\nAmount: 7.5"}
+    hints:
+      - The name stays as text. Only the other two lines need converting.
+      - 'Use `int(input())` for the units and `float(input())` for the price.'
+      - 'When you multiply an `int` by a `float`, the answer is a `float`.'
+    solution: |
+      name = input()
+      units = int(input())
+      price = float(input())
+      print("Customer:", name)
+      print("Amount:", units * price)
+    explanation: Each value gets the type that suits it. Multiplying by a `float` gives a `float`, so the decimal point always appears.

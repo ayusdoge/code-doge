@@ -1,0 +1,293 @@
+title: KMP string search
+minutes: 30
+summary: Search for a pattern in a text without ever moving backwards in the text.
+en: |
+  You are looking for `ababc` in a long text. You match `a b a b`, and then the next letter is `a`, not `c`. The simple method throws this work away, moves the pattern one step right and starts again from its first letter.
+
+  But you are not starting from nothing. You **know** the last four letters of the text were `abab`, because they matched. The last two, `ab`, are also how the pattern begins. So slide the pattern until its opening `ab` sits on them, and carry on.
+
+  ```text
+  text      a b a b a b c
+  pattern   a b a b c             4 matched, then a is not c
+  slide         a b a b c         "ab" is already matched, continue
+  ```
+
+  This is the **Knuth-Morris-Pratt** algorithm, KMP for short. It never re-reads a text letter from an earlier position.
+
+  ## The prefix table
+
+  A **prefix** is a beginning of a string and a **suffix** is an ending. For each position of the pattern, ask: *in the part up to here, what is the longest proper prefix that is also a suffix?* Proper means it is not the whole part.
+
+  ```text
+  position   0 1 2 3 4
+  letter     a b a b c
+  table      0 0 1 2 0
+  ```
+
+  At position 3 the part is `abab`. It begins with `ab` and ends with `ab`, so the value is 2. In words: "if you fail after matching 4 letters, you still have 2."
+
+  ## Searching with it
+
+  Let `j` be how many pattern letters match right now. For each text letter:
+
+  1. While `j > 0` and the letter differs from `pattern[j]`, fall back: `j = table[j - 1]`.
+  2. If the letter equals `pattern[j]`, add 1 to `j`.
+  3. If `j` equals the pattern length, you found a match. Fall back again, so overlapping matches are not missed.
+
+  In our text, `j` reaches 4, falls to 2 when it sees the third `a`, then grows 3, 4, 5. The match ends at position 6, so it starts at `6 - 5 + 1 = 2`.
+
+  ## Building the table
+
+  You build the table by searching for the pattern inside itself. `j` is the length of the best prefix that ends at the previous letter. If the next letter does not extend it, fall back to the next best prefix, which is `table[j - 1]`. This is the same loop as the search.
+
+  ## Why it is linear
+
+  There is a loop inside a loop, so it looks like O(n × m). But `j` goes up by at most 1 for each letter, and every fall-back lowers it. It cannot fall more times than it rose. So for a text of length `n` and a pattern of length `m`, the total is **O(n + m)**.
+
+  ## When to use it
+
+  For everyday work, use `pattern in text` or `text.find(pattern)`. Write KMP when you need a linear worst case, when text arrives one letter at a time, or when a question is really about prefixes that are also suffixes, such as finding the repeating unit of a string.
+hi: |
+  Tum ek lambe text mein `ababc` dhoondh rahe ho. `a b a b` match ho gaya, lekin agla letter `a` nikla, `c` nahi. Simple tareeka yeh saari mehnat phenk deta hai, pattern ko ek step right khiskata hai aur pehle letter se phir shuru karta hai.
+
+  Lekin tum zero se shuru nahi kar rahe. Tumhe **pata hai** ki text ke pichhle chaar letters `abab` the, kyunki woh match hue the. Unmein se aakhri do, `ab`, pattern ki shuruaat bhi hain. Toh pattern ko itna khiskao ki uska shuru wala `ab` unke upar aa jaaye, aur wahin se aage badho.
+
+  ```text
+  text      a b a b a b c
+  pattern   a b a b c             4 match hue, phir a aur c alag
+  khiskao       a b a b c         "ab" pehle se match hai, aage badho
+  ```
+
+  Yeh **Knuth-Morris-Pratt** algorithm hai, short mein KMP. Yeh text mein kabhi peeche jaakar letter dobara nahi padhta.
+
+  ## Prefix table
+
+  **Prefix** matlab string ki shuruaat ka hissa, aur **suffix** matlab ant ka hissa. Pattern ki har position par poochho: *yahan tak ke hisse mein sabse lamba proper prefix kaunsa hai jo suffix bhi hai?* Proper ka matlab hai ki woh poora hissa khud nahi ho sakta.
+
+  ```text
+  position   0 1 2 3 4
+  letter     a b a b c
+  table      0 0 1 2 0
+  ```
+
+  Position 3 tak ka hissa `abab` hai. Yeh `ab` se shuru hota hai aur `ab` par hi khatam, isliye value 2 hai. Seedhi bhasha mein: "4 letters match hone ke baad fail hue, toh bhi 2 tumhare paas bache hain."
+
+  ## Isse search kaise karte hain
+
+  `j` batata hai ki abhi pattern ke kitne letters match ho rahe hain. Text ke har letter par:
+
+  1. Jab tak `j > 0` hai aur letter `pattern[j]` se alag hai, peeche aao: `j = table[j - 1]`.
+  2. Letter `pattern[j]` ke barabar hai toh `j` mein 1 jodo.
+  3. `j` pattern ki length ke barabar ho gaya toh match mil gaya. Ab phir table se peeche aao, taaki overlap karne wale matches na chhootein.
+
+  Hamare text mein `j` 4 tak jaata hai, teesre `a` par 2 ho jaata hai, phir 3, 4, 5 tak badhta hai. Match position 6 par khatam hota hai, toh shuru hua `6 - 5 + 1 = 2` par.
+
+  ## Table kaise banti hai
+
+  Table banane ke liye pattern ko usi pattern ke andar dhoondhte hain. `j` us sabse acche prefix ki length hai jo pichhle letter par khatam hota hai. Agar agla letter use aage nahi badhata, toh uske baad wale sabse lambe prefix par aa jao, yaani `table[j - 1]`. Loop bilkul search jaisa hi hai.
+
+  ## Yeh linear kyun hai
+
+  Loop ke andar loop hai, toh O(n × m) lagta hai. Lekin har letter par `j` zyada se zyada 1 badhta hai, aur har baar peeche aane par ghatta hai. Jitna chadha hai usse zyada gir nahi sakta. Isliye text ki length `n` aur pattern ki length `m` ho, toh total **O(n + m)** hai.
+
+  ## Kab use karna hai
+
+  Roz ke kaam mein `pattern in text` ya `text.find(pattern)` hi use karo. KMP tab likho jab worst case bhi linear chahiye, jab text ek ek letter karke aa raha ho, ya jab sawaal asal mein aise prefix ka ho jo suffix bhi hai, jaise string ka repeat hone wala unit dhoondhna.
+examples:
+  - title: Build the prefix table
+    note: "`j` is both a length and the position of the next pattern letter to compare. It resets to 0 at `c`."
+    code: |
+      pattern = "ababc"
+      letters = list(pattern)
+      table = [0] * len(pattern)
+
+      j = 0
+      for i in range(1, len(pattern)):
+          while j > 0 and letters[i] != letters[j]:
+              j = table[j - 1]
+          if letters[i] == letters[j]:
+              j += 1
+          table[i] = j
+
+      print(letters)
+      print(table)
+    viz:
+      letters: {as: array, pointers: [i, j]}
+      table: {as: array, pointers: [i]}
+  - title: Search without moving back in the text
+    note: "`i` only moves forward. At `i = 4`, `j` drops from 4 to 2 and then rises to 3."
+    code: |
+      text = list("abababc")
+      pattern = list("ababc")
+      table = [0, 0, 1, 2, 0]
+
+      j = 0
+      for i in range(len(text)):
+          while j > 0 and text[i] != pattern[j]:
+              print("mismatch at", i, "- matched drops from", j, "to", table[j - 1])
+              j = table[j - 1]
+          if text[i] == pattern[j]:
+              j += 1
+          if j == len(pattern):
+              print("Found at", i - len(pattern) + 1)
+              j = table[j - 1]
+    viz:
+      text: {as: array, pointers: [i]}
+      pattern: {as: array, pointers: [j]}
+mistakes:
+  - "Falling back with `j = 0` in place of `j = table[j - 1]`. That forgets the part that still matches and can miss answers."
+  - "Using `if` where the fall-back needs `while`. One fall-back may not be enough."
+  - "Counting the whole string as its own prefix and suffix. The table is about proper prefixes, so `table[0]` is always 0."
+  - "Not falling back after a full match. The next comparison then reads `pattern[j]` past the end and raises an IndexError."
+complexity:
+  - {what: Building the prefix table, time: O(m), space: O(m)}
+  - {what: Searching the text, time: O(n), space: O(1) besides the table}
+  - {what: Simple search in the worst case, time: O(n × m), space: O(1)}
+quiz:
+  - q: What is the prefix table of `aabaa`?
+    options: ["`[0, 1, 0, 1, 2]`", "`[1, 2, 1, 2, 3]`", "`[0, 0, 0, 1, 2]`", "`[0, 1, 0, 1, 1]`"]
+    answer: 0
+    why: "`aa` gives 1, `aab` gives 0, `aaba` gives 1 and `aabaa` begins and ends with `aa`, which gives 2. `[1, 2, 1, 2, 3]` counts from 1, but the first value is always 0."
+  - q: You matched 6 letters and the next one fails. `table[5]` is 3. What now?
+    options:
+      - Move back 3 letters in the text
+      - Start the pattern again from its first letter
+      - Compare the same text letter with `pattern[3]`
+      - Skip 3 letters in the text
+    answer: 2
+    why: The first 3 pattern letters are still matched, so `pattern[3]` is next. The text position does not change. Going back in the text is exactly what KMP avoids.
+  - q: Why is the search O(n) even though it has a `while` inside a `for`?
+    options:
+      - The `while` runs at most once per letter
+      - "`j` rises at most n times in total, so it can fall at most n times in total"
+      - The pattern is always short
+      - The table is sorted
+    answer: 1
+    why: One letter can cause several fall-backs, so the first option is false. But all fall-backs together cannot be more than all the rises.
+exercises:
+  - id: longest-border
+    title: Same start and end
+    level: easy
+    prompt: |
+      Write `longest_border(word)` that returns the longest string that is both a proper prefix and a suffix of `word`. Proper means it is shorter than `word`. The two copies may overlap.
+
+      `longest_border("abcab")` returns `"ab"`, and `longest_border("aaaa")` returns `"aaa"`.
+
+      Return `""` if there is none, or if `word` is empty.
+    starter: |
+      def longest_border(word):
+          pass
+    tests:
+      - {call: 'longest_border("abcab")', expect: '"ab"'}
+      - {call: 'longest_border("aaaa")', expect: '"aaa"'}
+      - {call: 'longest_border("abc")', expect: '""'}
+      - {call: 'longest_border("")', expect: '""'}
+      - {call: 'longest_border("z")', expect: '""'}
+      - {call: 'longest_border("aabaaab")', expect: '"aab"'}
+    hints:
+      - Build the prefix table exactly as in the first example.
+      - The last value in the table is the length you need.
+      - "Handle an empty word before you read `table[-1]`."
+    solution: |
+      def longest_border(word):
+          if word == "":
+              return ""
+          table = [0] * len(word)
+          j = 0
+          for i in range(1, len(word)):
+              while j > 0 and word[i] != word[j]:
+                  j = table[j - 1]
+              if word[i] == word[j]:
+                  j += 1
+              table[i] = j
+          return word[:table[-1]]
+    explanation: The last table entry describes the whole word, and that is the question asked. Time and space are O(n).
+  - id: find-all-matches
+    title: Every match
+    level: medium
+    prompt: |
+      Write `find_all(text, pattern)` with KMP. Return the starting positions of every match, in increasing order. Matches may overlap.
+
+      `find_all("aaaa", "aa")` returns `[0, 1, 2]`.
+
+      `pattern` has at least one letter. `text` may be empty or shorter than the pattern, and then the answer is `[]`.
+    starter: |
+      def find_all(text, pattern):
+          pass
+    tests:
+      - {call: 'find_all("aaaa", "aa")', expect: "[0, 1, 2]"}
+      - {call: 'find_all("abababc", "ababc")', expect: "[2]"}
+      - {call: 'find_all("banana", "ana")', expect: "[1, 3]"}
+      - {call: 'find_all("hello", "xyz")', expect: "[]"}
+      - {call: 'find_all("", "a")', expect: "[]"}
+      - {call: 'find_all("ab", "abc")', expect: "[]"}
+      - {call: 'find_all("a" * 20000 + "b", "a" * 5000 + "b")', expect: "[15000]"}
+    hints:
+      - Write a small function that builds the table, then reuse the search loop.
+      - "When `j` reaches the pattern length, add `i - len(pattern) + 1` to the answer."
+      - "After a match, set `j = table[j - 1]` so an overlapping match can continue."
+    solution: |
+      def build_table(pattern):
+          table = [0] * len(pattern)
+          j = 0
+          for i in range(1, len(pattern)):
+              while j > 0 and pattern[i] != pattern[j]:
+                  j = table[j - 1]
+              if pattern[i] == pattern[j]:
+                  j += 1
+              table[i] = j
+          return table
+
+      def find_all(text, pattern):
+          table = build_table(pattern)
+          found = []
+          j = 0
+          for i in range(len(text)):
+              while j > 0 and text[i] != pattern[j]:
+                  j = table[j - 1]
+              if text[i] == pattern[j]:
+                  j += 1
+              if j == len(pattern):
+                  found.append(i - len(pattern) + 1)
+                  j = table[j - 1]
+          return found
+    explanation: The table keeps the part that still matches after a mismatch or a full match. The time is O(n + m). The table takes O(m) space, plus the answer list.
+  - id: repeating-unit
+    title: Smallest repeating unit
+    level: hard
+    prompt: |
+      Write `repeating_unit(word)` that returns the shortest string which, written one or more times in a row, makes exactly `word`.
+
+      `repeating_unit("abcabcabc")` returns `"abc"`. `repeating_unit("abcab")` returns `"abcab"`, because only the whole word works.
+
+      `word` has at least one letter.
+    starter: |
+      def repeating_unit(word):
+          pass
+    tests:
+      - {call: 'repeating_unit("abcabcabc")', expect: '"abc"'}
+      - {call: 'repeating_unit("abcab")', expect: '"abcab"'}
+      - {call: 'repeating_unit("aaaa")', expect: '"a"'}
+      - {call: 'repeating_unit("x")', expect: '"x"'}
+      - {call: 'repeating_unit("ababa")', expect: '"ababa"'}
+      - {call: 'repeating_unit("abaaba")', expect: '"aba"'}
+    hints:
+      - Find the longest border of the whole word, using the last table value.
+      - "If the border has length `b`, then the word repeats itself after a shift of `len(word) - b`."
+      - That shift is the answer only if it divides the length of the word exactly.
+    solution: |
+      def repeating_unit(word):
+          n = len(word)
+          table = [0] * n
+          j = 0
+          for i in range(1, n):
+              while j > 0 and word[i] != word[j]:
+                  j = table[j - 1]
+              if word[i] == word[j]:
+                  j += 1
+              table[i] = j
+          shift = n - table[-1]
+          if n % shift == 0:
+              return word[:shift]
+          return word
+    explanation: A border of length b means the word matches itself after moving n - b places. If that shift divides n, the word is copies of its first n - b letters. Time and space are O(n).

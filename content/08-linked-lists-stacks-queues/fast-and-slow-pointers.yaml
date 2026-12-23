@@ -1,0 +1,322 @@
+title: Fast and slow pointers
+minutes: 25
+summary: Find the middle of a linked list and detect a loop in one pass with no extra memory.
+en: |
+  Two friends start together on a road. One walks and the other cycles at exactly twice the speed. When the cyclist reaches the end, the walker is at the halfway point. Nobody had to measure the road.
+
+  A linked list has no `len`, so this trick is very useful.
+
+  ## Finding the middle
+
+  Start two pointers at the head. In every step, `slow` moves one node and `fast` moves two.
+
+  ```text
+  1 -> 2 -> 3 -> 4 -> 5 -> None
+  start:   slow at 1, fast at 1
+  step 1:  slow at 2, fast at 3
+  step 2:  slow at 3, fast at 5    fast has no next node, stop
+  ```
+
+  The loop condition is `while fast is not None and fast.next is not None`. Both checks are needed, because `fast` wants to jump two nodes. The order matters too: check `fast` first, then `fast.next`.
+
+  If the number of nodes is even, there are two middle nodes. This version stops at the **second** one. For `1 -> 2 -> 3 -> 4`, `slow` ends at 3.
+
+  ## Finding a loop
+
+  Sometimes a mistake makes the last node point back to an earlier node. This is called a **cycle**. A normal walk would never end.
+
+  Send the same two pointers. If there is no cycle, `fast` reaches `None`. If there is a cycle, both pointers end up going round in it, and `fast` catches up with `slow`, just like a faster runner on a circular track.
+
+  Can `fast` jump over `slow` and miss it? No. Once both are inside the cycle, the distance from `fast` to `slow` shrinks by exactly one in every step. It goes 3, 2, 1, 0, so they must land on the same node.
+
+  Compare **nodes** with `is`, not values. Two different nodes may both hold 7.
+
+  ## Where does the cycle begin?
+
+  After they meet, put one pointer back at the head. Now move both one node at a time. They meet again at the first node of the cycle.
+
+  Here is why. When they meet, `slow` has taken some number of steps, call it `s`, and `fast` has taken `2s`. The extra `s` steps were only full rounds of the cycle. So walking `s` steps from any node in the cycle brings you back to that node. Say the cycle begins `a` steps from the head. `slow` was `s - a` steps past that beginning when they met. Walking `a` more steps makes it `s`, which is the beginning again. The pointer from the head also needs exactly `a` steps.
+
+  ## When to use it
+
+  - You need the middle, for example to split a list for merge sort.
+  - You need to check for a cycle with O(1) space. A set of visited nodes also works, but it needs O(n) space.
+  - You need the k-th node from the end. There the two pointers move at the same speed, with a gap of `k` between them.
+
+  For a normal Python list you do not need this. `items[len(items) // 2]` gives the middle at once.
+hi: |
+  Do dost ek sadak par saath shuru karte hain. Ek paidal chalta hai, doosra cycle par theek double speed se jaata hai. Jab cycle wala end par pahunchta hai, tab paidal wala theek aadhe raaste par hota hai. Sadak naapni hi nahi padi.
+
+  Linked list mein `len` nahi hota, isliye yeh trick bahut kaam ki hai.
+
+  ## Middle dhoondhna
+
+  Do pointers head par rakho. Har step mein `slow` ek node chalta hai aur `fast` do node.
+
+  ```text
+  1 -> 2 -> 3 -> 4 -> 5 -> None
+  shuru:   slow 1 par, fast 1 par
+  step 1:  slow 2 par, fast 3 par
+  step 2:  slow 3 par, fast 5 par    fast ke aage kuch nahi, ruk jao
+  ```
+
+  Loop ki condition hai `while fast is not None and fast.next is not None`. Dono checks zaroori hain, kyunki `fast` ko do node koodna hai. Order bhi important hai: pehle `fast` check karo, phir `fast.next`.
+
+  Agar nodes even hain toh do middle hote hain. Yeh version **doosre** middle par rukta hai. `1 -> 2 -> 3 -> 4` mein `slow` 3 par rukega.
+
+  ## Loop pakadna
+
+  Kabhi galti se aakhri node kisi pehle wale node ki taraf point karne lagta hai. Ise **cycle** kehte hain. Normal tareeke se chaloge toh kabhi khatam hi nahi hoga.
+
+  Wahi do pointers bhejo. Cycle nahi hai toh `fast` `None` tak pahunch jaayega. Cycle hai toh dono usi mein ghoomte rahenge, aur `fast` peeche se aakar `slow` ko pakad lega, jaise gol track par tez runner dheere wale ko pakad leta hai.
+
+  Kya `fast` `slow` ke upar se kood kar nikal sakta hai? Nahi. Jab dono cycle ke andar hain, toh `fast` se `slow` ki doori har step mein theek ek kam hoti hai. 3, 2, 1, 0, isliye dono ek hi node par aayenge hi.
+
+  Compare **nodes** ko karo, `is` se, values ko nahi. Do alag nodes mein bhi 7 ho sakta hai.
+
+  ## Cycle shuru kahan se hoti hai?
+
+  Dono mil jaayein, toh ek pointer ko wapas head par rakh do. Ab dono ko ek-ek node chalao. Dobara woh cycle ke pehle node par hi milenge.
+
+  Wajah yeh hai. Milte waqt `slow` ne kuch steps liye, maan lo `s`, aur `fast` ne `2s`. Yeh jo extra `s` steps hain, woh cycle ke poore-poore rounds the. Matlab cycle ke kisi bhi node se `s` steps chalo toh usi node par wapas aa jaoge. Ab maan lo cycle head se `a` steps door shuru hoti hai. Milte waqt `slow` us shuruaat se `s - a` steps aage tha. `a` steps aur chale toh kul `s` ho gaye, yaani wapas shuruaat par. Head wale pointer ko bhi wahan tak theek `a` steps hi lagte hain.
+
+  ## Kab use karna hai
+
+  - Middle chahiye, jaise merge sort ke liye list ko do hisson mein todna ho.
+  - O(1) space mein cycle check karni ho. Visited nodes ka set bhi chalega, par usmein O(n) space lagta hai.
+  - End se k-th node chahiye. Wahan dono pointers same speed se chalte hain, bas beech mein `k` ka gap hota hai.
+
+  Normal Python list ke liye iski zaroorat nahi. `items[len(items) // 2]` seedha middle de deta hai.
+examples:
+  - title: Find the middle node
+    note: Compare how far `slow` and `fast` have moved after each round.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      head = Node(1, Node(2, Node(3, Node(4, Node(5)))))
+
+      slow = head
+      fast = head
+      while fast is not None and fast.next is not None:
+          slow = slow.next
+          fast = fast.next.next
+
+      print("Middle:", slow.val)
+  - title: Detect a cycle
+    note: The last node points back to 3. The two pointers meet inside the cycle.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      head = Node(1, Node(2, Node(3, Node(4, Node(5)))))
+      third = head.next.next
+      last = third.next.next
+      last.next = third
+
+      slow = head
+      fast = head
+      while fast is not None and fast.next is not None:
+          slow = slow.next
+          fast = fast.next.next
+          if slow is fast:
+              print("Cycle found, they met at", slow.val)
+              break
+      else:
+          print("No cycle")
+  - title: Find where the cycle begins
+    note: After the meeting, `slow` restarts from the head and both move one node at a time.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      head = Node(1, Node(2, Node(3, Node(4, Node(5)))))
+      third = head.next.next
+      third.next.next.next = third
+
+      slow = head.next
+      fast = head.next.next
+      while slow is not fast:
+          slow = slow.next
+          fast = fast.next.next
+
+      slow = head
+      while slow is not fast:
+          slow = slow.next
+          fast = fast.next
+
+      print("Cycle begins at", slow.val)
+mistakes:
+  - Checking only `fast.next`. If the list has an even number of nodes, `fast` itself becomes `None` and the check crashes.
+  - Comparing values with `==` to detect a cycle. Two different nodes can hold the same value.
+  - Comparing `slow` and `fast` before the first move. Both start at the head, so you would always report a cycle.
+complexity:
+  - {what: Find the middle, time: O(n), space: O(1)}
+  - {what: Detect a cycle with two pointers, time: O(n), space: O(1)}
+  - {what: Detect a cycle with a set of visited nodes, time: O(n) on average, space: O(n)}
+quiz:
+  - q: The list is `1 -> 2 -> 3 -> 4 -> 5 -> 6`. Where does `slow` stop with the loop from this lesson?
+    options: ["At 3", "At 4", "At 5", "At 6"]
+    answer: 1
+    why: With an even count this version stops at the second middle. `fast` goes 1, 3, 5, `None` while `slow` goes 1, 2, 3, 4.
+  - q: Why can `fast` not jump over `slow` inside a cycle?
+    options:
+      - Because `fast` slows down near `slow`
+      - Because every cycle has an even number of nodes
+      - Because Python stops it
+      - Because the distance between them shrinks by exactly one per step
+    answer: 3
+    why: "`fast` gains two nodes and `slow` moves away by one, so the gap falls by one each time and must reach zero. The length of the cycle does not matter."
+  - q: What is the main benefit over storing visited nodes in a set?
+    options:
+      - It uses O(1) extra space
+      - It is O(log n)
+      - It also sorts the list
+      - It works even when the head is lost
+    answer: 0
+    why: Both methods take linear time. The set has to remember every node, while two pointers need the same small space for any list.
+exercises:
+  - id: middle-value
+    title: Value in the middle
+    level: easy
+    prompt: |
+      Write `middle_value(head)` that returns the value in the middle node. If there are two middle nodes, return the value of the second one. Use a single pass and do not count the nodes.
+
+      For `4 -> 8 -> 15` it returns `8`. For `4 -> 8 -> 15 -> 16` it returns `15`. For an empty list it returns `None`.
+    support: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def from_list(values):
+          """Make a linked list and return its head."""
+          head = None
+          for val in reversed(values):
+              head = Node(val, head)
+          return head
+    starter: |
+      def middle_value(head):
+          pass
+    tests:
+      - {call: "middle_value(from_list([4, 8, 15]))", expect: "8"}
+      - {call: "middle_value(from_list([4, 8, 15, 16]))", expect: "15"}
+      - {call: "middle_value(from_list([7]))", expect: "7"}
+      - {call: "middle_value(from_list([1, 2]))", expect: "2"}
+      - {call: "middle_value(None)", expect: "None"}
+    hints:
+      - Move `slow` by one node and `fast` by two.
+      - Return `None` first if `head` is `None`, because there is no value to read.
+    solution: |
+      def middle_value(head):
+          if head is None:
+              return None
+          slow = head
+          fast = head
+          while fast is not None and fast.next is not None:
+              slow = slow.next
+              fast = fast.next.next
+          return slow.val
+    explanation: When `fast` has covered the list, `slow` has covered half. The time is O(n) and the space is O(1).
+  - id: has-cycle
+    title: Does it loop?
+    level: medium
+    prompt: |
+      Write `has_cycle(head)` that returns `True` if following `next` links would go on forever, and `False` if the list ends.
+
+      The helper `with_cycle(values, start)` builds a list whose last node points back to the node at position `start`, counting from 0. So `has_cycle(with_cycle([1, 2, 3], 1))` returns `True`. When `start` is `None` the list ends normally, and the answer is `False`.
+
+      Values can repeat. Use O(1) extra space.
+    support: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def with_cycle(values, start=None):
+          """Make a linked list. If start is given, the last node points back to it."""
+          nodes = [Node(val) for val in values]
+          for i in range(len(nodes) - 1):
+              nodes[i].next = nodes[i + 1]
+          if start is not None:
+              nodes[-1].next = nodes[start]
+          return nodes[0] if nodes else None
+    starter: |
+      def has_cycle(head):
+          pass
+    tests:
+      - {call: "has_cycle(with_cycle([1, 2, 3], 1))", expect: "True"}
+      - {call: "has_cycle(with_cycle([1, 2, 3]))", expect: "False"}
+      - {call: "has_cycle(with_cycle([5], 0))", expect: "True"}
+      - {call: "has_cycle(with_cycle([5]))", expect: "False"}
+      - {call: "has_cycle(None)", expect: "False"}
+      - {call: "has_cycle(with_cycle([7, 7, 7, 7]))", expect: "False"}
+      - {call: "has_cycle(with_cycle([1, 2, 3, 4, 5, 6], 0))", expect: "True"}
+    hints:
+      - Use the same loop condition as when finding the middle.
+      - Move both pointers first, and only then check `slow is fast`.
+      - If the loop ends normally, `fast` found the end, so there is no cycle.
+    solution: |
+      def has_cycle(head):
+          slow = head
+          fast = head
+          while fast is not None and fast.next is not None:
+              slow = slow.next
+              fast = fast.next.next
+              if slow is fast:
+                  return True
+          return False
+    explanation: "`fast` either reaches the end or closes the gap by one node per step until it lands on `slow`. Time is O(n) and space is O(1)."
+  - id: kth-from-end
+    title: K-th from the end
+    level: medium
+    prompt: |
+      Write `kth_from_end(head, k)` that returns the value of the `k`-th node counting from the end. The last node is `k = 1`. Return `None` if the list has fewer than `k` nodes.
+
+      For `10 -> 20 -> 30 -> 40` and `k = 2`, it returns `30`.
+
+      `k` is always at least 1. Go through the list only once.
+    support: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def from_list(values):
+          """Make a linked list and return its head."""
+          head = None
+          for val in reversed(values):
+              head = Node(val, head)
+          return head
+    starter: |
+      def kth_from_end(head, k):
+          pass
+    tests:
+      - {call: "kth_from_end(from_list([10, 20, 30, 40]), 2)", expect: "30"}
+      - {call: "kth_from_end(from_list([10, 20, 30, 40]), 1)", expect: "40"}
+      - {call: "kth_from_end(from_list([10, 20, 30, 40]), 4)", expect: "10"}
+      - {call: "kth_from_end(from_list([10, 20]), 3)", expect: "None"}
+      - {call: "kth_from_end(None, 1)", expect: "None"}
+    hints:
+      - Here both pointers move at the same speed. One of them just starts earlier.
+      - Move `ahead` by `k` nodes first. If it runs out of nodes before that, return `None`.
+      - Then move `ahead` and `behind` together until `ahead` is `None`.
+    solution: |
+      def kth_from_end(head, k):
+          ahead = head
+          for _ in range(k):
+              if ahead is None:
+                  return None
+              ahead = ahead.next
+          behind = head
+          while ahead is not None:
+              ahead = ahead.next
+              behind = behind.next
+          return behind.val
+    explanation: The gap stays at `k`, so when `ahead` is past the last node, `behind` is `k` nodes from the end. Time is O(n) and space is O(1).

@@ -134,6 +134,7 @@ figcaption b { color: var(--ink); font-family: var(--mono); }
 .graph circle.seen { fill: var(--select); }
 .tree text, .graph text { text-anchor: middle; font: 0.9rem var(--mono); fill: var(--ink); }
 .tree .tag, .tree .edge, .graph .edge { fill: var(--margin-text); font-size: 0.8rem; paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; }
+.tree .tag { text-anchor: start; }
 .grid, .pairs, .dryrun, .costs { border-collapse: collapse; }
 .grid td, .grid th { min-width: 2.2rem; text-align: center; padding: 0.3rem 0.4rem; font-family: var(--mono); font-size: 0.92rem; }
 .grid th { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
@@ -163,6 +164,7 @@ dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
 .mistakes li::marker { content: '✗  '; color: var(--margin-text); }
 .quiz { border: 0; padding: 0; margin: 0 0 2.2rem; min-width: 0; }
 .quiz legend { font-weight: 650; font-size: 1.1rem; padding: 0; margin-bottom: 0.7rem; }
+.quiz legend p { margin: 0; }
 .option { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; width: 100%; text-align: left; margin: 0.4rem 0; background: var(--sheet); color: var(--ink); border-color: var(--rule); font-weight: 450; }
 .option:disabled { opacity: 1; }
 .option.right { background: var(--right); border-color: var(--tick); }
@@ -196,6 +198,9 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 @media (max-width: 50rem) {
   .hero, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .lessons { columns: 1; }
+  .stage > .editor .cm-editor { max-height: 13rem !important; }
+  .bar nav { order: 1; flex-basis: 100%; }
+  .brand { margin-right: auto; }
   .roadmap > li { grid-template-columns: 2.6rem minmax(0, 1fr); }
   .roadmap > li > div { padding: 1.1rem 1rem; }
   .number { font-size: 1.15rem; padding-top: 1.15rem; }

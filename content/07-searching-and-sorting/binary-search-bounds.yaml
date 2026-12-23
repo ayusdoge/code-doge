@@ -1,0 +1,324 @@
+title: Binary search bounds
+minutes: 25
+summary: Find where a run of equal values starts and ends, and where a new value should go.
+en: |
+  Marks are stored in sorted order: `[10, 20, 20, 20, 30, 40]`. How many students scored 20? Plain binary search finds *some* 20, but not the first or the last one. If you walk left and right from there, a list full of 20s takes O(n).
+
+  Binary search can find the edges directly.
+
+  ## Two questions
+
+  - **Left bound** (`bisect_left`): the first position whose value is **greater than or equal to** the target.
+  - **Right bound** (`bisect_right`): the first position whose value is **greater than** the target.
+
+  ```text
+  position   0   1   2   3   4   5   6
+  value     10  20  20  20  30  40  (end)
+                 ^           ^
+              left of 20    right of 20
+  ```
+
+  The count is `right - left`, here `4 - 1 = 3`. If the target is missing, both bounds are the same: the place where it could be inserted. If every value is too small, the answer is `len(nums)`, one step past the last item.
+
+  ## The half-open window
+
+  Because `len(nums)` is a possible answer, start with `lo = 0` and `hi = len(nums)`.
+
+  ```python
+  lo = 0
+  hi = len(nums)
+  while lo < hi:
+      mid = (lo + hi) // 2
+      if nums[mid] < target:
+          lo = mid + 1
+      else:
+          hi = mid
+  ```
+
+  The invariant for the left bound:
+
+  - every item before `lo` is less than the target
+  - every item from `hi` onwards is greater than or equal to the target
+
+  When `lo == hi`, the two parts touch. That meeting point is the answer.
+
+  ## Off-by-one choices
+
+  - `hi = mid`, not `mid - 1`. The item at `mid` may be the answer itself, so do not throw it away.
+  - `lo = mid + 1`, not `mid`. The item at `mid` is too small, so it cannot be the answer. Also, `mid` rounds down, so `lo = mid` can loop for ever when two positions are left.
+  - `while lo < hi`, not `<=`. With `hi = mid`, equal pointers would never move apart, and the loop would not end.
+
+  For the right bound, change only the comparison: `nums[mid] <= target` moves `lo`. Now equal items also go to the left part.
+
+  ## The bisect module
+
+  Python has both ready:
+
+  ```python
+  from bisect import bisect_left, bisect_right, insort
+  marks = [10, 20, 20, 30]
+  print(bisect_left(marks, 20), bisect_right(marks, 20))   # 1 3
+  ```
+
+  `insort(marks, x)` inserts `x` in the right place. Finding the place is O(log n), but shifting the later items is O(n).
+
+  `bisect_left` does not tell you whether the target exists. Check it: `i < len(nums) and nums[i] == target`.
+
+  ## When to use it
+
+  Use bounds for counting equal values, counting values in a range, and finding the nearest value. If you only need yes or no, the simple version from the last lesson is enough.
+hi: |
+  Marks sorted order mein rakhe hain: `[10, 20, 20, 20, 30, 40]`. Batao kitne students ke 20 aaye? Seedha binary search *koi ek* 20 dhoondh dega, par zaroori nahi ki woh pehla ho ya aakhri. Wahan se left aur right chalkar gino, toh jis list mein saare hi 20 hon usmein O(n) lag jaayega.
+
+  Binary search se hum seedha kinare dhoondh sakte hain.
+
+  ## Do sawaal
+
+  - **Left bound** (`bisect_left`): pehli position jahan value target se **badi ya barabar** ho.
+  - **Right bound** (`bisect_right`): pehli position jahan value target se **badi** ho.
+
+  ```text
+  position   0   1   2   3   4   5   6
+  value     10  20  20  20  30  40  (end)
+                 ^           ^
+              20 ka left    20 ka right
+  ```
+
+  Count hota hai `right - left`, yahan `4 - 1 = 3`. Agar target list mein nahi hai, toh dono bounds same aate hain: wahi jagah jahan use insert kar sakte ho. Agar saari values chhoti hain, toh answer `len(nums)` aayega, yaani last item se ek kadam aage.
+
+  ## Half-open window
+
+  Kyunki answer `len(nums)` bhi ho sakta hai, shuruaat `lo = 0` aur `hi = len(nums)` se karo.
+
+  ```python
+  lo = 0
+  hi = len(nums)
+  while lo < hi:
+      mid = (lo + hi) // 2
+      if nums[mid] < target:
+          lo = mid + 1
+      else:
+          hi = mid
+  ```
+
+  Left bound ka invariant yeh hai:
+
+  - `lo` se pehle ka har item target se chhota hai
+  - `hi` se lekar aage ka har item target se bada ya barabar hai
+
+  Jab `lo == hi` ho jaata hai, dono hisse aapas mein mil jaate hain. Jahan mile, wahi answer hai.
+
+  ## Off-by-one wale faisle
+
+  - `hi = mid` likho, `mid - 1` nahi. Ho sakta hai `mid` wala item khud hi answer ho, toh use phenko mat.
+  - `lo = mid + 1` likho, `mid` nahi. `mid` wala item chhota hai, woh answer ho hi nahi sakta. Aur `mid` neeche ki taraf round hota hai, isliye do positions bachne par `lo = mid` wala loop hamesha ke liye atak sakta hai.
+  - `while lo < hi` likho, `<=` nahi. `hi = mid` ke saath, dono barabar hone ke baad kuch badlega hi nahi aur loop rukega nahi.
+
+  Right bound ke liye sirf comparison badlo: `nums[mid] <= target` hone par `lo` aage jaata hai. Ab barabar wale items bhi left hisse mein chale jaate hain.
+
+  ## bisect module
+
+  Python mein dono bane banaye milte hain:
+
+  ```python
+  from bisect import bisect_left, bisect_right, insort
+  marks = [10, 20, 20, 30]
+  print(bisect_left(marks, 20), bisect_right(marks, 20))   # 1 3
+  ```
+
+  `insort(marks, x)` `x` ko sahi jagah par daal deta hai. Jagah dhoondhna O(log n) hai, lekin baad ke items ko khiskaane mein O(n) lagta hai.
+
+  Dhyan rahe, `bisect_left` yeh nahi batata ki target list mein hai ya nahi. Khud check karo: `i < len(nums) and nums[i] == target`.
+
+  ## Kab use karna hai
+
+  Jab barabar values ginni hon, kisi range ki values ginni hon, ya sabse nazdeek wali value chahiye ho, tab bounds use karo. Agar sirf haan ya na jaanna hai, toh pichhle lesson wala simple version kaafi hai.
+examples:
+  - title: Left bound
+    note: When the middle is 20 we keep it by setting `hi = mid`, because an earlier 20 may exist or this one may be the first.
+    code: |
+      nums = [10, 20, 20, 20, 30, 40]
+      target = 20
+
+      lo = 0
+      hi = len(nums)
+      while lo < hi:
+          mid = (lo + hi) // 2
+          if nums[mid] < target:
+              lo = mid + 1
+          else:
+              hi = mid
+
+      print("First position with value >= 20:", lo)
+    viz:
+      nums: {as: bars, pointers: [lo, mid, hi]}
+  - title: Right bound
+    note: Only the comparison changed, from `<` to `<=`, so equal items now push `lo` forward.
+    code: |
+      nums = [10, 20, 20, 20, 30, 40]
+      target = 20
+
+      lo = 0
+      hi = len(nums)
+      while lo < hi:
+          mid = (lo + hi) // 2
+          if nums[mid] <= target:
+              lo = mid + 1
+          else:
+              hi = mid
+
+      print("First position with value > 20:", lo)
+    viz:
+      nums: {as: bars, pointers: [lo, mid, hi]}
+  - title: The same work with bisect
+    note: 25 is missing, so both bounds give the same position. 99 is bigger than everything, so its position is the length of the list.
+    code: |
+      from bisect import bisect_left, bisect_right, insort
+
+      nums = [10, 20, 20, 20, 30, 40]
+
+      for target in [20, 25, 99]:
+          left = bisect_left(nums, target)
+          right = bisect_right(nums, target)
+          print(target, "left", left, "right", right, "count", right - left)
+
+      insort(nums, 25)
+      print(nums)
+    viz:
+      nums: {as: bars, pointers: [left, right]}
+mistakes:
+  - Starting with `hi = len(nums) - 1` in this version. Then the answer can never be `len(nums)`, so a target bigger than every item gets the wrong position.
+  - Mixing the two styles, such as `while lo <= hi` with `hi = mid`. The loop never ends once the pointers are equal.
+  - Using `nums[bisect_left(nums, x)]` without checking the position first. If `x` is bigger than everything, this gives an `IndexError`.
+  - Expecting `insort` to be O(log n). The search is, but moving the later items makes it O(n).
+complexity:
+  - {what: Left bound or right bound, time: O(log n), space: O(1)}
+  - {what: Counting equal values with both bounds, time: O(log n), space: O(1)}
+  - {what: insort into a sorted list, time: O(n) worst, space: O(1) extra}
+quiz:
+  - q: What do these calls return, in order?
+    code: |
+      nums = [5, 7, 7, 9]
+      bisect_left(nums, 7)
+      bisect_right(nums, 7)
+    options: ["1 and 2", "1 and 3", "2 and 3", "0 and 3"]
+    answer: 1
+    why: The first value `>= 7` is at position 1 and the first value `> 7` is at position 3. The right bound is one past the last 7, not the last 7 itself.
+  - q: In the left bound loop, why do we write `hi = mid` and not `hi = mid - 1`?
+    options:
+      - It makes the loop run fewer times
+      - To avoid a negative position
+      - Because `mid` rounds up
+      - Because the item at `mid` could be the answer
+    answer: 3
+    why: "When `nums[mid] >= target`, `mid` is a valid candidate and may be the first one. `mid - 1` could throw the answer away."
+  - q: "`bisect_left(nums, 50)` returns `len(nums)`. What does that tell you?"
+    options:
+      - Every value is less than 50
+      - 50 is the last item
+      - The list is not sorted
+      - 50 occurs `len(nums)` times
+    answer: 0
+    why: The bound is the first position with a value of 50 or more. Being past the end means there is no such value. If 50 were the last item, the result would be at most `len(nums) - 1`.
+  - q: How do you count the values equal to `x` in a sorted list `nums`?
+    options:
+      - "`bisect_right(nums, x)`"
+      - "`bisect_right(nums, x) - bisect_left(nums, x) + 1`"
+      - "`bisect_right(nums, x) - bisect_left(nums, x)`"
+    answer: 2
+    why: The right bound is already one past the last `x`, so no `+ 1` is needed. With `+ 1`, a missing value would be counted once.
+exercises:
+  - id: insert-position
+    title: Where does it go?
+    level: easy
+    prompt: |
+      Write `insert_position(nums, x)`. `nums` is sorted in increasing order and may have repeats.
+
+      Return the first position whose value is greater than or equal to `x`. If there is none, return `len(nums)`. Write the loop yourself, without the `bisect` module.
+
+      `insert_position([10, 20, 20, 30], 20)` returns `1`. An empty list gives `0`.
+    starter: |
+      def insert_position(nums, x):
+          pass
+    tests:
+      - {call: "insert_position([10, 20, 20, 30], 20)", expect: "1"}
+      - {call: "insert_position([10, 20, 20, 30], 25)", expect: "3"}
+      - {call: "insert_position([10, 20, 20, 30], 5)", expect: "0"}
+      - {call: "insert_position([10, 20, 20, 30], 99)", expect: "4"}
+      - {call: "insert_position([7, 7, 7], 7)", expect: "0"}
+      - {call: "insert_position([], 3)", expect: "0"}
+    hints:
+      - The answer can be `len(nums)`, so start `hi` there.
+      - If `nums[mid] < x`, the answer is after `mid`. If not, `mid` might be the answer.
+    solution: |
+      def insert_position(nums, x):
+          lo = 0
+          hi = len(nums)
+          while lo < hi:
+              mid = (lo + hi) // 2
+              if nums[mid] < x:
+                  lo = mid + 1
+              else:
+                  hi = mid
+          return lo
+    explanation: Items before `lo` are always less than `x`, and items from `hi` on are always at least `x`. Where they meet is the answer. Time O(log n), space O(1).
+  - id: first-and-last
+    title: First and last position
+    level: medium
+    prompt: |
+      Write `first_and_last(nums, target)`. `nums` is sorted in increasing order and may have repeats.
+
+      Return a list with the first and last positions of `target`. Return `[-1, -1]` if it is missing. Aim for O(log n) time.
+
+      `first_and_last([10, 20, 20, 20, 30], 20)` returns `[1, 3]`.
+    starter: |
+      def first_and_last(nums, target):
+          pass
+    tests:
+      - {call: "first_and_last([10, 20, 20, 20, 30], 20)", expect: "[1, 3]"}
+      - {call: "first_and_last([10, 20, 30], 30)", expect: "[2, 2]"}
+      - {call: "first_and_last([10, 20, 30], 25)", expect: "[-1, -1]"}
+      - {call: "first_and_last([10, 20, 30], 99)", expect: "[-1, -1]"}
+      - {call: "first_and_last([5, 5], 5)", expect: "[0, 1]"}
+      - {call: "first_and_last([], 5)", expect: "[-1, -1]"}
+    hints:
+      - The first position is the left bound. The last is one before the right bound.
+      - If both bounds are equal, the target does not occur.
+    solution: |
+      from bisect import bisect_left, bisect_right
+
+      def first_and_last(nums, target):
+          left = bisect_left(nums, target)
+          right = bisect_right(nums, target)
+          if left == right:
+              return [-1, -1]
+          return [left, right - 1]
+    explanation: Two binary searches find the two edges of the run, so the time is O(log n) and the space is O(1).
+  - id: count-in-range
+    title: Count marks in a range
+    level: medium
+    prompt: |
+      Write `count_in_range(marks, low, high)`. `marks` is sorted in increasing order.
+
+      Return how many marks are between `low` and `high`, including both ends. You may assume `low <= high`. Aim for O(log n) time.
+
+      `count_in_range([35, 40, 40, 58, 72], 40, 60)` returns `3`.
+    starter: |
+      def count_in_range(marks, low, high):
+          pass
+    tests:
+      - {call: "count_in_range([35, 40, 40, 58, 72], 40, 60)", expect: "3"}
+      - {call: "count_in_range([35, 40, 40, 58, 72], 0, 100)", expect: "5"}
+      - {call: "count_in_range([35, 40, 40, 58, 72], 41, 57)", expect: "0"}
+      - {call: "count_in_range([35, 40, 40, 58, 72], 72, 72)", expect: "1"}
+      - {call: "count_in_range([35, 40, 40, 58, 72], 80, 90)", expect: "0"}
+      - {call: "count_in_range([], 0, 100)", expect: "0"}
+    hints:
+      - Find the first position with a value of at least `low`.
+      - Find the first position with a value greater than `high`, then subtract.
+    solution: |
+      from bisect import bisect_left, bisect_right
+
+      def count_in_range(marks, low, high):
+          return bisect_right(marks, high) - bisect_left(marks, low)
+    explanation: The wanted marks sit in one unbroken block. The two bounds give its start and the position just after its end. Time O(log n), space O(1).

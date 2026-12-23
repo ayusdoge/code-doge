@@ -1,0 +1,395 @@
+title: Tree traversals
+minutes: 25
+summary: Visit every node of a tree in preorder, inorder or postorder, and choose the order that suits the problem.
+en: |
+  Reading a list is easy: start at the left and go right. A tree has no single obvious order. From the root, do you handle the root first, or finish a whole branch first?
+
+  A **traversal** is a rule for visiting every node exactly once.
+
+  ## Three orders, one walk
+
+  At each node there are three jobs: visit the node, walk the left subtree, walk the right subtree. We always do left before right. The only choice is **when to visit the node itself**.
+
+  - **Preorder:** node, left, right. The node comes before its subtrees.
+  - **Inorder:** left, node, right. The node comes in between.
+  - **Postorder:** left, right, node. The node comes after its subtrees.
+
+  ```text
+          4
+         / \            preorder   4 2 1 3 6
+        2   6           inorder    1 2 3 4 6
+       / \              postorder  1 3 2 6 4
+      1   3
+  ```
+
+  In code, the three differ only in the place of one line.
+
+  ```python
+  def inorder(node, out):
+      if node is None:
+          return
+      inorder(node.left, out)
+      out.append(node.val)
+      inorder(node.right, out)
+  ```
+
+  Move the `append` line above both calls and you have preorder. Move it below both and you have postorder.
+
+  The rule applies again inside every subtree. In the picture, inorder does not mean "2, 4, 6". It means *all* of the left subtree, then 4, then *all* of the right subtree.
+
+  ## Which one to use
+
+  - **Preorder** when a parent must be handled before its children. Printing a folder and then what is inside it is preorder. So is copying a tree.
+  - **Inorder** when the tree is a binary search tree, which you will meet soon. There, inorder gives the values in sorted order.
+  - **Postorder** when a parent needs answers from its children first. The size of a folder is the total of what is inside it, so you must finish the inside first.
+
+  Counting nodes in the last lesson was a postorder walk: both children answered before the parent added 1.
+
+  ## Without recursion
+
+  Recursion uses the call stack for you. You can keep your own stack in a list instead. For inorder:
+
+  1. Go left as far as you can, pushing each node on the stack.
+  2. Pop a node and visit it.
+  3. Move to its right child and repeat.
+
+  This is useful when a tree is very deep. Python stops recursion after about 1,000 nested calls by default, and a chain of 5,000 nodes would raise a `RecursionError`. A list has no such limit.
+
+  ## Cost
+
+  All three visit each node once: **O(n)** time. The stack, yours or Python's, holds at most one entry for each level on the current path, so the extra space is **O(h)** for height `h`.
+
+  These are all **depth-first** walks: they finish one branch before starting the next. The next lesson goes level by level instead.
+hi: |
+  List padhna aasaan hai: left se shuru karo aur right tak jao. Tree mein aisa koi ek seedha order nahi hota. Root par khade ho, toh pehle root ka kaam karoge ya pehle ek poori branch khatam karoge?
+
+  **Traversal** ek rule hai jisse har node par exactly ek baar jaate hain.
+
+  ## Teen order, ek hi walk
+
+  Har node par teen kaam hain: node ko visit karna, left subtree mein ghoomna, right subtree mein ghoomna. Left hamesha right se pehle karte hain. Bas yeh chunna hai ki **khud node ko kab visit karna hai**.
+
+  - **Preorder:** node, left, right. Node apne subtrees se pehle aata hai.
+  - **Inorder:** left, node, right. Node beech mein aata hai.
+  - **Postorder:** left, right, node. Node apne subtrees ke baad aata hai.
+
+  ```text
+          4
+         / \            preorder   4 2 1 3 6
+        2   6           inorder    1 2 3 4 6
+       / \              postorder  1 3 2 6 4
+      1   3
+  ```
+
+  Code mein teeno ka farak sirf ek line ki jagah ka hai.
+
+  ```python
+  def inorder(node, out):
+      if node is None:
+          return
+      inorder(node.left, out)
+      out.append(node.val)
+      inorder(node.right, out)
+  ```
+
+  `append` wali line ko dono calls ke upar le jao toh preorder ban gaya. Dono ke neeche le jao toh postorder.
+
+  Yeh rule har subtree ke andar phir se lagta hai. Upar ki picture mein inorder ka matlab "2, 4, 6" nahi hai. Matlab hai *poora* left subtree, phir 4, phir *poora* right subtree.
+
+  ## Kaunsa kab use karein
+
+  - **Preorder** tab, jab parent ka kaam children se pehle hona chahiye. Folder ka naam print karke phir uske andar ki cheezein print karna preorder hai. Tree ko copy karna bhi.
+  - **Inorder** tab, jab tree ek binary search tree ho, jo jaldi hi aane wala hai. Usme inorder values ko sorted order mein deta hai.
+  - **Postorder** tab, jab parent ko pehle children ke jawab chahiye. Folder ka size uske andar ki sab cheezon ka total hai, toh pehle andar ka kaam khatam karna padega.
+
+  Pichhle lesson mein nodes ginna postorder walk hi tha: dono children ne jawab diya, tab parent ne 1 joda.
+
+  ## Bina recursion ke
+
+  Recursion mein call stack apne aap use hota hai. Tum chaaho toh list mein apna stack khud rakh sakte ho. Inorder ke liye:
+
+  1. Jitna left ja sakte ho jao, aur har node ko stack par push karte raho.
+  2. Ek node pop karo aur use visit karo.
+  3. Uske right child par jao aur yahi dohrao.
+
+  Yeh tab kaam aata hai jab tree bahut deep ho. Python default mein lagbhag 1,000 nested calls ke baad recursion rok deta hai, toh 5,000 nodes ki chain par `RecursionError` aayega. List mein aisi koi limit nahi hai.
+
+  ## Cost
+
+  Teeno har node par ek baar jaate hain: time **O(n)**. Stack tumhara ho ya Python ka, usme current raste ke har level ka zyada se zyada ek entry hota hai. Isliye height `h` ho toh extra space **O(h)** hai.
+
+  Yeh sab **depth-first** walks hain: ek branch poori khatam karke hi doosri shuru karte hain. Agle lesson mein hum level by level chalenge.
+examples:
+  - title: All three orders in one walk
+    note: Every node is entered once. Watch which list gets the value before, between and after the two calls.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      pre = []
+      ino = []
+      post = []
+
+      def walk(node):
+          if node is None:
+              return
+          pre.append(node.val)
+          walk(node.left)
+          ino.append(node.val)
+          walk(node.right)
+          post.append(node.val)
+
+      root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+      walk(root)
+      print("preorder ", pre)
+      print("inorder  ", ino)
+      print("postorder", post)
+  - title: Inorder with your own stack
+    note: The stack holds nodes whose left side is being handled and that are still waiting for their own visit.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+      out = []
+      stack = []
+      node = root
+      while node is not None or stack:
+          while node is not None:
+              stack.append(node)
+              node = node.left
+          node = stack.pop()
+          out.append(node.val)
+          node = node.right
+
+      print(out)
+  - title: Folder sizes need postorder
+    note: A folder can report its total only after both folders inside it have reported theirs.
+    code: |
+      class Node:
+          def __init__(self, name, val, left=None, right=None):
+              self.name = name
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def total_size(folder):
+          if folder is None:
+              return 0
+          size = total_size(folder.left) + total_size(folder.right) + folder.val
+          print(folder.name, size)
+          return size
+
+      photos = Node("photos", 40)
+      notes = Node("notes", 5)
+      total_size(Node("college", 10, photos, notes))
+mistakes:
+  - Applying the order only at the root. In inorder the whole left subtree comes before the root, not just the left child.
+  - Writing `out=[]` as a default parameter to collect results. Python reuses the same list on the next call, so old values stay in it.
+  - Running the stack version with only `while stack`. The stack is empty at the start, so the loop never begins.
+complexity:
+  - {what: "Preorder, inorder or postorder", time: O(n), space: O(h) for the stack}
+  - {what: "Any of them on a chain of n nodes", time: O(n), space: O(n) for the stack}
+quiz:
+  - q: |
+      What is the preorder of this tree?
+
+      ```text
+          5
+         / \
+        3   8
+         \
+          4
+      ```
+    options: ["3 4 5 8", "4 3 8 5", "5 3 8 4", "5 3 4 8"]
+    answer: 3
+    why: Preorder visits 5, then the whole left subtree (3, then 4), then 8. The order 5 3 8 4 goes level by level, which is a different walk.
+  - q: You want to delete a folder tree, and a folder can be deleted only when it is empty. Which order fits?
+    options: [Preorder, Postorder, Inorder]
+    answer: 1
+    why: Everything inside must be gone before the folder itself. Postorder handles both subtrees first and the node last.
+  - q: In which order is the root always the last value?
+    options: [Postorder, Preorder, Inorder, None of them]
+    answer: 0
+    why: Postorder finishes both subtrees before the node, so the root is left for the end. In inorder the root is last only if it has no right subtree.
+  - q: "`out` starts as an empty list. What does it contain after `walk(root)` for a root 1 with left child 2 and right child 3?"
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      out = []
+      def walk(node):
+          if node is None:
+              return
+          walk(node.right)
+          out.append(node.val)
+          walk(node.left)
+
+      walk(Node(1, Node(2), Node(3)))
+      print(out)
+    options: ["`[2, 1, 3]`", "`[1, 3, 2]`", "`[3, 1, 2]`", "`[3, 2, 1]`"]
+    answer: 2
+    why: This walk goes right first, so it is inorder backwards. Reading quickly and assuming left comes first gives `[2, 1, 3]`.
+exercises:
+  - id: postorder-list
+    title: Postorder list
+    level: easy
+    prompt: |
+      Write `postorder(root)` that returns a list of all values in postorder: left subtree, right subtree, then the node.
+
+      The helper `build(values)` makes a tree from a level by level list, where `None` marks a missing child.
+
+      `postorder(build([4, 2, 6, 1, 3]))` returns `[1, 3, 2, 6, 4]`. An empty tree returns `[]`.
+    support: &support |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def build(values):
+          """Make a tree from a level by level list. None marks a missing child."""
+          if not values or values[0] is None:
+              return None
+          root = Node(values[0])
+          waiting = deque([root])
+          i = 1
+          while i < len(values):
+              node = waiting.popleft()
+              if values[i] is not None:
+                  node.left = Node(values[i])
+                  waiting.append(node.left)
+              if i + 1 < len(values) and values[i + 1] is not None:
+                  node.right = Node(values[i + 1])
+                  waiting.append(node.right)
+              i += 2
+          return root
+
+      def to_list(root):
+          """The reverse of build."""
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+    starter: |
+      def postorder(root):
+          pass
+    tests:
+      - {call: "postorder(build([4, 2, 6, 1, 3]))", expect: "[1, 3, 2, 6, 4]"}
+      - {call: "postorder(None)", expect: "[]"}
+      - {call: "postorder(build([9]))", expect: "[9]"}
+      - {call: "postorder(build([1, None, 2, None, 3]))", expect: "[3, 2, 1]"}
+      - {call: "postorder(build([1, 2, 3, None, 4, 5]))", expect: "[4, 2, 5, 3, 1]"}
+    hints:
+      - Two lists can be joined with `+`. What should the function return for an empty tree?
+      - Return the left list, plus the right list, plus a list holding only this node's value.
+    solution: |
+      def postorder(root):
+          out = []
+
+          def walk(node):
+              if node is None:
+                  return
+              walk(node.left)
+              walk(node.right)
+              out.append(node.val)
+
+          walk(root)
+          return out
+    explanation: Appending to one shared list keeps the time at O(n). Joining lists with `+` also gives the right answer, but it copies values again at every level, which can reach O(n²) on a chain.
+  - id: evaluate-expression
+    title: Evaluate an expression tree
+    level: medium
+    prompt: |
+      An expression can be stored as a tree. Leaves hold numbers. Every other node holds `"+"`, `"-"` or `"*"` and has exactly two children.
+
+      ```text
+            *
+           / \
+          +   4        means (2 + 3) * 4
+         / \
+        2   3
+      ```
+
+      Write `evaluate(root)` that returns the value of the expression. The tree is never empty.
+
+      `evaluate(build(["*", "+", 4, 2, 3]))` returns `20`. For `"-"`, subtract the right value from the left value.
+    support: *support
+    starter: |
+      def evaluate(root):
+          pass
+    tests:
+      - {call: 'evaluate(build(["*", "+", 4, 2, 3]))', expect: "20"}
+      - {call: "evaluate(build([7]))", expect: "7"}
+      - {call: 'evaluate(build(["-", 3, 10]))', expect: "-7"}
+      - {call: 'evaluate(build(["+", "*", "-", 2, 5, 9, 4]))', expect: "15"}
+      - {call: 'evaluate(build(["*", 0, "+", None, None, 5, 6]))', expect: "0"}
+    hints:
+      - A node with no left child is a leaf, so its value is already the answer.
+      - Otherwise you need both children's results before you can use the operator. That is postorder.
+    solution: |
+      def evaluate(root):
+          if root.left is None:
+              return root.val
+          left = evaluate(root.left)
+          right = evaluate(root.right)
+          if root.val == "+":
+              return left + right
+          if root.val == "-":
+              return left - right
+          return left * right
+    explanation: Each operator is applied once, after both sides are known. That is O(n) time and O(h) stack space.
+  - id: rebuild-tree
+    title: Rebuild a tree from two orders
+    level: hard
+    prompt: |
+      Write `rebuild(pre, ino)`. `pre` is the preorder and `ino` is the inorder of the same binary tree. All values are different. Build the tree and return its root. Return `None` if the lists are empty.
+
+      `to_list(rebuild([4, 2, 1, 3, 6], [1, 2, 3, 4, 6]))` returns `[4, 2, 6, 1, 3]`. The helper `to_list` writes a tree level by level.
+
+      The `Node` class is given.
+    support: *support
+    starter: |
+      def rebuild(pre, ino):
+          pass
+    tests:
+      - {call: "to_list(rebuild([4, 2, 1, 3, 6], [1, 2, 3, 4, 6]))", expect: "[4, 2, 6, 1, 3]"}
+      - {call: "rebuild([], [])", expect: "None"}
+      - {call: "to_list(rebuild([5], [5]))", expect: "[5]"}
+      - {call: "to_list(rebuild([1, 2, 3], [3, 2, 1]))", expect: "[1, 2, None, 3]"}
+      - {call: "to_list(rebuild([1, 2, 3], [1, 2, 3]))", expect: "[1, None, 2, None, 3]"}
+      - {call: "to_list(rebuild([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]))", expect: "[3, 9, 20, None, None, 15, 7]"}
+    hints:
+      - The first value of the preorder is always the root.
+      - Find the root in the inorder. Everything before it is the left subtree, and everything after it is the right subtree.
+      - "If `k` values are on the left, the left subtree's preorder is `pre[1:k + 1]` and the right one's is `pre[k + 1:]`."
+    solution: |
+      def rebuild(pre, ino):
+          if not pre:
+              return None
+          k = ino.index(pre[0])
+          left = rebuild(pre[1:k + 1], ino[:k])
+          right = rebuild(pre[k + 1:], ino[k + 1:])
+          return Node(pre[0], left, right)
+    explanation: Preorder tells you the root and inorder tells you what lies on each side. Searching and slicing at every node make this O(n²) in the worst case. Storing inorder positions in a dictionary and passing indexes in place of slices brings it to O(n) on average.

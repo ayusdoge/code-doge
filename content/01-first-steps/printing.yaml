@@ -1,0 +1,285 @@
+title: Your first program
+minutes: 12
+summary: Write and run a small program that shows text and numbers on the screen.
+en: |
+  Think of giving directions to an auto driver: "Go straight. Turn left. Stop at the temple." You give small instructions, and they are followed in order.
+
+  A **program** is the same thing for a computer: a list of instructions, written in a file. **Python** is the language we write them in. The written instructions are called **code**.
+
+  ## Your first instruction
+
+  ```python
+  print("Namaste")
+  ```
+
+  `print` means "show this on the screen". It has nothing to do with paper or a printer. The round brackets hold the thing you want to show.
+
+  Type your code in the editor and press **Run**. Python reads your code from the top line to the bottom line and does what each line says. Whatever it shows is called the **output**.
+
+  ## What the quotes do
+
+  Quotes tell Python: "this is plain text, show it exactly as it is." Text inside quotes is called a **string**. You can use `"double"` or `'single'` quotes, but the opening and closing quote must match.
+
+  Without quotes, Python thinks the word is the name of something it should already know. `print(Namaste)` stops with a `NameError`, because nothing called `Namaste` exists.
+
+  Numbers do not need quotes. Look at the difference:
+
+  ```python
+  print(2 + 3)
+  print("2 + 3")
+  ```
+
+  The first line shows `5`, because Python does the sum. The second shows `2 + 3`, because quotes mean "do not touch, only show".
+
+  ## Several things on one line
+
+  Put commas between them. Python adds one space in place of each comma.
+
+  ```python
+  print("Total:", 40 + 20)
+  ```
+
+  This shows `Total: 60`.
+
+  Two small settings change how `print` behaves:
+
+  - `sep` is what goes **between** the items. Normally it is a space.
+  - `end` is what goes **after** the last item. Normally it is a new line, which is why each `print` starts on a fresh line.
+
+  An empty `print()` gives a blank line. Inside a string, `\n` also means "start a new line here".
+
+  ## Notes for humans
+
+  Anything after a `#` is a **comment**. Python skips it. Use comments to leave notes for yourself.
+
+  ## How exercises work
+
+  The checker runs your program several times with different typed text and compares the output with the expected one. Capital letters, spaces and spelling must match.
+
+  In this lesson's exercises, the first lines are already written for you, such as `name = input()`. It takes one typed line and remembers it under the name `name`. To show it, write `print(name)` **without** quotes. The next two lessons explain this fully.
+hi: |
+  Socho tum auto wale bhaiya ko raasta bata rahe ho: "Seedha chalo. Left lo. Mandir ke paas rok dena." Tum chhote-chhote instructions dete ho, aur woh ek ke baad ek follow hote hain.
+
+  Computer ke liye **program** bhi yahi cheez hai: ek file mein likhe hue instructions ki list. Hum yeh instructions **Python** naam ki language mein likhenge. Likhe hue instructions ko **code** kehte hain.
+
+  ## Tumhara pehla instruction
+
+  ```python
+  print("Namaste")
+  ```
+
+  `print` ka matlab hai "isko screen par dikhao". Kaagaz ya printer se iska koi lena-dena nahi. Jo dikhana hai, woh round brackets ke andar likhte hain.
+
+  Editor mein code likho aur **Run** dabao. Python sabse upar wali line se shuru karta hai aur neeche tak jaata hai, aur har line jo kehti hai woh karta hai. Screen par jo dikhta hai, use **output** kehte hain.
+
+  ## Quotes ka kaam kya hai
+
+  Quotes Python ko batate hain: "yeh sirf text hai, jaisa likha hai waisa hi dikha do." Quotes ke andar wale text ko **string** kehte hain. Tum `"double"` ya `'single'`, koi bhi quotes use kar sakte ho, bas shuru aur end mein same hone chahiye.
+
+  Agar quotes nahi lagaye, toh Python sochta hai ki yeh kisi aisi cheez ka naam hai jo use pehle se pata honi chahiye. `print(Namaste)` likhoge toh program `NameError` dekar ruk jaayega, kyunki `Namaste` naam ki koi cheez hai hi nahi.
+
+  Numbers ko quotes nahi chahiye. Farak dekho:
+
+  ```python
+  print(2 + 3)
+  print("2 + 3")
+  ```
+
+  Pehli line `5` dikhati hai, kyunki Python jod deta hai. Doosri line `2 + 3` hi dikhati hai, kyunki quotes ka matlab hai "chhedo mat, bas dikha do".
+
+  ## Ek line mein kai cheezein
+
+  Unke beech comma laga do. Har comma ki jagah Python ek space daal deta hai.
+
+  ```python
+  print("Total:", 40 + 20)
+  ```
+
+  Yeh `Total: 60` dikhayega.
+
+  Do chhoti settings se `print` ka behaviour badal sakte ho:
+
+  - `sep` woh hai jo items ke **beech** mein aata hai. Normally yeh space hota hai.
+  - `end` woh hai jo last item ke **baad** aata hai. Normally yeh new line hoti hai, isi liye har `print` nayi line se shuru hota hai.
+
+  Khaali `print()` ek blank line deta hai. String ke andar `\n` ka matlab bhi yahi hai: "yahan se nayi line shuru karo".
+
+  ## Insaanon ke liye notes
+
+  `#` ke baad jo bhi likho, woh **comment** hai. Python use chhod deta hai. Apne liye notes likhne ke kaam aata hai.
+
+  ## Exercises kaise check hote hain
+
+  Checker tumhara program kai baar chalata hai, har baar alag typed text ke saath, aur tumhare output ko sahi output se milata hai. Capital letters, spaces aur spelling, sab match hona chahiye.
+
+  Is lesson ke exercises mein shuru ki lines pehle se likhi milengi, jaise `name = input()`. Yeh line type ki hui ek line leti hai aur use `name` naam se yaad rakhti hai. Use dikhane ke liye `print(name)` likho, **bina** quotes ke. Agle do lessons mein yeh poori tarah samjhayenge.
+examples:
+  - title: Three lines, top to bottom
+    note: Each `print` shows one line, in the order you wrote them.
+    code: |
+      # This is a comment. Python skips it.
+      print("Namaste")
+      print("I am learning Python")
+      print("2 + 3 is", 2 + 3)
+  - title: Changing sep and end
+    note: The last two `print` lines share one line of output because the first of them ends with a space.
+    code: |
+      print("Idli", "Dosa", "Vada")
+      print("Idli", "Dosa", "Vada", sep=" | ")
+      print("Loading", end=" ")
+      print("done")
+  - title: Blank lines and line breaks
+    note: Count the lines of output. There are only three `print` instructions, but five lines appear.
+    code: |
+      print("Shopping list\nRice\nDal")
+      print()
+      print("End of list")
+mistakes:
+  - 'Forgetting the quotes around text. `print(Hello)` gives a `NameError`, because Python looks for something named `Hello`.'
+  - 'Writing `Print` with a capital P. Python treats capital and small letters as different, so it does not know `Print`.'
+  - 'Leaving out the closing quote or bracket. Python cannot understand the line and shows a `SyntaxError` without running anything.'
+  - 'Putting a sum inside quotes. `print("5 + 5")` shows `5 + 5`, not `10`.'
+quiz:
+  - q: What does this show?
+    code: |
+      print("10 + 5")
+    options:
+      - "`15`"
+      - "`10 + 5`"
+      - "`\"10 + 5\"`, with the quotes"
+      - An error
+    answer: 1
+    why: Quotes make it plain text, so no adding happens. The quotes only mark where the text begins and ends, so they are not shown.
+  - q: How many lines of output does this give?
+    code: |
+      print("A", end="")
+      print("B")
+      print("C")
+    options: ["1", "3", "4", "2"]
+    answer: 3
+    why: "The first `print` does not move to a new line, so `A` and `B` share a line and the output is `AB` and then `C`. Three would be right if `end` had not been changed."
+  - q: Which line shows `12-08-2025`?
+    options:
+      - '`print("12", "08", "2025", sep="-")`'
+      - '`print("12", "08", "2025", end="-")`'
+      - '`print("12", "08", "2025")`'
+    answer: 0
+    why: "`sep` goes between the items. `end` goes only after the last one, so that version shows `12 08 2025-`."
+  - q: What happens when you run `print(Hello)` as the only line?
+    options:
+      - It shows `Hello`
+      - It shows a blank line
+      - It stops with a `NameError`
+    answer: 2
+    why: Without quotes, `Hello` is treated as a name, and nothing with that name has been made. Python does not guess that you meant text.
+exercises:
+  - id: greet-by-name
+    title: Greet a visitor
+    level: easy
+    prompt: |
+      The first line is given. It reads a typed name and remembers it as `name`.
+
+      Add lines so that the program shows exactly two lines of output: first `Namaste`, then the name.
+
+      If the typed name is `Asha`, the output is:
+
+      ```text
+      Namaste
+      Asha
+      ```
+
+      Names can contain spaces, such as `Ravi Kumar`. You do not need to do anything special for that.
+    starter: |
+      name = input()
+      # Write your two print lines below
+    tests:
+      - {stdin: "Asha", stdout: "Namaste\nAsha"}
+      - {stdin: "Ravi Kumar", stdout: "Namaste\nRavi Kumar"}
+      - {stdin: "Z", stdout: "Namaste\nZ"}
+      - {stdin: "name", stdout: "Namaste\nname"}
+    hints:
+      - You need one `print` for each line of output.
+      - '`Namaste` is fixed text, so it needs quotes. `name` is something Python already remembers, so it does not.'
+    solution: |
+      name = input()
+      print("Namaste")
+      print(name)
+    explanation: The first `print` shows fixed text. The second has no quotes, so Python shows what it remembers under `name`.
+  - id: id-card
+    title: Print an ID card
+    level: easy
+    prompt: |
+      The first two lines are given. They read a name and a roll number.
+
+      Show an ID card of four lines. For the name `Meera` and roll number `42`, the output is:
+
+      ```text
+      ==========
+      Name: Meera
+      Roll no: 42
+      ==========
+      ```
+
+      The top and bottom lines have ten `=` signs each. There is one space after each colon.
+    starter: |
+      name = input()
+      roll = input()
+      print("==========")
+      # Add the remaining lines
+    tests:
+      - {stdin: "Meera\n42", stdout: "==========\nName: Meera\nRoll no: 42\n=========="}
+      - {stdin: "Arjun Das\n7", stdout: "==========\nName: Arjun Das\nRoll no: 7\n=========="}
+      - {stdin: "Bo\nCS-101", stdout: "==========\nName: Bo\nRoll no: CS-101\n=========="}
+      - {stdin: "Fatima\n007", stdout: "==========\nName: Fatima\nRoll no: 007\n=========="}
+    hints:
+      - Use a comma to put a label and a remembered value on the same line.
+      - 'The comma already adds one space, so write `"Name:"` with no space at the end.'
+    solution: |
+      name = input()
+      roll = input()
+      print("==========")
+      print("Name:", name)
+      print("Roll no:", roll)
+      print("==========")
+    explanation: Each `print` makes one line. The comma places a single space between the label and the value.
+  - id: join-date
+    title: Write the date with slashes
+    level: medium
+    prompt: |
+      The first three lines are given. They read a day, a month and a year.
+
+      Show two lines:
+
+      1. `Date:` and one space, then the day, month and year joined by `/`
+      2. `Saved`
+
+      For the typed lines `15`, `08` and `1947`, the output is:
+
+      ```text
+      Date: 15/08/1947
+      Saved
+      ```
+
+      There must be no spaces around the slashes.
+    starter: |
+      day = input()
+      month = input()
+      year = input()
+      print("Date:", day, month, year)
+    tests:
+      - {stdin: "15\n08\n1947", stdout: "Date: 15/08/1947\nSaved"}
+      - {stdin: "26\n01\n1950", stdout: "Date: 26/01/1950\nSaved"}
+      - {stdin: "1\n1\n2000", stdout: "Date: 1/1/2000\nSaved"}
+      - {stdin: "31\nDec\n2026", stdout: "Date: 31/Dec/2026\nSaved"}
+    hints:
+      - 'With `sep="/"`, a slash goes between all the items, so `Date:` should not be in the same `print`.'
+      - 'Print `Date:` on its own, but make it end with a space so that the next `print` continues on the same line.'
+      - 'The first line can be `print("Date:", end=" ")`.'
+    solution: |
+      day = input()
+      month = input()
+      year = input()
+      print("Date:", end=" ")
+      print(day, month, year, sep="/")
+      print("Saved")
+    explanation: Changing `end` keeps the label and the date on one line, and `sep` puts slashes only between the three date parts.

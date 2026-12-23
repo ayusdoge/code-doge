@@ -1,0 +1,297 @@
+title: Logical operators
+minutes: 15
+summary: Combine several conditions with and, or and not.
+en: |
+  To vote in India, you must be at least 18 **and** your name must be on the voter list. A bus pass is free if you are a student **or** a senior citizen. We join questions with "and" and "or" all day long. Python uses the same words.
+
+  ## The three words
+
+  - `A and B` is `True` only when **both** are true.
+  - `A or B` is `True` when **at least one** is true. Both may be true as well.
+  - `not A` turns the answer around: `True` becomes `False`, and `False` becomes `True`.
+
+  | A | B | A and B | A or B |
+  |---|---|---|---|
+  | True | True | True | True |
+  | True | False | False | True |
+  | False | True | False | True |
+  | False | False | False | False |
+
+  ```python
+  age = 20
+  on_list = True
+  if age >= 18 and on_list:
+      print("You can vote")
+  ```
+
+  `on_list` already holds `True` or `False`, so there is no need to write `on_list == True`.
+
+  ## Checking a range
+
+  To check that marks are between 0 and 100, write `marks >= 0 and marks <= 100`. Python also accepts the short form from maths: `0 <= marks <= 100`.
+
+  To check that marks are **outside** the range, use `or`: `marks < 0 or marks > 100`. No number can be below 0 and above 100 at the same time, so `and` would never be true here.
+
+  ## Every side needs a full question
+
+  In speech we say "if the day is Saturday or Sunday". This does not work in Python:
+
+  ```python
+  day = "Monday"
+  if day == "Saturday" or "Sunday":
+      print("Holiday")
+  ```
+
+  It shows `Holiday` on a Monday. Python reads it as two questions: `day == "Saturday"`, and just `"Sunday"`. A string that is not empty counts as true, so the whole condition is always true. Write the question in full on both sides: `day == "Saturday" or day == "Sunday"`.
+
+  ## What is done first
+
+  Comparisons such as `>=` are done first, then `not`, then `and`, then `or`. So `a or b and c` means `a or (b and c)`. If you mix `and` with `or`, use brackets so nobody has to remember this.
+
+  ## Python stops early
+
+  With `and`, if the left side is false, the answer must be false, so Python does not look at the right side. With `or`, if the left side is true, it stops there. This is called **short-circuiting**.
+
+  It is useful for safety:
+
+  ```python
+  people = 0
+  if people != 0 and 100 / people > 20:
+      print("Big share")
+  else:
+      print("Small share or nobody")
+  ```
+
+  The division never happens when `people` is 0, so there is no `ZeroDivisionError`. The order matters: put the safety check on the left.
+hi: |
+  India mein vote dene ke liye tumhari age kam se kam 18 honi chahiye **aur** naam voter list mein hona chahiye. Bus pass free hai agar tum student ho **ya** senior citizen ho. Hum din bhar "aur" aur "ya" lagakar sawaal jodte rehte hain. Python mein iske liye `and` aur `or` hain.
+
+  ## Teen words
+
+  - `A and B` tabhi `True` hota hai jab **dono** sach hon.
+  - `A or B` tab `True` hota hai jab **kam se kam ek** sach ho. Dono sach hon tab bhi chalega.
+  - `not A` answer ko ulta kar deta hai: `True` ka `False`, aur `False` ka `True`.
+
+  | A | B | A and B | A or B |
+  |---|---|---|---|
+  | True | True | True | True |
+  | True | False | False | True |
+  | False | True | False | True |
+  | False | False | False | False |
+
+  ```python
+  age = 20
+  on_list = True
+  if age >= 18 and on_list:
+      print("You can vote")
+  ```
+
+  `on_list` mein pehle se `True` ya `False` rakha hai, isliye `on_list == True` likhne ki zaroorat nahi.
+
+  ## Range check karna
+
+  Marks 0 se 100 ke beech hain ya nahi, yeh dekhne ke liye likho `marks >= 0 and marks <= 100`. Maths wala chhota tareeka bhi Python mein chalta hai: `0 <= marks <= 100`.
+
+  Marks range ke **bahar** hain ya nahi, yeh dekhna ho toh `or` lagao: `marks < 0 or marks > 100`. Koi number ek saath 0 se chhota aur 100 se bada nahi ho sakta, isliye yahan `and` lagaoge toh condition kabhi sach hogi hi nahi.
+
+  ## Dono taraf poora sawaal likho
+
+  Bolte waqt hum kehte hain "agar din Saturday ya Sunday hai". Python mein aise likhna kaam nahi karta:
+
+  ```python
+  day = "Monday"
+  if day == "Saturday" or "Sunday":
+      print("Holiday")
+  ```
+
+  Yeh Monday ko bhi `Holiday` dikha dega. Python ise do sawaal maanta hai: ek `day == "Saturday"`, aur doosra sirf `"Sunday"`. Jo string khaali nahi hai, use Python sach maanta hai, isliye poori condition hamesha sach ho jaati hai. Dono taraf poora sawaal likho: `day == "Saturday" or day == "Sunday"`.
+
+  ## Pehle kya solve hota hai
+
+  Sabse pehle `>=` jaise comparisons, phir `not`, phir `and`, aur last mein `or`. Yaani `a or b and c` ka matlab hai `a or (b and c)`. Jab `and` aur `or` ek saath use karo, brackets laga do, taaki kisi ko yeh order yaad na rakhna pade.
+
+  ## Python beech mein hi ruk jaata hai
+
+  `and` mein agar left side false hai, toh answer false hi hoga, isliye Python right side dekhta hi nahi. `or` mein left side true mil gaya toh wahin ruk jaata hai. Ise **short-circuiting** kehte hain.
+
+  Isse program ko crash hone se bacha sakte ho:
+
+  ```python
+  people = 0
+  if people != 0 and 100 / people > 20:
+      print("Big share")
+  else:
+      print("Small share or nobody")
+  ```
+
+  `people` jab 0 hai tab division hota hi nahi, isliye `ZeroDivisionError` nahi aata. Yahan order zaroori hai: safety wali check left mein rakho.
+examples:
+  - title: Who can vote
+    note: Try each value as 17 or `False`. Both sides of `and` must be true.
+    code: |
+      age = 20
+      on_list = True
+      print(age >= 18)
+      print(age >= 18 and on_list)
+      if age >= 18 and on_list:
+          print("You can vote")
+      else:
+          print("You cannot vote")
+  - title: Checking typed marks
+    note: The first question catches marks that make no sense, before anything else is decided.
+    stdin: "105"
+    code: |
+      marks = int(input("Marks? "))
+      if marks < 0 or marks > 100:
+          print("Not possible")
+      elif marks >= 40:
+          print("Pass")
+      else:
+          print("Fail")
+  - title: The weekend mistake
+    note: The day is Monday, but the first condition is still true.
+    code: |
+      day = "Monday"
+      if day == "Saturday" or "Sunday":
+          print("Wrong check says holiday")
+      if day == "Saturday" or day == "Sunday":
+          print("Right check says holiday")
+      else:
+          print("Right check says working day")
+mistakes:
+  - 'Writing `x == 1 or 2`. The `2` counts as true by itself, so the condition is always true. Write `x == 1 or x == 2`.'
+  - 'Using `and` to check that a value is outside a range. `n < 0 and n > 100` can never be true; use `or`.'
+  - 'Mixing `and` with `or` without brackets. `and` is done first, which may not be what you meant.'
+  - 'Putting the safety check on the right. `100 / n > 5 and n != 0` divides first and fails when `n` is 0.'
+quiz:
+  - q: What does this show?
+    code: |
+      a = 5
+      print(a > 3 and a < 5)
+    options: ["`True`", "`False`", "`5`", "An error"]
+    answer: 1
+    why: "`a > 3` is true, but `a < 5` is false because 5 is not less than 5. `and` needs both."
+  - q: Which condition is true when `n` is not between 1 and 10?
+    options:
+      - "`n < 1 and n > 10`"
+      - "`not n >= 1`"
+      - "`1 <= n <= 10`"
+      - "`n < 1 or n > 10`"
+    answer: 3
+    why: Being too small or too big is enough. With `and`, `n` would have to be both at once, which is impossible.
+  - q: What is `True or False and False`?
+    options: ["`True`", "`False`", "An error"]
+    answer: 0
+    why: "`and` is done first, so this is `True or (False and False)`, which is `True`. Reading it from left to right would give `False`, but that is not Python's order."
+  - q: What happens when `n` is 0?
+    code: |
+      n = 0
+      if n != 0 and 10 / n > 1:
+          print("yes")
+      else:
+          print("no")
+    options:
+      - It stops with a `ZeroDivisionError`
+      - It shows `yes`
+      - It shows `no`
+      - It shows nothing
+    answer: 2
+    why: "`n != 0` is false, so Python skips the division and goes to `else`. The error would happen if the two sides were exchanged."
+exercises:
+  - id: triangle-possible
+    title: Can it be a triangle?
+    level: easy
+    prompt: |
+      Read three whole numbers greater than 0, one on each line: the lengths of three sticks. Print `Yes` if they can form a triangle, and `No` if they cannot.
+
+      They form a triangle when every two sticks together are **longer** than the third one.
+
+      For the inputs `3`, `4` and `5`, the output is `Yes`. For `1`, `2` and `3`, it is `No`, because 1 + 2 is only equal to 3.
+    starter: |
+      a = int(input())
+      b = int(input())
+      c = int(input())
+      # Print Yes or No
+    tests:
+      - {stdin: "3\n4\n5", stdout: "Yes"}
+      - {stdin: "1\n2\n3", stdout: "No"}
+      - {stdin: "9\n2\n3", stdout: "No"}
+      - {stdin: "2\n9\n3", stdout: "No"}
+      - {stdin: "2\n3\n9", stdout: "No"}
+      - {stdin: "6\n6\n6", stdout: "Yes"}
+    hints:
+      - There are three pairs of sticks, so there are three questions.
+      - 'The first question is `a + b > c`. All three must be true.'
+    solution: |
+      a = int(input())
+      b = int(input())
+      c = int(input())
+      if a + b > c and b + c > a and a + c > b:
+          print("Yes")
+      else:
+          print("No")
+    explanation: The longest stick can be any of the three, so all three questions are needed, joined with `and`.
+  - id: bus-pass
+    title: Free bus pass
+    level: easy
+    prompt: |
+      Read two lines: a person's age, a whole number, and then `yes` or `no` for "is this person a student?".
+
+      Print `Free` if the person is 60 or older, **or** is a student aged 25 or less. For everyone else, print `Paid`.
+
+      For the inputs `20` and `yes`, the output is `Free`. A student aged exactly 25 travels free, and so does anyone aged exactly 60.
+    starter: |
+      age = int(input())
+      student = input()
+      # Print Free or Paid
+    tests:
+      - {stdin: "20\nyes", stdout: "Free"}
+      - {stdin: "20\nno", stdout: "Paid"}
+      - {stdin: "25\nyes", stdout: "Free"}
+      - {stdin: "26\nyes", stdout: "Paid"}
+      - {stdin: "60\nno", stdout: "Free"}
+      - {stdin: "59\nno", stdout: "Paid"}
+    hints:
+      - '`student` holds text, so compare it with `"yes"`.'
+      - The student rule has two parts that must both be true.
+      - 'Put brackets around the student rule: `age >= 60 or (... and ...)`.'
+    solution: |
+      age = int(input())
+      student = input()
+      if age >= 60 or (student == "yes" and age <= 25):
+          print("Free")
+      else:
+          print("Paid")
+    explanation: There are two separate ways to travel free, so they are joined with `or`. The second way needs two things at once, so it uses `and`.
+  - id: leap-year
+    title: Leap year
+    level: medium
+    prompt: |
+      Read a year, a whole number greater than 0. Print `Leap` if it is a leap year, and `Normal` if it is not.
+
+      A year is a leap year when it can be divided by 4 with nothing left over. There is one exception: a year that can be divided by 100 is a leap year only if it can also be divided by 400.
+
+      `2024` gives `Leap`, `1900` gives `Normal` and `2000` gives `Leap`.
+    starter: |
+      year = int(input())
+      if year % 4 == 0:
+          print("Leap")
+      else:
+          print("Normal")
+    tests:
+      - {stdin: "2024", stdout: "Leap"}
+      - {stdin: "1900", stdout: "Normal"}
+      - {stdin: "2000", stdout: "Leap"}
+      - {stdin: "2023", stdout: "Normal"}
+      - {stdin: "2100", stdout: "Normal"}
+    hints:
+      - The starter is wrong only for years such as 1900 and 2100.
+      - A leap year is either divisible by 400, or divisible by 4 but not by 100.
+      - 'To say "not divisible by 100", write `year % 100 != 0`.'
+    solution: |
+      year = int(input())
+      if year % 400 == 0 or (year % 4 == 0 and year % 100 != 0):
+          print("Leap")
+      else:
+          print("Normal")
+    explanation: Years divisible by 400 pass through the first question. All the others must be divisible by 4 and must not be divisible by 100.

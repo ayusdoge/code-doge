@@ -1,0 +1,423 @@
+title: LRU cache
+minutes: 30
+summary: Combine a dictionary with a doubly linked list to build a cache that forgets the least recently used item.
+en: |
+  Your study table has room for three books. When you need a fourth, you put one back on the shelf. Which one? The sensible choice is the book you have not touched for the longest time.
+
+  A **cache** is a small, fast store for things you may need again. It has a limit called its **capacity**. An **LRU cache** throws out the **least recently used** item when it is full. Browsers and databases use ideas like this to avoid loading the same thing again.
+
+  ## What it must do
+
+  - `get(key)` returns the value, or `-1` if the key is not there. It also marks the key as just used.
+  - `put(key, value)` adds or updates a key and marks it as just used. If the cache is now over capacity, it removes the least recently used key.
+
+  We want both to be O(1) on average.
+
+  ## Why one structure is not enough
+
+  A **dictionary** finds a key fast. But a basic hash table, like the one you built in the first lesson of this stage, does not know which key was used last and which was used long ago.
+
+  A **doubly linked list** can remove a node in O(1), if you already hold that node. But finding a node in it takes O(n).
+
+  Use both. The list keeps the order of use. The dictionary maps each key to its **node** in the list.
+
+  ```text
+  most recent                       least recent
+  head <-> [3] <-> [1] <-> [2] <-> tail
+
+  nodes = {1: node, 2: node, 3: node}
+  ```
+
+  `head` and `tail` are **dummy nodes**. They hold no data. Because of them every real node always has a neighbour on both sides, so there are no special cases for an empty list.
+
+  ## Two small helpers
+
+  - `unlink(node)`: join the node's two neighbours to each other.
+  - `add_front(node)`: place the node just after `head`.
+
+  Everything is built from these:
+
+  - "Mark as used" means unlink, then add to the front.
+  - "Remove the oldest" means unlink `tail.prev` and also delete its key from the dictionary.
+
+  That is why each node stores its **key** as well as its value. When you remove a node from the tail, you need the key to delete the dictionary entry.
+
+  ## The short version
+
+  `OrderedDict` from `collections` is a dictionary that can also move a key to either end in O(1). `move_to_end(key)` marks a key as used, and `popitem(last=False)` removes the oldest one. The second example uses it. In real code this is a good choice. In interviews you are often asked to build it by hand, because the question is testing whether you can combine two structures.
+
+  ## When to use it
+
+  Use an LRU cache when recent items are likely to be needed again and memory is limited. It helps less when requests go round and round through more items than the cache can hold. With capacity 3 and requests 1, 2, 3, 4, 1, 2, 3, 4, every request misses.
+hi: |
+  Tumhari study table par sirf teen books ki jagah hai. Chauthi chahiye toh ek ko wapas shelf mein rakhna padega. Kaunsi? Samajhdaari isi mein hai ki woh book hatao jise tumne sabse lambe time se chhua nahi.
+
+  **Cache** ek chhota aur fast store hota hai, un cheezon ke liye jo dobara kaam aa sakti hain. Iski ek limit hoti hai jise **capacity** kehte hain. **LRU cache** full hone par **least recently used** item ko hatata hai, yaani jo sabse purane time par use hua tha. Browsers aur databases aise hi ideas use karte hain, taaki same cheez baar baar load na karni pade.
+
+  ## Isse kya karna hai
+
+  - `get(key)` value return karta hai, aur key na ho toh `-1`. Saath mein yeh key ko "abhi use hui" mark bhi karta hai.
+  - `put(key, value)` key ko add ya update karta hai aur use "abhi use hui" mark karta hai. Agar ab capacity se zyada items ho gaye, toh least recently used key ko nikaal deta hai.
+
+  Hum chahte hain ki dono average mein O(1) hon.
+
+  ## Ek structure se kaam kyun nahi chalta
+
+  **Dictionary** key ko fast dhoondh leti hai. Lekin ek basic hash table, jaisa tumne is stage ke pehle lesson mein banaya tha, yeh nahi jaanta ki kaunsi key abhi use hui aur kaunsi bahut pehle.
+
+  **Doubly linked list** kisi node ko O(1) mein nikaal sakti hai, agar woh node pehle se tumhare haath mein ho. Par us node ko dhoondhne mein O(n) lagta hai.
+
+  Toh dono ko saath use karo. List yaad rakhti hai ki kaun kab use hua. Dictionary har key se uske list wale **node** tak seedha pahuncha deti hai.
+
+  ```text
+  sabse naya use                    sabse purana use
+  head <-> [3] <-> [1] <-> [2] <-> tail
+
+  nodes = {1: node, 2: node, 3: node}
+  ```
+
+  `head` aur `tail` **dummy nodes** hain. Inme koi data nahi hota. Inki wajah se har asli node ke dono taraf hamesha koi na koi padosi hota hai, isliye khaali list ke liye alag se code nahi likhna padta.
+
+  ## Do chhote helpers
+
+  - `unlink(node)`: node ke dono padosiyon ko aapas mein jod do.
+  - `add_front(node)`: node ko `head` ke theek baad rakh do.
+
+  Baaki sab inhi do se ban jaata hai:
+
+  - "Use hua mark karo" matlab pehle unlink karo, phir front par add karo.
+  - "Sabse purana hatao" matlab `tail.prev` ko unlink karo, aur uski key dictionary se bhi delete karo.
+
+  Isi liye har node value ke saath apni **key** bhi rakhta hai. Tail se node hataate waqt dictionary ki entry delete karne ke liye key chahiye hogi.
+
+  ## Chhota version
+
+  `collections` ka `OrderedDict` ek aisi dictionary hai jo key ko O(1) mein kisi bhi end par le ja sakti hai. `move_to_end(key)` key ko used mark karta hai, aur `popitem(last=False)` sabse purani key nikaal deta hai. Doosra example yahi use karta hai. Asli code mein yeh achha option hai. Interview mein aksar haath se banane ko bolte hain, kyunki wahan dekhna yeh hota hai ki tum do structures ko jod sakte ho ya nahi.
+
+  ## Kab use karna hai
+
+  LRU cache tab use karo jab haal hi mein use hui cheezein dobara chahiye hone ke chance zyada hon aur memory limited ho. Jab requests cache ki capacity se zyada items par gol gol ghoomti rahein, tab iska fayda kam hota hai. Capacity 3 ho aur requests 1, 2, 3, 4, 1, 2, 3, 4 aayein, toh har request miss hogi.
+examples:
+  - title: LRU cache with a dictionary and a linked list
+    note: "`get(1)` moves key 1 to the front, so key 2 is the one removed when key 3 arrives."
+    code: |
+      class Node:
+          def __init__(self, key, val):
+              self.key = key
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      class LRUCache:
+          def __init__(self, capacity):
+              self.capacity = capacity
+              self.nodes = {}
+              self.head = Node(None, None)
+              self.tail = Node(None, None)
+              self.head.next = self.tail
+              self.tail.prev = self.head
+
+          def unlink(self, node):
+              node.prev.next = node.next
+              node.next.prev = node.prev
+
+          def add_front(self, node):
+              node.prev = self.head
+              node.next = self.head.next
+              node.next.prev = node
+              self.head.next = node
+
+          def get(self, key):
+              if key not in self.nodes:
+                  return -1
+              node = self.nodes[key]
+              self.unlink(node)
+              self.add_front(node)
+              return node.val
+
+          def put(self, key, val):
+              if key in self.nodes:
+                  self.unlink(self.nodes[key])
+              node = Node(key, val)
+              self.nodes[key] = node
+              self.add_front(node)
+              if len(self.nodes) > self.capacity:
+                  oldest = self.tail.prev
+                  self.unlink(oldest)
+                  del self.nodes[oldest.key]
+
+      cache = LRUCache(2)
+      cache.put(1, "maths")
+      cache.put(2, "physics")
+      print(cache.get(1))
+      cache.put(3, "chemistry")
+      print(cache.get(2))
+      print(list(cache.nodes))
+  - title: The same cache with OrderedDict
+    note: The oldest key is on the left and the most recent is on the right.
+    code: |
+      from collections import OrderedDict
+
+      class LRUCache:
+          def __init__(self, capacity):
+              self.capacity = capacity
+              self.data = OrderedDict()
+
+          def get(self, key):
+              if key not in self.data:
+                  return -1
+              self.data.move_to_end(key)
+              return self.data[key]
+
+          def put(self, key, val):
+              self.data[key] = val
+              self.data.move_to_end(key)
+              if len(self.data) > self.capacity:
+                  self.data.popitem(last=False)
+
+      cache = LRUCache(2)
+      cache.put(1, "maths")
+      cache.put(2, "physics")
+      print(cache.get(1))
+      cache.put(3, "chemistry")
+      print(cache.get(2))
+      print(list(cache.data))
+mistakes:
+  - Forgetting that `get` also counts as a use. If it does not move the node, the wrong item is removed later.
+  - Removing the oldest node from the list but leaving its key in the dictionary. The cache then returns an item that should be gone.
+  - Changing `head.next` before saving the old first node. The rest of the list is lost.
+complexity:
+  - {what: "get or put, with a dictionary and linked list", time: O(1) on average, space: O(capacity) for the whole cache}
+  - {what: Order kept in a plain list, time: O(capacity) for each operation, space: O(capacity) for the whole cache}
+quiz:
+  - q: An empty LRU cache has capacity 2. You run put 1, put 2, get 1, put 3. Which keys are left?
+    options: [1 and 2, 2 and 3, 1 and 3, "1, 2 and 3"]
+    answer: 2
+    why: The `get` made 1 recent, so 2 was the least recently used when 3 arrived. Keys 2 and 3 would be left if only insertion order counted.
+  - q: Why does each list node store the key as well as the value?
+    options:
+      - To delete the dictionary entry when the node is removed from the tail
+      - To keep the list sorted by key
+      - Because the dictionary cannot store nodes
+      - To make `get` search the list faster
+    answer: 0
+    why: At the tail you hold only the node, and you need its key to clean up the dictionary. `get` never searches the list at all.
+  - q: What does the dictionary store for each key?
+    options:
+      - The position of the key in the list
+      - The number of times it was used
+      - The time when it was last used
+      - The list node for that key
+    answer: 3
+    why: Holding the node lets you unlink it in O(1). A position would go wrong every time something moved, and you would still have to walk to it.
+  - q: What do the dummy `head` and `tail` nodes give you?
+    options:
+      - Two extra places to store data
+      - Every real node always has a node on both sides, so no special cases are needed
+      - Faster dictionary lookups
+      - Automatic removal of old items
+    answer: 1
+    why: With them, `node.prev.next` and `node.next.prev` always exist. They hold no data and do not remove anything by themselves.
+exercises:
+  - id: move-to-front
+    title: Move a node to the front
+    level: easy
+    prompt: |
+      This is the step that marks a key as "just used".
+
+      Write `move_to_front(head, node)`. `head` is a dummy node at the start of a doubly linked list, and there is a dummy node at the end too. `node` is a real node already in the list. Move it so that it comes just after `head`. Return nothing.
+
+      The tests use the given helper `after_move(keys, key)`. It builds a list, calls your function on the node with that key, and returns the keys read forwards and then backwards.
+
+      `after_move([1, 2, 3], 3)` returns `([3, 1, 2], [2, 1, 3])`. The node may already be at the front.
+    support: |
+      class Node:
+          def __init__(self, key):
+              self.key = key
+              self.prev = None
+              self.next = None
+
+      def after_move(keys, key):
+          head = Node(None)
+          tail = Node(None)
+          last = head
+          chosen = None
+          for k in keys:
+              node = Node(k)
+              last.next = node
+              node.prev = last
+              last = node
+              if k == key:
+                  chosen = node
+          last.next = tail
+          tail.prev = last
+
+          move_to_front(head, chosen)
+
+          # The limit stops a wrongly joined list from looping forever.
+          limit = len(keys) + 2
+          forwards = []
+          node = head.next
+          while node is not tail and node is not None and len(forwards) < limit:
+              forwards.append(node.key)
+              node = node.next
+          backwards = []
+          node = tail.prev
+          while node is not head and node is not None and len(backwards) < limit:
+              backwards.append(node.key)
+              node = node.prev
+          return forwards, backwards
+    starter: |
+      def move_to_front(head, node):
+          pass
+    tests:
+      - {call: "after_move([1, 2, 3], 3)", expect: "([3, 1, 2], [2, 1, 3])"}
+      - {call: "after_move([1, 2, 3], 2)", expect: "([2, 1, 3], [3, 1, 2])"}
+      - {call: "after_move([1, 2, 3], 1)", expect: "([1, 2, 3], [3, 2, 1])"}
+      - {call: "after_move([7], 7)", expect: "([7], [7])"}
+      - {call: "after_move([4, 5], 5)", expect: "([5, 4], [4, 5])"}
+    hints:
+      - "First join the node's two neighbours to each other: `node.prev.next = node.next`, and the same idea the other way."
+      - Then set `node.prev` and `node.next` before you touch `head.next`.
+      - Four links must be set to insert it. They are `node.prev`, `node.next`, `node.next.prev` and `head.next`.
+    solution: |
+      def move_to_front(head, node):
+          node.prev.next = node.next
+          node.next.prev = node.prev
+
+          node.prev = head
+          node.next = head.next
+          node.next.prev = node
+          head.next = node
+    explanation: Only six links change, however long the list is, so the time is O(1) and the space is O(1). It also works when the node is already first, because it is taken out completely before going back in.
+  - id: count-hits
+    title: Count cache hits
+    level: medium
+    prompt: |
+      A request is a **hit** if its key is in the cache, and a **miss** if not. After a miss, the key is added to the cache.
+
+      Write `count_hits(capacity, requests)` that starts with an empty LRU cache, goes through the list of keys in order, and returns the number of hits. `capacity` is at least 1.
+
+      `count_hits(2, [1, 2, 1, 3, 2])` returns `1`. Only the second request for 1 is a hit. When 3 arrives, key 2 is removed, so the last request misses.
+
+      You may use `OrderedDict`.
+    starter: |
+      def count_hits(capacity, requests):
+          pass
+    tests:
+      - {call: "count_hits(2, [1, 2, 1, 3, 2])", expect: "1"}
+      - {call: "count_hits(3, [1, 2, 3, 4, 1, 2, 3, 4])", expect: "0"}
+      - {call: "count_hits(4, [1, 2, 3, 4, 1, 2, 3, 4])", expect: "4"}
+      - {call: "count_hits(1, [5, 5, 5])", expect: "2"}
+      - {call: "count_hits(2, [])", expect: "0"}
+      - {call: "count_hits(2, [1, 2, 1, 3, 1])", expect: "2"}
+    hints:
+      - Keep the keys in an `OrderedDict`. The values do not matter, so store `True`.
+      - On a hit, add 1 and call `move_to_end(key)`. On a miss, add the key at the end.
+      - After adding, if there are more than `capacity` keys, call `popitem(last=False)`.
+    solution: |
+      from collections import OrderedDict
+
+      def count_hits(capacity, requests):
+          cache = OrderedDict()
+          hits = 0
+          for key in requests:
+              if key in cache:
+                  hits += 1
+                  cache.move_to_end(key)
+              else:
+                  cache[key] = True
+                  if len(cache) > capacity:
+                      cache.popitem(last=False)
+          return hits
+    explanation: The left end of the `OrderedDict` is always the least recently used key. Each request takes O(1) on average, so n requests take O(n) time, with O(capacity) space.
+  - id: lru-cache-class
+    title: Build the LRU cache
+    level: hard
+    prompt: |
+      Write the class `LRUCache` with a dictionary and a doubly linked list. The `Node` class is given. Try it without `OrderedDict`.
+
+      - `LRUCache(capacity)` makes an empty cache. `capacity` is at least 1.
+      - `get(key)` returns the value or `-1`, and marks the key as just used.
+      - `put(key, val)` adds or updates the key and marks it as just used. If there are now more than `capacity` keys, remove the least recently used one.
+
+      The tests use the given helper `play(capacity, steps)`. A step with one number is a `get`, and a step with two numbers is a `put`. It returns the results of the `get` calls only.
+
+      `play(2, [(1, 10), (2, 20), (1,), (3, 30), (2,)])` returns `[10, -1]`.
+    support: |
+      class Node:
+          def __init__(self, key, val):
+              self.key = key
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      def play(capacity, steps):
+          cache = LRUCache(capacity)
+          results = []
+          for step in steps:
+              if len(step) == 1:
+                  results.append(cache.get(step[0]))
+              else:
+                  cache.put(step[0], step[1])
+          return results
+    starter: |
+      class LRUCache:
+          def __init__(self, capacity):
+              pass
+
+          def get(self, key):
+              pass
+
+          def put(self, key, val):
+              pass
+    tests:
+      - {call: "play(2, [(1, 10), (2, 20), (1,), (3, 30), (2,)])", expect: "[10, -1]"}
+      - {call: "play(2, [(5,)])", expect: "[-1]"}
+      - {call: "play(1, [(1, 10), (2, 20), (1,), (2,)])", expect: "[-1, 20]"}
+      - {call: "play(2, [(1, 10), (2, 20), (1, 11), (3, 30), (1,), (2,), (3,)])", expect: "[11, -1, 30]"}
+      - {call: "play(2, [(1, 10), (1, 11), (2, 20), (1,), (2,)])", expect: "[11, 20]"}
+      - {call: "play(3, [(1, 1), (2, 2), (3, 3), (1,), (2,), (4, 4), (3,), (1,), (5, 5), (2,), (4,)])", expect: "[1, 2, -1, 1, -1, 4]"}
+    hints:
+      - Create dummy `head` and `tail` nodes in `__init__` and join them to each other.
+      - Write `unlink(node)` and `add_front(node)` first. Then `get` is a lookup followed by those two calls.
+      - In `put`, unlink the old node if the key exists. After adding, if the dictionary is too big, unlink `tail.prev` and delete its key.
+    solution: |
+      class LRUCache:
+          def __init__(self, capacity):
+              self.capacity = capacity
+              self.nodes = {}
+              self.head = Node(None, None)
+              self.tail = Node(None, None)
+              self.head.next = self.tail
+              self.tail.prev = self.head
+
+          def unlink(self, node):
+              node.prev.next = node.next
+              node.next.prev = node.prev
+
+          def add_front(self, node):
+              node.prev = self.head
+              node.next = self.head.next
+              node.next.prev = node
+              self.head.next = node
+
+          def get(self, key):
+              if key not in self.nodes:
+                  return -1
+              node = self.nodes[key]
+              self.unlink(node)
+              self.add_front(node)
+              return node.val
+
+          def put(self, key, val):
+              if key in self.nodes:
+                  self.unlink(self.nodes[key])
+              node = Node(key, val)
+              self.nodes[key] = node
+              self.add_front(node)
+              if len(self.nodes) > self.capacity:
+                  oldest = self.tail.prev
+                  self.unlink(oldest)
+                  del self.nodes[oldest.key]
+    explanation: The dictionary finds the node and the linked list moves it, each with a fixed number of steps. So `get` and `put` are O(1) on average, and the cache uses O(capacity) space.

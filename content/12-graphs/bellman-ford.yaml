@@ -1,0 +1,291 @@
+title: Bellman-Ford
+minutes: 25
+summary: Find cheapest routes when some edges are negative, and notice when no cheapest route exists.
+en: |
+  You drive an electric scooter. Going uphill uses battery. On some downhill roads the battery **charges**, so the cost of that road is negative. Which route from home uses the least battery?
+
+  Dijkstra cannot be trusted here, because it needs weights of 0 or more. **Bellman-Ford** is slower, but it accepts negative edges.
+
+  ## Relaxing an edge
+
+  Keep `dist`, the best cost found so far to each node. The start is 0 and everything else begins at infinity, meaning "not reached yet". In Python that is `float("inf")`, which is larger than any other number.
+
+  To **relax** an edge from `a` to `b` with weight `w`, ask: is it cheaper to go to `a` first and then take this edge?
+
+  ```python
+  dist = {"A": 0, "B": 9}
+  a, b, w = "A", "B", 4
+  if dist[a] + w < dist[b]:
+      dist[b] = dist[a] + w
+  ```
+
+  ## The algorithm
+
+  Relax **every** edge once. Then do the whole pass again, `V - 1` times in all.
+
+  Why `V - 1`? After one pass, all cheapest routes that use one edge are right. After two passes, those with up to two edges are right, and so on. A route that never repeats a node has at most `V - 1` edges, so `V - 1` passes are enough.
+
+  If a pass changes nothing, you can stop early, because later passes would not change anything either.
+
+  You only need a list of edges. No heap and no adjacency list.
+
+  ## Negative cycles
+
+  Suppose a loop has weights 1, 2 and -5. Each trip round it costs -2, so you can go round forever and the cost keeps falling. Then **there is no cheapest route** to the nodes that this loop can reach.
+
+  Bellman-Ford can tell you. After `V - 1` passes, do **one more**. If any distance still improves, there is a negative cycle.
+
+  Be careful with the claim: this finds only negative cycles that can be **reached from the start**. A negative cycle in some far-off part stays at infinity and is never noticed.
+
+  A negative edge alone is not a problem. Only a cycle whose total is below 0 is. In an undirected graph, though, one negative edge is already such a cycle, because you can go back and forth on it. So use this algorithm on directed graphs.
+
+  ## What it costs
+
+  `V - 1` passes over `E` edges take **O(V × E)** time. Memory is O(V). With 1,000 nodes and 10,000 edges that is about 10 million steps, much more than Dijkstra needs.
+
+  ## When to use it
+
+  - Some weights are negative, or you must detect a negative cycle.
+  - You want the cheapest route with a limit on the number of edges.
+
+  If no weight is negative, use Dijkstra.
+hi: |
+  Tum electric scooter chala rahe ho. Chadhai par battery kharch hoti hai. Kuch dhalaan wali roads par battery **charge** hoti hai, yaani us road ka cost negative hai. Ghar se kaunsa route sabse kam battery lega?
+
+  Yahan Dijkstra par bharosa nahi kar sakte, kyunki use 0 ya usse bade weights chahiye. **Bellman-Ford** slow hai, par negative edges sambhal leta hai.
+
+  ## Edge ko relax karna
+
+  `dist` mein har node tak ka ab tak ka sabse kam cost rakho. Start ka 0 hai, aur baaki sab infinity se shuru hote hain, matlab "abhi tak pahunche nahi". Python mein ise `float("inf")` likhte hain, jo har doosre number se bada hota hai.
+
+  `a` se `b` tak weight `w` wali edge ko **relax** karna matlab yeh poochna: kya pehle `a` jaakar phir yeh edge lena sasta padega?
+
+  ```python
+  dist = {"A": 0, "B": 9}
+  a, b, w = "A", "B", 4
+  if dist[a] + w < dist[b]:
+      dist[b] = dist[a] + w
+  ```
+
+  ## Algorithm
+
+  **Saari** edges ko ek baar relax karo. Phir poora pass dobara karo, kul milakar `V - 1` baar.
+
+  `V - 1` hi kyun? Ek pass ke baad ek edge wale saare sabse saste routes sahi ho jaate hain. Do pass ke baad do edges tak wale, aur aise hi aage. Jo route koi node repeat nahi karta, usmein zyada se zyada `V - 1` edges hoti hain, isliye `V - 1` pass kaafi hain.
+
+  Agar kisi pass mein kuch bhi nahi badla, toh wahin ruk sakte ho, kyunki aage ke passes mein bhi kuch nahi badlega.
+
+  Bas edges ki list chahiye. Na heap, na adjacency list.
+
+  ## Negative cycles
+
+  Maan lo ek loop ke weights 1, 2 aur -5 hain. Ek chakkar ka cost -2 hai, toh ghoomte raho aur cost girta hi jaayega. Aise mein jin nodes tak yeh loop pahunch sakta hai, unke liye **koi sabse sasta route hai hi nahi**.
+
+  Bellman-Ford yeh bata sakta hai. `V - 1` passes ke baad **ek pass aur** karo. Agar ab bhi koi distance kam hua, toh negative cycle hai.
+
+  Ek baat dhyan se samajhna: isse sirf woh negative cycles milti hain jin tak **start se pahuncha ja sakta hai**. Agar cycle graph ke kisi alag hisse mein hai, toh wahan ke distances infinity hi rehte hain aur woh pakad mein nahi aati.
+
+  Sirf negative edge hona koi dikkat nahi. Dikkat tab hai jab poori cycle ka total 0 se kam ho. Haan, undirected graph mein ek negative edge hi aisi cycle ban jaati hai, kyunki usi par aage-peeche ja sakte ho. Isliye ise directed graphs par use karo.
+
+  ## Kitna kharcha hai
+
+  `E` edges par `V - 1` pass, yaani **O(V × E)** time. Memory O(V) hai. 1,000 nodes aur 10,000 edges hon toh lagbhag 1 crore steps, jo Dijkstra se kaafi zyada hai.
+
+  ## Kab use karna hai
+
+  - Kuch weights negative hain, ya negative cycle pakadni hai.
+  - Sabse sasta route chahiye, par edges ki ginti par limit hai.
+
+  Koi weight negative nahi hai toh Dijkstra use karo.
+examples:
+  - title: Three passes over the edges
+    note: The edges are in an unlucky order, so D gets its final cost only in the third pass.
+    code: |
+      edges = [("C", "D", 2), ("B", "C", -3), ("A", "B", 4), ("A", "C", 5)]
+      inf = float("inf")
+      dist = {"A": 0, "B": inf, "C": inf, "D": inf}
+
+      for turn in range(len(dist) - 1):
+          for a, b, w in edges:
+              if dist[a] + w < dist[b]:
+                  dist[b] = dist[a] + w
+          print("After pass", turn + 1, dist)
+  - title: Detect a negative cycle
+    note: The loop 1, 2, 3 has weights 2, -4 and 1, which add up to -1. One extra pass still finds an improvement.
+    code: |
+      edges = [(0, 1, 5), (1, 2, 2), (2, 3, -4), (3, 1, 1)]
+      n = 4
+      inf = float("inf")
+      dist = [inf] * n
+      dist[0] = 0
+
+      for turn in range(n - 1):
+          for a, b, w in edges:
+              if dist[a] + w < dist[b]:
+                  dist[b] = dist[a] + w
+
+      cycle = False
+      for a, b, w in edges:
+          if dist[a] + w < dist[b]:
+              cycle = True
+
+      print("Negative cycle reachable from 0?", cycle)
+  - title: Stop early when nothing changes
+    note: With 6 nodes the limit is 5 passes, but the second pass changes nothing and the loop ends.
+    code: |
+      edges = [(0, 1, 2), (1, 2, 2), (2, 3, -1), (3, 4, 2), (4, 5, 1)]
+      n = 6
+      dist = [float("inf")] * n
+      dist[0] = 0
+
+      passes = 0
+      changed = True
+      while changed and passes < n - 1:
+          changed = False
+          passes += 1
+          for a, b, w in edges:
+              if dist[a] + w < dist[b]:
+                  dist[b] = dist[a] + w
+                  changed = True
+
+      print("Costs:", dist)
+      print("Passes used:", passes)
+    viz:
+      dist: {as: array, pointers: [a, b]}
+mistakes:
+  - Thinking that any negative edge makes the problem unsolvable. Only a negative cycle does.
+  - Running a single pass over the edges. That is enough only if the edges happen to be in a lucky order.
+  - Saying "no negative cycle in the graph" after a clean extra pass. You only know that none can be reached from the start.
+complexity:
+  - {what: Bellman-Ford, time: O(V × E), space: O(V)}
+  - {what: "Best case, stopping early", time: O(V + E), space: O(V)}
+  - {what: "Dijkstra, for comparison, no negative weights", time: O((V + E) log V), space: O(V + E)}
+quiz:
+  - q: A graph has 6 nodes and no negative cycle. At most how many passes over the edges does Bellman-Ford need to get every distance right?
+    options: ["6", "5", "36", "1"]
+    answer: 1
+    why: A cheapest route needs at most V - 1 = 5 edges. A 6th pass is used only to check for a negative cycle.
+  - q: Which cycle makes the cheapest route undefined?
+    options:
+      - Weights 4, -3, 2
+      - Weights 3, -3
+      - Weights 5, 5, -1
+      - Weights 1, -4, 2
+    answer: 3
+    why: 1 - 4 + 2 = -1, so each trip round lowers the cost. The others add up to 3, 0 and 9. A total of exactly 0 gains nothing.
+  - q: The extra pass from node 0 finds no improvement. What can you conclude?
+    options:
+      - No negative cycle can be reached from node 0
+      - The graph has no negative cycle anywhere
+      - The graph has no negative edges
+    answer: 0
+    why: Nodes that cannot be reached stay at infinity, so a negative cycle among them is never noticed.
+exercises:
+  - id: battery-use
+    title: Battery use
+    level: easy
+    prompt: |
+      Places are numbered `0` to `n - 1`. `roads` is a list of `(a, b, w)`: the one-way road from `a` to `b` uses `w` units of battery, and `w` may be negative. There is **no negative cycle**.
+
+      Write `battery_use(n, roads, start)` that returns a list with the smallest total from `start` to each place. Use `None` for places that cannot be reached.
+
+      `battery_use(3, [(0, 1, 4), (1, 2, -2)], 0)` returns `[0, 4, 2]`.
+    starter: |
+      def battery_use(n, roads, start):
+          pass
+    tests:
+      - {call: "battery_use(3, [(0, 1, 4), (1, 2, -2)], 0)", expect: "[0, 4, 2]"}
+      - {call: "battery_use(3, [(1, 2, -2), (0, 1, 4), (0, 2, 3)], 0)", expect: "[0, 4, 2]"}
+      - {call: "battery_use(3, [(0, 1, 1)], 0)", expect: "[0, 1, None]"}
+      - {call: "battery_use(1, [], 0)", expect: "[0]"}
+      - {call: "battery_use(4, [(2, 3, 1), (1, 2, 1), (0, 1, 1)], 0)", expect: "[0, 1, 2, 3]"}
+      - {call: "battery_use(3, [(2, 1, -5), (1, 0, 2)], 2)", expect: "[-3, -5, 0]"}
+    hints:
+      - Start with `float("inf")` for every place except `start`.
+      - Relax all roads, and repeat that `n - 1` times.
+      - At the end, turn each infinity into `None`.
+    solution: |
+      def battery_use(n, roads, start):
+          inf = float("inf")
+          dist = [inf] * n
+          dist[start] = 0
+          for _ in range(n - 1):
+              for a, b, w in roads:
+                  if dist[a] + w < dist[b]:
+                      dist[b] = dist[a] + w
+          return [None if d == inf else d for d in dist]
+    explanation: After n - 1 passes, every cheapest route is settled whatever the order of the roads. The time is O(V × E) and the space is O(V).
+  - id: negative-cycle
+    title: Endless discount
+    level: medium
+    prompt: |
+      Write `has_negative_cycle(n, edges, start)`. Nodes are `0` to `n - 1` and `edges` is a list of directed `(a, b, w)` edges.
+
+      Return `True` if a cycle with a total weight below 0 can be **reached from `start`**, and `False` if not. A negative cycle that `start` cannot reach does not count.
+
+      `has_negative_cycle(2, [(0, 1, 1), (1, 0, -2)], 0)` returns `True`.
+    starter: |
+      def has_negative_cycle(n, edges, start):
+          pass
+    tests:
+      - {call: "has_negative_cycle(2, [(0, 1, 1), (1, 0, -2)], 0)", expect: "True"}
+      - {call: "has_negative_cycle(2, [(0, 1, 2), (1, 0, -2)], 0)", expect: "False"}
+      - {call: "has_negative_cycle(4, [(0, 1, 1), (2, 3, 1), (3, 2, -5)], 0)", expect: "False"}
+      - {call: "has_negative_cycle(4, [(0, 1, 1), (2, 3, 1), (3, 2, -5)], 3)", expect: "True"}
+      - {call: "has_negative_cycle(3, [(0, 1, -4), (1, 2, -4)], 0)", expect: "False"}
+      - {call: "has_negative_cycle(1, [(0, 0, -1)], 0)", expect: "True"}
+      - {call: "has_negative_cycle(1, [], 0)", expect: "False"}
+    hints:
+      - Do the usual `n - 1` passes first.
+      - Then go through the edges once more. Any improvement means a negative cycle.
+      - Unreached nodes stay at infinity, and infinity plus a number is still infinity, so they never look like an improvement.
+    solution: |
+      def has_negative_cycle(n, edges, start):
+          dist = [float("inf")] * n
+          dist[start] = 0
+          for _ in range(n - 1):
+              for a, b, w in edges:
+                  if dist[a] + w < dist[b]:
+                      dist[b] = dist[a] + w
+          for a, b, w in edges:
+              if dist[a] + w < dist[b]:
+                  return True
+          return False
+    explanation: Without a reachable negative cycle all distances settle within n - 1 passes, so a later improvement proves that one exists. The time is O(V × E) and the space is O(V).
+  - id: limited-flights
+    title: Cheapest trip with few flights
+    level: hard
+    prompt: |
+      Cities are `0` to `n - 1`. `flights` is a list of one-way `(a, b, price)` flights. You are willing to take **at most `limit` flights**.
+
+      Write `cheapest_trip(n, flights, start, goal, limit)` that returns the lowest total price, or `-1` if it cannot be done. If `start` equals `goal`, return `0`. Prices are not negative.
+
+      With `flights = [(0, 1, 100), (1, 2, 100), (0, 2, 500)]`, going from 0 to 2 costs `500` with `limit = 1` and `200` with `limit = 2`.
+    starter: |
+      def cheapest_trip(n, flights, start, goal, limit):
+          pass
+    tests:
+      - {call: "cheapest_trip(3, [(0, 1, 100), (1, 2, 100), (0, 2, 500)], 0, 2, 1)", expect: "500"}
+      - {call: "cheapest_trip(3, [(0, 1, 100), (1, 2, 100), (0, 2, 500)], 0, 2, 2)", expect: "200"}
+      - {call: "cheapest_trip(3, [(0, 1, 100), (1, 2, 100)], 0, 2, 1)", expect: "-1"}
+      - {call: "cheapest_trip(2, [(0, 1, 5)], 0, 0, 0)", expect: "0"}
+      - {call: "cheapest_trip(2, [(0, 1, 5)], 0, 1, 0)", expect: "-1"}
+      - {call: "cheapest_trip(4, [(0, 1, 1), (1, 2, 1), (2, 3, 1), (0, 3, 9), (1, 3, 5)], 0, 3, 2)", expect: "6"}
+    hints:
+      - One pass of Bellman-Ford adds one more flight. So do `limit` passes.
+      - In the usual version, one pass can use two flights if the edges come in a lucky order. That breaks the limit.
+      - At the start of each pass copy `dist`, read the old costs from the copy, and write to `dist`.
+    solution: |
+      def cheapest_trip(n, flights, start, goal, limit):
+          inf = float("inf")
+          dist = [inf] * n
+          dist[start] = 0
+          for _ in range(limit):
+              before = dist[:]
+              for a, b, price in flights:
+                  if before[a] + price < dist[b]:
+                      dist[b] = before[a] + price
+          if dist[goal] == inf:
+              return -1
+          return dist[goal]
+    explanation: Reading from the copy makes sure that each pass adds at most one flight. With k as the limit, the time is O(k × (V + E)) and the space is O(V).

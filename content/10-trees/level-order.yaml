@@ -1,0 +1,354 @@
+title: Level-order traversal
+minutes: 20
+summary: Use a queue to visit a tree one level at a time, and keep the levels separate.
+en: |
+  A college sends out a notice. The principal tells the heads of department. Each head then tells the teachers under them. The notice moves down one level at a time. Nobody on level 3 hears it before everyone on level 2.
+
+  Visiting a tree this way is called **level-order traversal**. It is also called **breadth-first**, because it covers the full width of one level before going deeper.
+
+  ## Why a queue
+
+  Recursion dives to the bottom of one branch, so it does not fit here. We need to remember nodes we have seen but not yet handled, and handle the **oldest one first**. First in, first out: that is a queue.
+
+  1. Put the root in the queue.
+  2. Take a node from the front and visit it.
+  3. Add its left child, then its right child, to the back.
+  4. Repeat until the queue is empty.
+
+  ```text
+          4          visit 4, queue: 2 6
+         / \         visit 2, queue: 6 1 3
+        2   6        visit 6, queue: 1 3
+       / \           visit 1, queue: 3
+      1   3          visit 3, queue: empty
+  ```
+
+  Use `deque` from `collections`. Its `popleft()` is O(1). `pop(0)` on a list has to shift every other item, which is O(n) each time.
+
+  ## Keeping levels apart
+
+  Often you need to know where one level ends, for example to find the largest value on each level. Here is the trick. At the start of a round, the queue holds **exactly one full level**. Note its length, and take out only that many nodes.
+
+  ```python
+  while queue:
+      size = len(queue)
+      level = []
+      for _ in range(size):
+          node = queue.popleft()
+          level.append(node.val)
+          # add the children here
+  ```
+
+  The children you add during the round go behind the current level. When the `for` loop ends, the old level is gone and the queue holds the complete next level.
+
+  Python works out `range(size)` once, before the loop starts, so adding children does not make the round longer.
+
+  ## Cost
+
+  Each node enters and leaves the queue once, so the time is **O(n)**. The queue is largest around the widest level. In a full tree, about half of all nodes are on the last level, so the extra space can be **O(n)**. In general it is O(w), where `w` is the largest number of nodes on one level.
+
+  ## When to use it
+
+  - The question mentions levels, rows, or the view from one side.
+  - You want the leaf **nearest** to the root. Level order can stop at the first leaf it meets. A depth-first walk may explore a long branch first.
+
+  For sums, heights and most "ask both children" questions, recursion is shorter. The same queue idea will return in the graph stage under the name BFS.
+hi: |
+  College mein ek notice aata hai. Principal department heads ko batate hain. Phir har head apne teachers ko batate hain. Notice ek ek level karke neeche jaata hai. Level 2 ke sab logon ko pata chalne se pehle level 3 par kisi ko nahi pata chalta.
+
+  Tree mein is tarah ghoomne ko **level-order traversal** kehte hain. Iska doosra naam **breadth-first** hai, kyunki yeh neeche jaane se pehle ek level ki poori chaudai cover karta hai.
+
+  ## Queue kyun chahiye
+
+  Recursion seedha ek branch ke bottom tak chali jaati hai, isliye yahan fit nahi hoti. Hume un nodes ko yaad rakhna hai jo dikh chuke hain par jinka kaam baaki hai, aur unme se **sabse purane ko pehle** lena hai. Jo pehle aaya woh pehle jaayega: yahi toh queue hai.
+
+  1. Root ko queue mein daalo.
+  2. Front se ek node nikaalo aur use visit karo.
+  3. Uska left child, phir right child, queue ke peeche daalo.
+  4. Queue khaali hone tak dohrao.
+
+  ```text
+          4          4 visit, queue: 2 6
+         / \         2 visit, queue: 6 1 3
+        2   6        6 visit, queue: 1 3
+       / \           1 visit, queue: 3
+      1   3          3 visit, queue: khaali
+  ```
+
+  `collections` ka `deque` use karo. Uska `popleft()` O(1) hai. List par `pop(0)` karoge toh baaki sab items ko khisakna padta hai, jo har baar O(n) hai.
+
+  ## Levels ko alag kaise rakhein
+
+  Kai baar pata hona chahiye ki ek level kahan khatam hua, jaise har level ki sabse badi value nikaalni ho. Trick yeh hai: round ke shuru mein queue ke andar **exactly ek poora level** hota hai. Uski length note kar lo, aur bas utne hi nodes nikaalo.
+
+  ```python
+  while queue:
+      size = len(queue)
+      level = []
+      for _ in range(size):
+          node = queue.popleft()
+          level.append(node.val)
+          # children yahan add karo
+  ```
+
+  Round ke beech mein jo children daaloge, woh current level ke peeche lagenge. `for` loop khatam hote hi purana level nikal chuka hoga aur queue mein poora agla level hoga.
+
+  Python `range(size)` ko loop shuru hone se pehle ek hi baar calculate karta hai, isliye children add karne se round lamba nahi hota.
+
+  ## Cost
+
+  Har node queue mein ek baar jaata hai aur ek baar nikalta hai, isliye time **O(n)** hai. Queue sabse badi tab hoti hai jab sabse chauda level aata hai. Full tree mein lagbhag aadhe nodes aakhri level par hote hain, toh extra space **O(n)** tak ja sakta hai. General mein yeh O(w) hai, jahan `w` matlab ek level par zyada se zyada kitne nodes hain.
+
+  ## Kab use karna hai
+
+  - Sawaal mein levels, rows, ya ek side se dikhne wale view ki baat ho.
+  - Root ke **sabse paas** wala leaf chahiye. Level order pehla leaf milte hi ruk sakta hai. Depth-first walk ho sakta hai pehle ek lambi branch mein ghoom aaye.
+
+  Sum, height aur "dono children se poochho" type ke sawaalon mein recursion chhoti padti hai. Queue wala yahi idea graph stage mein BFS naam se wapas aayega.
+examples:
+  - title: Visit nodes level by level
+    note: Follow the queue. Children join at the back while the oldest node leaves from the front.
+    code: |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+      queue = deque([root])
+      while queue:
+          node = queue.popleft()
+          print("Visit", node.val)
+          if node.left is not None:
+              queue.append(node.left)
+          if node.right is not None:
+              queue.append(node.right)
+  - title: Largest value on each level
+    note: "`size` is fixed at the start of a round, so the inner loop handles exactly one level."
+    code: |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      root = Node(4, Node(9, Node(1), Node(3)), Node(6, None, Node(8)))
+
+      queue = deque([root])
+      depth = 0
+      while queue:
+          size = len(queue)
+          largest = queue[0].val
+          for _ in range(size):
+              node = queue.popleft()
+              largest = max(largest, node.val)
+              if node.left is not None:
+                  queue.append(node.left)
+              if node.right is not None:
+                  queue.append(node.right)
+          print("Level", depth, "largest", largest)
+          depth += 1
+mistakes:
+  - Using `stack.pop()` where `queue.popleft()` is needed. The walk then goes deep into one branch and stops being level order.
+  - Adding `None` children to the queue and then reading `node.val`. Check that a child exists before you add it.
+  - Starting with `deque([root])` when `root` is `None`. The queue then holds a `None`, so handle the empty tree first.
+complexity:
+  - {what: Level-order traversal, time: O(n), space: O(w) for the widest level}
+  - {what: "Same walk using pop(0) on a list", time: "O(n²) in the worst case", space: O(w)}
+quiz:
+  - q: The queue holds 6, 1, 3, with 6 at the front. Node 6 has one child, 8. What does the queue hold after 6 is handled?
+    options: ["8, 1, 3", "1, 3", "1, 3, 8", "1, 8, 3"]
+    answer: 2
+    why: The 6 leaves from the front and its child joins at the back. Putting 8 in front would be a stack, which goes deep first.
+  - q: Why do we save `size = len(queue)` before the inner loop?
+    options:
+      - It is the number of nodes on the current level, before children are added
+      - "`len` does not work on a `deque` inside a loop"
+      - It makes the whole walk O(log n)
+      - It counts all nodes in the tree
+    answer: 0
+    why: The queue changes during the round, so you must note the count while it holds only one level. It is the size of a level, not of the tree.
+  - q: A full binary tree has 7 nodes on 3 levels. How many nodes are in the queue just after the second level is finished?
+    options: [2, 3, 7, 4]
+    answer: 3
+    why: The queue then holds the whole third level, which has 4 nodes. The 2 nodes of the second level have already left.
+  - q: You need the leaf closest to the root in a tree with one very long branch. Why is level order a good choice?
+    options:
+      - It uses no extra memory
+      - It can stop at the first leaf it meets
+      - It visits the leaves first
+      - Recursion cannot find leaves
+    answer: 1
+    why: Levels are visited from top to bottom, so the first leaf met is one of the nearest. Recursion can also find it, but may walk the long branch first.
+exercises:
+  - id: levels
+    title: List of levels
+    level: easy
+    prompt: |
+      Write `levels(root)` that returns a list of lists: the values on each level, from left to right, starting at the root.
+
+      The helper `build(values)` makes a tree from a level by level list, where `None` marks a missing child.
+
+      `levels(build([3, 9, 20, None, None, 15, 7]))` returns `[[3], [9, 20], [15, 7]]`. An empty tree returns `[]`.
+    support: &support |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def build(values):
+          """Make a tree from a level by level list. None marks a missing child."""
+          if not values or values[0] is None:
+              return None
+          root = Node(values[0])
+          waiting = deque([root])
+          i = 1
+          while i < len(values):
+              node = waiting.popleft()
+              if values[i] is not None:
+                  node.left = Node(values[i])
+                  waiting.append(node.left)
+              if i + 1 < len(values) and values[i + 1] is not None:
+                  node.right = Node(values[i + 1])
+                  waiting.append(node.right)
+              i += 2
+          return root
+
+      def to_list(root):
+          """The reverse of build."""
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+    starter: |
+      def levels(root):
+          pass
+    tests:
+      - {call: "levels(build([3, 9, 20, None, None, 15, 7]))", expect: "[[3], [9, 20], [15, 7]]"}
+      - {call: "levels(None)", expect: "[]"}
+      - {call: "levels(build([1]))", expect: "[[1]]"}
+      - {call: "levels(build([1, 2, None, 3]))", expect: "[[1], [2], [3]]"}
+      - {call: "levels(build([1, 2, 3, 4, None, None, 5]))", expect: "[[1], [2, 3], [4, 5]]"}
+    hints:
+      - Return `[]` at once if the tree is empty. Otherwise start a queue with the root.
+      - In each round, note the size of the queue and take out that many nodes into a new list.
+    solution: |
+      from collections import deque
+
+      def levels(root):
+          if root is None:
+              return []
+          result = []
+          queue = deque([root])
+          while queue:
+              level = []
+              for _ in range(len(queue)):
+                  node = queue.popleft()
+                  level.append(node.val)
+                  if node.left is not None:
+                      queue.append(node.left)
+                  if node.right is not None:
+                      queue.append(node.right)
+              result.append(level)
+          return result
+    explanation: At the start of each round the queue holds one full level. Each node enters and leaves once, so the time is O(n), and the result plus the queue use O(n) space.
+  - id: right-view
+    title: View from the right
+    level: medium
+    prompt: |
+      Imagine standing to the right of a tree. On each level you see only the rightmost node.
+
+      Write `right_view(root)` that returns the values you see, from top to bottom.
+
+      `right_view(build([1, 2, 3, None, 5]))` returns `[1, 3, 5]`. The 5 is under the 2, on the left side, but nothing on its level hides it. An empty tree returns `[]`.
+    support: *support
+    starter: |
+      def right_view(root):
+          pass
+    tests:
+      - {call: "right_view(build([1, 2, 3, None, 5]))", expect: "[1, 3, 5]"}
+      - {call: "right_view(None)", expect: "[]"}
+      - {call: "right_view(build([1, 2, None, 3]))", expect: "[1, 2, 3]"}
+      - {call: "right_view(build([1, 2, 3, 4, 5, 6, 7]))", expect: "[1, 3, 7]"}
+      - {call: "right_view(build([4]))", expect: "[4]"}
+    hints:
+      - Following only `right` links is not enough. A left branch can be longer.
+      - Go level by level. The node you want is the last one taken out in each round.
+    solution: |
+      from collections import deque
+
+      def right_view(root):
+          if root is None:
+              return []
+          view = []
+          queue = deque([root])
+          while queue:
+              for _ in range(len(queue)):
+                  node = queue.popleft()
+                  if node.left is not None:
+                      queue.append(node.left)
+                  if node.right is not None:
+                      queue.append(node.right)
+              view.append(node.val)
+          return view
+    explanation: After the inner loop, `node` is the last node of the level, which is the rightmost one. The time is O(n) and the queue needs O(w) space for the widest level.
+  - id: zigzag
+    title: Zigzag levels
+    level: medium
+    prompt: |
+      Write `zigzag(root)` that returns the levels as a list of lists, but changes direction each time. The root's level is read left to right, the next level right to left, the next left to right, and so on.
+
+      `zigzag(build([1, 2, 3, 4, 5, 6, 7]))` returns `[[1], [3, 2], [4, 5, 6, 7]]`. An empty tree returns `[]`.
+    support: *support
+    starter: |
+      def zigzag(root):
+          pass
+    tests:
+      - {call: "zigzag(build([1, 2, 3, 4, 5, 6, 7]))", expect: "[[1], [3, 2], [4, 5, 6, 7]]"}
+      - {call: "zigzag(None)", expect: "[]"}
+      - {call: "zigzag(build([8]))", expect: "[[8]]"}
+      - {call: "zigzag(build([1, 2, 3, 4, None, None, 5, 6, 7]))", expect: "[[1], [3, 2], [4, 5], [7, 6]]"}
+      - {call: "zigzag(build([1, None, 2, 3, 4]))", expect: "[[1], [2], [3, 4]]"}
+    hints:
+      - Collect each level from left to right exactly as before. Do not change the order in the queue.
+      - Reverse the finished list on every second level, just before you add it to the result.
+    solution: |
+      from collections import deque
+
+      def zigzag(root):
+          if root is None:
+              return []
+          result = []
+          queue = deque([root])
+          while queue:
+              level = []
+              for _ in range(len(queue)):
+                  node = queue.popleft()
+                  level.append(node.val)
+                  if node.left is not None:
+                      queue.append(node.left)
+                  if node.right is not None:
+                      queue.append(node.right)
+              if len(result) % 2 == 1:
+                  level.reverse()
+              result.append(level)
+          return result
+    explanation: The number of levels already stored tells you the direction. Reversing a level costs as much as its length, so all reversals together are O(n), and the total stays O(n) time and space.

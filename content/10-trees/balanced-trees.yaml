@@ -1,0 +1,499 @@
+title: Balanced trees
+minutes: 35
+summary: See why a search tree must stay short, and use AVL rotations to keep it that way on every insert.
+en: |
+  Suppose you store roll numbers in a binary search tree, and the office gives you the list already sorted: 1, 2, 3, 4, 5. Each new number goes to the right of the last one. You wanted a tree and got a linked list.
+
+  ## Why balance matters
+
+  Search, insert and delete in a BST take O(h) steps, where `h` is the height. The same values can give very different heights.
+
+  ```text
+  1                         3
+   \                       / \
+    2                     1   4
+     \                     \   \
+      3      height 5       2   5      height 3
+       \
+        4
+         \
+          5
+  ```
+
+  With a million values, a chain needs up to 1,000,000 steps for one search. A well-spread tree needs about 20.
+
+  A **balanced tree** repairs itself after each change, so its height stays O(log n). The **AVL tree** is one of the oldest kinds. Its rule: at every node, the heights of the left and right subtrees may differ by **at most 1**.
+
+  ## Rotation
+
+  The repair tool is a **rotation**. It lifts a child above its parent.
+
+  ```text
+      10                       20
+     /  \     rotate left     /  \
+    5    20   ----------->  10    30
+        /  \               /  \     \
+      15    30            5    15    40
+              \
+               40
+  ```
+
+  Only two links inside this picture change, and then the link from above must point to the new top. 20 takes 10 as its left child, and 10 takes over 15, which was the left child of 20.
+
+  Why can 15 move there? It is larger than 10 and smaller than 20. To the right of 10 and to the left of 20 is still the correct place. So inorder is the same before and after: 5, 10, 15, 20, 30, 40. A rotation is **O(1)**, and the right rotation is its mirror image.
+
+  ## The four cases
+
+  Insert as in a normal BST. On the way back up, update each height and look for the first node whose sides differ by 2. The path to the new value tells you what to do:
+
+  - **Left, left:** rotate the node right.
+  - **Right, right:** rotate the node left.
+  - **Left, right:** the path bends. First rotate the *left child* left, then the node right.
+  - **Right, left:** first rotate the *right child* right, then the node left.
+
+  A bent path needs two rotations, because one rotation would only move the bend to the other side.
+
+  Each node stores its own height, so checking the balance is O(1) at each step. An insert walks down and up one path, so it is **O(log n)**. After an insert, repairing one node, with one or two rotations, is enough for the whole tree.
+
+  ## In real life
+
+  An AVL tree with a million values is never taller than 28 levels. Another kind, the **red-black tree**, uses a looser rule and is what Java's `TreeMap` is built on. Python has no balanced tree in its standard library.
+
+  ## When to use one
+
+  Use a balanced tree when data keeps changing **and** you need order: the next larger value, or a range. For exact lookups a dictionary is simpler and faster on average. If the data never changes, a sorted list with binary search is enough.
+hi: |
+  Maan lo tum roll numbers ko binary search tree mein store kar rahe ho, aur office ne list pehle se sorted de di: 1, 2, 3, 4, 5. Har naya number pichhle wale ke right mein lagta jaata hai. Chahiye tha tree, mil gayi linked list.
+
+  ## Balance kyun zaroori hai
+
+  BST mein search, insert aur delete O(h) steps lete hain, jahan `h` height hai. Same values se bahut alag alag height ban sakti hai.
+
+  ```text
+  1                         3
+   \                       / \
+    2                     1   4
+     \                     \   \
+      3      height 5       2   5      height 3
+       \
+        4
+         \
+          5
+  ```
+
+  Das lakh values hon toh chain mein ek search 1,000,000 steps tak le sakti hai. Achhe se phaile tree mein lagbhag 20 steps lagte hain.
+
+  **Balanced tree** har badlaav ke baad khud ko theek kar leta hai, isliye uski height O(log n) hi rehti hai. **AVL tree** iske sabse purane types mein se ek hai. Iska rule hai: har node par left aur right subtree ki height mein **zyada se zyada 1** ka farak ho sakta hai.
+
+  ## Rotation
+
+  Theek karne ka tool hai **rotation**. Yeh child ko uthakar parent ke upar le aata hai.
+
+  ```text
+      10                       20
+     /  \     rotate left     /  \
+    5    20   ----------->  10    30
+        /  \               /  \     \
+      15    30            5    15    40
+              \
+               40
+  ```
+
+  Is picture ke andar sirf do links badalte hain, aur phir upar se aane wale link ko naye top par lagana hota hai. 20 apne left mein 10 ko le leta hai, aur 10 apne right mein 15 ko le leta hai, jo pehle 20 ka left child tha.
+
+  15 wahan kyun ja sakta hai? Kyunki woh 10 se bada aur 20 se chhota hai. 10 ke right mein aur 20 ke left mein, yeh jagah uske liye ab bhi sahi hai. Isliye inorder pehle aur baad mein same rehta hai: 5, 10, 15, 20, 30, 40. Rotation **O(1)** hai, aur right rotation bas iska mirror image hai.
+
+  ## Chaar cases
+
+  Normal BST ki tarah insert karo. Wapas upar aate waqt har node ki height update karo, aur woh pehla node dhoondho jiski dono sides mein 2 ka farak ho. Nayi value tak ka raasta batata hai ki kya karna hai:
+
+  - **Left, left:** node ko right rotate karo.
+  - **Right, right:** node ko left rotate karo.
+  - **Left, right:** raasta muda hua hai. Pehle *left child* ko left rotate karo, phir node ko right.
+  - **Right, left:** pehle *right child* ko right rotate karo, phir node ko left.
+
+  Mude hue raste mein do rotations chahiye, kyunki ek rotation se mod bas doosri side chala jaayega.
+
+  Har node apni height khud store karta hai, isliye har step par balance check karna O(1) hai. Insert ek hi raste se neeche jaata aur wapas aata hai, toh yeh **O(log n)** hai. Insert ke baad bas ek node ko theek karna, ek ya do rotations se, poore tree ke liye kaafi hota hai.
+
+  ## Asli duniya mein
+
+  Das lakh values wala AVL tree kabhi 28 levels se zyada lamba nahi hota. Ek aur type hai **red-black tree**, jiska rule thoda dheela hai, aur Java ka `TreeMap` isi par bana hai. Python ki standard library mein koi balanced tree nahi hai.
+
+  ## Kab use karna hai
+
+  Balanced tree tab use karo jab data badalta rahe **aur** order bhi chahiye: agli badi value, ya ek range. Sirf exact lookup karna ho toh dictionary simple hai aur average mein zyada fast. Data kabhi badalta hi nahi, toh sorted list par binary search kaafi hai.
+examples:
+  - title: Same values, two very different heights
+    note: The only difference is the order of insertion. Compare the shapes of the two trees.
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.left = None
+              self.right = None
+
+      def insert(root, val):
+          level = 2
+          node = root
+          while True:
+              side = "left" if val < node.val else "right"
+              child = node.left if side == "left" else node.right
+              if child is None:
+                  break
+              node = child
+              level += 1
+          if side == "left":
+              node.left = Node(val)
+          else:
+              node.right = Node(val)
+          return level
+
+      chain = Node(1)
+      height = 1
+      for val in [2, 3, 4, 5]:
+          height = max(height, insert(chain, val))
+      print("Sorted order, height", height)
+
+      spread = Node(3)
+      height = 1
+      for val in [1, 4, 2, 5]:
+          height = max(height, insert(spread, val))
+      print("Mixed order, height", height)
+  - title: One left rotation
+    note: Watch 15 change parents. The inorder list is the same before and after.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def inorder(node):
+          if node is None:
+              return []
+          return inorder(node.left) + [node.val] + inorder(node.right)
+
+      def rotate_left(node):
+          child = node.right
+          node.right = child.left
+          child.left = node
+          return child
+
+      root = Node(10, Node(5), Node(20, Node(15), Node(30, None, Node(40))))
+      print(inorder(root))
+      root = rotate_left(root)
+      print(inorder(root))
+      print("New root:", root.val)
+  - title: AVL insert with a double rotation
+    note: Adding 20 makes a bent path, 30 then 10 then 20. Two rotations bring 20 to the top.
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.left = None
+              self.right = None
+              self.height = 1
+
+      def height(node):
+          return node.height if node else 0
+
+      def update(node):
+          node.height = max(height(node.left), height(node.right)) + 1
+
+      def rotate_left(node):
+          print("rotate left at", node.val)
+          child = node.right
+          node.right = child.left
+          child.left = node
+          update(node)
+          update(child)
+          return child
+
+      def rotate_right(node):
+          print("rotate right at", node.val)
+          child = node.left
+          node.left = child.right
+          child.right = node
+          update(node)
+          update(child)
+          return child
+
+      def insert(node, val):
+          if node is None:
+              return Node(val)
+          if val < node.val:
+              node.left = insert(node.left, val)
+          elif val > node.val:
+              node.right = insert(node.right, val)
+          else:
+              return node
+          update(node)
+          balance = height(node.left) - height(node.right)
+          if balance > 1:
+              if val > node.left.val:
+                  node.left = rotate_left(node.left)
+              return rotate_right(node)
+          if balance < -1:
+              if val < node.right.val:
+                  node.right = rotate_right(node.right)
+              return rotate_left(node)
+          return node
+
+      root = None
+      for val in [30, 10, 20]:
+          root = insert(root, val)
+      print("Root:", root.val, "height:", root.height)
+mistakes:
+  - Forgetting to use the value returned by a rotation. The parent then still points to the old top node and part of the tree is lost.
+  - Updating the heights in the wrong order after a rotation. The old top is now lower, so update it first and the new top second.
+  - Using one rotation on a bent path. The tree stays just as tall, with the bend on the other side.
+complexity:
+  - {what: One rotation, time: O(1), space: O(1)}
+  - {what: "AVL search, insert or delete", time: O(log n), space: O(log n) with recursion}
+  - {what: "Plain BST search or insert, worst case", time: O(n), space: O(n) with recursion}
+quiz:
+  - q: Which order of inserting 1 to 7 into a plain BST gives the shortest tree?
+    options: ["1, 2, 3, 4, 5, 6, 7", "4, 2, 6, 1, 3, 5, 7", "7, 6, 5, 4, 3, 2, 1", "1, 7, 2, 6, 3, 5, 4"]
+    answer: 1
+    why: The middle value first, then the middle of each half, fills three full levels. Both sorted orders give a chain, and so does the last one, only with bends in it.
+  - q: What does a rotation never change?
+    options: [The root of the subtree, The height of the subtree, The parent of any node, The inorder sequence of the values]
+    answer: 3
+    why: A rotation keeps the search tree rule, so sorted order stays the same. The top node always changes, some nodes get a new parent, and the height can change too.
+  - q: You insert 10, then 30, then 20 into an AVL tree. What is needed?
+    options:
+      - Rotate 30 right, then rotate 10 left
+      - Only rotate 10 left
+      - Nothing, the tree is balanced
+      - Only rotate 30 right
+    answer: 0
+    why: The path goes right and then left, so it is bent. Rotating only 10 left would put 30 on top with 10 on its left and 20 below 10, which is still 3 levels tall.
+  - q: At a node the left subtree has height 4 and the right has height 2. What does the AVL rule say?
+    options:
+      - It is fine, because the left side may be taller
+      - It is fine, because the difference is less than 3
+      - It must be repaired, because the difference is more than 1
+      - It must be repaired, because the heights are not equal
+    answer: 2
+    why: A difference of 1 is allowed and 2 is not. The heights do not have to be equal, which would be impossible for most numbers of nodes.
+exercises:
+  - id: rotate-right
+    title: Right rotation
+    level: easy
+    prompt: |
+      Write `rotate_right(node)` that rotates the subtree at `node` to the right and returns its new top node. `node` always has a left child. There are no stored heights here.
+
+      ```text
+            20                   10
+           /  \                 /  \
+         10    25    ->        5    20
+        /  \                       /  \
+       5    15                   15    25
+      ```
+
+      The helper `build(values)` makes a tree from a level by level list, where `None` marks a missing child. `to_list(root)` does the reverse.
+
+      `to_list(rotate_right(build([20, 10, 25, 5, 15])))` returns `[10, 5, 20, None, None, 15, 25]`.
+    support: &support |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def build(values):
+          """Make a tree from a level by level list. None marks a missing child."""
+          if not values or values[0] is None:
+              return None
+          root = Node(values[0])
+          waiting = deque([root])
+          i = 1
+          while i < len(values):
+              node = waiting.popleft()
+              if values[i] is not None:
+                  node.left = Node(values[i])
+                  waiting.append(node.left)
+              if i + 1 < len(values) and values[i + 1] is not None:
+                  node.right = Node(values[i + 1])
+                  waiting.append(node.right)
+              i += 2
+          return root
+
+      def to_list(root):
+          """The reverse of build."""
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+
+      def height(root):
+          if root is None:
+              return 0
+          return max(height(root.left), height(root.right)) + 1
+
+      def inorder(root):
+          if root is None:
+              return []
+          return inorder(root.left) + [root.val] + inorder(root.right)
+    starter: |
+      def rotate_right(node):
+          pass
+    tests:
+      - {call: "to_list(rotate_right(build([20, 10, 25, 5, 15])))", expect: "[10, 5, 20, None, None, 15, 25]"}
+      - {call: "to_list(rotate_right(build([3, 2, None, 1])))", expect: "[2, 1, 3]"}
+      - {call: "to_list(rotate_right(build([2, 1])))", expect: "[1, None, 2]"}
+      - {call: "to_list(rotate_right(build([9, 4, None, None, 6])))", expect: "[4, None, 9, 6]"}
+      - {call: "inorder(rotate_right(build([20, 10, 25, 5, 15])))", expect: "[5, 10, 15, 20, 25]"}
+    hints:
+      - Save the left child first. It will be the new top.
+      - The child's right subtree must become the old top's left subtree.
+    solution: |
+      def rotate_right(node):
+          child = node.left
+          node.left = child.right
+          child.right = node
+          return child
+    explanation: The subtree that changes parents lies between the two nodes in value, so it fits in its new place. Two links change, so the time and space are O(1).
+  - id: from-sorted
+    title: Balanced tree from a sorted list
+    level: medium
+    prompt: |
+      Write `from_sorted(nums)` that builds a binary search tree from a sorted list of different numbers and returns its root. The tree must be as short as possible. Return `None` for an empty list.
+
+      More than one shape can be correct. The tests use the given helpers `inorder(root)` and `height(root)`, where a single node has height 1.
+
+      For `[1, 2, 3, 4, 5, 6, 7]` the height must be `3`.
+    support: *support
+    starter: |
+      def from_sorted(nums):
+          pass
+    tests:
+      - {call: "height(from_sorted([1, 2, 3, 4, 5, 6, 7]))", expect: "3"}
+      - {call: "inorder(from_sorted([1, 2, 3, 4, 5, 6, 7]))", expect: "[1, 2, 3, 4, 5, 6, 7]"}
+      - {call: "from_sorted([])", expect: "None"}
+      - {call: "to_list(from_sorted([5]))", expect: "[5]"}
+      - {call: "(lambda r: (inorder(r), height(r)))(from_sorted([-3, 0, 4, 9]))", expect: "([-3, 0, 4, 9], 3)"}
+      - {call: "(lambda r: (inorder(r) == list(range(100)), height(r)))(from_sorted(list(range(100))))", expect: "(True, 7)"}
+    hints:
+      - Which value should be the root so that both sides get about the same number of nodes?
+      - Take the middle value, then build the left side from the values before it and the right side from the values after it.
+    solution: |
+      def from_sorted(nums):
+          if not nums:
+              return None
+          mid = len(nums) // 2
+          return Node(nums[mid], from_sorted(nums[:mid]), from_sorted(nums[mid + 1:]))
+    explanation: Halving the list at each level keeps the height at O(log n). Slicing copies about n values on each level, so the time is O(n log n). Passing start and end positions in place of slices makes it O(n).
+  - id: avl-insert
+    title: AVL insert
+    level: hard
+    prompt: |
+      Write `insert(node, val)` for an AVL tree. Insert `val` into the subtree at `node`, repair the balance, and return the top of the subtree. If `val` is already there, change nothing.
+
+      These are given: `Node(val)` with a stored `height` that starts at 1, `height(node)` which gives 0 for `None`, `update(node)` which works out the stored height again, and `rotate_left(node)` and `rotate_right(node)`, which update heights and return the new top.
+
+      The tests call the given helper `insert_all(values)`. It starts with an empty tree, inserts the values one by one, and returns the tree as a level by level list.
+
+      `insert_all([1, 2, 3])` returns `[2, 1, 3]`.
+    support: |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.left = None
+              self.right = None
+              self.height = 1
+
+      def height(node):
+          return node.height if node else 0
+
+      def update(node):
+          node.height = max(height(node.left), height(node.right)) + 1
+
+      def rotate_left(node):
+          child = node.right
+          node.right = child.left
+          child.left = node
+          update(node)
+          update(child)
+          return child
+
+      def rotate_right(node):
+          child = node.left
+          node.left = child.right
+          child.right = node
+          update(node)
+          update(child)
+          return child
+
+      def to_list(root):
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+
+      def insert_all(values):
+          root = None
+          for val in values:
+              root = insert(root, val)
+          return to_list(root)
+    starter: |
+      def insert(node, val):
+          pass
+    tests:
+      - {call: "insert_all([1, 2, 3])", expect: "[2, 1, 3]"}
+      - {call: "insert_all([3, 2, 1])", expect: "[2, 1, 3]"}
+      - {call: "insert_all([30, 10, 20])", expect: "[20, 10, 30]"}
+      - {call: "insert_all([10, 30, 20])", expect: "[20, 10, 30]"}
+      - {call: "insert_all([5, 5])", expect: "[5]"}
+      - {call: "insert_all([1, 2, 3, 4, 5, 6, 7])", expect: "[4, 2, 6, 1, 3, 5, 7]"}
+      - {call: "insert_all([50, 20, 60, 10, 30, 25])", expect: "[30, 20, 50, 10, 25, None, 60]"}
+    hints:
+      - Begin with the normal BST insert. After the recursive call, run `update(node)`.
+      - Work out `height(node.left) - height(node.right)`. If it is 2, the left side is too tall. If it is -2, the right side is.
+      - When the left side is too tall and `val > node.left.val`, the path is bent, so run `node.left = rotate_left(node.left)` before `return rotate_right(node)`.
+    solution: |
+      def insert(node, val):
+          if node is None:
+              return Node(val)
+          if val < node.val:
+              node.left = insert(node.left, val)
+          elif val > node.val:
+              node.right = insert(node.right, val)
+          else:
+              return node
+
+          update(node)
+          balance = height(node.left) - height(node.right)
+          if balance > 1:
+              if val > node.left.val:
+                  node.left = rotate_left(node.left)
+              return rotate_right(node)
+          if balance < -1:
+              if val < node.right.val:
+                  node.right = rotate_right(node.right)
+              return rotate_left(node)
+          return node
+    explanation: Nodes are checked from the bottom up, so the lowest unbalanced node is repaired first. The path has O(log n) nodes and each needs constant work, so the time and the stack space are O(log n).

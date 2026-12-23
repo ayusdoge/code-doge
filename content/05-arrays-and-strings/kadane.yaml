@@ -1,0 +1,294 @@
+title: Kadane's algorithm
+minutes: 20
+summary: Find the stretch of neighbouring numbers with the highest total in one pass.
+en: |
+  A tea stall writes its profit for each day. Some days it makes money, some days it loses money:
+
+  ```text
+  profit = [-2, 3, -1, 4, -6, 2]
+  ```
+
+  In which run of days, one after another, did it earn the most? The answer is `3, -1, 4`, which gives 6. Notice that the best run includes a losing day. Dropping the `-1` would split the run in two.
+
+  Checking every start day and every end day is O(n²). **Kadane's algorithm**, named after Jay Kadane, does it in one pass.
+
+  ## The question to ask each day
+
+  Do not ask "what is the best run in the whole list?" Ask something smaller: **what is the best run that ends today?**
+
+  There are only two choices:
+
+  - **Extend** the best run that ended yesterday by adding today.
+  - **Start fresh** from today alone.
+
+  Extending helps only if yesterday's run had a positive total. A negative total drags you down, so drop it.
+
+  ```python
+  current = max(x, current + x)
+  best = max(best, current)
+  ```
+
+  `current` is the best run ending today. `best` is the highest `current` seen so far. The best run in the list must end on some day, and we check every day, so we cannot miss it.
+
+  ```text
+  x        -2    3   -1    4   -6    2
+  current  -2    3    2    6    0    2
+  best     -2    3    3    6    6    6
+  ```
+
+  Look at the `3`. Extending gives `-2 + 3 = 1`, and starting fresh gives 3, so we start fresh.
+
+  ## When every number is negative
+
+  The run must have at least one item, so for `[-5, -2, -9]` the answer is `-2`, the smallest loss. This works only if `current` and `best` start from the first item. If they start from 0, you get 0, which no run in the list adds up to.
+
+  ## Finding where the run is
+
+  Remember the start position of the current run. Whenever you start fresh, set it to today. Whenever `best` improves, save the start and today's position.
+
+  ## When to use it
+
+  - "Highest total of a run of neighbours", with negative numbers mixed in.
+  - Lowest total of a run: use `min` in both places.
+  - One best buy and sell from a list of prices, if you look at the daily changes.
+
+  ## When not to
+
+  If all the numbers are positive, the whole list is the answer. If the run must have a fixed length, use a sliding window. If you need runs with an exact total, use prefix sums.
+
+  The habit of asking for "the best answer that ends here" and building it from the previous one is the start of dynamic programming, which has its own stage later.
+hi: |
+  Ek chai ki tapri roz ka profit likhti hai. Kabhi kamaai hoti hai, kabhi nuksaan:
+
+  ```text
+  profit = [-2, 3, -1, 4, -6, 2]
+  ```
+
+  Lagataar kaunse dinon mein sabse zyada kamaai hui? Jawab hai `3, -1, 4`, jinka total 6 hai. Dhyan do ki best run ke beech mein ek nuksaan wala din bhi hai. `-1` ko hata dete toh run do tukdon mein toot jaata.
+
+  Har start day aur har end day check karna O(n²) hai. **Kadane's algorithm**, jiska naam Jay Kadane par rakha gaya hai, yeh kaam ek pass mein kar deta hai.
+
+  ## Har din kya sawaal poochna hai
+
+  Yeh mat poocho ki "poori list ka best run kaunsa hai?" Chhota sawaal poocho: **aaj par khatam hone wala best run kaunsa hai?**
+
+  Sirf do raaste hain:
+
+  - **Extend karo**: kal par khatam hone wale best run mein aaj ka number jod do.
+  - **Naya shuru karo**: sirf aaj se.
+
+  Extend karne ka fayda tabhi hai jab kal wale run ka total positive tha. Negative total tumhe neeche kheechega, toh use chhod do.
+
+  ```python
+  current = max(x, current + x)
+  best = max(best, current)
+  ```
+
+  `current` matlab aaj par khatam hone wala best run. `best` matlab ab tak ka sabse bada `current`. List ka best run kisi na kisi din toh khatam hoga hi, aur hum har din check kar rahe hain, toh woh chhoot nahi sakta.
+
+  ```text
+  x        -2    3   -1    4   -6    2
+  current  -2    3    2    6    0    2
+  best     -2    3    3    6    6    6
+  ```
+
+  `3` wale din ko dekho. Extend karne par `-2 + 3 = 1` milta hai, naya shuru karne par 3. Isliye naya shuru kiya.
+
+  ## Jab saare numbers negative hon
+
+  Run mein kam se kam ek item hona zaroori hai. Toh `[-5, -2, -9]` ka jawab `-2` hai, yaani sabse chhota nuksaan. Yeh tabhi sahi aayega jab `current` aur `best` pehle item se shuru hon. 0 se shuru karoge toh jawab 0 aayega, jo list ke kisi bhi run ka total nahi hai.
+
+  ## Run kahan hai, yeh kaise pata kare
+
+  Current run ki start position yaad rakho. Jab bhi naya shuru karo, start ko aaj ki position bana do. Jab bhi `best` improve ho, start aur aaj ki position dono save kar lo.
+
+  ## Kab use karna hai
+
+  - Lagataar items ka sabse bada total chahiye aur beech mein negative numbers hain.
+  - Sabse chhota total chahiye: dono jagah `min` laga do.
+  - Prices ki list se ek best buy aur sell nikalna hai, agar tum roz ke change ko dekho.
+
+  ## Kab nahi
+
+  Saare numbers positive hain toh poori list hi jawab hai. Run ki length fixed hai toh sliding window use karo. Exact total wale runs chahiye toh prefix sums.
+
+  "Yahan khatam hone wala best jawab kya hai" poochna, aur use pichhle jawab se banana, yahi dynamic programming ki shuruaat hai. Uska apna alag stage aage aayega.
+examples:
+  - title: Best run of days
+    note: "Watch `current` restart at 3, because carrying the earlier -2 would only make it smaller."
+    code: |
+      profit = [-2, 3, -1, 4, -6, 2]
+
+      current = profit[0]
+      best = profit[0]
+
+      for i in range(1, len(profit)):
+          x = profit[i]
+          current = max(x, current + x)
+          best = max(best, current)
+          print("day", i, "current", current, "best", best)
+
+      print("Best total:", best)
+    viz:
+      profit: {as: array, pointers: [i]}
+  - title: Also find where the run starts and ends
+    note: "`start` jumps only when a new run begins. `best_start` and `best_end` are saved only when the record is broken."
+    code: |
+      profit = [4, -7, 2, 3, -1, 5]
+
+      current = profit[0]
+      best = profit[0]
+      start = 0
+      best_start = 0
+      best_end = 0
+
+      for i in range(1, len(profit)):
+          if current < 0:
+              current = profit[i]
+              start = i
+          else:
+              current += profit[i]
+          if current > best:
+              best = current
+              best_start = start
+              best_end = i
+
+      print("Total", best, "from index", best_start, "to", best_end)
+      print(profit[best_start:best_end + 1])
+    viz:
+      profit: {as: array, pointers: [start, i]}
+mistakes:
+  - Starting `best` at 0. For a list of only negative numbers the answer must be one of them, not 0.
+  - Returning `current` at the end. It is the best run ending at the last item, which may not be the best overall.
+  - Starting a new run whenever a negative number appears. A small loss can sit inside the best run, so restart only when the total so far is negative.
+complexity:
+  - {what: Kadane's algorithm, time: O(n), space: O(1)}
+  - {what: Trying every start and end with a running total, time: O(n²), space: O(1)}
+quiz:
+  - q: What does `current` hold in Kadane's algorithm?
+    options:
+      - The best total of a run that ends at this item
+      - The best total found anywhere so far
+      - The total of all items so far
+      - The highest single item so far
+    answer: 0
+    why: "`current` is always tied to the item you are standing on. The best total found anywhere is kept separately in `best`."
+  - q: "`current` is -3 and the next number is 5. What does `current` become?"
+    options: ["2", "-3", "5", "8"]
+    answer: 2
+    why: "`max(5, -3 + 5)` is 5, so a fresh start wins. Getting 2 means you extended a run that was only holding you back."
+  - q: "What is the highest total of a non-empty run in `[-8, -3, -6]`?"
+    options: ["0", "-3", "-17", "-8"]
+    answer: 1
+    why: The run needs at least one item, and -3 alone is the least bad. An answer of 0 would mean choosing no items.
+  - q: What does this print?
+    code: |
+      nums = [5, -2, 4, -10, 6]
+      current = nums[0]
+      best = nums[0]
+      for x in nums[1:]:
+          current = max(x, current + x)
+          best = max(best, current)
+      print(current, best)
+    options: ["7 7", "3 7", "6 6", "6 7"]
+    answer: 3
+    why: "`current` goes 5, 3, 7, -3, 6 and the highest of these is 7. The two values differ at the end, which is why you must return `best`."
+exercises:
+  - id: best-run-total
+    title: Best run total
+    level: easy
+    prompt: |
+      Write `best_run(nums)` that returns the highest total of any run of neighbouring items. The run must have at least one item, and `nums` is never empty.
+
+      `best_run([-2, 3, -1, 4, -6, 2])` returns `6`, from `3, -1, 4`.
+    starter: |
+      def best_run(nums):
+          pass
+    tests:
+      - {call: "best_run([-2, 3, -1, 4, -6, 2])", expect: "6"}
+      - {call: "best_run([1, 2, 3])", expect: "6"}
+      - {call: "best_run([-5, -2, -9])", expect: "-2"}
+      - {call: "best_run([-4])", expect: "-4"}
+      - {call: "best_run([5, -2, 4, -10, 6])", expect: "7"}
+      - {call: "best_run([-1, 0, -1])", expect: "0"}
+    hints:
+      - Start both `current` and `best` at `nums[0]`.
+      - For each later item, choose the better of starting fresh and extending.
+    solution: |
+      def best_run(nums):
+          current = nums[0]
+          best = nums[0]
+          for i in range(1, len(nums)):
+              current = max(nums[i], current + nums[i])
+              best = max(best, current)
+          return best
+    explanation: The best run ending at each item comes from the one before it. One pass gives O(n) time and O(1) space.
+  - id: best-run-range
+    title: Where is the best run?
+    level: medium
+    prompt: |
+      Write `best_run_range(nums)` that returns `[start, end]`, the first and last index of the run with the highest total. `nums` is never empty, and in every test only one run has the highest total.
+
+      `best_run_range([4, -7, 2, 3, -1, 5])` returns `[2, 5]`, because `2 + 3 - 1 + 5 = 9`.
+    starter: |
+      def best_run_range(nums):
+          pass
+    tests:
+      - {call: "best_run_range([4, -7, 2, 3, -1, 5])", expect: "[2, 5]"}
+      - {call: "best_run_range([1, 2, 3])", expect: "[0, 2]"}
+      - {call: "best_run_range([-5, -2, -9])", expect: "[1, 1]"}
+      - {call: "best_run_range([7])", expect: "[0, 0]"}
+      - {call: "best_run_range([6, -1, 3, -20, 4])", expect: "[0, 2]"}
+    hints:
+      - Keep a `start` that moves to `i` whenever you begin a new run.
+      - Save `start` and `i` together at the moment `best` improves.
+    solution: |
+      def best_run_range(nums):
+          current = nums[0]
+          best = nums[0]
+          start = 0
+          answer = [0, 0]
+          for i in range(1, len(nums)):
+              if current < 0:
+                  current = nums[i]
+                  start = i
+              else:
+                  current += nums[i]
+              if current > best:
+                  best = current
+                  answer = [start, i]
+          return answer
+    explanation: The positions are saved only when the record is broken, so they always match `best`. It is still one pass, with O(n) time and O(1) space.
+  - id: best-trade
+    title: Buy once, sell once
+    level: medium
+    prompt: |
+      `prices[i]` is the price of a second-hand phone on day `i`. You may buy on one day and sell on a later day, once.
+
+      Write `best_trade(prices)` that returns the highest profit you can make. If no trade makes a profit, return `0`, because you can choose not to trade. The list may be empty.
+
+      `best_trade([70, 20, 50, 30, 60])` returns `40`: buy at 20 and sell at 60.
+    starter: |
+      def best_trade(prices):
+          pass
+    tests:
+      - {call: "best_trade([70, 20, 50, 30, 60])", expect: "40"}
+      - {call: "best_trade([90, 70, 40])", expect: "0"}
+      - {call: "best_trade([10, 20, 30])", expect: "20"}
+      - {call: "best_trade([30, 80, 10, 40])", expect: "50"}
+      - {call: "best_trade([50])", expect: "0"}
+      - {call: "best_trade([])", expect: "0"}
+    hints:
+      - "Look at the change from each day to the next. For `[70, 20, 50]` the changes are -50 and +30."
+      - Holding the phone for some days earns the total of the changes on those days. That is a run.
+      - Doing nothing is allowed here, so `current` and `best` can start at 0.
+    solution: |
+      def best_trade(prices):
+          current = 0
+          best = 0
+          for i in range(1, len(prices)):
+              change = prices[i] - prices[i - 1]
+              current = max(0, current + change)
+              best = max(best, current)
+          return best
+    explanation: The profit of a trade is the total of the daily changes in between, so this is Kadane on the changes. It takes O(n) time and O(1) space.

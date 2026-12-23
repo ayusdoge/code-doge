@@ -4,8 +4,8 @@ import { EditorState, RangeSetBuilder } from '@codemirror/state'
 import { Decoration, EditorView } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import { createTheme } from '@uiw/codemirror-themes'
-import CodeMirror from '@uiw/react-codemirror'
-import { useMemo } from 'react'
+import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
+import { useEffect, useMemo, useRef } from 'react'
 
 const theme = createTheme({
   theme: 'light',
@@ -35,8 +35,17 @@ export function Editor({ value, onChange, label, activeLine, errorLine, minHeigh
     }
     return b.finish()
   }), [activeLine, errorLine])
+  const ref = useRef<ReactCodeMirrorRef>(null)
+  // Keep the running line visible by scrolling the code box only, never the page.
+  useEffect(() => {
+    const view = ref.current?.view
+    if (!view || !activeLine || activeLine > view.state.doc.lines) return
+    const box = view.scrollDOM, block = view.lineBlockAt(view.state.doc.line(activeLine).from)
+    if (block.top < box.scrollTop || block.bottom > box.scrollTop + box.clientHeight - 30) box.scrollTop = block.top - box.clientHeight / 2
+  }, [activeLine])
   return (
     <CodeMirror
+      ref={ref}
       className="editor" value={value} onChange={onChange} readOnly={!onChange} editable={!!onChange} theme={theme}
       extensions={[...extensions, marks]} minHeight={minHeight} maxHeight={maxHeight}
       basicSetup={{ foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false, autocompletion: false, tabSize: 4 }}

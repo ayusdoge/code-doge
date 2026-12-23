@@ -1,0 +1,356 @@
+title: Huffman coding
+minutes: 30
+summary: Compress text by giving short codes to common letters, using a heap and a greedy rule.
+en: |
+  When you type "ok" to a friend many times a day, you want it to be short. A rare word can be long, because you hardly ever type it. File compression uses the same thought.
+
+  Computers store text as **bits**, which are 0s and 1s. In plain ASCII storage each letter takes 8 bits, whether it is a common `e` or a rare `z`. What if common letters used fewer bits?
+
+  ## Codes that do not get confused
+
+  Say `a = 0`, `b = 1` and `c = 01`. Now you receive `01`. Is it `ab` or `c`? Nobody can tell.
+
+  The fix is a rule: no code may be the **beginning of another code**. This is called a **prefix-free** code. With `a = 0`, `b = 10`, `c = 11`, the bits `01011` can only mean `abc`.
+
+  A binary tree gives such codes automatically. Put letters only at the leaves. Going left adds a `0` and going right adds a `1`. A leaf has nothing below it, so no code can continue into another.
+
+  ## The greedy rule
+
+  A letter deep in the tree has a long code. So rare letters should be deep. **Huffman coding** builds the tree from the bottom:
+
+  1. Make one node for each letter, with its count.
+  2. Take out the two nodes with the **smallest** counts.
+  3. Join them under a new node whose count is their sum. Put it back.
+  4. Repeat until one node is left.
+
+  "Take out the two smallest" again and again is a job for a min-heap.
+
+  ```text
+  banana:  b = 1, n = 2, a = 3
+
+  join b(1) and n(2)      -> bn(3)
+  join a(3) and bn(3)     -> root(6)
+
+  a = 0, b = 10, n = 11
+  total: 3*1 + 1*2 + 2*2 = 9 bits, compared with 6*8 = 48
+  ```
+
+  ## A greedy rule that looks right and is wrong
+
+  Here is a simpler idea. The most common letter gets `0`, the next gets `10`, the next `110`, and so on. Common letters still get short codes. But take four letters that appear 5 times each:
+
+  ```text
+  0, 10, 110, 111     5*1 + 5*2 + 5*3 + 5*3 = 45 bits
+  00, 01, 10, 11      20 * 2                = 40 bits
+  ```
+
+  Giving one letter a very short code pushed the others too deep. Huffman's rule finds the 40.
+
+  ## Why joining the two rarest is safe
+
+  Think with an exchange argument. Take any best tree and look at two leaves at the deepest level that share a parent. Suppose they are not the two rarest letters. Swap the rarest letters into those places. The rare letters get longer codes, and the more common letters move up and get shorter ones. The total cannot increase. So some best tree has the two rarest letters joined at the bottom, and that is exactly the first step of the greedy method. After joining, they act like one letter, and the same argument applies again.
+
+  Without this argument you would have only a feeling. The wrong rule above also felt right.
+
+  ## When to use it
+
+  - Compressing data where some symbols are much more common than others. ZIP, PNG and JPEG files all use Huffman codes as one part of their method.
+  - Any problem where you keep joining two items and pay their sum, such as the rope exercise below.
+
+  If all symbols are equally common, there is little to gain. Also, the receiver needs the code table, so a very short text can become longer in total.
+hi: |
+  Dost ko din mein kai baar "ok" type karte ho, toh chahte ho ki woh chhota ho. Koi rare word lamba bhi ho toh chalega, kyunki use kabhi-kabhi hi type karte ho. File compression bhi yahi soch use karta hai.
+
+  Computer text ko **bits** mein store karta hai, yaani 0 aur 1 mein. Plain ASCII mein har letter 8 bits leta hai, chahe woh baar-baar aane wala `e` ho ya rare `z`. Agar common letters kam bits lein toh?
+
+  ## Aise codes jinmein confusion na ho
+
+  Maan lo `a = 0`, `b = 1` aur `c = 01`. Ab tumhe `01` mila. Yeh `ab` hai ya `c`? Koi nahi bata sakta.
+
+  Iska rule yeh hai: koi bhi code kisi **doosre code ki shuruaat** nahi hona chahiye. Ise **prefix-free** code kehte hain. `a = 0`, `b = 10`, `c = 11` ho, toh `01011` ka matlab sirf `abc` ho sakta hai.
+
+  Binary tree aise codes apne aap de deta hai. Letters sirf leaves par rakho. Left jaao toh `0` judta hai, right jaao toh `1`. Leaf ke neeche kuch nahi hota, isliye koi code aage badhkar doosra code nahi ban sakta.
+
+  ## Greedy rule
+
+  Tree mein jo letter jitna neeche hai, uska code utna lamba hai. Toh rare letters ko neeche hona chahiye. **Huffman coding** tree ko neeche se banata hai:
+
+  1. Har letter ka ek node banao, uske count ke saath.
+  2. **Sabse chhote** count wale do nodes nikaalo.
+  3. Dono ko ek naye node ke neeche jodo, jiska count dono ka sum ho. Use wapas daal do.
+  4. Jab tak ek hi node na bache, yahi dohrao.
+
+  "Do sabse chhote nikaalo" baar-baar karna hai, toh yeh min-heap ka kaam hai.
+
+  ```text
+  banana:  b = 1, n = 2, a = 3
+
+  b(1) aur n(2) ko jodo      -> bn(3)
+  a(3) aur bn(3) ko jodo     -> root(6)
+
+  a = 0, b = 10, n = 11
+  total: 3*1 + 1*2 + 2*2 = 9 bits, jabki pehle 6*8 = 48 the
+  ```
+
+  ## Ek greedy rule jo sahi lagta hai par galat hai
+
+  Ek aur simple idea dekho. Sabse common letter ko `0` do, agle ko `10`, agle ko `110`, aur aise hi aage. Common letters ko chhote codes toh mil hi rahe hain. Lekin chaar letters lo jo 5-5 baar aate hain:
+
+  ```text
+  0, 10, 110, 111     5*1 + 5*2 + 5*3 + 5*3 = 45 bits
+  00, 01, 10, 11      20 * 2                = 40 bits
+  ```
+
+  Ek letter ko bahut chhota code dene ke chakkar mein baaki letters bahut neeche chale gaye. Huffman ka rule 40 wala answer dhoondh leta hai.
+
+  ## Do sabse rare ko jodna safe kyun hai
+
+  Exchange argument se socho. Koi bhi best tree lo aur sabse neeche ke level par do aise leaves dekho jinka parent ek hi hai. Maan lo woh do sabse rare letters nahi hain. Toh rare letters ko swap karke wahan le aao. Rare letters ke codes lambe hue, aur zyada common letters upar jaakar chhote codes paa gaye. Total badh nahi sakta. Matlab koi na koi best tree aisa hai jismein do sabse rare letters neeche ek saath jude hain, aur greedy ka pehla step bhi theek yahi hai. Judne ke baad woh ek hi letter ki tarah hain, aur wahi argument dobara lag jaata hai.
+
+  Is argument ke bina tumhare paas sirf ek feeling hoti. Upar wala galat rule bhi toh sahi feel ho raha tha.
+
+  ## Kab use karna hai
+
+  - Aisa data compress karna ho jismein kuch symbols doosron se bahut zyada aate hon. ZIP, PNG aur JPEG files apne method ke ek hisse mein Huffman codes use karti hain.
+  - Koi bhi problem jismein baar-baar do cheezein jodni hon aur unke sum jitna kharcha lagta ho, jaise neeche wala rope exercise.
+
+  Agar saare symbols barabar aate hain, toh khaas fayda nahi hota. Aur haan, receiver ko code table bhi bhejni padti hai, isliye bahut chhota text total mein lamba bhi ho sakta hai.
+examples:
+  - title: Build the codes for banana
+    note: The heap keeps the rarest node in front. The counter `order` breaks ties, so two nodes are never compared.
+    code: |
+      import heapq
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      text = "banana"
+      counts = {}
+      for ch in text:
+          counts[ch] = counts.get(ch, 0) + 1
+
+      heap = []
+      order = 0
+      for ch in counts:
+          heapq.heappush(heap, (counts[ch], order, Node(ch)))
+          order += 1
+
+      while len(heap) > 1:
+          count1, _, first = heapq.heappop(heap)
+          count2, _, second = heapq.heappop(heap)
+          joined = Node(count1 + count2, first, second)
+          heapq.heappush(heap, (count1 + count2, order, joined))
+          order += 1
+
+      root = heap[0][2]
+      codes = {}
+
+      def assign(node, code):
+          if node.left is None:
+              codes[node.val] = code
+              return
+          assign(node.left, code + "0")
+          assign(node.right, code + "1")
+
+      assign(root, "")
+      print(codes)
+      print("".join(codes[ch] for ch in text))
+  - title: The tempting rule against Huffman
+    note: Each join adds one bit to every letter below it, so the total size is the sum of all the joins.
+    code: |
+      import heapq
+
+      counts = [5, 5, 5, 5]
+
+      tempting = 0
+      lengths = [1, 2, 3, 3]
+      for i in range(4):
+          tempting += counts[i] * lengths[i]
+
+      heap = counts[:]
+      heapq.heapify(heap)
+      huffman = 0
+      while len(heap) > 1:
+          joined = heapq.heappop(heap) + heapq.heappop(heap)
+          huffman += joined
+          heapq.heappush(heap, joined)
+
+      print("0, 10, 110, 111 needs", tempting, "bits")
+      print("Huffman needs", huffman, "bits")
+    viz:
+      heap: {as: heap}
+mistakes:
+  - Choosing codes by hand where one is the beginning of another. The bits can then be read in more than one way.
+  - Joining the two **largest** counts. Common letters end up deep and the text gets longer.
+  - Pushing `(count, node)` without a counter. When two counts are equal, Python tries to compare the nodes and raises a TypeError.
+  - Forgetting a text with only one kind of letter. The tree is a single leaf, so its code would be empty.
+complexity:
+  - {what: Count the letters in a text of n characters, time: O(n), space: O(k)}
+  - {what: Build the tree for k different letters, time: O(k log k), space: O(k)}
+  - {what: Decode b bits by walking the tree, time: O(b), space: O(1) besides the output}
+quiz:
+  - q: Which set of codes is prefix-free?
+    options: ["`0, 01, 11`", "`0, 10, 11`", "`1, 10, 00`", "`01, 0, 10`"]
+    answer: 1
+    why: No code in `0, 10, 11` starts another one. In each of the other sets one code begins another, such as `0` and `01`, or `1` and `10`.
+  - q: Which two nodes does Huffman's method join at each step?
+    options:
+      - The two with the largest counts
+      - The largest and the smallest
+      - The two that come first in the alphabet
+      - The two with the smallest counts
+    answer: 3
+    why: Joined nodes go one level deeper and get one more bit. It is cheapest to give that extra bit to the rarest ones.
+  - q: Letters have the counts 1, 1, 2 and 4. How many bits does Huffman coding use in total?
+    options: ["14", "16", "8", "15"]
+    answer: 0
+    why: "The joins are 1 + 1 = 2, then 2 + 2 = 4, then 4 + 4 = 8. The total is 2 + 4 + 8 = 14. With a fixed 2-bit code you would need 8 × 2 = 16."
+  - q: What does the exchange argument prove here?
+    options:
+      - That every text becomes shorter
+      - That the heap is faster than sorting
+      - That putting the two rarest letters together at the bottom never makes the total larger
+      - That there is only one possible set of codes
+    answer: 2
+    why: Swapping rare letters down and common letters up cannot increase the total. Several different sets of codes can be equally good, so the last option is wrong.
+exercises:
+  - id: decode
+    title: Decode the bits
+    level: easy
+    prompt: |
+      Write `decode(bits, codes)`. `bits` is a string of `0`s and `1`s. `codes` is a dictionary from each letter to its code, and the codes are prefix-free. Return the original text.
+
+      `decode("01011", {"a": "0", "b": "10", "c": "11"})` returns `"abc"`.
+
+      The bits always form complete codes. An empty string of bits gives an empty text.
+    starter: |
+      def decode(bits, codes):
+          pass
+    tests:
+      - {call: 'decode("01011", {"a": "0", "b": "10", "c": "11"})', expect: '"abc"'}
+      - {call: 'decode("100110110", {"a": "0", "b": "10", "n": "11"})', expect: '"banana"'}
+      - {call: 'decode("", {"a": "0"})', expect: '""'}
+      - {call: 'decode("000", {"z": "0"})', expect: '"zzz"'}
+      - {call: 'decode("1101110", {"x": "0", "y": "110", "z": "111"})', expect: '"yzx"'}
+    hints:
+      - Make the opposite dictionary first, from code to letter.
+      - Add bits to a string one at a time. As soon as it is a known code, write the letter and start again with an empty string.
+    solution: |
+      def decode(bits, codes):
+          letters = {}
+          for letter in codes:
+              letters[codes[letter]] = letter
+          result = []
+          current = ""
+          for bit in bits:
+              current += bit
+              if current in letters:
+                  result.append(letters[current])
+                  current = ""
+          return "".join(result)
+    explanation: Because the codes are prefix-free, the first match is the only possible one. With short codes this takes time proportional to the number of bits. The extra space holds the dictionary and the result.
+  - id: join-ropes
+    title: Join the ropes
+    level: medium
+    prompt: |
+      You have several ropes and want one long rope. Joining two ropes costs as many rupees as their total length. Write `join_cost(ropes)` that returns the smallest total cost.
+
+      `join_cost([4, 3, 2])` returns `14`. Join 2 and 3 for 5 rupees, then join 5 and 4 for 9 rupees.
+
+      With no rope or only one, the cost is `0`.
+    starter: |
+      import heapq
+
+      def join_cost(ropes):
+          pass
+    tests:
+      - {call: "join_cost([4, 3, 2])", expect: "14"}
+      - {call: "join_cost([5, 5, 5, 5])", expect: "40"}
+      - {call: "join_cost([7])", expect: "0"}
+      - {call: "join_cost([])", expect: "0"}
+      - {call: "join_cost([1, 2])", expect: "3"}
+      - {call: "join_cost([10, 1, 1, 1])", expect: "18"}
+    hints:
+      - A rope that is joined early is paid for again in every later join. So which ropes should go first?
+      - Use a min-heap. Pop two, add their sum to the cost, and push the joined rope back.
+    solution: |
+      import heapq
+
+      def join_cost(ropes):
+          heap = ropes[:]
+          heapq.heapify(heap)
+          cost = 0
+          while len(heap) > 1:
+              joined = heapq.heappop(heap) + heapq.heappop(heap)
+              cost += joined
+              heapq.heappush(heap, joined)
+          return cost
+    explanation: This is Huffman's method with rope lengths in place of letter counts. There are `n - 1` joins at O(log n) each, so the time is O(n log n) and the space is O(n).
+  - id: make-codes
+    title: Make the codes
+    level: hard
+    prompt: |
+      Write `make_codes(text)` that returns a dictionary from each letter in `text` to its Huffman code, a string of `0`s and `1`s.
+
+      For `"banana"`, one correct answer is `{"a": "0", "b": "10", "n": "11"}`. Other answers with the same total size are also accepted. The helper `coded_size` checks that your codes are prefix-free and returns the number of bits needed for the text, which is `9` here.
+
+      If the text has only one kind of letter, give it the code `"0"`. An empty text gives `{}`.
+    support: |
+      def coded_size(text):
+          """Check the codes and return the total number of bits."""
+          codes = make_codes(text)
+          if codes is None or set(codes) != set(text):
+              return "every letter needs a code"
+          for a in codes:
+              if codes[a] == "" or set(codes[a]) - {"0", "1"}:
+                  return "codes must be made of 0 and 1"
+              for b in codes:
+                  if a != b and codes[b].startswith(codes[a]):
+                      return "one code is the beginning of another"
+          return sum(len(codes[ch]) for ch in text)
+    starter: |
+      import heapq
+
+      def make_codes(text):
+          pass
+    tests:
+      - {call: 'coded_size("banana")', expect: "9"}
+      - {call: 'coded_size("aabbccdd")', expect: "16"}
+      - {call: 'coded_size("zzz")', expect: "3"}
+      - {call: 'coded_size("")', expect: "0"}
+      - {call: 'coded_size("abccdddd")', expect: "14"}
+      - {call: 'coded_size("ab")', expect: "2"}
+    hints:
+      - You do not need a tree class. In the heap, store `(count, order, letters)`, where `letters` is a string of all the letters in that group.
+      - Start every code as an empty string. When two groups are joined, put `0` in front of every code in the first group and `1` in front of every code in the second.
+      - Treat an empty text and a text with one kind of letter before the main loop.
+    solution: |
+      import heapq
+
+      def make_codes(text):
+          counts = {}
+          for ch in text:
+              counts[ch] = counts.get(ch, 0) + 1
+          if len(counts) == 1:
+              return {text[0]: "0"}
+          codes = {}
+          heap = []
+          order = 0
+          for ch in counts:
+              codes[ch] = ""
+              heapq.heappush(heap, (counts[ch], order, ch))
+              order += 1
+          while len(heap) > 1:
+              count1, _, first = heapq.heappop(heap)
+              count2, _, second = heapq.heappop(heap)
+              for ch in first:
+                  codes[ch] = "0" + codes[ch]
+              for ch in second:
+                  codes[ch] = "1" + codes[ch]
+              heapq.heappush(heap, (count1 + count2, order, first + second))
+              order += 1
+          return codes
+    explanation: The groups play the part of subtrees, and each join adds one bit at the front of every code inside. For `k` different letters, the heap work is O(k log k). Updating the codes one letter at a time can take O(k²) steps, which is small because `k` is small.

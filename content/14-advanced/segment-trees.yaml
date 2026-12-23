@@ -1,0 +1,354 @@
+title: Segment trees
+minutes: 35
+summary: Answer minimum, maximum or sum questions about any range while the values keep changing.
+en: |
+  A shop tracks the price of one item over many days. You want the lowest price between any two days, and old prices sometimes get corrected.
+
+  Prefix sums cannot help, because a minimum cannot be subtracted. If the lowest of days 1 to 9 is ₹20, and the lowest of days 1 to 4 is also ₹20, you learn very little about days 5 to 9.
+
+  ## A knockout chart
+
+  Think of a cricket knockout. The players are the values and each match keeps the smaller one. The final winner is the minimum of everything. A half of the chart already knows the winner of its own half.
+
+  A **segment tree** is this chart. Each node stores the answer for one **segment**, meaning a run of neighbouring positions.
+
+  ```text
+  prices = [4, 7, 2, 9]
+
+              2            positions 0 to 3
+           /     \
+          4       2        0 to 1,  2 to 3
+         / \     / \
+        4   7   2   9      one position each
+  ```
+
+  We store it in a list, like a heap. The root is at index 0, and the children of node `i` are at `2*i + 1` and `2*i + 2`. This tree becomes `[2, 4, 2, 4, 7, 2, 9]`. When the length is not a power of two there can be gaps, so make the list `4 * n` long and be safe.
+
+  ## Changing one value
+
+  If position 1 changes from 7 to 1, only the segments that contain position 1 can change. These are the leaf and the nodes above it, one per level. Go down to the leaf, change it, and recompute each parent from its two children on the way back. That is O(log n).
+
+  ## Asking about a range
+
+  Ask for the minimum from `left` to `right`. Start at the root. At each node there are three cases:
+
+  - **No overlap** with the question: return infinity, a value that can never win.
+  - **Fully inside** the question: return the stored answer. Do not go deeper.
+  - **Partly inside**: ask both children and take the smaller answer.
+
+  For positions 1 to 3 above, the root is partly inside. On the left, node 0 to 1 is partly inside, so it uses the leaf 7. On the right, node 2 to 3 is fully inside and answers 2 at once. The result is 2. Only a few nodes per level are ever opened, so this is also O(log n).
+
+  ## Changing the rule
+
+  To get sums, combine with `+` and return 0 for no overlap. For maximum, use `max` and minus infinity. The return value for "no overlap" must never affect the result.
+
+  ## Lazy propagation, in plain words
+
+  What if you must add ₹5 to **every** day from 10 to 5,000? Updating each leaf is slow. Instead, when a node's segment is fully inside the range, fix that node's own answer and leave a note on it: "my children still owe +5." Go no deeper. Only when a later operation needs to go below that node do you push the note down to its two children. The work is delayed until someone needs it, and that is why it is called lazy. Range updates then also take O(log n). You do not need it when only single positions change.
+
+  ## When to use it
+
+  Use it when the values change and you need range answers that subtraction cannot give. If only sums are needed, a Fenwick tree is shorter. If nothing changes, precomputing is simpler.
+hi: |
+  Ek dukaan ek item ka price kai dinon tak track karti hai. Tumhe kisi bhi do dinon ke beech ka sabse kam price chahiye, aur kabhi kabhi purane prices correct bhi hote hain.
+
+  Prefix sums yahan kaam nahi aate, kyunki minimum ko minus nahi kar sakte. Agar days 1 se 9 ka minimum ₹20 hai, aur days 1 se 4 ka bhi ₹20, toh days 5 se 9 ke baare mein tumhe lagbhag kuch pata nahi chala.
+
+  ## Knockout chart
+
+  Cricket ke knockout tournament ke baare mein socho. Values players hain, aur har match mein chhoti value aage jaati hai. Final winner poori list ka minimum hai. Aur chart ka har aadha hissa apne hisse ka winner pehle se jaanta hai.
+
+  **Segment tree** yahi chart hai. Har node ek **segment** ka answer rakhta hai. Segment matlab aas paas ki positions ka ek tukda.
+
+  ```text
+  prices = [4, 7, 2, 9]
+
+              2            positions 0 se 3
+           /     \
+          4       2        0 se 1,  2 se 3
+         / \     / \
+        4   7   2   9      ek ek position
+  ```
+
+  Ise hum heap ki tarah list mein rakhte hain. Root index 0 par hai, aur node `i` ke children `2*i + 1` aur `2*i + 2` par. Yeh tree `[2, 4, 2, 4, 7, 2, 9]` ban jaata hai. Length power of two na ho toh beech mein khaali jagah aa sakti hai, isliye list `4 * n` lambi banao aur befikr raho.
+
+  ## Ek value badalna
+
+  Position 1 ki value 7 se 1 ho gayi, toh sirf wahi segments badal sakte hain jinmein position 1 hai. Yaani woh leaf aur uske upar ke nodes, har level par ek. Leaf tak neeche jao, use badlo, aur wapas aate hue har parent ko uske do children se dobara nikaalo. Yeh O(log n) hai.
+
+  ## Range ka answer nikaalna
+
+  `left` se `right` tak ka minimum chahiye. Root se shuru karo. Har node par teen cases hote hain:
+
+  - Sawaal wali range se **koi overlap nahi**: infinity return karo, jo kabhi jeet nahi sakti.
+  - Node **poora range ke andar** hai: stored answer return karo. Aur neeche mat jao.
+  - Node **thoda andar, thoda bahar** hai: dono children se poochho aur chhota answer lo.
+
+  Upar wale tree mein positions 1 se 3 poochho, toh root thoda andar hai. Left mein node 0 se 1 bhi thoda andar hai, toh wahan se leaf 7 milti hai. Right mein node 2 se 3 poora andar hai aur turant 2 bol deta hai. Result 2. Har level par bas gine chune nodes khulte hain, isliye yeh bhi O(log n) hai.
+
+  ## Rule badalna
+
+  Sum chahiye toh `+` se combine karo, aur overlap na ho toh 0 return karo. Maximum chahiye toh `max` lo aur minus infinity return karo. "Koi overlap nahi" wali value aisi honi chahiye jo result par kabhi asar na daale.
+
+  ## Lazy propagation, seedhi bhasha mein
+
+  Agar day 10 se 5,000 tak **har** din mein ₹5 jodna ho toh? Har leaf ko update karna slow hai. Iski jagah, jab kisi node ka segment poora range ke andar ho, toh us node ka apna answer theek karo aur us par ek note chipka do: "mere children ko abhi +5 dena baaki hai." Neeche mat jao. Baad mein kisi operation ko us node ke neeche jaana pade, tabhi note ko dono children tak pahunchao. Kaam tab tak taala jaata hai jab tak kisi ko zaroorat na ho, isliye naam lazy hai. Isse range update bhi O(log n) mein ho jaata hai. Agar sirf ek ek position badalti hai toh iski zaroorat nahi.
+
+  ## Kab use karna hai
+
+  Jab values badalti hon aur range ka aisa answer chahiye jo minus karke nahi nikal sakta, tab use karo. Sirf sum chahiye toh Fenwick tree chhota padta hai. Kuch badalta hi nahi toh pehle se calculate karke rakhna simple hai.
+examples:
+  - title: Build a tree and ask for a minimum
+    note: "The leaves are filled first and the root last. In the query, the node for positions 2 to 3 answers without opening its children."
+    code: |
+      prices = [4, 7, 2, 9]
+      n = len(prices)
+      tree = [0] * (2 * n - 1)
+
+      def build(node, start, end):
+          if start == end:
+              tree[node] = prices[start]
+              return
+          mid = (start + end) // 2
+          build(2 * node + 1, start, mid)
+          build(2 * node + 2, mid + 1, end)
+          tree[node] = min(tree[2 * node + 1], tree[2 * node + 2])
+
+      def query(node, start, end, left, right):
+          if right < start or end < left:
+              return float("inf")
+          if left <= start and end <= right:
+              print("use node", node, "for", start, "to", end)
+              return tree[node]
+          mid = (start + end) // 2
+          a = query(2 * node + 1, start, mid, left, right)
+          b = query(2 * node + 2, mid + 1, end, left, right)
+          return min(a, b)
+
+      build(0, 0, n - 1)
+      print(tree)
+      print("Lowest from 1 to 3:", query(0, 0, n - 1, 1, 3))
+    viz:
+      tree: {as: heap}
+  - title: Change one price
+    note: "Only three nodes are written: the leaf for position 1, its parent, and the root."
+    code: |
+      n = 4
+      tree = [2, 4, 2, 4, 7, 2, 9]
+
+      def update(node, start, end, position, value):
+          if start == end:
+              tree[node] = value
+          else:
+              mid = (start + end) // 2
+              if position <= mid:
+                  update(2 * node + 1, start, mid, position, value)
+              else:
+                  update(2 * node + 2, mid + 1, end, position, value)
+              tree[node] = min(tree[2 * node + 1], tree[2 * node + 2])
+          print("node", node, "is now", tree[node])
+
+      update(0, 0, n - 1, 1, 1)
+      print(tree)
+    viz:
+      tree: {as: heap}
+mistakes:
+  - "Returning 0 for no overlap in a minimum tree. Then 0 wins every comparison. Use infinity for min and 0 for sum."
+  - "Changing the leaf but not recomputing its parents. Later queries still read the old answers."
+  - "Making the list only `2 * n` long for every size. With 0-based children and a length that is not a power of two, an index can go past the end. `4 * n` is always enough."
+  - "Swapping the two meanings of range. `start` and `end` belong to the node, while `left` and `right` belong to the question and never change."
+complexity:
+  - {what: Build, time: O(n), space: O(n)}
+  - {what: Change one position, time: O(log n), space: O(log n) call stack}
+  - {what: Ask about a range, time: O(log n), space: O(log n) call stack}
+quiz:
+  - q: A node covers positions 4 to 7 and the question is 2 to 9. What should the node do?
+    options:
+      - Ask both children
+      - Return its stored answer
+      - Return infinity
+      - Ask only the left child
+    answer: 1
+    why: Its whole segment lies inside the question, so its stored answer is exactly what is needed. Asking both children gives the same value but wastes the work the tree has already done.
+  - q: In a **sum** segment tree, what should a node with no overlap return?
+    options: ["Infinity", "`-1`", "Its stored sum", "`0`"]
+    answer: 3
+    why: "Adding 0 changes nothing. Infinity is right for a minimum, but it would turn every sum into infinity."
+  - q: Why is a prefix table not enough for the lowest value in any range?
+    options:
+      - You cannot undo a minimum the way you subtract a sum
+      - Prefix tables work only for sorted lists
+      - A minimum takes O(n) space
+      - Python has no prefix minimum
+    answer: 0
+    why: "You can build prefix minimums, and they answer ranges that begin at 0. But the minimum of a middle range cannot be recovered from two of them."
+  - q: What does lazy propagation save?
+    options:
+      - Memory, because fewer nodes are stored
+      - Time when building the tree
+      - Work on nodes below a fully covered segment, until someone needs them
+      - The need to visit the root
+    answer: 2
+    why: The change is recorded as a note on a covered node and passed down later. It uses extra memory for the notes, not less.
+exercises:
+  - id: build-max-tree
+    title: Build a maximum tree
+    level: easy
+    prompt: |
+      Write `build_max_tree(nums)`. The length of `nums` is a power of two: 1, 2, 4, 8 and so on. Return the segment tree for **maximum** as a list of length `2 * len(nums) - 1`.
+
+      The root is at index 0 and covers the whole list. Node `i` has children at `2*i + 1` for the left half and `2*i + 2` for the right half.
+
+      `build_max_tree([4, 7, 2, 9])` returns `[9, 7, 9, 4, 7, 2, 9]`.
+    starter: |
+      def build_max_tree(nums):
+          pass
+    tests:
+      - {call: "build_max_tree([4, 7, 2, 9])", expect: "[9, 7, 9, 4, 7, 2, 9]"}
+      - {call: "build_max_tree([5])", expect: "[5]"}
+      - {call: "build_max_tree([-3, -8])", expect: "[-3, -3, -8]"}
+      - {call: "build_max_tree([1, 2, 3, 4, 5, 6, 7, 8])", expect: "[8, 4, 8, 2, 4, 6, 8, 1, 2, 3, 4, 5, 6, 7, 8]"}
+      - {call: "build_max_tree([0, 0, 0, 0])", expect: "[0] * 7"}
+    hints:
+      - Because the length is a power of two, the last `len(nums)` places of the tree are the numbers themselves, in order.
+      - "Fill the remaining nodes from index `n - 2` down to 0, so both children are ready before their parent."
+    solution: |
+      def build_max_tree(nums):
+          n = len(nums)
+          tree = [0] * (n - 1) + nums
+          for i in range(n - 2, -1, -1):
+              tree[i] = max(tree[2 * i + 1], tree[2 * i + 2])
+          return tree
+    explanation: There are 2n - 1 nodes and each is computed once from its children, so time and space are O(n).
+  - id: lowest-price
+    title: Lowest price in a range
+    level: medium
+    prompt: |
+      Write `run_ops(prices, ops)`. Positions start at 0. Each item of `ops` is one of these tuples:
+
+      - `("set", position, value)`: replace the price at that position
+      - `("min", left, right)`: find the lowest price from `left` to `right`, both included
+
+      Return the answers of all the `"min"` operations, in order.
+
+      `run_ops([4, 7, 2, 9], [("min", 0, 1), ("set", 1, 1), ("min", 0, 3)])` returns `[4, 1]`.
+
+      `prices` has at least one item, and its length need not be a power of two. Do not change the `prices` list that was passed in.
+    starter: |
+      def run_ops(prices, ops):
+          pass
+    tests:
+      - {call: 'run_ops([4, 7, 2, 9], [("min", 0, 1), ("set", 1, 1), ("min", 0, 3)])', expect: "[4, 1]"}
+      - {call: 'run_ops([5], [("min", 0, 0), ("set", 0, 8), ("min", 0, 0)])', expect: "[5, 8]"}
+      - {call: 'run_ops([3, 1, 2], [("set", 1, 9), ("min", 0, 2), ("min", 1, 1)])', expect: "[2, 9]"}
+      - {call: 'run_ops([6, 5, 4, 3, 2, 1], [("min", 0, 2), ("min", 2, 4), ("min", 5, 5)])', expect: "[4, 2, 1]"}
+      - {call: 'run_ops([1, 2], [("set", 0, 3)])', expect: "[]"}
+      - {call: '(lambda p: (run_ops(p, [("set", 0, 0), ("min", 0, 1)]), p))([4, 6])', expect: "([0], [4, 6])"}
+    hints:
+      - "Make the tree `4 * n` long and use `build`, `update` and `query` from the two examples."
+      - Every function starts at node 0, which covers positions 0 to n - 1.
+      - "In `query`, return `float('inf')` when the node and the question do not overlap."
+    solution: |
+      def run_ops(prices, ops):
+          n = len(prices)
+          tree = [0] * (4 * n)
+
+          def build(node, start, end):
+              if start == end:
+                  tree[node] = prices[start]
+                  return
+              mid = (start + end) // 2
+              build(2 * node + 1, start, mid)
+              build(2 * node + 2, mid + 1, end)
+              tree[node] = min(tree[2 * node + 1], tree[2 * node + 2])
+
+          def update(node, start, end, position, value):
+              if start == end:
+                  tree[node] = value
+                  return
+              mid = (start + end) // 2
+              if position <= mid:
+                  update(2 * node + 1, start, mid, position, value)
+              else:
+                  update(2 * node + 2, mid + 1, end, position, value)
+              tree[node] = min(tree[2 * node + 1], tree[2 * node + 2])
+
+          def query(node, start, end, left, right):
+              if right < start or end < left:
+                  return float("inf")
+              if left <= start and end <= right:
+                  return tree[node]
+              mid = (start + end) // 2
+              a = query(2 * node + 1, start, mid, left, right)
+              b = query(2 * node + 2, mid + 1, end, left, right)
+              return min(a, b)
+
+          build(0, 0, n - 1)
+          answers = []
+          for kind, a, b in ops:
+              if kind == "set":
+                  update(0, 0, n - 1, a, b)
+              else:
+                  answers.append(query(0, 0, n - 1, a, b))
+          return answers
+    explanation: Building is O(n). Each operation follows at most a few nodes per level, so it is O(log n). The tree uses O(n) space.
+  - id: first-big-table
+    title: First table that is big enough
+    level: hard
+    prompt: |
+      A restaurant has tables in a row. `free[i]` is the number of free seats at table `i`. Groups arrive one at a time and each takes the **leftmost** table with enough free seats.
+
+      Write `seat_groups(free, groups)`. For each group size, find that table, reduce its free seats by the group size, and record the table's position. Record `-1` if no table fits. Return the list of recorded positions.
+
+      `seat_groups([2, 5, 4], [3, 3, 2, 2])` returns `[1, 2, 0, 1]`.
+
+      `free` has at least one table, and every group has at least 1 person. Use a maximum segment tree to find each table in O(log n). Do not change the `free` list that was passed in.
+    starter: |
+      def seat_groups(free, groups):
+          pass
+    tests:
+      - {call: "seat_groups([2, 5, 4], [3, 3, 2, 2])", expect: "[1, 2, 0, 1]"}
+      - {call: "seat_groups([1], [2, 1, 1])", expect: "[-1, 0, -1]"}
+      - {call: "seat_groups([4, 4], [])", expect: "[]"}
+      - {call: "seat_groups([1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 1])", expect: "[4, 3, 2, 1, 0, -1]"}
+      - {call: "seat_groups([0, 10], [3, 3, 3, 3])", expect: "[1, 1, 1, -1]"}
+      - {call: "(lambda f: (seat_groups(f, [2]), f))([3, 1])", expect: "([0], [3, 1])"}
+    hints:
+      - "If the root's maximum is smaller than the group, no table fits."
+      - Otherwise walk down. If the left child's maximum is enough, go left, else go right.
+      - At the leaf, reduce the value. Then recompute the maximum of every node on the way back up.
+    solution: |
+      def seat_groups(free, groups):
+          n = len(free)
+          tree = [0] * (4 * n)
+
+          def build(node, start, end):
+              if start == end:
+                  tree[node] = free[start]
+                  return
+              mid = (start + end) // 2
+              build(2 * node + 1, start, mid)
+              build(2 * node + 2, mid + 1, end)
+              tree[node] = max(tree[2 * node + 1], tree[2 * node + 2])
+
+          def take(node, start, end, size):
+              if start == end:
+                  tree[node] -= size
+                  return start
+              mid = (start + end) // 2
+              if tree[2 * node + 1] >= size:
+                  position = take(2 * node + 1, start, mid, size)
+              else:
+                  position = take(2 * node + 2, mid + 1, end, size)
+              tree[node] = max(tree[2 * node + 1], tree[2 * node + 2])
+              return position
+
+          build(0, 0, n - 1)
+          result = []
+          for size in groups:
+              if tree[0] < size:
+                  result.append(-1)
+              else:
+                  result.append(take(0, 0, n - 1, size))
+          return result
+    explanation: The maximum in the left child tells you whether any table there is big enough, so you always know which way to go. Each group takes O(log n) time, and the tree uses O(n) space.

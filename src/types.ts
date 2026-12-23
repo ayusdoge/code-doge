@@ -1,5 +1,5 @@
 export type Lang = 'en' | 'hi'
-export type VizHint = { as?: 'bars' | 'array' | 'graph' | 'heap' | 'grid'; pointers?: string[]; current?: string; visited?: string; row?: string; col?: string }
+export type VizHint = { as?: 'bars' | 'array' | 'graph' | 'heap' | 'grid'; pointers?: string[]; current?: string; visited?: string; row?: string; col?: string; base?: 0 | 1 }
 export type Viz = Record<string, VizHint>
 export type Test = { call?: string; expect?: string; stdin?: string; stdout?: string }
 export type Example = { title: string; note: string; code: string; stdin?: string; viz?: Viz }

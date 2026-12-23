@@ -1,0 +1,350 @@
+title: Edit distance
+minutes: 30
+summary: Measure how different two words are by counting the fewest edits that turn one into the other.
+en: |
+  You type `speling` and your phone suggests `spelling`. How does it know that these two words are close? One good measure is to count the smallest number of edits that change one word into the other.
+
+  Three edits are allowed, and each costs 1:
+
+  - **insert** a letter
+  - **delete** a letter
+  - **replace** a letter with another one
+
+  The smallest number of edits is the **edit distance**. It is also called Levenshtein distance.
+
+  Comparing position by position does not work. `SPORT` and `PORTS` differ at all 5 positions. But you can delete the first S and insert an S at the end, so the distance is only 2.
+
+  ## Use the recipe
+
+  1. **Meaning.** `dp[i][j]` is the fewest edits that turn the first `i` letters of `a` into the first `j` letters of `b`.
+  2. **Choice.** Look at the last letters, `a[i - 1]` and `b[j - 1]`. If they are the same, leave them alone. If not, the last edit is a delete, an insert or a replace.
+  3. **Recurrence.** If the letters match, `dp[i][j] = dp[i - 1][j - 1]`. Otherwise it is 1 plus the smallest of these three:
+
+  ```text
+  delete  a[i - 1]              dp[i - 1][j]        above
+  insert  b[j - 1]              dp[i][j - 1]        left
+  replace a[i - 1] by b[j - 1]  dp[i - 1][j - 1]    diagonal
+  ```
+
+  4. **Base cases.** `dp[i][0] = i`, because you must delete all `i` letters to get an empty word. `dp[0][j] = j`, because you must insert all `j` letters.
+  5. **Fill order.** Row by row, left to right, as with LCS.
+  6. **Space.** Two rows are enough if you need only the number.
+
+  ## Making sense of the three boxes
+
+  Do not memorise the arrows. Ask what is left to do after the edit.
+
+  - **Delete:** the last letter of `a` is gone, so the first `i - 1` letters must still become all `j` letters.
+  - **Insert:** you added the last letter that `b` needed. All `i` letters of `a` must still become the first `j - 1` letters.
+  - **Replace:** both last letters are settled, so both counts go down by 1.
+
+  ## The base cases are not zero
+
+  In LCS the first row and column were 0. Here they are `0, 1, 2, 3, ...`. If you leave them at 0, the program believes that letters can appear or vanish for free, and the answers come out too small. This is the most common bug in this problem.
+
+  ## Listing the edits
+
+  With the full table you can walk back from the bottom-right corner. At each box, ask which of the choices explains its number, note that edit, and move to the box it came from. The second example does this. Different paths may exist, but all of them have the same number of edits.
+
+  ## When to use it
+
+  Use it for spelling suggestions, for matching names typed in slightly different ways, and for comparing DNA strings.
+
+  The time is O(n × m). That is fine for words and short lines. For two files with a million characters each, the table would need 10¹² boxes, so real tools use smarter methods or compare whole lines at a time.
+hi: |
+  Tum `speling` type karte ho aur phone `spelling` suggest kar deta hai. Use kaise pata chala ki dono words paas paas ke hain? Ek achha tareeka hai yeh ginna ki ek word ko doosra banane mein kam se kam kitne edits lagenge.
+
+  Teen edits allowed hain, aur har ek ka cost 1 hai:
+
+  - **insert:** ek letter daalo
+  - **delete:** ek letter hatao
+  - **replace:** ek letter ki jagah doosra rakho
+
+  Sabse kam edits ki ginti ko **edit distance** kehte hain. Iska ek aur naam Levenshtein distance hai.
+
+  Position by position compare karne se kaam nahi banta. `SPORT` aur `PORTS` paanchon positions par alag hain. Lekin pehla S delete karo aur end mein ek S insert karo, bas ho gaya, toh distance sirf 2 hai.
+
+  ## Recipe lagao
+
+  1. **Meaning.** `dp[i][j]` matlab `a` ke pehle `i` letters ko `b` ke pehle `j` letters banane mein kam se kam kitne edits lagenge.
+  2. **Choice.** Aakhri letters dekho, `a[i - 1]` aur `b[j - 1]`. Same hain toh unhe chhedo mat. Alag hain toh aakhri edit delete, insert ya replace hoga.
+  3. **Recurrence.** Letters match karein toh `dp[i][j] = dp[i - 1][j - 1]`. Nahi toh in teeno mein se sabse chhota lo aur 1 jodo:
+
+  ```text
+  delete  a[i - 1]              dp[i - 1][j]        upar
+  insert  b[j - 1]              dp[i][j - 1]        left
+  replace a[i - 1] by b[j - 1]  dp[i - 1][j - 1]    diagonal
+  ```
+
+  4. **Base cases.** `dp[i][0] = i`, kyunki khaali word banane ke liye saare `i` letters delete karne padenge. `dp[0][j] = j`, kyunki saare `j` letters insert karne padenge.
+  5. **Fill order.** Row by row, left se right, bilkul LCS ki tarah.
+  6. **Space.** Sirf number chahiye toh do rows kaafi hain.
+
+  ## Teeno boxes ka matlab samjho
+
+  Arrows ratne ki zaroorat nahi. Bas yeh poochho ki edit ke baad kya kaam bacha.
+
+  - **Delete:** `a` ka aakhri letter chala gaya. Ab pehle `i - 1` letters ko poore `j` letters banana baaki hai.
+  - **Insert:** `b` ko jo aakhri letter chahiye tha woh tumne daal diya. Ab `a` ke saare `i` letters ko pehle `j - 1` letters banana baaki hai.
+  - **Replace:** dono ke aakhri letters set ho gaye, toh dono ginti 1 se kam hoti hain.
+
+  ## Base cases zero nahi hain
+
+  LCS mein pehli row aur pehla column 0 the. Yahan woh `0, 1, 2, 3, ...` hain. Agar inhe 0 chhod diya, toh program samjhega ki letters free mein aa ja sakte hain, aur answers zaroorat se chhote aayenge. Is problem mein sabse zyada yahi galti hoti hai.
+
+  ## Edits ki list nikaalna
+
+  Poora table ho toh bottom-right corner se peeche chal sakte ho. Har box par poochho ki uska number kis choice se aaya, woh edit likh lo, aur usi box par jao jahan se woh aaya tha. Doosra example yahi karta hai. Raaste alag alag ho sakte hain, lekin sab mein edits ki ginti same hoti hai.
+
+  ## Kab use karna hai
+
+  Spelling suggestions mein, thode alag tareeke se type kiye hue naam match karne mein, aur DNA strings compare karne mein yeh kaam aata hai.
+
+  Time O(n × m) hai. Words aur chhoti lines ke liye yeh theek hai. Agar do files mein ek ek million characters hon, toh table mein 10¹² boxes chahiye honge. Isliye asli tools zyada smart methods use karte hain ya poori lines ko ek saath compare karte hain.
+examples:
+  - title: Turn SPORT into PORTS
+    note: "First the edges fill with 0, 1, 2 and so on. Then each match copies the diagonal box, and each mismatch takes the smallest neighbour plus 1."
+    code: |
+      a = "SPORT"
+      b = "PORTS"
+      n = len(a)
+      m = len(b)
+      dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+      for i in range(n + 1):
+          dp[i][0] = i
+      for j in range(m + 1):
+          dp[0][j] = j
+
+      for i in range(1, n + 1):
+          for j in range(1, m + 1):
+              if a[i - 1] == b[j - 1]:
+                  dp[i][j] = dp[i - 1][j - 1]
+              else:
+                  dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+
+      for row in dp:
+          print(row)
+      print("Edits:", dp[n][m])
+    viz:
+      dp: {as: grid, row: i, col: j}
+  - title: List the actual edits
+    note: Once the table is full, `i` and `j` walk back to the top-left corner. A match costs nothing, so no edit is written for it.
+    code: |
+      a = "LATE"
+      b = "PLAT"
+      n = len(a)
+      m = len(b)
+      dp = [[0] * (m + 1) for _ in range(n + 1)]
+      for i in range(n + 1):
+          dp[i][0] = i
+      for j in range(m + 1):
+          dp[0][j] = j
+      for i in range(1, n + 1):
+          for j in range(1, m + 1):
+              if a[i - 1] == b[j - 1]:
+                  dp[i][j] = dp[i - 1][j - 1]
+              else:
+                  dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+
+      edits = []
+      i = n
+      j = m
+      while i > 0 or j > 0:
+          if i > 0 and j > 0 and a[i - 1] == b[j - 1]:
+              i -= 1
+              j -= 1
+          elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:
+              edits.append("delete " + a[i - 1])
+              i -= 1
+          elif j > 0 and dp[i][j] == dp[i][j - 1] + 1:
+              edits.append("insert " + b[j - 1])
+              j -= 1
+          else:
+              edits.append("replace " + a[i - 1] + " with " + b[j - 1])
+              i -= 1
+              j -= 1
+
+      edits.reverse()
+      print(edits)
+    viz:
+      dp: {as: grid, row: i, col: j}
+  - title: Only the number, with two rows
+    note: "`curr` starts with `i`, not 0, because that box is the base case for deleting `i` letters."
+    code: |
+      a = "CAT"
+      b = "CUTE"
+      prev = list(range(len(b) + 1))
+      print("start", prev)
+
+      for i in range(1, len(a) + 1):
+          curr = [i] + [0] * len(b)
+          for j in range(1, len(b) + 1):
+              if a[i - 1] == b[j - 1]:
+                  curr[j] = prev[j - 1]
+              else:
+                  curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])
+          prev = curr
+          print(a[i - 1], prev)
+
+      print("Edits:", prev[-1])
+    viz:
+      prev: {as: array, pointers: [j]}
+      curr: {as: array, pointers: [j]}
+mistakes:
+  - Leaving the first row and column at 0. Adding or removing letters then looks free and the answer is too small.
+  - Adding 1 even when the letters match. Two equal letters need no edit, so copy the diagonal box as it is.
+  - Counting the positions where the words differ. One inserted letter shifts everything after it and makes every position look wrong.
+complexity:
+  - {what: Full table, time: O(n × m), space: O(n × m)}
+  - {what: Only the number with two rows, time: O(n × m), space: O(m)}
+quiz:
+  - q: "What is `dp[4][0]` when turning `RAIN` into another word?"
+    options: ["0", "1", "It depends on the other word", "4"]
+    answer: 3
+    why: "`dp[4][0]` turns the 4 letters of `RAIN` into an empty word, which needs 4 deletes. No letters of the other word are involved."
+  - q: "What is the edit distance between `BOOK` and `BACK`?"
+    options: ["1", "2", "3", "4"]
+    answer: 1
+    why: "Replace the first O with A and the second O with C. B and K match and cost nothing."
+  - q: "Which box do you look at for an **insert**?"
+    options:
+      - "`dp[i][j - 1]`, because the last letter of `b` is now settled"
+      - "`dp[i - 1][j]`, because `a` lost a letter"
+      - "`dp[i - 1][j - 1]`, because both letters are settled"
+    answer: 0
+    why: "Inserting `b[j - 1]` takes care of one letter of `b` and uses none of `a`. So `j` drops by 1 and `i` stays. The box above is for a delete."
+  - q: "The letters `a[i - 1]` and `b[j - 1]` are the same. What is `dp[i][j]`?"
+    options:
+      - "`dp[i - 1][j - 1] + 1`"
+      - "0"
+      - "`dp[i - 1][j - 1]`"
+      - "1 plus the smallest of the three neighbours"
+    answer: 2
+    why: "Equal letters need no edit, so the cost is whatever the earlier letters needed. Adding 1 on a match is the LCS rule, where you count letters and not edits."
+exercises:
+  - id: edit-distance
+    title: Fewest edits
+    level: easy
+    prompt: |
+      Write `edit_distance(a, b)` that returns the fewest inserts, deletes and replaces needed to turn `a` into `b`.
+
+      `edit_distance("SPORT", "PORTS")` returns `2`. If one word is empty, the answer is the length of the other.
+    starter: |
+      def edit_distance(a, b):
+          pass
+    tests:
+      - {call: 'edit_distance("SPORT", "PORTS")', expect: "2"}
+      - {call: 'edit_distance("", "")', expect: "0"}
+      - {call: 'edit_distance("", "chai")', expect: "4"}
+      - {call: 'edit_distance("roti", "")', expect: "4"}
+      - {call: 'edit_distance("same", "same")', expect: "0"}
+      - {call: 'edit_distance("sunday", "monday")', expect: "2"}
+      - {call: 'edit_distance("abc", "xyz")', expect: "3"}
+    hints:
+      - "Set `dp[i][0] = i` and `dp[0][j] = j` before anything else."
+      - If the last letters match, copy the diagonal box.
+      - Otherwise add 1 to the smallest of above, left and diagonal.
+    solution: |
+      def edit_distance(a, b):
+          n = len(a)
+          m = len(b)
+          dp = [[0] * (m + 1) for _ in range(n + 1)]
+          for i in range(n + 1):
+              dp[i][0] = i
+          for j in range(m + 1):
+              dp[0][j] = j
+          for i in range(1, n + 1):
+              for j in range(1, m + 1):
+                  if a[i - 1] == b[j - 1]:
+                      dp[i][j] = dp[i - 1][j - 1]
+                  else:
+                      dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+          return dp[n][m]
+    explanation: Every pair of prefixes is solved once from three ready boxes, so the time and space are O(n × m).
+  - id: spelling-suggestion
+    title: Spelling suggestion
+    level: medium
+    prompt: |
+      Write `suggest(word, dictionary)` that returns the word in the list `dictionary` with the smallest edit distance from `word`. If several are equally close, return the one that comes first in the list. `dictionary` has at least one word.
+
+      `suggest("speling", ["sapling", "spelling", "smiling"])` returns `"spelling"`, which is 1 edit away.
+
+      Keep the space small: use two rows, not a full table.
+    starter: |
+      def suggest(word, dictionary):
+          pass
+    tests:
+      - {call: 'suggest("speling", ["sapling", "spelling", "smiling"])', expect: "'spelling'"}
+      - {call: 'suggest("cat", ["cut", "bat"])', expect: "'cut'"}
+      - {call: 'suggest("dog", ["elephant", "dog"])', expect: "'dog'"}
+      - {call: 'suggest("", ["abc", "a", "ab"])', expect: "'a'"}
+      - {call: 'suggest("port", ["sports", "ports", "part"])', expect: "'ports'"}
+    hints:
+      - Write a helper `distance(a, b)` first, as in the third example.
+      - Keep `best_word` and `best_distance` while going through the list.
+      - "Replace the best only when the new distance is strictly smaller. That keeps the first word on a tie."
+    solution: |
+      def suggest(word, dictionary):
+          def distance(a, b):
+              prev = list(range(len(b) + 1))
+              for i in range(1, len(a) + 1):
+                  curr = [i] + [0] * len(b)
+                  for j in range(1, len(b) + 1):
+                      if a[i - 1] == b[j - 1]:
+                          curr[j] = prev[j - 1]
+                      else:
+                          curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])
+                  prev = curr
+              return prev[-1]
+
+          best_word = dictionary[0]
+          best_distance = distance(word, best_word)
+          for other in dictionary[1:]:
+              d = distance(word, other)
+              if d < best_distance:
+                  best_word = other
+                  best_distance = d
+          return best_word
+    explanation: Each comparison takes O(n × m) time, where `n` and `m` are the two word lengths, and O(m) space. That is repeated for every word in the list.
+  - id: priced-edits
+    title: Edits with prices
+    level: medium
+    prompt: |
+      Now the edits have different prices. Write `edit_price(a, b, insert, delete, replace)` that returns the lowest total price to turn `a` into `b`. All prices are positive.
+
+      `edit_price("cat", "cut", 1, 1, 5)` returns `2`: deleting `a` and inserting `u` costs 2, which is cheaper than a replace for 5.
+    starter: |
+      def edit_price(a, b, insert, delete, replace):
+          pass
+    tests:
+      - {call: 'edit_price("cat", "cut", 1, 1, 5)', expect: "2"}
+      - {call: 'edit_price("cat", "cut", 3, 3, 5)', expect: "5"}
+      - {call: 'edit_price("", "ab", 4, 1, 1)', expect: "8"}
+      - {call: 'edit_price("abc", "", 9, 2, 9)', expect: "6"}
+      - {call: 'edit_price("same", "same", 1, 1, 1)', expect: "0"}
+      - {call: 'edit_price("SPORT", "PORTS", 3, 2, 4)', expect: "5"}
+    hints:
+      - "The base cases change too. `dp[i][0]` is `i` deletes and `dp[0][j]` is `j` inserts."
+      - "On a mismatch, add the right price to each neighbour first, and only then take the `min`."
+    solution: |
+      def edit_price(a, b, insert, delete, replace):
+          n = len(a)
+          m = len(b)
+          dp = [[0] * (m + 1) for _ in range(n + 1)]
+          for i in range(n + 1):
+              dp[i][0] = i * delete
+          for j in range(m + 1):
+              dp[0][j] = j * insert
+          for i in range(1, n + 1):
+              for j in range(1, m + 1):
+                  if a[i - 1] == b[j - 1]:
+                      dp[i][j] = dp[i - 1][j - 1]
+                  else:
+                      dp[i][j] = min(
+                          dp[i - 1][j] + delete,
+                          dp[i][j - 1] + insert,
+                          dp[i - 1][j - 1] + replace,
+                      )
+          return dp[n][m]
+    explanation: The meaning and the order stay the same. Only the price added to each choice changes. Time and space are O(n × m).

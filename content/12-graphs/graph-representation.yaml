@@ -1,0 +1,268 @@
+title: Storing a graph
+minutes: 20
+summary: Turn a map, a network or a list of friendships into something Python can work with.
+en: |
+  Think of five hostel rooms joined by network cables. Room 0 is wired to rooms 1 and 2, room 1 to room 3, and so on. You want to ask questions such as "which rooms can room 0 talk to directly?"
+
+  A list is one line of items. A tree has a single root at the top. Neither fits here, because any room may be wired to any other. You need a **graph**.
+
+  ## The words you need
+
+  - A **node** (also called a vertex) is one thing: a room, a city, a person.
+  - An **edge** is a connection between two nodes.
+  - Two nodes joined by an edge are **neighbours**. The number of edges at a node is its **degree**.
+  - In an **undirected** graph an edge works both ways, like a cable or a friendship.
+  - In a **directed** graph an edge has a direction, like a one-way street or following someone on Instagram.
+  - In a **weighted** graph each edge carries a number, such as a distance or a fare.
+
+  We write `V` for the number of nodes and `E` for the number of edges.
+
+  ## Three ways to store it
+
+  ```text
+  0 --- 1
+  |     |
+  2     3 --- 4
+  ```
+
+  **Edge list.** Just write down the connections: `[(0, 1), (0, 2), (1, 3), (3, 4)]`. Problems often hand you this form. It is compact, but finding the neighbours of one node means reading every edge.
+
+  **Adjacency list.** For each node, keep a list of its neighbours:
+
+  ```python
+  graph = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1, 4], 4: [3]}
+  ```
+
+  Now `graph[3]` gives the neighbours of 3 at once. Each undirected edge appears twice, once from each side. The space used is O(V + E).
+
+  For a weighted graph, store pairs: `{"A": [("B", 4)]}` means there is an edge from A to B with weight 4.
+
+  **Adjacency matrix.** Make a `V × V` grid where `matrix[a][b]` is 1 if there is an edge from `a` to `b`, and 0 if not. Checking one edge is a single lookup, but the grid takes O(V²) space even when there are hardly any edges.
+
+  ## Which one to choose
+
+  Use an **adjacency list** by default. Most real graphs are **sparse**, meaning each node has only a few neighbours. A city with 10,000 junctions and 4 roads at each needs about 40,000 entries in a list, but 100,000,000 cells in a matrix.
+
+  Use a matrix when the graph is small, or when you keep asking "is there an edge between these two?"
+
+  Use an edge list when the algorithm simply goes through all edges. You will see that in Bellman-Ford and Kruskal later in this stage.
+hi: |
+  Socho hostel ke paanch rooms network cables se jude hain. Room 0 ki cable room 1 aur 2 tak jaati hai, room 1 ki room 3 tak, aur aise hi aage. Tumhe poochna hai: "room 0 seedha kin rooms se baat kar sakta hai?"
+
+  List mein items ek line mein hote hain. Tree mein upar ek hi root hota hai. Yahan dono fit nahi hote, kyunki koi bhi room kisi bhi room se juda ho sakta hai. Iske liye **graph** chahiye.
+
+  ## Kuch shabd jo kaam aayenge
+
+  - **Node** (ise vertex bhi kehte hain) matlab ek cheez: ek room, ek city, ek insaan.
+  - **Edge** matlab do nodes ke beech ka connection.
+  - Jo do nodes edge se jude hain, woh **neighbours** hain. Ek node par jitni edges hain, woh uski **degree** hai.
+  - **Undirected** graph mein edge dono taraf chalti hai, jaise cable ya dosti.
+  - **Directed** graph mein edge ki ek direction hoti hai, jaise one-way road, ya Instagram par kisi ko follow karna.
+  - **Weighted** graph mein har edge par ek number hota hai, jaise distance ya kiraya.
+
+  Nodes ki ginti ko `V` aur edges ki ginti ko `E` likhte hain.
+
+  ## Store karne ke teen tareeke
+
+  ```text
+  0 --- 1
+  |     |
+  2     3 --- 4
+  ```
+
+  **Edge list.** Bas saare connections likh do: `[(0, 1), (0, 2), (1, 3), (3, 4)]`. Problems mein input aksar isi form mein milta hai. Jagah kam leta hai, lekin ek node ke neighbours dhoondhne ke liye saari edges padhni padti hain.
+
+  **Adjacency list.** Har node ke liye uske neighbours ki list rakho:
+
+  ```python
+  graph = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1, 4], 4: [3]}
+  ```
+
+  Ab `graph[3]` likhte hi 3 ke neighbours mil jaate hain. Undirected graph mein har edge do baar aati hai, dono sides se ek-ek baar. Space O(V + E) lagta hai.
+
+  Weighted graph ho toh pairs rakho: `{"A": [("B", 4)]}` ka matlab hai A se B tak ek edge hai jiska weight 4 hai.
+
+  **Adjacency matrix.** `V × V` ka grid banao. Agar `a` se `b` tak edge hai toh `matrix[a][b]` mein 1, warna 0. Ek edge check karna sirf ek lookup hai, lekin grid O(V²) space leta hai, chahe edges na ke barabar hon.
+
+  ## Kaunsa chunna hai
+
+  Normally **adjacency list** hi use karo. Zyadatar asli graphs **sparse** hote hain, yaani har node ke thode se hi neighbours hote hain. Ek city mein 10,000 junctions hon aur har ek par 4 roads, toh list mein lagbhag 40,000 entries aayengi, par matrix mein 100,000,000 cells.
+
+  Matrix tab lo jab graph chhota ho, ya baar-baar yahi poochna ho ki "in dono ke beech edge hai kya?"
+
+  Edge list tab theek hai jab algorithm ko bas saari edges par ek-ek karke jaana ho. Isi stage mein aage Bellman-Ford aur Kruskal mein yeh dikhega.
+examples:
+  - title: Build an adjacency list from edges
+    note: Each edge adds two entries, one in each neighbour's list.
+    code: |
+      edges = [(0, 1), (0, 2), (1, 3), (3, 4)]
+
+      graph = {}
+      for node in range(5):
+          graph[node] = []
+
+      for a, b in edges:
+          graph[a].append(b)
+          graph[b].append(a)
+
+      for node in graph:
+          print(node, "->", graph[node], "degree", len(graph[node]))
+    viz:
+      graph: {as: graph, current: node}
+  - title: The same graph as a matrix
+    note: The grid is a mirror image across its diagonal because the edges work both ways.
+    code: |
+      edges = [(0, 1), (0, 2), (1, 3), (3, 4)]
+      n = 5
+
+      matrix = [[0] * n for _ in range(n)]
+      for a, b in edges:
+          matrix[a][b] = 1
+          matrix[b][a] = 1
+
+      for row in matrix:
+          print(row)
+      print("Edge between 1 and 3?", matrix[1][3] == 1)
+      print("Edge between 2 and 4?", matrix[2][4] == 1)
+    viz:
+      matrix: {as: grid, row: a, col: b}
+  - title: A directed graph with weights
+    note: There is a bus from Pune to Mumbai, but none listed the other way.
+    code: |
+      fares = {
+          "Pune": [("Mumbai", 300), ("Nashik", 350)],
+          "Mumbai": [("Surat", 450)],
+          "Nashik": [("Surat", 400)],
+          "Surat": [],
+      }
+
+      for city in fares:
+          for other, cost in fares[city]:
+              print(city, "to", other, "costs", cost)
+    viz:
+      fares: {as: graph, current: city}
+mistakes:
+  - Adding an undirected edge from one side only. Then you can walk from A to B but never back.
+  - Leaving out nodes that have no edges. A lonely node still belongs in the graph with an empty list, otherwise `graph[node]` raises a `KeyError`.
+  - "Building the matrix with `[[0] * n] * n`. That repeats the same row object `n` times, so changing one row changes all of them."
+complexity:
+  - {what: Build an adjacency list, time: O(V + E), space: O(V + E)}
+  - {what: Build an adjacency matrix, time: O(V² + E), space: O(V²)}
+  - {what: "Check one edge, adjacency list", time: O(degree of the node), space: O(1)}
+  - {what: "Check one edge, adjacency matrix", time: O(1), space: O(1)}
+quiz:
+  - q: An undirected graph has 6 edges and no node is joined to itself. How many entries are there in total across all the neighbour lists?
+    options: ["6", "36", "12", "7"]
+    answer: 2
+    why: Each edge is written once in each of its two nodes' lists, so 6 × 2 = 12. You would get 6 only if the edges were directed.
+  - q: A social network has 1,000,000 users with about 200 friends each. Which storage fits best?
+    options:
+      - Adjacency list
+      - Adjacency matrix
+      - Either one, they use the same memory
+    answer: 0
+    why: The list holds about 200 million entries. A matrix would need a million times a million cells, almost all of them 0.
+  - q: What does `graph["A"]` hold here, and what does it say?
+    code: |
+      graph = {"A": [("B", 7)], "B": []}
+    options:
+      - A is joined to B and to 7
+      - B has an edge to A with weight 7
+      - A has 7 edges to B
+      - A has one edge to B with weight 7
+    answer: 3
+    why: Each pair is (neighbour, weight). `graph["B"]` is empty, so the edge does not go from B to A.
+exercises:
+  - id: build-graph
+    title: Edges to neighbours
+    level: easy
+    prompt: |
+      Write `build_graph(n, edges)`. The nodes are numbered `0` to `n - 1`, and `edges` is a list of `(a, b)` pairs in an **undirected** graph.
+
+      Return a dictionary where each node maps to the list of its neighbours. Go through the edges in the given order and append as you go. A node with no edges must map to `[]`.
+
+      `build_graph(3, [(0, 1), (0, 2)])` returns `{0: [1, 2], 1: [0], 2: [0]}`.
+    starter: |
+      def build_graph(n, edges):
+          pass
+    tests:
+      - {call: "build_graph(3, [(0, 1), (0, 2)])", expect: "{0: [1, 2], 1: [0], 2: [0]}"}
+      - {call: "build_graph(2, [])", expect: "{0: [], 1: []}"}
+      - {call: "build_graph(4, [(2, 1), (3, 2)])", expect: "{0: [], 1: [2], 2: [1, 3], 3: [2]}"}
+      - {call: "build_graph(1, [])", expect: "{0: []}"}
+      - {call: "build_graph(0, [])", expect: "{}"}
+    hints:
+      - First give every node an empty list, then go through the edges.
+      - For a pair `(a, b)`, `b` goes into the list of `a` and `a` goes into the list of `b`.
+    solution: |
+      def build_graph(n, edges):
+          graph = {}
+          for node in range(n):
+              graph[node] = []
+          for a, b in edges:
+              graph[a].append(b)
+              graph[b].append(a)
+          return graph
+    explanation: Each node and each edge is handled once, so the time and space are O(V + E).
+  - id: follower-counts
+    title: Follower counts
+    level: easy
+    prompt: |
+      In a **directed** graph, the **in-degree** of a node is the number of edges coming into it.
+
+      `follows` is an adjacency list where `follows[person]` lists the people that `person` follows. Write `follower_counts(follows)` that returns a dictionary with the number of followers of each person. Everybody appears as a key of `follows`, and people with no followers must appear with `0`.
+
+      `follower_counts({"Asha": ["Ravi"], "Ravi": []})` returns `{"Asha": 0, "Ravi": 1}`.
+    starter: |
+      def follower_counts(follows):
+          pass
+    tests:
+      - {call: 'follower_counts({"Asha": ["Ravi"], "Ravi": []})', expect: '{"Asha": 0, "Ravi": 1}'}
+      - {call: 'follower_counts({"A": ["C"], "B": ["C"], "C": ["A"]})', expect: '{"A": 1, "B": 0, "C": 2}'}
+      - {call: 'follower_counts({"A": []})', expect: '{"A": 0}'}
+      - {call: "follower_counts({})", expect: "{}"}
+      - {call: "follower_counts({1: [2, 3], 2: [3], 3: [1, 2]})", expect: "{1: 1, 2: 2, 3: 2}"}
+    hints:
+      - Start with a count of 0 for every person.
+      - The length of `follows[person]` counts outgoing edges, which is not what you want. Look at who appears inside the lists.
+    solution: |
+      def follower_counts(follows):
+          counts = {}
+          for person in follows:
+              counts[person] = 0
+          for person in follows:
+              for other in follows[person]:
+                  counts[other] += 1
+          return counts
+    explanation: Every edge adds 1 to the node it points at. The time is O(V + E) and the space is O(V).
+  - id: matrix-to-list
+    title: Matrix to list
+    level: medium
+    prompt: |
+      Write `matrix_to_list(matrix)`. `matrix` is a square weighted adjacency matrix of a **directed** graph: `matrix[a][b]` is the weight of the edge from `a` to `b`, or `0` if there is no edge.
+
+      Return a dictionary mapping each node to a list of `(neighbour, weight)` pairs, with neighbours in increasing order.
+
+      `matrix_to_list([[0, 5], [0, 0]])` returns `{0: [(1, 5)], 1: []}`. An empty matrix gives `{}`.
+    starter: |
+      def matrix_to_list(matrix):
+          pass
+    tests:
+      - {call: "matrix_to_list([[0, 5], [0, 0]])", expect: "{0: [(1, 5)], 1: []}"}
+      - {call: "matrix_to_list([[0, 2, 9], [2, 0, 0], [0, 4, 0]])", expect: "{0: [(1, 2), (2, 9)], 1: [(0, 2)], 2: [(1, 4)]}"}
+      - {call: "matrix_to_list([[0]])", expect: "{0: []}"}
+      - {call: "matrix_to_list([])", expect: "{}"}
+      - {call: "matrix_to_list([[0, -3], [1, 0]])", expect: "{0: [(1, -3)], 1: [(0, 1)]}"}
+    hints:
+      - Row `a` of the matrix holds everything about the edges leaving `a`.
+      - Go along the row from left to right and keep the cells that are not 0. Weights may be negative.
+    solution: |
+      def matrix_to_list(matrix):
+          graph = {}
+          for a in range(len(matrix)):
+              graph[a] = []
+              for b in range(len(matrix)):
+                  if matrix[a][b] != 0:
+                      graph[a].append((b, matrix[a][b]))
+          return graph
+    explanation: Every cell must be read once, so the time is O(V²). The result takes O(V + E) space.

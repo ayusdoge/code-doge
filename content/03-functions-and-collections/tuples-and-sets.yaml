@@ -1,0 +1,261 @@
+title: Tuples and sets
+minutes: 20
+summary: Use a tuple for a small fixed group of values, and a set when only "is it there?" matters.
+en: |
+  A list is good for most collections. Two situations call for something else.
+
+  1. A map location is always a latitude and a longitude. Nobody should append a third number to it.
+  2. You are ticking off who has entered the exam hall. Order does not matter, and nobody should be counted twice.
+
+  The first is a job for a **tuple**. The second is a job for a **set**.
+
+  ## Tuples: small and fixed
+
+  ```python
+  point = (28, 77)
+  lat, lon = point
+  ```
+
+  A tuple looks like a list with round brackets. You read it the same way: `point[0]` is `28`, and `len(point)` is `2`. But you cannot change it. `point[0] = 5` gives a `TypeError`. Something that cannot be changed is called **immutable**.
+
+  The second line is **unpacking**. It puts each item into its own variable. The number of names must match the number of items.
+
+  You will see tuples in these places:
+
+  - **Returning two values.** `return low, high` returns one tuple, and the caller can unpack it.
+  - **Swapping.** `a, b = b, a` exchanges two variables with no temporary one. Python reads the right side fully before it stores anything.
+  - **Looping with positions.** `for i, name in enumerate(names)` gives an index and a value each time round.
+
+  A tuple with one item needs a comma: `(5,)`. Without the comma, `(5)` is just the number 5.
+
+  ## Sets: no repeats, no order
+
+  ```python
+  present = {"Asha", "Ravi"}
+  present.add("Meena")
+  present.add("Asha")
+  print(len(present))
+  ```
+
+  This prints `3`. Asha was already there, so adding her again did nothing.
+
+  - `"Ravi" in present` checks membership. A set answers this quickly even when it is very large. A list has to look through its items one by one.
+  - `present.discard("Ravi")` removes an item and stays quiet if it is not there. `remove` gives an error in that case.
+  - `set(some_list)` makes a set from a list, which drops the repeats.
+  - `a & b` is the items in both sets. `a | b` is the items in either. `a - b` is the items in `a` but not in `b`.
+
+  A set has **no positions**, so `present[0]` is an error. Do not depend on the order you see when you print a set or loop over it. If you need an order, `sorted(present)` returns a sorted list.
+
+  An empty set is written `set()`. The empty brackets `{}` make an empty dictionary, which is the next lesson.
+
+  Items in a set must be values that cannot change, such as numbers, strings, or tuples of those. A list cannot go inside a set.
+
+  ## Which one to use
+
+  - Order matters and items will change: **list**.
+  - A few values that belong together and stay fixed: **tuple**.
+  - Only presence matters, or you want to remove repeats: **set**.
+hi: |
+  Zyadatar kaam ke liye list theek hai. Lekin do situations aisi hain jahan kuch aur chahiye.
+
+  1. Map par ek location mein hamesha ek latitude aur ek longitude hota hai. Usme koi teesra number append kar de, aisa hona hi nahi chahiye.
+  2. Tum tick laga rahe ho ki exam hall mein kaun kaun aa gaya. Order se farak nahi padta, aur koi do baar count nahi hona chahiye.
+
+  Pehle kaam ke liye **tuple** hai. Doosre ke liye **set**.
+
+  ## Tuple: chhota aur fixed
+
+  ```python
+  point = (28, 77)
+  lat, lon = point
+  ```
+
+  Tuple dikhne mein list jaisa hai, bas round brackets hain. Padhte bhi waise hi hain: `point[0]` yahan `28` hai, aur `len(point)` `2` hai. Lekin isko badal nahi sakte. `point[0] = 5` karoge toh `TypeError` aayega. Jo cheez badli na ja sake usko **immutable** kehte hain.
+
+  Doosri line ko **unpacking** kehte hain. Har item apne alag variable mein chala jaata hai. Jitne items hain, utne hi naam likhne padenge.
+
+  Tuple tumhe in jagahon par milega:
+
+  - **Do values return karna.** `return low, high` asal mein ek tuple return karta hai, aur call karne wala usko unpack kar sakta hai.
+  - **Swap karna.** `a, b = b, a` do variables ki values aapas mein badal deta hai, koi temporary variable nahi chahiye. Python pehle poori right side padh leta hai, uske baad store karta hai.
+  - **Position ke saath loop.** `for i, name in enumerate(names)` har baar index aur value dono deta hai.
+
+  Ek item wale tuple mein comma zaroori hai: `(5,)`. Comma ke bina `(5)` sirf number 5 hai.
+
+  ## Set: na repeat, na order
+
+  ```python
+  present = {"Asha", "Ravi"}
+  present.add("Meena")
+  present.add("Asha")
+  print(len(present))
+  ```
+
+  Yeh `3` print karega. Asha pehle se set mein thi, isliye dobara add karne se kuch nahi hua.
+
+  - `"Ravi" in present` check karta hai ki item set mein hai ya nahi. Set bahut bada ho tab bhi jawab jaldi milta hai. List ko ek ek item dekhna padta hai.
+  - `present.discard("Ravi")` item hata deta hai, aur item na ho toh chup rehta hai. `remove` us case mein error deta hai.
+  - `set(some_list)` list se set banata hai, aur repeat wale items apne aap hat jaate hain.
+  - `a & b` matlab jo items dono sets mein hain. `a | b` matlab jo kisi bhi ek mein hain. `a - b` matlab jo `a` mein hain par `b` mein nahi.
+
+  Set mein **position hoti hi nahi**, isliye `present[0]` error dega. Set ko print karte waqt ya loop chalate waqt jo order dikhe, uske bharose mat raho. Order chahiye toh `sorted(present)` ek sorted list de dega.
+
+  Khaali set `set()` se banta hai. Sirf `{}` likhoge toh khaali dictionary banegi, jo agla lesson hai.
+
+  Set ke andar wahi values ja sakti hain jo badalti nahi, jaise numbers, strings, ya inse bane tuples. List ko set ke andar nahi daal sakte.
+
+  ## Kaunsa kab use karein
+
+  - Order matter karta hai aur items badlenge: **list**.
+  - Kuch values jo saath mein rehti hain aur fixed hain: **tuple**.
+  - Sirf yeh jaanna hai ki item hai ya nahi, ya repeats hatane hain: **set**.
+examples:
+  - title: Return two values and unpack them
+    note: "`low_high` returns one tuple. The line that calls it splits the tuple into two variables."
+    code: |
+      def low_high(temps):
+          low = temps[0]
+          high = temps[0]
+          for t in temps:
+              if t < low:
+                  low = t
+              if t > high:
+                  high = t
+          return low, high
+
+      coldest, hottest = low_high([31, 28, 35, 30])
+      print("Coldest:", coldest)
+      print("Hottest:", hottest)
+
+      coldest, hottest = hottest, coldest
+      print("After swapping:", coldest, hottest)
+  - title: Who came on both days?
+    note: "Ravi is written twice in `monday`, but the set keeps him once. `sorted` gives a list in a fixed order for printing."
+    code: |
+      monday = set(["Ravi", "Asha", "Ravi", "Meena"])
+      tuesday = {"Asha", "Kabir", "Meena"}
+
+      print("Monday count:", len(monday))
+      print("Both days:", sorted(monday & tuesday))
+      print("Either day:", sorted(monday | tuesday))
+      print("Only Monday:", sorted(monday - tuesday))
+      print("Is Kabir in monday?", "Kabir" in monday)
+  - title: Positions with enumerate
+    note: "Each round gives a pair, which is unpacked into `i` and `name` straight away."
+    code: |
+      names = ["Asha", "Ravi", "Meena"]
+
+      for i, name in enumerate(names):
+          print(i + 1, name)
+mistakes:
+  - "Writing `{}` for an empty set. That makes an empty dictionary, so use `set()`."
+  - "Writing `(5)` and expecting a tuple. You need the comma: `(5,)`."
+  - Relying on the order of a set. Sort it first if the order matters.
+  - "Using `[0]` to get an item from a set. Sets have no positions."
+quiz:
+  - q: "What is `len({3, 5, 3, 3})`?"
+    options: ["4", "2", "3", "An error"]
+    answer: 1
+    why: "A set keeps one copy of each value, so only 3 and 5 are left. 4 would be right for a list. Writing repeats inside the brackets is allowed and gives no error."
+  - q: What does this do?
+    code: |
+      point = (4, 9)
+      point[0] = 7
+    options:
+      - "Changes the tuple to `(7, 9)`"
+      - "Makes a new tuple and stores it in `point`"
+      - "Stops with an `IndexError`"
+      - "Stops with a `TypeError`"
+    answer: 3
+    why: "Tuples cannot be changed, and Python reports this as a `TypeError`. Index 0 does exist, so it is not an `IndexError`."
+  - q: "`a = 1` and `b = 2`. What are they after `a, b = b, a`?"
+    options:
+      - "`a` is 2 and `b` is 1"
+      - "Both are 2"
+      - "Both are 1"
+      - "`a` is 1 and `b` is 2"
+    answer: 0
+    why: "The right side is read first as `(2, 1)` and then unpacked. Both would be 2 if you wrote `a = b` and then `b = a` on separate lines."
+  - q: You must check thousands of times whether a roll number has already been used. The order does not matter. Which one suits best?
+    options: [A list, A tuple, A set, A string]
+    answer: 2
+    why: "`in` on a set stays quick as it grows. A list and a tuple both have to look through their items one at a time."
+exercises:
+  - id: split-minutes
+    title: Hours and minutes
+    level: easy
+    prompt: |
+      Write `split_minutes(total)` that returns a tuple `(hours, minutes)` for a number of minutes.
+
+      `split_minutes(135)` returns `(2, 15)`, because 135 minutes is 2 hours and 15 minutes. `split_minutes(0)` returns `(0, 0)`.
+    starter: |
+      def split_minutes(total):
+          pass
+    tests:
+      - {call: "split_minutes(135)", expect: "(2, 15)"}
+      - {call: "split_minutes(60)", expect: "(1, 0)"}
+      - {call: "split_minutes(59)", expect: "(0, 59)"}
+      - {call: "split_minutes(0)", expect: "(0, 0)"}
+      - {call: "split_minutes(1441)", expect: "(24, 1)"}
+    hints:
+      - "`total // 60` gives the whole hours."
+      - "`total % 60` gives what is left over. Return both, separated by a comma."
+    solution: |
+      def split_minutes(total):
+          return total // 60, total % 60
+    explanation: "Floor division gives the hours and the remainder gives the minutes. The comma packs them into one tuple."
+  - id: common-students
+    title: In both clubs
+    level: easy
+    prompt: |
+      Write `in_both(first, second)`. Both are lists of names, and a name may be repeated inside a list.
+
+      Return a **sorted list** of the names that appear in both lists, each name once.
+
+      `in_both(["Ravi", "Asha", "Ravi"], ["Asha", "Ravi", "Meena"])` returns `["Asha", "Ravi"]`. If there are no common names, return `[]`.
+    starter: |
+      def in_both(first, second):
+          pass
+    tests:
+      - {call: 'in_both(["Ravi", "Asha", "Ravi"], ["Asha", "Ravi", "Meena"])', expect: '["Asha", "Ravi"]'}
+      - {call: 'in_both(["Asha"], ["Meena"])', expect: "[]"}
+      - {call: 'in_both([], ["Meena"])', expect: "[]"}
+      - {call: 'in_both(["Zoya", "Amit", "Kabir"], ["Kabir", "Zoya", "Amit"])', expect: '["Amit", "Kabir", "Zoya"]'}
+      - {call: 'in_both(["Om", "Om"], ["Om", "Om"])', expect: '["Om"]'}
+    hints:
+      - Turn each list into a set. The repeats disappear.
+      - "`&` gives the common items, and `sorted(...)` turns a set into a sorted list."
+    solution: |
+      def in_both(first, second):
+          return sorted(set(first) & set(second))
+    explanation: The sets drop repeats, the and-sign keeps common names, and sorting gives a list in a predictable order.
+  - id: first-repeat
+    title: First repeated number
+    level: medium
+    prompt: |
+      Write `first_repeat(nums)`. Read the list from left to right and return the first number that you have **already seen**. If no number repeats, return `None`.
+
+      `first_repeat([4, 7, 2, 7, 4])` returns `7`. The second 7 comes before the second 4, so 7 is the first number to be seen again.
+    starter: |
+      def first_repeat(nums):
+          pass
+    tests:
+      - {call: "first_repeat([4, 7, 2, 7, 4])", expect: "7"}
+      - {call: "first_repeat([1, 2, 3])", expect: "None"}
+      - {call: "first_repeat([])", expect: "None"}
+      - {call: "first_repeat([5, 5])", expect: "5"}
+      - {call: "first_repeat([0, 1, 0, 1])", expect: "0"}
+      - {call: "first_repeat([3, 1, 2, 1, 3, 3])", expect: "1"}
+    hints:
+      - "Keep a set called `seen`, which starts as `set()`."
+      - "For each number, first check whether it is in `seen`. If it is, return it."
+      - "If it is not, add it to `seen` and carry on. Return `None` after the loop."
+    solution: |
+      def first_repeat(nums):
+          seen = set()
+          for n in nums:
+              if n in seen:
+                  return n
+              seen.add(n)
+          return None
+    explanation: The set remembers everything read so far. The first number that is already in it is the answer, so one pass is enough.

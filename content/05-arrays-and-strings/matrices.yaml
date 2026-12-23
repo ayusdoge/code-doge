@@ -1,0 +1,340 @@
+title: Matrices
+minutes: 25
+summary: Store a grid as a list of lists, visit it in different orders, and rotate it.
+en: |
+  Your exam hall has seats in rows and columns. To tell a friend where you sit, you give two numbers: row 1, column 2. A grid of values like this is a **matrix**.
+
+  ## A matrix is a list of rows
+
+  ```python
+  seats = [
+      [1, 2, 3],
+      [4, 5, 6],
+  ]
+  rows = len(seats)
+  cols = len(seats[0])
+  ```
+
+  `seats[1]` is the whole second row, `[4, 5, 6]`. `seats[1][2]` is the item at index 2 in that row, which is 6. The order is always **row first, then column**. Think "go down, then go across".
+
+  ## Making an empty grid
+
+  ```python
+  grid = [[0] * 3 for r in range(2)]
+  ```
+
+  Do not write `[[0] * 3] * 2`. That puts the **same** row in the list twice, so changing `grid[0][0]` also changes `grid[1][0]`. The comprehension makes a new row each time.
+
+  ## Visiting every cell
+
+  Two loops do it. If the outer loop goes over rows, you read row by row. If the outer loop goes over columns, you read column by column. The access is `seats[r][c]` in both cases.
+
+  With `R` rows and `C` columns this takes O(R × C) time. That is not slow: it is the number of cells, and you cannot read them all in less.
+
+  ## Useful positions
+
+  In a square matrix with `n` rows and `n` columns:
+
+  ```text
+  main diagonal    (0,0) (1,1) (2,2)     r == c
+  other diagonal   (0,2) (1,1) (2,0)     r + c == n - 1
+  ```
+
+  The neighbours of `(r, c)` are `(r-1, c)`, `(r+1, c)`, `(r, c-1)` and `(r, c+1)`. Before using one, check that `0 <= r < rows` and `0 <= c < cols`. Python will not complain about index `-1`. It will quietly give you the item from the other end.
+
+  ## Transpose and rotate
+
+  To **transpose** a matrix is to turn rows into columns: the item at `(r, c)` goes to `(c, r)`. For a square matrix, swap each pair across the main diagonal once.
+
+  Transpose, then reverse every row, and the matrix has turned 90 degrees clockwise.
+
+  ```text
+  1 2 3      1 4 7      7 4 1
+  4 5 6  ->  2 5 8  ->  8 5 2
+  7 8 9      3 6 9      9 6 3
+  ```
+
+  ## Spiral order
+
+  To read a matrix in a spiral, keep four walls: `top`, `bottom`, `left` and `right`. Walk along one side, then move that wall inwards. Stop when the walls cross.
+
+  ## When to use a matrix
+
+  Use one for boards, images, maps, and tables where most cells hold something. If the grid is huge and nearly empty, a dictionary with `(row, column)` keys stores only the cells that matter.
+hi: |
+  Exam hall mein seats rows aur columns mein hoti hain. Dost ko apni seat batani ho toh tum do numbers dete ho: row 1, column 2. Values ki aisi grid ko **matrix** kehte hain.
+
+  ## Matrix rows ki list hai
+
+  ```python
+  seats = [
+      [1, 2, 3],
+      [4, 5, 6],
+  ]
+  rows = len(seats)
+  cols = len(seats[0])
+  ```
+
+  `seats[1]` poori doosri row hai, `[4, 5, 6]`. `seats[1][2]` us row mein index 2 wala item hai, yaani 6. Order hamesha **pehle row, phir column** hota hai. Aise yaad rakho: "pehle neeche jao, phir side mein".
+
+  ## Khaali grid banana
+
+  ```python
+  grid = [[0] * 3 for r in range(2)]
+  ```
+
+  `[[0] * 3] * 2` mat likhna. Isse list mein **wahi ek** row do baar aa jaati hai, toh `grid[0][0]` badloge toh `grid[1][0]` bhi badal jaayega. Comprehension har baar nayi row banata hai.
+
+  ## Har cell tak jaana
+
+  Do loops chahiye. Bahar wala loop rows par chale toh tum row by row padhoge. Bahar wala loop columns par chale toh column by column. Dono mein access `seats[r][c]` hi rehta hai.
+
+  `R` rows aur `C` columns hon toh time O(R × C) hai. Yeh slow nahi hai: itne hi cells hain, aur sabko padhna ho toh isse kam mein ho hi nahi sakta.
+
+  ## Kaam ki positions
+
+  Square matrix mein, jahan `n` rows aur `n` columns hain:
+
+  ```text
+  main diagonal    (0,0) (1,1) (2,2)     r == c
+  doosra diagonal  (0,2) (1,1) (2,0)     r + c == n - 1
+  ```
+
+  `(r, c)` ke padosi hain `(r-1, c)`, `(r+1, c)`, `(r, c-1)` aur `(r, c+1)`. Kisi padosi ko use karne se pehle check karo ki `0 <= r < rows` aur `0 <= c < cols`. Index `-1` par Python error nahi deta, chupchaap doosre kinare ka item de deta hai.
+
+  ## Transpose aur rotate
+
+  **Transpose** ka matlab hai rows ko columns bana dena: `(r, c)` wala item `(c, r)` par chala jaata hai. Square matrix mein main diagonal ke aar-paar har pair ko ek baar swap karo.
+
+  Pehle transpose karo, phir har row ko reverse karo, aur matrix 90 degree clockwise ghoom jaati hai.
+
+  ```text
+  1 2 3      1 4 7      7 4 1
+  4 5 6  ->  2 5 8  ->  8 5 2
+  7 8 9      3 6 9      9 6 3
+  ```
+
+  ## Spiral order
+
+  Matrix ko spiral mein, yaani gol ghoomte hue andar ki taraf padhna ho, toh chaar deewarein rakho: `top`, `bottom`, `left` aur `right`. Ek side par chalo, phir us deewar ko andar khiska do. Jab deewarein ek doosre ko paar kar jaayein, ruk jao.
+
+  ## Matrix kab use karna hai
+
+  Board, image, map, ya aisi table ke liye jisme zyadatar cells bhare hon. Agar grid bahut badi hai aur lagbhag khaali hai, toh `(row, column)` keys wali dictionary better hai, kyunki woh sirf kaam ke cells store karti hai.
+examples:
+  - title: Total of each row
+    note: "`c` runs across the whole row before `r` moves down by one."
+    code: |
+      marks = [
+          [5, 8, 2],
+          [7, 1, 9],
+      ]
+
+      for r in range(len(marks)):
+          total = 0
+          for c in range(len(marks[0])):
+              total += marks[r][c]
+          print("Row", r, "total", total)
+    viz:
+      marks: {as: grid, row: r, col: c}
+  - title: Rotate a square by 90 degrees
+    note: "The first loops swap across the diagonal. `c` starts at `r + 1` so that no pair is swapped twice."
+    code: |
+      grid = [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9],
+      ]
+      n = len(grid)
+
+      for r in range(n):
+          for c in range(r + 1, n):
+              grid[r][c], grid[c][r] = grid[c][r], grid[r][c]
+
+      for row in grid:
+          row.reverse()
+
+      for row in grid:
+          print(row)
+    viz:
+      grid: {as: grid, row: r, col: c}
+  - title: Read a matrix in spiral order
+    note: After each side is read, one wall moves inwards.
+    code: |
+      grid = [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9],
+      ]
+      top, bottom = 0, len(grid) - 1
+      left, right = 0, len(grid[0]) - 1
+      result = []
+
+      while top <= bottom and left <= right:
+          for c in range(left, right + 1):
+              result.append(grid[top][c])
+          top += 1
+          for r in range(top, bottom + 1):
+              result.append(grid[r][right])
+          right -= 1
+          if top <= bottom:
+              for c in range(right, left - 1, -1):
+                  result.append(grid[bottom][c])
+              bottom -= 1
+          if left <= right:
+              for r in range(bottom, top - 1, -1):
+                  result.append(grid[r][left])
+              left += 1
+
+      print(result)
+    viz:
+      grid: {as: grid}
+mistakes:
+  - "Making a grid with `[[0] * cols] * rows`. Every row is the same list, so one change shows up in all of them."
+  - "Writing `grid[c][r]` when you mean `grid[r][c]`. On a square grid it gives wrong answers with no error."
+  - Transposing in place with `c` going over all columns. Each pair is then swapped twice and the matrix ends up unchanged.
+complexity:
+  - {what: Read one cell, time: O(1), space: O(1)}
+  - {what: Visit every cell, time: O(R × C), space: O(1)}
+  - {what: Rotate an n × n matrix in place, time: O(n²), space: O(1)}
+quiz:
+  - q: What does this print?
+    code: |
+      grid = [[0] * 2] * 2
+      grid[0][1] = 7
+      print(grid)
+    options:
+      - "`[[0, 7], [0, 0]]`"
+      - "`[[0, 0], [7, 0]]`"
+      - "`[[7, 7], [0, 0]]`"
+      - "`[[0, 7], [0, 7]]`"
+    answer: 3
+    why: "`* 2` on the outside repeats the same row, not a copy of it. Changing it through `grid[0]` changes what `grid[1]` shows too."
+  - q: "`m = [[1, 2, 3], [4, 5, 6]]`. Which expression gives 6?"
+    options: ["`m[2][1]`", "`m[1][2]`", "`m[2][3]`", "`m[1, 2]`"]
+    answer: 1
+    why: "6 is in row index 1 and column index 2. `m[2][1]` swaps the order and fails, because there is no row 2."
+  - q: In an n × n matrix, which cells are on the diagonal that goes from top right to bottom left?
+    options:
+      - "Those where `r + c == n - 1`"
+      - "Those where `r == c`"
+      - "Those where `r + c == n`"
+      - "Those where `r - c == n - 1`"
+    answer: 0
+    why: "The top right cell is `(0, n - 1)`, and each step down goes one step left, so the sum stays `n - 1`. `r == c` is the other diagonal."
+  - q: "`grid` has 3 rows and you read `grid[-1][0]` while checking the cell above row 0. What happens?"
+    options:
+      - Python raises an IndexError
+      - You get `None`
+      - You get the first item of the last row
+      - You get 0
+    answer: 2
+    why: Index -1 means the last item, so Python returns a real value that is not a neighbour at all. That is why you must check the limits yourself.
+exercises:
+  - id: diagonal-total
+    title: Both diagonals
+    level: easy
+    prompt: |
+      Write `diagonal_total(grid)` that returns the total of the numbers on both diagonals of a square matrix. If the two diagonals share a middle cell, count it once.
+
+      `diagonal_total([[1, 2, 3], [4, 5, 6], [7, 8, 9]])` returns `25`, from `1 + 5 + 9 + 3 + 7`.
+
+      An empty matrix `[]` gives `0`.
+    starter: |
+      def diagonal_total(grid):
+          pass
+    tests:
+      - {call: "diagonal_total([[1, 2, 3], [4, 5, 6], [7, 8, 9]])", expect: "25"}
+      - {call: "diagonal_total([[1, 2], [3, 4]])", expect: "10"}
+      - {call: "diagonal_total([[5]])", expect: "5"}
+      - {call: "diagonal_total([])", expect: "0"}
+      - {call: "diagonal_total([[1, 0, 0, 2], [0, 3, 4, 0], [0, 5, 6, 0], [7, 0, 0, 8]])", expect: "36"}
+    hints:
+      - In row `r`, the two diagonal cells are at columns `r` and `n - 1 - r`.
+      - One loop is enough. Add the second cell only when its column is different from the first.
+    solution: |
+      def diagonal_total(grid):
+          n = len(grid)
+          total = 0
+          for r in range(n):
+              total += grid[r][r]
+              if r != n - 1 - r:
+                  total += grid[r][n - 1 - r]
+          return total
+    explanation: Each row has at most two diagonal cells, so there is no need to visit all n² cells. The time is O(n) and the space is O(1).
+  - id: rotate-photo
+    title: Rotate a photo
+    level: medium
+    prompt: |
+      A photo is stored as a matrix that may not be square. Write `rotate(photo)` that returns a **new** matrix turned 90 degrees clockwise. Do not change the original. The photo has at least one row and one column.
+
+      `rotate([[1, 2, 3], [4, 5, 6]])` returns `[[4, 1], [5, 2], [6, 3]]`.
+    starter: |
+      def rotate(photo):
+          pass
+    tests:
+      - {call: "rotate([[1, 2, 3], [4, 5, 6]])", expect: "[[4, 1], [5, 2], [6, 3]]"}
+      - {call: "rotate([[1, 2], [3, 4]])", expect: "[[3, 1], [4, 2]]"}
+      - {call: "rotate([[1, 2, 3]])", expect: "[[1], [2], [3]]"}
+      - {call: "rotate([[1], [2]])", expect: "[[2, 1]]"}
+      - {call: "rotate([[9]])", expect: "[[9]]"}
+      - {call: "(lambda p: [rotate(p), p][1])([[1, 2], [3, 4]])", expect: "[[1, 2], [3, 4]]"}
+    hints:
+      - A photo with R rows and C columns becomes one with C rows and R columns.
+      - The first new row is the first old column, read from bottom to top.
+    solution: |
+      def rotate(photo):
+          rows = len(photo)
+          cols = len(photo[0])
+          result = []
+          for c in range(cols):
+              new_row = []
+              for r in range(rows - 1, -1, -1):
+                  new_row.append(photo[r][c])
+              result.append(new_row)
+          return result
+    explanation: Each old column, read upwards, becomes a new row. Every cell is copied once, so the time and space are O(R × C).
+  - id: spiral-order
+    title: Spiral walk
+    level: hard
+    prompt: |
+      Write `spiral(grid)` that returns all the items of a matrix in clockwise spiral order, starting at the top left. The matrix may not be square.
+
+      `spiral([[1, 2, 3], [4, 5, 6]])` returns `[1, 2, 3, 6, 5, 4]`. For `[]`, return `[]`.
+    starter: |
+      def spiral(grid):
+          pass
+    tests:
+      - {call: "spiral([[1, 2, 3], [4, 5, 6]])", expect: "[1, 2, 3, 6, 5, 4]"}
+      - {call: "spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]])", expect: "[1, 2, 3, 6, 9, 8, 7, 4, 5]"}
+      - {call: "spiral([[1, 2, 3, 4]])", expect: "[1, 2, 3, 4]"}
+      - {call: "spiral([[1], [2], [3]])", expect: "[1, 2, 3]"}
+      - {call: "spiral([[1, 2], [3, 4], [5, 6], [7, 8]])", expect: "[1, 2, 4, 6, 8, 7, 5, 3]"}
+      - {call: "spiral([])", expect: "[]"}
+    hints:
+      - Keep four walls and move one inwards after each side.
+      - With a single row or column left, the way back would repeat items. Check the walls again before the bottom and left sides.
+    solution: |
+      def spiral(grid):
+          result = []
+          if len(grid) == 0:
+              return result
+          top, bottom = 0, len(grid) - 1
+          left, right = 0, len(grid[0]) - 1
+          while top <= bottom and left <= right:
+              for c in range(left, right + 1):
+                  result.append(grid[top][c])
+              top += 1
+              for r in range(top, bottom + 1):
+                  result.append(grid[r][right])
+              right -= 1
+              if top <= bottom:
+                  for c in range(right, left - 1, -1):
+                      result.append(grid[bottom][c])
+                  bottom -= 1
+              if left <= right:
+                  for r in range(bottom, top - 1, -1):
+                      result.append(grid[r][left])
+                  left += 1
+          return result
+    explanation: Each cell is read exactly once because the walls close behind you. The time is O(R × C), and beyond the result list the space is O(1).

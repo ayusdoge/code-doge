@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { answerQuiz } from '../store'
 import type { Quiz } from '../types'
-import { Inline } from './Markdown'
+import { Inline, Markdown } from './Markdown'
 
 export function QuizCard({ quiz, storeKey, onAnswered }: { quiz: Quiz; storeKey: string; onAnswered?: () => void }) {
   const [picked, setPicked] = useState<number | null>(null)
@@ -12,7 +12,7 @@ export function QuizCard({ quiz, storeKey, onAnswered }: { quiz: Quiz; storeKey:
   }
   return (
     <fieldset className="quiz">
-      <legend><Inline text={quiz.q} /></legend>
+      <legend><Markdown text={quiz.q} /></legend>
       {quiz.code && <pre className="output">{quiz.code.trimEnd()}</pre>}
       {quiz.options.map((o, i) => (
         <button key={i} disabled={picked !== null} onClick={() => pick(i)}

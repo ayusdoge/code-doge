@@ -1,0 +1,285 @@
+title: Bubble, selection and insertion sort
+minutes: 30
+summary: Write three simple sorts by hand and say exactly when each is fast, slow or stable.
+en: |
+  You are holding five playing cards and want them in order. You might swap neighbours that are the wrong way round. You might pick the smallest card and put it first. Or you might take cards one by one and slide each into its place. These are three real sorting methods.
+
+  Sorting here means smallest to largest, inside the same list. That is called **in place**, and all three need only O(1) extra space.
+
+  ## Bubble sort
+
+  Compare neighbours from left to right. If the left one is bigger, swap them. After one pass, the largest value has reached the end. Repeat for the rest.
+
+  Invariant: after `k` passes, the last `k` items are the largest ones, in their final places.
+
+  If a pass makes no swap, the list is sorted, so stop. This early stop gives a best case of **O(n)** on sorted input. Average and worst cases are **O(n²)**. Without the early stop, even the best case is O(n²).
+
+  ## Selection sort
+
+  Find the smallest item in the unsorted part. Swap it with the first item of that part. Move the boundary one step right.
+
+  Invariant: the first `i` items are the smallest ones, in their final places.
+
+  It always makes `n(n - 1) / 2` comparisons, even on a sorted list. So best, average and worst are all **O(n²)**. Its good side is few swaps: at most `n - 1`.
+
+  ## Insertion sort
+
+  Take the next item and call it `key`. Shift every bigger item on its left one step right. Put `key` in the gap.
+
+  Invariant: the first `i` items are sorted among themselves. They may still move later, because a smaller item can arrive.
+
+  On a sorted list nothing shifts, so the best case is **O(n)**. Average and worst cases are **O(n²)**. The worst case is a list in reverse order. On a nearly sorted list it does very little work.
+
+  ## Stability
+
+  A sort is **stable** if equal items keep their original order. This matters when items carry more data. Suppose students are listed by name and you sort by marks. With a stable sort, students with equal marks stay in name order.
+
+  - Bubble sort is stable, because it swaps only when the left item is strictly bigger.
+  - Insertion sort is stable, because it shifts only strictly bigger items.
+  - Selection sort with swaps is **not** stable. A long swap can jump over an equal item:
+
+  ```text
+  [2a, 2b, 1]   smallest is 1, swap it with 2a
+  [1, 2b, 2a]   now 2b is before 2a
+  ```
+
+  If you write `>=` in place of `>` in bubble or insertion sort, you lose stability.
+
+  ## When to use them
+
+  For 10,000 items, `n(n - 1) / 2` is about 50 million comparisons, so avoid these on large lists. Insertion sort is useful for short or nearly sorted lists, and real libraries use it on small pieces. Selection sort helps when writing to memory is costly. Bubble sort is mostly for learning. In daily work, use Python's `sorted`.
+hi: |
+  Tumhare haath mein taash ke paanch patte hain aur unhe order mein lagana hai. Ek tareeka: paas paas ke do patte ulte hon toh unhe swap karo. Doosra: sabse chhota patta dhoondho aur sabse aage rakho. Teesra: ek ek patta uthao aur use sahi jagah par khiska do. Yeh teeno asli sorting methods hain.
+
+  Yahan sort ka matlab hai chhote se bada, aur woh bhi usi list ke andar. Ise **in place** kehte hain. Teeno ko sirf O(1) extra space chahiye.
+
+  ## Bubble sort
+
+  Left se right chalte hue padosi items compare karo. Left wala bada hai toh dono ko swap karo. Ek pass ke baad sabse badi value end mein pahunch jaati hai. Baaki items ke saath yahi dohrao.
+
+  Invariant: `k` passes ke baad aakhri `k` items sabse bade hote hain aur apni final jagah par hote hain.
+
+  Agar kisi pass mein ek bhi swap nahi hua, toh list sorted hai, ruk jao. Isi early stop ki wajah se sorted input par best case **O(n)** hai. Average aur worst case **O(n²)** hain. Early stop nahi lagaya toh best case bhi O(n²) ho jaata hai.
+
+  ## Selection sort
+
+  Unsorted hisse mein sabse chhota item dhoondho. Use us hisse ke pehle item se swap karo. Phir boundary ko ek kadam right le jao.
+
+  Invariant: pehle `i` items sabse chhote hain aur apni final jagah par hain.
+
+  Yeh hamesha `n(n - 1) / 2` comparisons karta hai, chahe list pehle se sorted ho. Isliye best, average aur worst teeno **O(n²)** hain. Achhi baat yeh hai ki swaps kam hote hain: zyada se zyada `n - 1`.
+
+  ## Insertion sort
+
+  Agla item uthao, use `key` bolo. Uske left mein jitne bhi usse bade items hain, sabko ek kadam right khiskao. Jo jagah khaali hui, wahan `key` rakh do.
+
+  Invariant: pehle `i` items aapas mein sorted hain. Lekin yeh unki final jagah nahi hai, kyunki baad mein koi chhota item aa sakta hai.
+
+  Sorted list mein kuch khiskaana hi nahi padta, isliye best case **O(n)** hai. Average aur worst case **O(n²)** hain. Worst case tab hota hai jab list ulte order mein ho. List lagbhag sorted ho toh yeh bahut kam kaam karta hai.
+
+  ## Stability
+
+  Sort **stable** hai agar barabar items apna purana order banaye rakhein. Yeh tab kaam aata hai jab item ke saath aur data bhi juda ho. Maan lo students naam ke order mein hain aur tum marks se sort karte ho. Stable sort mein, jinke marks barabar hain woh naam ke order mein hi rahenge.
+
+  - Bubble sort stable hai, kyunki swap tabhi hota hai jab left wala sach mein bada ho, barabar hone par nahi.
+  - Insertion sort stable hai, kyunki sirf bade items khiskte hain, barabar wale nahi.
+  - Swap wala selection sort stable **nahi** hai. Door ka swap kisi barabar item ke upar se kood sakta hai:
+
+  ```text
+  [2a, 2b, 1]   sabse chhota 1 hai, use 2a se swap karo
+  [1, 2b, 2a]   ab 2b, 2a se pehle aa gaya
+  ```
+
+  Bubble ya insertion sort mein `>` ki jagah `>=` likh diya, toh stability chali jaayegi.
+
+  ## Kab use karna hai
+
+  10,000 items ke liye `n(n - 1) / 2` lagbhag 5 crore, yaani 50 million comparisons hota hai. Isliye badi list par inhe mat lagao. Insertion sort chhoti ya lagbhag sorted list ke liye kaam ka hai, aur asli libraries bhi chhote tukdon par ise use karti hain. Selection sort tab theek hai jab memory mein likhna mehenga ho. Bubble sort zyadatar seekhne ke liye hai. Roz ke kaam mein Python ka `sorted` use karo.
+examples:
+  - title: Bubble sort with an early stop
+    note: The biggest remaining value moves right in each pass. Pass 3 makes no swap, so the fourth pass never runs.
+    code: |
+      nums = [4, 2, 1, 7, 5]
+      n = len(nums)
+
+      for done in range(n - 1):
+          swapped = False
+          for j in range(n - 1 - done):
+              if nums[j] > nums[j + 1]:
+                  nums[j], nums[j + 1] = nums[j + 1], nums[j]
+                  swapped = True
+          print("after pass", done + 1, nums)
+          if not swapped:
+              break
+    viz:
+      nums: {as: bars, pointers: [j]}
+  - title: Selection sort
+    note: "`smallest` remembers the position of the smallest value seen so far. There is at most one swap per round."
+    code: |
+      nums = [6, 3, 8, 2, 5]
+      n = len(nums)
+
+      for i in range(n - 1):
+          smallest = i
+          for j in range(i + 1, n):
+              if nums[j] < nums[smallest]:
+                  smallest = j
+          nums[i], nums[smallest] = nums[smallest], nums[i]
+          print("after round", i + 1, nums)
+    viz:
+      nums: {as: bars, pointers: [i, j, smallest]}
+  - title: Insertion sort
+    note: Bigger items shift right one by one until the gap is where `key` belongs.
+    code: |
+      nums = [5, 2, 6, 1, 4]
+
+      for i in range(1, len(nums)):
+          key = nums[i]
+          j = i - 1
+          while j >= 0 and nums[j] > key:
+              nums[j + 1] = nums[j]
+              j -= 1
+          nums[j + 1] = key
+          print("placed", key, nums)
+    viz:
+      nums: {as: bars, pointers: [i, j]}
+mistakes:
+  - Letting `j` reach the last position in bubble sort. Then `nums[j + 1]` is outside the list and you get an `IndexError`.
+  - Swapping inside the inner loop of selection sort each time a smaller value appears. Remember the position, and swap once after the loop.
+  - Leaving out `j >= 0` in insertion sort. Position -1 means the last item in Python, so the loop can run past the start and spoil the list or end in an `IndexError`.
+  - Writing `>=` when comparing in bubble or insertion sort. Equal items can then change order, and the sort is no longer stable.
+complexity:
+  - {what: Bubble sort with early stop (stable), time: "O(n) best, O(n²) average and worst", space: O(1)}
+  - {what: Selection sort with swaps (not stable), time: "O(n²) best, average and worst", space: O(1)}
+  - {what: Insertion sort (stable), time: "O(n) best, O(n²) average and worst", space: O(1)}
+quiz:
+  - q: Which of these takes O(n²) time even when the list is already sorted?
+    options:
+      - Insertion sort
+      - Selection sort
+      - Bubble sort with an early stop
+    answer: 1
+    why: Selection sort must scan the whole unsorted part to be sure of the smallest item. The other two notice sorted input and finish in O(n).
+  - q: After 2 full passes of bubble sort on a long list, what is certain?
+    options:
+      - The two smallest items are at the front
+      - The first two items are sorted
+      - Half of the list is sorted
+      - The two largest items are in their final places at the end
+    answer: 3
+    why: Each pass carries the largest remaining value to the end. Small values move left only one step per pass, so nothing is certain about the front.
+  - q: What does it mean that a sort is stable?
+    options:
+      - Items with equal keys keep their original order
+      - It takes the same time on every input
+      - It never uses extra memory
+      - It never crashes on an empty list
+    answer: 0
+    why: Stability is only about the order of equal items. A sort that uses no extra memory is called in place, which is a different property.
+  - q: Which input makes insertion sort do the most work?
+    options:
+      - An already sorted list
+      - A list where all items are equal
+      - A list in reverse order
+    answer: 2
+    why: In reverse order, every new item must move past all the items before it. Sorted lists and lists of equal items need no shifts at all.
+exercises:
+  - id: one-bubble-pass
+    title: One bubble pass
+    level: easy
+    prompt: |
+      Write `bubble_pass(nums)` that makes one left-to-right pass of bubble sort. Swap neighbours when the left one is strictly bigger. Change the list in place, then return it.
+
+      `bubble_pass([4, 2, 7, 1])` returns `[2, 4, 1, 7]`. An empty list stays empty.
+    starter: |
+      def bubble_pass(nums):
+          pass
+    tests:
+      - {call: "bubble_pass([4, 2, 7, 1])", expect: "[2, 4, 1, 7]"}
+      - {call: "bubble_pass([3, 2, 1])", expect: "[2, 1, 3]"}
+      - {call: "bubble_pass([1, 2, 3])", expect: "[1, 2, 3]"}
+      - {call: "bubble_pass([5])", expect: "[5]"}
+      - {call: "bubble_pass([])", expect: "[]"}
+      - {call: "(lambda a: bubble_pass(a) is a)([2, 1])", expect: "True"}
+    hints:
+      - The last pair starts at position `len(nums) - 2`.
+      - Loop with `range(len(nums) - 1)` and compare `nums[j]` with `nums[j + 1]`.
+    solution: |
+      def bubble_pass(nums):
+          for j in range(len(nums) - 1):
+              if nums[j] > nums[j + 1]:
+                  nums[j], nums[j + 1] = nums[j + 1], nums[j]
+          return nums
+    explanation: The largest value seen so far is always at `j + 1` after each step, so it ends up last. One pass takes O(n) time and O(1) space.
+  - id: selection-sort
+    title: Selection sort
+    level: medium
+    prompt: |
+      Write `selection_sort(nums)` that sorts the list in increasing order in place and returns the **number of swaps** it made.
+
+      In each round, find the first smallest item in the unsorted part. Swap it into place only if it is not already there, and count that swap.
+
+      For `nums = [3, 1, 2]`, the call returns `2` and the list becomes `[1, 2, 3]`. An empty list returns `0`.
+    support: |
+      def run(sorter, nums):
+          swaps = sorter(nums)
+          return nums, swaps
+    starter: |
+      def selection_sort(nums):
+          pass
+    tests:
+      - {call: "run(selection_sort, [3, 1, 2])", expect: "([1, 2, 3], 2)"}
+      - {call: "run(selection_sort, [1, 2, 3])", expect: "([1, 2, 3], 0)"}
+      - {call: "run(selection_sort, [5, 2, 4, 1])", expect: "([1, 2, 4, 5], 1)"}
+      - {call: "run(selection_sort, [2, 2, 1])", expect: "([1, 2, 2], 1)"}
+      - {call: "run(selection_sort, [-1, 0, -5])", expect: "([-5, -1, 0], 2)"}
+      - {call: "run(selection_sort, [])", expect: "([], 0)"}
+    hints:
+      - Store the position of the smallest item, not its value.
+      - Compare with `<`, so that the first of several equal items is kept.
+      - After the inner loop, swap only when `smallest != i`.
+    solution: |
+      def selection_sort(nums):
+          swaps = 0
+          for i in range(len(nums) - 1):
+              smallest = i
+              for j in range(i + 1, len(nums)):
+                  if nums[j] < nums[smallest]:
+                      smallest = j
+              if smallest != i:
+                  nums[i], nums[smallest] = nums[smallest], nums[i]
+                  swaps += 1
+          return swaps
+    explanation: Each round fixes one position with at most one swap, so there are at most n - 1 swaps. The comparisons still make it O(n²) time, with O(1) space.
+  - id: sort-by-marks
+    title: Stable sort by marks
+    level: medium
+    prompt: |
+      `students` is a list of tuples such as `("Asha", 72)`. Write `sort_by_marks(students)` that sorts the list by marks, lowest first, using insertion sort. Change the list in place, then return it.
+
+      Students with equal marks must keep their original order. Do not use `sorted` or `sort`.
+
+      `sort_by_marks([("Ravi", 60), ("Asha", 50), ("Meena", 60)])` returns `[("Asha", 50), ("Ravi", 60), ("Meena", 60)]`. An empty list stays empty.
+    starter: |
+      def sort_by_marks(students):
+          pass
+    tests:
+      - {call: 'sort_by_marks([("Ravi", 60), ("Asha", 50), ("Meena", 60)])', expect: '[("Asha", 50), ("Ravi", 60), ("Meena", 60)]'}
+      - {call: 'sort_by_marks([("Zoya", 40), ("Kabir", 40), ("Asha", 40)])', expect: '[("Zoya", 40), ("Kabir", 40), ("Asha", 40)]'}
+      - {call: 'sort_by_marks([("C", 3), ("B", 2), ("A", 1)])', expect: '[("A", 1), ("B", 2), ("C", 3)]'}
+      - {call: 'sort_by_marks([("Asha", 90)])', expect: '[("Asha", 90)]'}
+      - {call: "sort_by_marks([])", expect: "[]"}
+    hints:
+      - Keep the whole tuple in `key`, but compare only the marks at index 1.
+      - Shift an item only when its marks are strictly greater than the marks in `key`.
+    solution: |
+      def sort_by_marks(students):
+          for i in range(1, len(students)):
+              key = students[i]
+              j = i - 1
+              while j >= 0 and students[j][1] > key[1]:
+                  students[j + 1] = students[j]
+                  j -= 1
+              students[j + 1] = key
+          return students
+    explanation: The strict `>` stops the shifting at an equal mark, so the later student stays later. Time is O(n²) in the worst case and O(n) if already sorted. Space is O(1).

@@ -1,0 +1,295 @@
+title: Comprehensions
+minutes: 20
+summary: Build a list, set or dictionary from another collection in one readable line.
+en: |
+  You have prices in rupees and you want a new list with ₹5 added to each. You already know how:
+
+  ```python
+  prices = [10, 15, 40]
+  packed = []
+  for p in prices:
+      packed.append(p + 5)
+  ```
+
+  Three lines of this are always the same: make an empty list, loop, append. Python has a shorter way to write this pattern. It is called a **list comprehension**.
+
+  ```python
+  prices = [10, 15, 40]
+  packed = [p + 5 for p in prices]
+  ```
+
+  Both give `[15, 20, 45]`. Read the short one aloud: "`p + 5`, for each `p` in `prices`". The square brackets say that the result is a list. What you would have put inside `append(...)` comes first.
+
+  ## Keeping only some items
+
+  Add an `if` at the end to act as a filter.
+
+  ```python
+  marks = [72, 35, 60, 28]
+  passed = [m for m in marks if m >= 40]
+  ```
+
+  `passed` is `[72, 60]`. Items that fail the test are left out.
+
+  ## Choosing between two values
+
+  Sometimes you want to keep every item but choose what goes in. Then the choice goes at the **front** and it needs an `else`.
+
+  ```python
+  marks = [72, 35, 60]
+  labels = ["pass" if m >= 40 else "fail" for m in marks]
+  ```
+
+  `labels` is `["pass", "fail", "pass"]`. An `if` at the end drops items. An `if ... else` at the front changes them.
+
+  ## Sets and dictionaries
+
+  Curly brackets give a set. With a colon you get a dictionary.
+
+  ```python
+  words = ["tea", "milk", "bun"]
+  lengths = {len(w) for w in words}
+  length_of = {w: len(w) for w in words}
+  ```
+
+  `lengths` is a set containing 3 and 4. `length_of` is `{"tea": 3, "milk": 4, "bun": 3}`.
+
+  ## Making a grid
+
+  A grid is a list of rows, and each row is a list. You will need one for many later problems.
+
+  ```python
+  grid = [[0] * 3 for _ in range(2)]
+  ```
+
+  `[0] * 3` makes `[0, 0, 0]`, and the comprehension makes a **new** row each time round. The name `_` is a common way to say "I do not need this variable".
+
+  Do not write `[[0] * 3] * 2`. That repeats the **same** row twice. Change one row and the other changes too, for the same reason that `b = a` does not copy a list. The third example shows it.
+
+  ## When not to use one
+
+  A comprehension is for building a collection. Use an ordinary loop when:
+
+  - you only want to print or do something, and do not need a new list
+  - you need `break`, or several steps for each item
+  - the line has become hard to read aloud in one go
+
+  A comprehension does the same work as the loop. Choose it because it is clear, not because it is short.
+hi: |
+  Tumhare paas rupees mein prices hain aur tumhe ek nayi list chahiye jisme har price mein ₹5 jude hon. Yeh toh tumhe aata hai:
+
+  ```python
+  prices = [10, 15, 40]
+  packed = []
+  for p in prices:
+      packed.append(p + 5)
+  ```
+
+  Isme teen cheezein har baar same hoti hain: khaali list banao, loop chalao, append karo. Python mein is pattern ko likhne ka chhota tareeka hai. Usko **list comprehension** kehte hain.
+
+  ```python
+  prices = [10, 15, 40]
+  packed = [p + 5 for p in prices]
+  ```
+
+  Dono se `[15, 20, 45]` milta hai. Chhote wale ko bolkar padho: "`p + 5`, `prices` ke har `p` ke liye". Square brackets batate hain ki result ek list hai. Jo cheez tum `append(...)` ke andar likhte, woh yahan sabse pehle aati hai.
+
+  ## Sirf kuch items rakhna
+
+  End mein `if` laga do, toh woh filter ka kaam karega.
+
+  ```python
+  marks = [72, 35, 60, 28]
+  passed = [m for m in marks if m >= 40]
+  ```
+
+  `passed` hoga `[72, 60]`. Jo items condition par khare nahi utre, woh list mein aaye hi nahi.
+
+  ## Do values mein se ek chunna
+
+  Kabhi kabhi har item rakhna hota hai, bas yeh decide karna hota hai ki uski jagah kya aaye. Tab condition **aage** likhte hain aur `else` zaroori hota hai.
+
+  ```python
+  marks = [72, 35, 60]
+  labels = ["pass" if m >= 40 else "fail" for m in marks]
+  ```
+
+  `labels` hoga `["pass", "fail", "pass"]`. Peeche wala `if` items ko hatata hai. Aage wala `if ... else` items ko badalta hai.
+
+  ## Set aur dictionary
+
+  Curly brackets lagaoge toh set banega. Colon bhi lagaoge toh dictionary banegi.
+
+  ```python
+  words = ["tea", "milk", "bun"]
+  lengths = {len(w) for w in words}
+  length_of = {w: len(w) for w in words}
+  ```
+
+  `lengths` ek set hai jisme 3 aur 4 hain. `length_of` hoga `{"tea": 3, "milk": 4, "bun": 3}`.
+
+  ## Grid banana
+
+  Grid matlab rows ki list, aur har row khud ek list hai. Aage bahut saare problems mein iski zaroorat padegi.
+
+  ```python
+  grid = [[0] * 3 for _ in range(2)]
+  ```
+
+  `[0] * 3` se `[0, 0, 0]` banta hai, aur comprehension har baar ek **nayi** row banata hai. `_` naam ka matlab hota hai "is variable ki mujhe zaroorat nahi hai".
+
+  `[[0] * 3] * 2` mat likhna. Isse **wahi ek** row do baar aa jaati hai. Ek row badloge toh doosri bhi badli hui dikhegi. Wajah wahi hai jisse `b = a` list ki copy nahi banata. Teesre example mein yeh dikh jaayega.
+
+  ## Kab use nahi karna
+
+  Comprehension nayi collection banane ke liye hai. Normal loop use karo jab:
+
+  - tumhe sirf print karna hai ya koi kaam karna hai, nayi list nahi chahiye
+  - `break` chahiye, ya har item ke liye kai steps hain
+  - line itni lambi ho gayi ki ek baar mein bolkar samajh na aaye
+
+  Comprehension kaam utna hi karta hai jitna loop. Isko isliye chuno ki code saaf dikhta hai, sirf chhota hai isliye nahi.
+examples:
+  - title: The loop and its short form
+    note: Both ways visit every price and build the same list.
+    code: |
+      prices = [10, 15, 40]
+
+      packed = []
+      for p in prices:
+          packed.append(p + 5)
+
+      packed_again = [p + 5 for p in prices]
+
+      print(packed)
+      print(packed_again)
+  - title: Filter, choose, and make a dictionary
+    note: "`passed` is shorter than `marks`, but `labels` has the same length. One drops items and the other changes them."
+    code: |
+      marks = [72, 35, 60, 28]
+
+      passed = [m for m in marks if m >= 40]
+      labels = ["pass" if m >= 40 else "fail" for m in marks]
+      print(passed)
+      print(labels)
+
+      words = ["tea", "milk", "bun"]
+      length_of = {w: len(w) for w in words}
+      print(length_of)
+  - title: The right and wrong way to make a grid
+    note: "One cell is changed in each grid. In `bad`, both rows change because they are the same list."
+    code: |
+      good = [[0] * 3 for _ in range(2)]
+      bad = [[0] * 3] * 2
+
+      good[0][1] = 7
+      bad[0][1] = 7
+
+      print("good:", good)
+      print("bad: ", bad)
+mistakes:
+  - "Making a grid with `[[0] * cols] * rows`. Every row is then the same list."
+  - "Putting a lone `if` at the front, as in `[m if m > 40 for m in marks]`. That is a syntax error. A filter goes at the end."
+  - "Using a comprehension only to call `print`. It builds a useless list full of `None`."
+quiz:
+  - q: "What is `[n * n for n in range(4)]`?"
+    options: ["`[1, 4, 9, 16]`", "`[0, 1, 4, 9, 16]`", "`[0, 1, 4, 9]`", "`[0, 2, 4, 6]`"]
+    answer: 2
+    why: "`range(4)` gives 0, 1, 2 and 3. The option with 16 forgets that `range` stops before 4."
+  - q: Which line keeps only the even numbers?
+    options:
+      - "`[n for n in nums if n % 2 == 0]`"
+      - "`[n if n % 2 == 0 for n in nums]`"
+      - "`[n % 2 == 0 for n in nums]`"
+      - "`[if n % 2 == 0 for n in nums]`"
+    answer: 0
+    why: "A filter goes at the end. The third option is valid Python, but it gives a list of `True` and `False` values, not the numbers."
+  - q: What does this print?
+    code: |
+      nums = [5, -2, 8]
+      print([0 if n < 0 else n for n in nums])
+    options: ["`[5, 8]`", "`[0, 0, 0]`", "`[0]`", "`[5, 0, 8]`"]
+    answer: 3
+    why: "An `if ... else` at the front keeps every item and picks a value for it, so there are still three. `[5, 8]` would come from a filter at the end."
+  - q: "`g = [[0] * 2] * 2` and then `g[0][0] = 1`. What is `g`?"
+    options: ["`[[1, 0], [0, 0]]`", "`[[1, 0], [1, 0]]`", "`[[1, 1], [0, 0]]`", "`[[1, 1], [1, 1]]`"]
+    answer: 1
+    why: "Both rows are the same list, so the change shows in both. The first option is what you would get from `[[0] * 2 for _ in range(2)]`."
+exercises:
+  - id: even-squares
+    title: Squares of even numbers
+    level: easy
+    prompt: |
+      Write `even_squares(nums)` that returns a list with the square of every even number in `nums`, in the original order. Use a comprehension.
+
+      `even_squares([1, 2, 3, 4])` returns `[4, 16]`. If there are no even numbers, return `[]`. Remember that 0 is even.
+    starter: |
+      def even_squares(nums):
+          pass
+    tests:
+      - {call: "even_squares([1, 2, 3, 4])", expect: "[4, 16]"}
+      - {call: "even_squares([1, 3, 5])", expect: "[]"}
+      - {call: "even_squares([])", expect: "[]"}
+      - {call: "even_squares([0, -2, 7])", expect: "[0, 4]"}
+      - {call: "even_squares([6, 6])", expect: "[36, 36]"}
+    hints:
+      - "The value you want in the list goes first: `n * n`."
+      - "The filter goes at the end: `if n % 2 == 0`."
+    solution: |
+      def even_squares(nums):
+          return [n * n for n in nums if n % 2 == 0]
+    explanation: The filter decides which numbers get in, and the expression at the front decides what is stored for each.
+  - id: clean-names
+    title: Clean up a form
+    level: medium
+    prompt: |
+      A form has names with extra spaces, and some rows are blank. Write `clean_names(names)` that returns a list with the outer spaces removed from each name. Leave out names that are empty or contain only spaces.
+
+      `clean_names(["  Asha", "", "Ravi ", "   "])` returns `["Asha", "Ravi"]`.
+
+      The string method `strip()` returns a copy without the spaces at both ends. Spaces inside a name stay.
+    starter: |
+      def clean_names(names):
+          pass
+    tests:
+      - {call: 'clean_names(["  Asha", "", "Ravi ", "   "])', expect: '["Asha", "Ravi"]'}
+      - {call: 'clean_names(["Meena"])', expect: '["Meena"]'}
+      - {call: "clean_names([])", expect: "[]"}
+      - {call: 'clean_names(["  ", " "])', expect: "[]"}
+      - {call: 'clean_names([" Asha Rao "])', expect: '["Asha Rao"]'}
+    hints:
+      - "`name.strip()` is what you want to store."
+      - "Filter on the stripped name too. `\"   \"` is not empty, but `\"   \".strip()` is."
+    solution: |
+      def clean_names(names):
+          return [name.strip() for name in names if name.strip() != ""]
+    explanation: The same stripped text is used for the filter and for the result, so a name made only of spaces is dropped.
+  - id: make-grid
+    title: Make a grid
+    level: medium
+    prompt: |
+      Write `make_grid(rows, cols, value)` that returns a grid as a list of `rows` lists. Each inner list has `cols` copies of `value`.
+
+      `make_grid(2, 3, 0)` returns `[[0, 0, 0], [0, 0, 0]]`. With 0 rows, return `[]`.
+
+      The rows must be separate lists. A test changes one row and checks that the others stay the same.
+    starter: |
+      def make_grid(rows, cols, value):
+          pass
+    support: |
+      def change_corner(grid):
+          grid[0][0] = "X"
+          return grid
+    tests:
+      - {call: "make_grid(2, 3, 0)", expect: "[[0, 0, 0], [0, 0, 0]]"}
+      - {call: 'make_grid(1, 2, ".")', expect: '[[".", "."]]'}
+      - {call: "make_grid(0, 4, 0)", expect: "[]"}
+      - {call: "make_grid(2, 0, 0)", expect: "[[], []]"}
+      - {call: "change_corner(make_grid(2, 2, 0))", expect: '[["X", 0], [0, 0]]'}
+    hints:
+      - "One row is `[value] * cols`."
+      - "Put that row inside a comprehension that runs `rows` times, so that a new row is made each time."
+    solution: |
+      def make_grid(rows, cols, value):
+          return [[value] * cols for _ in range(rows)]
+    explanation: The expression at the front runs again for every row, so each row is a new list and changing one does not affect the others.

@@ -1,0 +1,286 @@
+title: Frequency counting
+minutes: 20
+summary: Count how often each item appears in one pass, and use the counts to answer questions.
+en: |
+  Your class votes for a trip: goa, manali, goa, jaipur, goa, manali. How do you find the winner? On paper you would write each place once and add a mark beside it for every vote. You read the votes a single time.
+
+  In Python that paper is a dictionary. The item is the key and its count is the value. This is called a **frequency map**.
+
+  ## Building the counts
+
+  ```python
+  votes = ["goa", "manali", "goa"]
+  counts = {}
+  for place in votes:
+      counts[place] = counts.get(place, 0) + 1
+  ```
+
+  `counts.get(place, 0)` means "give me the current count, or 0 if this place is new". Without the `0`, the first vote for any place would fail.
+
+  ## Why not use .count()?
+
+  `votes.count("goa")` reads the whole list. If you call it once for every item, you read `n` items `n` times, which is **O(n²)**. The dictionary reads the list once and does one average O(1) update for each item, so it is **O(n)** on average.
+
+  ## Count first, ask later
+
+  Many problems become two short steps:
+
+  1. Go through the data once and build the counts.
+  2. Use the counts to answer the question.
+
+  To find the first letter that appears only once, count every letter. Then read the word again from the start and stop at the first letter whose count is 1. You cannot decide during the first pass, because a repeat may still come later.
+
+  Two words are **anagrams** if they use the same letters the same number of times, like "listen" and "silent". So two words are anagrams exactly when their frequency maps are equal. Python compares dictionaries with `==`, and the order of keys does not matter.
+
+  ## Counter does it for you
+
+  The `collections` module has `Counter`, a dictionary made for counting.
+
+  ```python
+  from collections import Counter
+  counts = Counter("banana")
+  print(counts["a"])            # 3
+  print(counts["z"])            # 0, no KeyError
+  print(counts.most_common(1))  # [('a', 3)]
+  ```
+
+  Learn the hand-written version first. In an interview you may be asked to explain what `Counter` does inside.
+
+  ## When to use it
+
+  - The question says "how many times", "most common", "appears once", "duplicate" or "same letters".
+  - The order of items does not matter, only how many there are.
+
+  If you only need to know whether something was seen, and not how often, a `set` is enough. If the values are small whole numbers, such as marks from 0 to 100, a plain list of counts also works. You did that in counting sort.
+
+  The map needs one entry for each **different** item. That is O(k) space for `k` different items. For lowercase English letters it is never more than 26.
+hi: |
+  Tumhari class trip ke liye vote kar rahi hai: goa, manali, goa, jaipur, goa, manali. Winner kaise nikaaloge? Kaagaz par har jagah ka naam ek baar likhoge, aur har vote par uske aage ek nishaan laga doge. Votes sirf ek baar padhne padenge.
+
+  Python mein yeh kaagaz ek dictionary hai. Item key hai aur uska count value hai. Ise **frequency map** kehte hain.
+
+  ## Count kaise banate hain
+
+  ```python
+  votes = ["goa", "manali", "goa"]
+  counts = {}
+  for place in votes:
+      counts[place] = counts.get(place, 0) + 1
+  ```
+
+  `counts.get(place, 0)` ka matlab hai "abhi tak ka count do, aur agar yeh jagah nayi hai toh 0 do". Agar `0` nahi doge, toh kisi bhi jagah ka pehla vote aate hi error aa jaayega.
+
+  ## .count() kyun nahi?
+
+  `votes.count("goa")` poori list padhta hai. Agar har item ke liye ise ek baar call karoge, toh `n` items ko `n` baar padhoge, yaani **O(n²)**. Dictionary wala tareeka list ko ek hi baar padhta hai aur har item par ek update karta hai jo average mein O(1) hai. Isliye total average mein **O(n)** hai.
+
+  ## Pehle gino, phir poochho
+
+  Bahut saare problems do chhote steps mein ho jaate hain:
+
+  1. Data ko ek baar padho aur counts bana lo.
+  2. Counts dekhkar sawaal ka jawab do.
+
+  Maan lo word ka pehla aisa letter chahiye jo sirf ek baar aaya hai. Pehle saare letters gin lo. Phir word ko shuru se dobara padho, aur jis letter ka count 1 mile wahin ruk jao. Pehle pass mein hi faisla nahi kar sakte, kyunki woh letter aage dobara aa sakta hai.
+
+  Do words **anagram** hote hain agar dono mein same letters same baar aaye hon, jaise "listen" aur "silent". Matlab do words tabhi anagram hain jab unke frequency maps barabar hon. Python mein do dictionaries ko `==` se compare kar sakte ho, aur keys ke order se koi fark nahi padta.
+
+  ## Counter yeh kaam khud kar deta hai
+
+  `collections` module mein `Counter` hai, jo ginne ke liye hi bani hui dictionary hai.
+
+  ```python
+  from collections import Counter
+  counts = Counter("banana")
+  print(counts["a"])            # 3
+  print(counts["z"])            # 0, KeyError nahi aata
+  print(counts.most_common(1))  # [('a', 3)]
+  ```
+
+  Par pehle haath se likhna seekho. Interview mein tumse poochha ja sakta hai ki `Counter` andar kya karta hai.
+
+  ## Kab use karna hai
+
+  - Sawaal mein "kitni baar", "sabse zyada", "sirf ek baar", "duplicate" ya "same letters" jaisi baat ho.
+  - Items ka order matter nahi karta, bas ginti matter karti hai.
+
+  Agar sirf yeh jaanna hai ki cheez dikhi thi ya nahi, kitni baar se matlab nahi, toh `set` kaafi hai. Agar values chhote whole numbers hain, jaise 0 se 100 tak ke marks, toh counts ki ek seedhi list bhi chalegi. Counting sort mein tumne yahi kiya tha.
+
+  Map mein har **alag** item ke liye ek entry banti hai. `k` alag items hon toh space O(k) hai. Lowercase English letters ke liye yeh 26 se zyada kabhi nahi hoga.
+examples:
+  - title: Count the votes
+    note: Watch the dictionary grow only when a new place appears. Repeats just raise a number.
+    code: |
+      votes = ["goa", "manali", "goa", "jaipur", "goa", "manali"]
+
+      counts = {}
+      for place in votes:
+          counts[place] = counts.get(place, 0) + 1
+
+      winner = votes[0]
+      for place in counts:
+          if counts[place] > counts[winner]:
+              winner = place
+
+      print(counts)
+      print("Winner:", winner)
+  - title: First letter that appears once
+    note: The first loop only counts. The second loop reads the word again and decides.
+    code: |
+      word = "saransh"
+
+      counts = {}
+      for ch in word:
+          counts[ch] = counts.get(ch, 0) + 1
+
+      for ch in word:
+          if counts[ch] == 1:
+              print("First unique letter:", ch)
+              break
+      else:
+          print("Every letter repeats")
+  - title: Check anagrams with Counter
+    note: Equal counts mean the same letters, whatever their order.
+    code: |
+      from collections import Counter
+
+      pairs = [("listen", "silent"), ("good", "dog")]
+      for first, second in pairs:
+          print(first, second, Counter(first) == Counter(second))
+
+      print(Counter("banana").most_common(2))
+mistakes:
+  - Writing `counts[item] += 1` for an item that is not in a normal dictionary yet. This raises a `KeyError`, so use `get(item, 0)`.
+  - Calling `items.count(x)` inside a loop over the same items. It works on small inputs but takes O(n²) time.
+  - Comparing `set(a) == set(b)` to check anagrams. Sets forget how many times a letter appears, so "good" and "dog" look equal.
+complexity:
+  - {what: Build a frequency map of n items, time: O(n) on average, space: O(k) for k different items}
+  - {what: Calling count for every item, time: O(n²), space: O(1)}
+  - {what: Checking anagrams by sorting both, time: O(n log n), space: O(n)}
+quiz:
+  - q: What does this print?
+    code: |
+      counts = {}
+      for ch in "noon":
+          counts[ch] = counts.get(ch, 0) + 1
+      print(counts)
+    options: ["`{'n': 1, 'o': 2, 'n': 1}`", "`{'n': 2, 'o': 2}`", "`{'o': 2, 'n': 2}`", "It raises a `KeyError`"]
+    answer: 1
+    why: A dictionary holds each key once, and keys stay in the order they were first added, so `n` comes first. The default `0` prevents the `KeyError`.
+  - q: Why does finding the first unique letter need a second pass?
+    options:
+      - Dictionaries cannot be read while they are being built
+      - The second pass sorts the letters
+      - Python forgets the counts after the loop
+      - During the first pass, a letter seen once may still repeat later
+    answer: 3
+    why: A count is final only after the whole word is read. You can read a dictionary at any time, but the count might not be complete.
+  - q: Which check wrongly says that "good" and "dog" are anagrams?
+    options: ["`set(a) == set(b)`", "`Counter(a) == Counter(b)`", "`sorted(a) == sorted(b)`"]
+    answer: 0
+    why: Both sets are the letters g, o and d. The set drops the extra `o`. Counts and sorted lists both keep it.
+  - q: A list has `n` items with only 5 different values. How much extra space does its frequency map need?
+    options: ["O(n), one entry for each item", "O(n²)", "O(1), because there are at most 5 entries", "O(log n)"]
+    answer: 2
+    why: The map has one entry for each different value. Repeats only change a number that is already there.
+exercises:
+  - id: most-frequent
+    title: Most frequent item
+    level: easy
+    prompt: |
+      Write `most_frequent(items)` that returns the item appearing the most times.
+
+      If there is a tie, return the tied item that appears first in the list. The list always has at least one item.
+
+      `most_frequent(["tea", "coffee", "tea"])` returns `"tea"`, and `most_frequent([4, 9, 9, 4])` returns `4`.
+    starter: |
+      def most_frequent(items):
+          pass
+    tests:
+      - {call: 'most_frequent(["tea", "coffee", "tea"])', expect: '"tea"'}
+      - {call: "most_frequent([4, 9, 9, 4])", expect: "4"}
+      - {call: "most_frequent([7])", expect: "7"}
+      - {call: "most_frequent([1, 2, 2, 3, 3, 3])", expect: "3"}
+      - {call: "most_frequent([5, 6, 6, 5, 6])", expect: "6"}
+      - {call: "most_frequent([0, 0, -1])", expect: "0"}
+    hints:
+      - Build the frequency map first.
+      - Loop over `items` and keep the best so far. Change it only when the new count is strictly greater.
+    solution: |
+      def most_frequent(items):
+          counts = {}
+          for item in items:
+              counts[item] = counts.get(item, 0) + 1
+          best = items[0]
+          for item in items:
+              if counts[item] > counts[best]:
+                  best = item
+          return best
+    explanation: Using `>` and not `>=` keeps the earlier item in a tie. Two passes give O(n) average time and O(k) space for k different items.
+  - id: first-unique
+    title: Position of the first unique letter
+    level: easy
+    prompt: |
+      Write `first_unique(text)` that returns the position of the first character that appears exactly once. Return `-1` if there is none.
+
+      `first_unique("aabcb")` returns `3`, because `c` is the first character that never repeats. An empty string returns `-1`.
+    starter: |
+      def first_unique(text):
+          pass
+    tests:
+      - {call: 'first_unique("aabcb")', expect: "3"}
+      - {call: 'first_unique("aabb")', expect: "-1"}
+      - {call: 'first_unique("")', expect: "-1"}
+      - {call: 'first_unique("z")', expect: "0"}
+      - {call: 'first_unique("level")', expect: "2"}
+      - {call: 'first_unique("aA")', expect: "0"}
+    hints:
+      - Count every character in one pass.
+      - In a second pass, loop over positions and return the first `i` where the count of `text[i]` is 1.
+    solution: |
+      def first_unique(text):
+          counts = {}
+          for ch in text:
+              counts[ch] = counts.get(ch, 0) + 1
+          for i in range(len(text)):
+              if counts[text[i]] == 1:
+                  return i
+          return -1
+    explanation: Two separate passes are still O(n) on average. The map needs O(k) space for k different characters.
+  - id: can-spell
+    title: Cut out the letters
+    level: medium
+    prompt: |
+      You cut letters from a newspaper headline to make a poster. Each letter can be used only once.
+
+      Write `can_spell(message, headline)` that returns `True` if `message` can be made from the letters of `headline`, and `False` if not. Ignore spaces in `message`. Capital and small letters are different.
+
+      `can_spell("tea", "late")` returns `True`. `can_spell("tee", "late")` returns `False`, because there is only one `e`. An empty message can always be made.
+    starter: |
+      def can_spell(message, headline):
+          pass
+    tests:
+      - {call: 'can_spell("tea", "late")', expect: "True"}
+      - {call: 'can_spell("tee", "late")', expect: "False"}
+      - {call: 'can_spell("", "abc")', expect: "True"}
+      - {call: 'can_spell("a", "")', expect: "False"}
+      - {call: 'can_spell("go on", "noog")', expect: "True"}
+      - {call: 'can_spell("Tea", "tea")', expect: "False"}
+      - {call: 'can_spell("moon", "monsoon")', expect: "True"}
+    hints:
+      - Count the letters you have, meaning the letters in `headline`.
+      - For each letter of `message`, use up one from the counts. If none is left, the answer is `False`.
+      - Use `counts.get(ch, 0) == 0` to test for "none left", and `continue` when `ch` is a space.
+    solution: |
+      def can_spell(message, headline):
+          counts = {}
+          for ch in headline:
+              counts[ch] = counts.get(ch, 0) + 1
+          for ch in message:
+              if ch == " ":
+                  continue
+              if counts.get(ch, 0) == 0:
+                  return False
+              counts[ch] -= 1
+          return True
+    explanation: Subtracting as you go makes sure no letter is used twice. The average time is O(m + h) for the two lengths, and the space is O(k) for k different letters in the headline.

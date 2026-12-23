@@ -1,0 +1,287 @@
+title: Grouping and pair sums
+minutes: 25
+summary: Use a dictionary to remember what you have seen, so you can find pairs and form groups in one pass.
+en: |
+  A shop gives you a ₹100 voucher that must be spent on exactly two items. The price list is **not sorted**, and you must report the positions of the items. Sorting would lose the positions, so two pointers is not a neat fit here.
+
+  ## Pair sum with memory
+
+  Stand at one price, say ₹35. Only one other price can help: `100 - 35 = 65`. So the question is not "which pair works?" but "**have I already seen a 65?**" A dictionary answers that in O(1) on average.
+
+  ```text
+  prices = [35, 80, 20, 65]    target = 100
+
+  price  need   seen before this step     result
+  35     65     {}                        store 35 -> 0
+  80     20     {35: 0}                   store 80 -> 1
+  20     80     {35: 0, 80: 1}            80 is there, answer 1 and 2
+  ```
+
+  The dictionary maps each value to its position. For each item, do two things in this order:
+
+  1. Look for the value you need.
+  2. Only then store the current item.
+
+  If you store first, an item can pair with itself. With target 100, a single ₹50 would find its own entry.
+
+  Each pair is noticed when you reach its second item. One pass is enough, so this is **O(n)** on average, with O(n) extra space. Trying every pair is O(n²).
+
+  ## Grouping by a key
+
+  Now sort a pile of words into groups of anagrams. Comparing every word with every other word is slow. A better question is: **what is the same for all members of a group?** For anagrams, the sorted letters are the same. "tea", "eat" and "ate" all become "aet".
+
+  That shared thing is the dictionary key, and the value is a list of members.
+
+  ```python
+  groups = {}
+  for word in ["tea", "eat", "bat"]:
+      key = "".join(sorted(word))
+      if key not in groups:
+          groups[key] = []
+      groups[key].append(word)
+  ```
+
+  The key can be anything hashable: the first letter, the length, or a tuple such as `(row, col)`.
+
+  The `collections` module has `defaultdict`, which saves the `if`. With `groups = defaultdict(list)`, a missing key starts as an empty list the first time you use it.
+
+  ## Remembering totals
+
+  The same trick works with prefix sums. If the running total is 12 now and was 7 earlier, the items in between add up to 5. So to find a stretch with sum `k`, ask whether `total - k` was seen earlier. The last exercise uses this.
+
+  ## When to use it
+
+  - You need a partner for each item: a sum, a difference, a match.
+  - You need to put items with a common feature together.
+  - The list is unsorted, or original positions matter.
+
+  If the list is already sorted and you want one pair, two pointers uses only O(1) space.
+hi: |
+  Ek shop ne tumhe ₹100 ka voucher diya hai, jo exactly do items par kharch karna hai. Price list **sorted nahi hai**, aur tumhe items ki positions batani hain. Sort karoge toh positions kho jaayengi, isliye two pointers yahan theek se fit nahi hota.
+
+  ## Yaad rakhkar pair sum
+
+  Maan lo tum ₹35 wale item par khade ho. Iske saath sirf ek hi price kaam aa sakta hai: `100 - 35 = 65`. Toh sawaal yeh nahi ki "kaunsa pair chalega?", sawaal yeh hai ki "**kya maine 65 pehle dekha hai?**" Iska jawab dictionary average mein O(1) mein de deti hai.
+
+  ```text
+  prices = [35, 80, 20, 65]    target = 100
+
+  price  need   is step se pehle seen     result
+  35     65     {}                        35 -> 0 store karo
+  80     20     {35: 0}                   80 -> 1 store karo
+  20     80     {35: 0, 80: 1}            80 mil gaya, answer 1 aur 2
+  ```
+
+  Dictionary mein har value ke saamne uski position likhi hai. Har item par do kaam karo, isi order mein:
+
+  1. Jo value chahiye use dhoondho.
+  2. Uske baad hi current item ko store karo.
+
+  Agar pehle store kar diya, toh item khud ke saath hi pair bana sakta hai. Target 100 ho aur list mein ek hi ₹50 ho, toh use apni hi entry mil jaayegi.
+
+  Har pair tab pakda jaata hai jab tum uske doosre item par pahunchte ho. Ek hi pass kaafi hai, isliye time average mein **O(n)** hai aur extra space O(n). Har pair try karna O(n²) hai.
+
+  ## Key se group banana
+
+  Ab words ke dher ko anagrams ke groups mein baantna hai. Har word ko baaki har word se compare karna slow hai. Isse achha sawaal hai: **group ke sab members mein kya cheez same hai?** Anagrams mein sorted letters same hote hain. "tea", "eat" aur "ate", teeno sort karne par "aet" ban jaate hain.
+
+  Yahi common cheez dictionary ki key banegi, aur value hogi members ki list.
+
+  ```python
+  groups = {}
+  for word in ["tea", "eat", "bat"]:
+      key = "".join(sorted(word))
+      if key not in groups:
+          groups[key] = []
+      groups[key].append(word)
+  ```
+
+  Key koi bhi hashable cheez ho sakti hai: pehla letter, length, ya `(row, col)` jaisa tuple.
+
+  `collections` module ka `defaultdict` is `if` ko bacha leta hai. `groups = defaultdict(list)` likhoge toh jo key abhi nahi hai, woh pehli baar use karte hi khaali list se shuru ho jaati hai.
+
+  ## Totals yaad rakhna
+
+  Yahi trick prefix sums ke saath bhi chalti hai. Agar running total abhi 12 hai aur pehle kabhi 7 tha, toh beech ke items ka sum 5 hai. Isliye sum `k` wala tukda dhoondhna ho toh poochho ki `total - k` pehle dikha tha ya nahi. Aakhri exercise mein yahi kaam aayega.
+
+  ## Kab use karna hai
+
+  - Har item ke liye ek partner chahiye: sum, difference ya koi match.
+  - Jin items mein koi baat common hai unhe ek saath rakhna hai.
+  - List sorted nahi hai, ya original positions zaroori hain.
+
+  Agar list pehle se sorted hai aur bas ek pair chahiye, toh two pointers sirf O(1) space mein kaam kar deta hai.
+examples:
+  - title: Two prices that use up the voucher
+    note: The code looks in `seen` before it stores the current price.
+    code: |
+      prices = [35, 80, 20, 65]
+      target = 100
+
+      seen = {}
+      for i in range(len(prices)):
+          need = target - prices[i]
+          if need in seen:
+              print("Positions", seen[need], "and", i)
+              break
+          seen[prices[i]] = i
+      else:
+          print("No pair")
+    viz:
+      prices: {as: array, pointers: [i]}
+  - title: Group words that are anagrams
+    note: Each word is turned into a key by sorting its letters. Words with the same key share a list.
+    code: |
+      words = ["tea", "bat", "eat", "tab", "ate"]
+
+      groups = {}
+      for word in words:
+          key = "".join(sorted(word))
+          if key not in groups:
+              groups[key] = []
+          groups[key].append(word)
+
+      for key in groups:
+          print(key, groups[key])
+  - title: Group by length with defaultdict
+    note: There is no check for a missing key. `defaultdict(list)` creates the empty list by itself.
+    code: |
+      from collections import defaultdict
+
+      names = ["Ravi", "Asha", "Imran", "Om", "Meena"]
+
+      by_length = defaultdict(list)
+      for name in names:
+          by_length[len(name)].append(name)
+
+      print(by_length[4])
+      print(by_length[5])
+      print(dict(by_length))
+mistakes:
+  - Storing the current item before looking for its partner. The item can then be paired with itself.
+  - Using a list as the group key, such as `sorted(word)`. Lists are not hashable, so join it into a string or make a tuple.
+  - Reading a missing key from a `defaultdict` just to check it. That read adds the key, so use `in` for checks.
+complexity:
+  - {what: Pair sum with a dictionary, time: O(n) on average, space: O(n)}
+  - {what: Trying every pair, time: O(n²), space: O(1)}
+  - {what: "Grouping n words of length k by sorted letters", time: O(n · k log k) on average, space: O(n · k)}
+quiz:
+  - q: In pair sum, `target` is 12 and the current number is 5. What do you look for in the dictionary?
+    options: [5, 7, 12, 17]
+    answer: 1
+    why: The partner must be `12 - 5 = 7`. Looking for 17 comes from adding when you should subtract.
+  - q: What goes wrong if you store the current number before looking for its partner?
+    options:
+      - The loop takes O(n²) time
+      - The dictionary raises a `KeyError`
+      - The positions come out in reverse order
+      - A number that is exactly half the target can match itself
+    answer: 3
+    why: With target 10 and a single 5, the 5 would find its own entry. The speed does not change, only the answer becomes wrong.
+  - q: You want to group phone numbers by their last digit. What should the dictionary key be?
+    options: [The last digit, The whole phone number, The position in the list, A list of all numbers in the group]
+    answer: 0
+    why: The key is whatever all members of a group share. The whole number is different for each entry, so every group would hold one item.
+  - q: The list is sorted and you need one pair with a given sum, using as little extra memory as possible. What fits best?
+    options: [A dictionary of seen values, Trying every pair, Two pointers]
+    answer: 2
+    why: Two pointers takes O(n) time and O(1) space on a sorted list. The dictionary is also O(n) on average but needs O(n) memory.
+exercises:
+  - id: two-sum
+    title: Two sum in an unsorted list
+    level: easy
+    prompt: |
+      Write `two_sum(nums, target)`. `nums` is not sorted.
+
+      Return the positions of two different items that add up to `target`, as a list with the smaller position first. Return `[]` if there is no such pair. There is never more than one pair.
+
+      `two_sum([8, 3, 11, 4], 7)` returns `[1, 3]`, because `3 + 4 = 7`. The two items may have the same value, as in `two_sum([5, 5], 10)`, which returns `[0, 1]`.
+    starter: |
+      def two_sum(nums, target):
+          pass
+    tests:
+      - {call: "two_sum([8, 3, 11, 4], 7)", expect: "[1, 3]"}
+      - {call: "two_sum([5, 5], 10)", expect: "[0, 1]"}
+      - {call: "two_sum([5, 1], 10)", expect: "[]"}
+      - {call: "two_sum([], 3)", expect: "[]"}
+      - {call: "two_sum([-3, 9, 4, 3], 0)", expect: "[0, 3]"}
+      - {call: "two_sum([0, 6, 2, 0], 0)", expect: "[0, 3]"}
+    hints:
+      - For each number, work out the one value that would complete the sum.
+      - Keep a dictionary from value to position, and check it before storing the current number.
+    solution: |
+      def two_sum(nums, target):
+          seen = {}
+          for i in range(len(nums)):
+              need = target - nums[i]
+              if need in seen:
+                  return [seen[need], i]
+              seen[nums[i]] = i
+          return []
+    explanation: Everything in `seen` comes from an earlier position, so the smaller position is naturally first. The average time is O(n) and the space is O(n).
+  - id: group-anagrams
+    title: Group anagrams
+    level: medium
+    prompt: |
+      Write `group_anagrams(words)` that puts words with the same letters into the same list, and returns a list of these groups.
+
+      Keep words in their original order inside each group. Order the groups by where their first word appears.
+
+      `group_anagrams(["pot", "arm", "top"])` returns `[["pot", "top"], ["arm"]]`. An empty list returns `[]`. All words are in lowercase.
+    starter: |
+      def group_anagrams(words):
+          pass
+    tests:
+      - {call: 'group_anagrams(["pot", "arm", "top"])', expect: '[["pot", "top"], ["arm"]]'}
+      - {call: "group_anagrams([])", expect: "[]"}
+      - {call: 'group_anagrams(["a"])', expect: '[["a"]]'}
+      - {call: 'group_anagrams(["good", "dog", "god"])', expect: '[["good"], ["dog", "god"]]'}
+      - {call: 'group_anagrams(["", "b", ""])', expect: '[["", ""], ["b"]]'}
+      - {call: 'group_anagrams(["ab", "ab", "ba"])', expect: '[["ab", "ab", "ba"]]'}
+    hints:
+      - Find a key that is the same for every anagram of a word.
+      - "`\"\".join(sorted(word))` works as a key. Append each word to the list stored under its key."
+      - A dictionary keeps keys in the order they were added, so `list(groups.values())` is already in the right order.
+    solution: |
+      def group_anagrams(words):
+          groups = {}
+          for word in words:
+              key = "".join(sorted(word))
+              if key not in groups:
+                  groups[key] = []
+              groups[key].append(word)
+          return list(groups.values())
+    explanation: Sorting each word of length k costs O(k log k), so n words take O(n · k log k) on average. The dictionary holds every word and key, which is O(n · k) space.
+  - id: count-stretches
+    title: Count stretches with a given sum
+    level: hard
+    prompt: |
+      Write `count_stretches(nums, k)` that returns how many stretches of neighbouring items add up to `k`. A stretch has at least one item. Numbers can be negative, so a sliding window will not work.
+
+      `count_stretches([1, 2, 3], 3)` returns `2`. The stretches are `[1, 2]` and `[3]`. An empty list returns `0`.
+    starter: |
+      def count_stretches(nums, k):
+          pass
+    tests:
+      - {call: "count_stretches([1, 2, 3], 3)", expect: "2"}
+      - {call: "count_stretches([1, 1, 1], 2)", expect: "2"}
+      - {call: "count_stretches([], 0)", expect: "0"}
+      - {call: "count_stretches([0, 0], 0)", expect: "3"}
+      - {call: "count_stretches([1, -1, 1, -1], 0)", expect: "4"}
+      - {call: "count_stretches([5], 5)", expect: "1"}
+      - {call: "count_stretches([2, 4], 7)", expect: "0"}
+    hints:
+      - Keep a running total. The stretch between two moments adds up to the difference of their totals.
+      - At each item, the number of earlier totals equal to `total - k` is the number of stretches ending here.
+      - "Count the totals in a dictionary that starts as `{0: 1}`. That entry stands for the moment before the first item."
+    solution: |
+      def count_stretches(nums, k):
+          seen = {0: 1}
+          total = 0
+          answer = 0
+          for num in nums:
+              total += num
+              answer += seen.get(total - k, 0)
+              seen[total] = seen.get(total, 0) + 1
+          return answer
+    explanation: Each stretch is counted once, at its last item, by matching the current total with an earlier one. The average time is O(n) and the space is O(n), compared with O(n²) for trying every start and end.

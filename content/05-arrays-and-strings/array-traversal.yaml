@@ -1,0 +1,301 @@
+title: Walking through an array
+minutes: 15
+summary: Go through a list once while keeping the few values you need to answer a question about it.
+en: |
+  Your teacher reads out 60 marks, one at a time, and asks you for the highest. You do not write all 60 down. You remember one number, the best so far, and replace it whenever a bigger one comes.
+
+  Going through every item in order is called a **traversal**. Most array problems are a traversal plus a small memory.
+
+  ## Array or list?
+
+  An **array** is a row of values stored side by side, where each value has a position number called an **index**. In Python we use a list for this. Jumping to `marks[3]` takes the same time whether the list has 5 items or 5 lakh. That is O(1).
+
+  ## Two ways to walk
+
+  When you only need the values:
+
+  ```python
+  for mark in marks:
+      print(mark)
+  ```
+
+  When you also need the position, or want to change items:
+
+  ```python
+  for i in range(len(marks)):
+      print(i, marks[i])
+  ```
+
+  To walk backwards, use `range(len(marks) - 1, -1, -1)`. It starts at the last index and stops after index 0.
+
+  ## The pattern: remember, compare, update
+
+  1. Before the loop, set up what you will remember.
+  2. For each item, compare it with what you remember.
+  3. Update if needed.
+
+  ```text
+  marks = [42, 67, 55, 81, 60]
+  best    42  67  67  81  81
+  ```
+
+  The starting value matters. Starting `best` at `0` looks harmless, but it breaks when every number is negative: for `[-5, -2]` you would answer `0`, which is not even in the list. Start with the first item instead, and decide separately what to do with an empty list.
+
+  ## Looking at neighbours
+
+  Sometimes you compare each item with the next one. Item `i` has a neighbour at `i + 1`, so the last safe `i` is `len(nums) - 2`. That is why the loop is `range(len(nums) - 1)`.
+
+  ## What it costs
+
+  One traversal looks at `n` items, so it is O(n) time. Two traversals one after the other are still O(n). A traversal inside another traversal is O(n²).
+
+  ## When one pass is enough
+
+  Ask yourself: "If I had seen only the first half, what would I need to remember to carry on?" If the answer is a few values, one pass will do. Highest, lowest, total, count and second highest are all like this. If you would need to remember everything seen so far, you need another tool, such as sorting or a set.
+hi: |
+  Teacher 60 marks ek ek karke bol rahe hain, aur tumse poochte hain ki sabse zyada kitne aaye. Tum saare 60 marks nahi likhoge. Tum bas ek number yaad rakhoge, ab tak ka best, aur jab usse bada aaye toh use badal doge.
+
+  Har item ko order mein ek ek karke dekhna **traversal** kehlata hai. Array ke zyadatar problems yahi hain: ek traversal, aur saath mein thodi si memory.
+
+  ## Array ya list?
+
+  **Array** matlab values ki ek line jo ek doosre ke bagal mein rakhi hain, aur har value ka ek position number hota hai jise **index** kehte hain. Python mein iske liye hum list use karte hain. `marks[3]` tak pahunchne mein utna hi time lagta hai, chahe list mein 5 items hon ya 5 lakh. Yeh O(1) hai.
+
+  ## Chalne ke do tareeke
+
+  Jab sirf values chahiye:
+
+  ```python
+  for mark in marks:
+      print(mark)
+  ```
+
+  Jab position bhi chahiye, ya items ko badalna hai:
+
+  ```python
+  for i in range(len(marks)):
+      print(i, marks[i])
+  ```
+
+  Ulta chalna ho toh `range(len(marks) - 1, -1, -1)` likho. Yeh last index se shuru hota hai aur index 0 ke baad ruk jaata hai.
+
+  ## Pattern: yaad rakho, compare karo, update karo
+
+  1. Loop se pehle woh cheez set karo jo yaad rakhni hai.
+  2. Har item ko us yaad rakhi hui value se compare karo.
+  3. Zaroorat ho toh update karo.
+
+  ```text
+  marks = [42, 67, 55, 81, 60]
+  best    42  67  67  81  81
+  ```
+
+  Shuruaati value dhyan se chuno. `best = 0` se shuru karna theek lagta hai, lekin jab saare numbers negative hon toh galat ho jaata hai. `[-5, -2]` ke liye jawab `0` aayega, jo list mein hai hi nahi. Isliye pehle item se shuru karo, aur list khaali ho toh kya karna hai, yeh alag se socho.
+
+  ## Padosi ko dekhna
+
+  Kabhi kabhi har item ko uske agle item se compare karna hota hai. Item `i` ka padosi `i + 1` par hai, toh last safe `i` hai `len(nums) - 2`. Isi wajah se loop `range(len(nums) - 1)` hota hai.
+
+  ## Kharcha kitna hai
+
+  Ek traversal `n` items dekhta hai, toh time O(n) hai. Ek ke baad ek do traversal bhi O(n) hi hain. Lekin traversal ke andar traversal ho toh O(n²) ho jaata hai.
+
+  ## Ek pass kab kaafi hai
+
+  Khud se poocho: "Agar maine sirf aadhi list dekhi hoti, toh aage badhne ke liye mujhe kya yaad rakhna padta?" Agar jawab do-chaar values hain, toh ek pass mein kaam ho jaayega. Sabse bada, sabse chhota, total, count aur second highest, sab aise hi hain. Agar ab tak ka sab kuch yaad rakhna pade, toh koi doosra tool chahiye, jaise sorting ya set.
+examples:
+  - title: Highest mark and where it is
+    note: "`best` changes only when the arrow reaches a bigger bar. It changes twice here."
+    code: |
+      marks = [42, 67, 55, 81, 60]
+
+      best = marks[0]
+      best_at = 0
+
+      for i in range(1, len(marks)):
+          if marks[i] > best:
+              best = marks[i]
+              best_at = i
+
+      print("Highest:", best, "at index", best_at)
+    viz:
+      marks: {as: bars, pointers: [i, best_at]}
+  - title: Compare each day with the next
+    note: The loop stops one item early, so `i + 1` never goes past the end.
+    code: |
+      temps = [31, 33, 32, 35, 36]
+
+      rises = 0
+      for i in range(len(temps) - 1):
+          if temps[i + 1] > temps[i]:
+              rises += 1
+
+      print("Days that got hotter:", rises)
+    viz:
+      temps: {as: bars, pointers: [i]}
+  - title: Highest and second highest in one pass
+    note: When a new highest appears, watch the old one get pushed down into `second`.
+    code: |
+      marks = [50, 72, 65, 90, 81]
+
+      if marks[0] > marks[1]:
+          first, second = marks[0], marks[1]
+      else:
+          first, second = marks[1], marks[0]
+
+      for i in range(2, len(marks)):
+          if marks[i] > first:
+              second = first
+              first = marks[i]
+          elif marks[i] > second:
+              second = marks[i]
+
+      print("First:", first, "Second:", second)
+    viz:
+      marks: {as: bars, pointers: [i]}
+mistakes:
+  - Starting `best` at 0. If every value is negative, the answer will be a number that is not in the list.
+  - Reading `nums[i + 1]` inside `range(len(nums))`. On the last item this goes past the end and raises an IndexError.
+  - Removing items from a list while looping over it. The remaining items shift left and the loop skips some of them.
+complexity:
+  - {what: Read one item by index, time: O(1), space: O(1)}
+  - {what: One traversal, time: O(n), space: O(1)}
+  - {what: Traversal inside a traversal, time: O(n²), space: O(1)}
+quiz:
+  - q: What does this print?
+    code: |
+      nums = [-4, -9, -2]
+      best = 0
+      for x in nums:
+          if x > best:
+              best = x
+      print(best)
+    options: ["-2", "-9", "0", "-4"]
+    answer: 2
+    why: No number in the list is greater than 0, so `best` never changes. The true highest is -2, and starting from `nums[0]` would have found it.
+  - q: You want to compare every item with the one after it. Which loop is right?
+    options:
+      - "`for i in range(len(nums) - 1)`"
+      - "`for i in range(len(nums))`"
+      - "`for i in range(len(nums) + 1)`"
+      - "`for i in range(1, len(nums) + 1)`"
+    answer: 0
+    why: The last item has no next item, so `i` must stop at `len(nums) - 2`. With `range(len(nums))` the final `nums[i + 1]` is out of range.
+  - q: You find the highest value in one loop, then the lowest in a second loop after it. What is the total time?
+    options: ["O(n²)", "O(n)", "O(2ⁿ)", "O(1)"]
+    answer: 1
+    why: The loops run one after the other, so the work is n + n = 2n, which is O(n). It would be O(n²) only if one loop were inside the other.
+  - q: Which question cannot be answered by remembering just one or two values during a single pass?
+    options:
+      - What is the total?
+      - What is the lowest value?
+      - How many values are above 50?
+      - Is any value repeated somewhere in an unsorted list?
+    answer: 3
+    why: A repeat could match any earlier value, so you must remember all of them. Total, lowest and a count each need a single number.
+exercises:
+  - id: count-above-average
+    title: Above the average
+    level: easy
+    prompt: |
+      Write `count_above_average(nums)` that returns how many numbers are strictly greater than the average of the list.
+
+      `count_above_average([10, 20, 60])` returns `1`. The average is 30 and only 60 is above it.
+
+      Return `0` for an empty list.
+    starter: |
+      def count_above_average(nums):
+          pass
+    tests:
+      - {call: "count_above_average([10, 20, 60])", expect: "1"}
+      - {call: "count_above_average([5, 5, 5])", expect: "0"}
+      - {call: "count_above_average([1, 2, 3, 4])", expect: "2"}
+      - {call: "count_above_average([-10, -2, -3])", expect: "2"}
+      - {call: "count_above_average([7])", expect: "0"}
+      - {call: "count_above_average([])", expect: "0"}
+    hints:
+      - You cannot know the average until you have seen every number, so use two passes.
+      - Handle the empty list first, otherwise you will divide by zero.
+    solution: |
+      def count_above_average(nums):
+          if len(nums) == 0:
+              return 0
+          total = 0
+          for x in nums:
+              total += x
+          average = total / len(nums)
+          count = 0
+          for x in nums:
+              if x > average:
+                  count += 1
+          return count
+    explanation: Two passes, one after the other, give O(n) time. Only a few numbers are remembered, so the space is O(1).
+  - id: second-largest
+    title: Second largest value
+    level: medium
+    prompt: |
+      Write `second_largest(nums)` that returns the second largest **different** value in the list, using one pass and no sorting.
+
+      `second_largest([8, 3, 8, 5])` returns `5`, because the two 8s count as one value.
+
+      Return `None` if there is no second value, for example when the list is empty or every number is the same.
+    starter: |
+      def second_largest(nums):
+          pass
+    tests:
+      - {call: "second_largest([8, 3, 8, 5])", expect: "5"}
+      - {call: "second_largest([1, 2])", expect: "1"}
+      - {call: "second_largest([-1, -7, -3])", expect: "-3"}
+      - {call: "second_largest([10, 9, 0])", expect: "9"}
+      - {call: "second_largest([4, 4, 4])", expect: "None"}
+      - {call: "second_largest([])", expect: "None"}
+    hints:
+      - Remember two values, `first` and `second`. Both can start as `None`.
+      - When a new highest arrives, the old highest becomes the second.
+      - Skip a number that is equal to `first`, or it will be counted twice.
+    solution: |
+      def second_largest(nums):
+          first = None
+          second = None
+          for x in nums:
+              if first is None or x > first:
+                  second = first
+                  first = x
+              elif x != first and (second is None or x > second):
+                  second = x
+          return second
+    explanation: Two remembered values are enough to continue at any point. One pass gives O(n) time and O(1) space.
+  - id: leaders
+    title: Taller than everyone to the right
+    level: medium
+    prompt: |
+      People stand in a line, all facing right. A person can see the end of the line only if they are strictly taller than everyone to their right. The last person can always see it.
+
+      Write `leaders(heights)` that returns the heights of the people who can see the end, in the same left to right order.
+
+      `leaders([160, 175, 150, 168, 155])` returns `[175, 168, 155]`. An empty line gives `[]`.
+
+      Try to do it in O(n) time.
+    starter: |
+      def leaders(heights):
+          pass
+    tests:
+      - {call: "leaders([160, 175, 150, 168, 155])", expect: "[175, 168, 155]"}
+      - {call: "leaders([1, 2, 3])", expect: "[3]"}
+      - {call: "leaders([3, 2, 1])", expect: "[3, 2, 1]"}
+      - {call: "leaders([5, 5])", expect: "[5]"}
+      - {call: "leaders([9])", expect: "[9]"}
+      - {call: "leaders([])", expect: "[]"}
+    hints:
+      - Checking everyone to the right again for each person is O(n²). Which direction would let you remember just one value?
+      - Walk from right to left and remember the tallest person seen so far.
+      - You will collect the answers in reverse order, so turn the result around at the end.
+    solution: |
+      def leaders(heights):
+          result = []
+          for i in range(len(heights) - 1, -1, -1):
+              if len(result) == 0 or heights[i] > result[-1]:
+                  result.append(heights[i])
+          result.reverse()
+          return result
+    explanation: Going from right to left, the last leader found is also the tallest so far. One pass and one reverse take O(n) time, and the result needs up to O(n) space.

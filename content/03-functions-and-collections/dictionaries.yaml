@@ -1,0 +1,292 @@
+title: Dictionaries
+minutes: 25
+summary: Store values under names of your choice, look them up directly, and count things.
+en: |
+  In your phone you do not remember that Asha is contact number 47. You search for "Asha" and the number appears. The name leads you to the number.
+
+  A **dictionary** works like that. It stores pairs. Each pair has a **key**, which is what you look up, and a **value**, which is what you get.
+
+  ```python
+  menu = {"tea": 10, "samosa": 15, "juice": 40}
+  print(menu["samosa"])
+  ```
+
+  This prints `15`. In a list you ask by position. In a dictionary you ask by key. We often shorten the name to **dict**.
+
+  ## Everyday operations
+
+  - `menu["tea"] = 12` changes the value, because the key already exists.
+  - `menu["coffee"] = 20` adds a new pair, because the key is new. It is the same syntax for both jobs.
+  - `"tea" in menu` checks the **keys**, not the values.
+  - `del menu["juice"]` removes a pair. `menu.pop("juice")` removes it and returns the value.
+  - `len(menu)` is the number of pairs.
+
+  Each key appears only once. If you store under the same key again, the new value replaces the old one.
+
+  ## When the key may be missing
+
+  `menu["pizza"]` stops the program with a `KeyError` if there is no such key. When you are not sure, use `get`:
+
+  - `menu.get("pizza")` returns `None` if the key is missing.
+  - `menu.get("pizza", 0)` returns `0`, or whatever fallback you choose.
+
+  `get` only reads. It does not add the key.
+
+  ## Going through a dictionary
+
+  ```python
+  menu = {"tea": 10, "samosa": 15}
+  for item in menu:
+      print(item)
+  for item, price in menu.items():
+      print(item, price)
+  ```
+
+  A plain loop gives the keys. `.items()` gives each key and value as a tuple, which you unpack. `.values()` gives only the values, so `sum(menu.values())` adds up the prices. Pairs come out in the order in which their keys were first added.
+
+  ## The counting pattern
+
+  This is the most useful thing in the lesson. To count how often each letter appears:
+
+  ```python
+  counts = {}
+  for ch in "banana":
+      counts[ch] = counts.get(ch, 0) + 1
+  ```
+
+  Read the last line from the right: take the count so far, or 0 if this letter is new, add 1, and store it back. At the end `counts` is `{"b": 1, "a": 3, "n": 2}`.
+
+  ## What can be a key
+
+  Keys must be values that cannot change: strings, numbers, or tuples of these. A list as a key gives a `TypeError`. Values can be anything, including a list or another dictionary.
+
+  ## When to use one
+
+  Use a dictionary when you want to look things up by a name or an id, count things, or group things. Python goes almost straight to the key, so the lookup stays quick even with a million pairs. If you only need items in order, a list is simpler. If you have keys with no values, use a set.
+hi: |
+  Phone mein tumhe yaad nahi rehta ki Asha contact number 47 hai. Tum "Asha" search karte ho aur number saamne aa jaata hai. Naam se number tak pahunch gaye.
+
+  **Dictionary** bhi aise hi kaam karti hai. Isme pairs store hote hain. Har pair mein ek **key** hoti hai, jisse tum dhoondhte ho, aur ek **value**, jo tumhe milti hai.
+
+  ```python
+  menu = {"tea": 10, "samosa": 15, "juice": 40}
+  print(menu["samosa"])
+  ```
+
+  Yeh `15` print karega. List mein tum position se maangte ho, dictionary mein key se. Short mein isko **dict** bhi bolte hain.
+
+  ## Roz ke kaam
+
+  - `menu["tea"] = 12` value badal deta hai, kyunki key pehle se hai.
+  - `menu["coffee"] = 20` naya pair jodta hai, kyunki key nayi hai. Dono kaam ka syntax ek hi hai.
+  - `"tea" in menu` **keys** mein dekhta hai, values mein nahi.
+  - `del menu["juice"]` pair hata deta hai. `menu.pop("juice")` hatata bhi hai aur value return bhi karta hai.
+  - `len(menu)` batata hai kitne pairs hain.
+
+  Ek key ek hi baar aa sakti hai. Usi key par dobara kuch store karoge toh nayi value purani ki jagah le legi.
+
+  ## Jab key shayad na ho
+
+  Agar key hai hi nahi, toh `menu["pizza"]` par program `KeyError` dekar ruk jaayega. Jab pakka na ho, tab `get` use karo:
+
+  - `menu.get("pizza")` key na milne par `None` return karta hai.
+  - `menu.get("pizza", 0)` key na milne par `0` return karta hai, ya jo bhi fallback tum do.
+
+  `get` sirf padhta hai. Key ko dictionary mein jodta nahi.
+
+  ## Dictionary par loop
+
+  ```python
+  menu = {"tea": 10, "samosa": 15}
+  for item in menu:
+      print(item)
+  for item, price in menu.items():
+      print(item, price)
+  ```
+
+  Seedha loop chalaoge toh keys milengi. `.items()` har baar key aur value ka tuple deta hai, jise tum unpack kar lete ho. `.values()` sirf values deta hai, isliye `sum(menu.values())` saare prices jod dega. Pairs usi order mein aate hain jisme unki keys pehli baar jodi gayi thi.
+
+  ## Counting pattern
+
+  Is lesson ki sabse kaam ki cheez yahi hai. Maan lo ginna hai ki har letter kitni baar aaya:
+
+  ```python
+  counts = {}
+  for ch in "banana":
+      counts[ch] = counts.get(ch, 0) + 1
+  ```
+
+  Aakhri line ko right se padho: ab tak ka count lo, letter naya hai toh 0 lo, usme 1 jodo, aur wapas store kar do. End mein `counts` hoga `{"b": 1, "a": 3, "n": 2}`.
+
+  ## Key kya ban sakti hai
+
+  Key wahi cheez ban sakti hai jo badalti nahi: string, number, ya inse bana tuple. List ko key banaoge toh `TypeError` aayega. Value kuch bhi ho sakti hai, list bhi aur doosri dictionary bhi.
+
+  ## Kab use karni hai
+
+  Jab kisi naam ya id se cheez dhoondhni ho, kuch ginna ho, ya cheezon ke group banane hon. Python lagbhag seedha key tak pahunch jaata hai, isliye das lakh pairs hon tab bhi lookup jaldi hota hai. Agar items bas order mein chahiye, toh list zyada simple hai. Aur agar sirf keys hain, values nahi, toh set use karo.
+examples:
+  - title: A canteen menu
+    note: "`menu[\"tea\"] = 12` changes a pair and `menu[\"coffee\"] = 20` adds one. The table shows the difference."
+    code: |
+      menu = {"tea": 10, "samosa": 15}
+
+      menu["tea"] = 12
+      menu["coffee"] = 20
+
+      print("Tea costs", menu["tea"])
+      print("Pizza costs", menu.get("pizza", "not sold here"))
+      print("Is samosa on the menu?", "samosa" in menu)
+
+      for item, price in menu.items():
+          print(item, price)
+  - title: Count the letters
+    note: "Watch `counts` grow. A new letter starts from 0, and an old one goes up by 1."
+    code: |
+      word = "banana"
+      counts = {}
+
+      for ch in word:
+          counts[ch] = counts.get(ch, 0) + 1
+
+      print(counts)
+  - title: Group names by department
+    note: The values here are lists. An empty list is created the first time a department is seen.
+    code: |
+      students = [("Asha", "CSE"), ("Ravi", "ECE"), ("Meena", "CSE")]
+      groups = {}
+
+      for name, dept in students:
+          if dept not in groups:
+              groups[dept] = []
+          groups[dept].append(name)
+
+      print(groups)
+mistakes:
+  - "Reading a key that may be missing with `d[key]`. That raises a `KeyError`, so use `get` or check with `in` first."
+  - "Expecting `15 in menu` to search the values. `in` looks only at the keys."
+  - "Writing `counts[ch] += 1` before the key exists. There is no old value to add to."
+  - Adding or deleting keys while looping over the same dictionary. Python usually stops with a `RuntimeError`. Loop over `list(d)` instead.
+quiz:
+  - q: "`d = {\"a\": 1}`. What happens on `d[\"b\"]`?"
+    options:
+      - It returns `None`
+      - It returns `0`
+      - "It adds `\"b\"` to `d`"
+      - It raises a `KeyError`
+    answer: 3
+    why: "Square brackets insist that the key exists. `None` is what `d.get(\"b\")` would return."
+  - q: What does this print?
+    code: |
+      d = {"x": 5}
+      d["x"] = 8
+      print(len(d), d["x"])
+    options: ["`1 8`", "`2 8`", "`2 5`", "`1 5`"]
+    answer: 0
+    why: "A key is stored only once. The second assignment replaces the value, so there is still one pair."
+  - q: "`d = {\"tea\": 10, \"juice\": 40}`. What does `for x in d:` put in `x`?"
+    options:
+      - "The values: 10, then 40"
+      - "The positions: 0, then 1"
+      - "The keys: `tea`, then `juice`"
+      - "Pairs such as `(\"tea\", 10)`"
+    answer: 2
+    why: "A plain loop over a dictionary gives keys. You get pairs only from `d.items()`, and values from `d.values()`."
+  - q: Which of these cannot be used as a dictionary key?
+    options: ["`\"roll\"`", "`[1, 2]`", "`(1, 2)`", "`42`"]
+    answer: 1
+    why: "A list can change, so Python does not allow it as a key. A tuple of numbers looks similar but cannot change, so it is fine."
+exercises:
+  - id: canteen-bill
+    title: Canteen bill
+    level: easy
+    prompt: |
+      Write `total_bill(menu, order)`. `menu` is a dictionary from item name to price. `order` is a list of item names, and a name may be repeated.
+
+      Return the total price. Ignore items that are not on the menu.
+
+      `total_bill({"tea": 10, "samosa": 15}, ["tea", "samosa", "tea"])` returns `35`. An empty order costs `0`.
+    starter: |
+      def total_bill(menu, order):
+          pass
+    tests:
+      - {call: 'total_bill({"tea": 10, "samosa": 15}, ["tea", "samosa", "tea"])', expect: "35"}
+      - {call: 'total_bill({"tea": 10}, ["tea", "pizza"])', expect: "10"}
+      - {call: 'total_bill({"tea": 10}, [])', expect: "0"}
+      - {call: 'total_bill({}, ["tea"])', expect: "0"}
+      - {call: 'total_bill({"dosa": 50, "idli": 30}, ["idli", "dosa"])', expect: "80"}
+    hints:
+      - "Start `total` at 0 and loop over `order`."
+      - "`menu.get(item, 0)` gives 0 for an item that is not sold."
+    solution: |
+      def total_bill(menu, order):
+          total = 0
+          for item in order:
+              total += menu.get(item, 0)
+          return total
+    explanation: Each ordered item is looked up by name. The fallback of 0 means unknown items add nothing.
+  - id: count-words
+    title: Word count
+    level: easy
+    prompt: |
+      Write `count_words(text)` that returns a dictionary from each word to the number of times it appears. `text.split()` gives you a list of the words.
+
+      `count_words("to be or not to be")` returns `{"to": 2, "be": 2, "or": 1, "not": 1}`.
+
+      Capital and small letters count as different. Empty text gives `{}`.
+    starter: |
+      def count_words(text):
+          pass
+    tests:
+      - {call: 'count_words("to be or not to be")', expect: '{"to": 2, "be": 2, "or": 1, "not": 1}'}
+      - {call: 'count_words("chai")', expect: '{"chai": 1}'}
+      - {call: 'count_words("")', expect: "{}"}
+      - {call: 'count_words("no no no")', expect: '{"no": 3}'}
+      - {call: 'count_words("Tea tea")', expect: '{"Tea": 1, "tea": 1}'}
+    hints:
+      - Use the counting pattern from the lesson, with words in place of letters.
+      - "`counts[word] = counts.get(word, 0) + 1`"
+    solution: |
+      def count_words(text):
+          counts = {}
+          for word in text.split():
+              counts[word] = counts.get(word, 0) + 1
+          return counts
+    explanation: "Each word is looked at once, and `get` supplies 0 the first time a word appears."
+  - id: most-votes
+    title: Class election
+    level: medium
+    prompt: |
+      Write `winner(votes)`. `votes` is a list of names, one for each vote. Return the name with the most votes.
+
+      If two names tie, return the one whose **first vote** came earlier in the list. If there are no votes, return `None`.
+
+      `winner(["Asha", "Ravi", "Asha"])` returns `"Asha"`. `winner(["Ravi", "Asha", "Asha", "Ravi"])` returns `"Ravi"`, because they tie and Ravi's first vote came earlier.
+    starter: |
+      def winner(votes):
+          pass
+    tests:
+      - {call: 'winner(["Asha", "Ravi", "Asha"])', expect: '"Asha"'}
+      - {call: 'winner(["Ravi", "Asha", "Asha", "Ravi"])', expect: '"Ravi"'}
+      - {call: 'winner(["Meena"])', expect: '"Meena"'}
+      - {call: "winner([])", expect: "None"}
+      - {call: 'winner(["A", "B", "C", "C", "B", "C"])', expect: '"C"'}
+      - {call: 'winner(["B", "A", "A", "B", "C"])', expect: '"B"'}
+    hints:
+      - First build a dictionary of counts. Then go through it to find the biggest count.
+      - "Keep `best_name` and `best_count`. Start them at `None` and 0."
+      - "A dictionary keeps the order in which keys were first added. If you replace the best only when the new count is strictly greater, ties go to the earlier name."
+    solution: |
+      def winner(votes):
+          counts = {}
+          for name in votes:
+              counts[name] = counts.get(name, 0) + 1
+
+          best_name = None
+          best_count = 0
+          for name, count in counts.items():
+              if count > best_count:
+                  best_name = name
+                  best_count = count
+          return best_name
+    explanation: "One pass counts the votes and a second finds the largest count. Using `>` and not `>=` keeps the earlier name when there is a tie."

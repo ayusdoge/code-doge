@@ -1,0 +1,303 @@
+title: Heaps
+minutes: 30
+summary: Keep a list arranged so that the smallest item is always at the front, and repair it cheaply after changes.
+en: |
+  In a hospital emergency room, the most serious patient is seen first, not the one who came first. New patients keep arriving. After each one is treated, the staff need the next most serious one at once.
+
+  Sorting the whole list after every arrival is too much work. You do not need everyone in order. You only need to know **who is next**. A **heap** gives you exactly that.
+
+  ## The rule
+
+  A heap is a binary tree where every parent is **smaller than or equal to** its children. This is called a **min-heap**, and the smallest item is at the root. If every parent is larger than or equal to its children, it is a max-heap.
+
+  ```text
+          1
+        /   \
+       3     2
+      / \   / \
+     7   4 5   6
+  ```
+
+  Nothing is promised about brothers. Here 3 is on the left of 2, and that is fine. So a heap is **not** a sorted list.
+
+  ## A tree inside a list
+
+  The tree is always filled level by level, from left to right, with no gaps. So it can live in a normal list: `[1, 3, 2, 7, 4, 5, 6]`. No node objects or links are needed. For the item at index `i`:
+
+  - left child: `2 * i + 1`
+  - right child: `2 * i + 2`
+  - parent: `(i - 1) // 2`
+
+  ## Adding: sift up
+
+  Put the new item at the end of the list. While it is smaller than its parent, swap the two. This is called **sifting up**. It stops at a parent that is not larger, or at the root.
+
+  ## Removing the smallest: sift down
+
+  The smallest item is at index 0. If you simply take it out, there is a hole. So move the **last** item into index 0. Then, while it is larger than one of its children, swap it with the **smaller** child. This is called **sifting down**.
+
+  Why the smaller child? It becomes the parent of the other child. If you moved the larger one up, the rule would break at once.
+
+  ## The cost
+
+  A tree with no gaps and `n` items has about log₂ n levels. A million items need only 20 levels. Sifting moves one level at a time, so adding and removing are both **O(log n)**. Looking at the smallest is O(1).
+
+  ## Building a heap from a list
+
+  You could add `n` items one by one, which is O(n log n) at worst. A better way is to sift down every parent, starting from the last parent and going back to the root. This takes only **O(n)**. The reason is that most items are near the bottom. Half of them are leaves and do not move at all. A quarter can move at most one level, and so on.
+
+  ## When to use it
+
+  - You need the smallest or largest item again and again while items are being added.
+  - You need only the best few items out of many.
+
+  Do not use a heap to search for some other value. That still takes O(n), because the rule does not tell you which side to look in. If you need everything in order just once, sort.
+hi: |
+  Hospital ke emergency room mein sabse serious patient ko pehle dekha jaata hai, usko nahi jo pehle aaya. Naye patients aate rehte hain. Ek ka ilaaj hote hi staff ko turant pata hona chahiye ki ab sabse serious kaun hai.
+
+  Har naye patient ke baad poori list sort karna bahut zyada kaam hai. Sabko order mein lagane ki zaroorat hi nahi. Bas itna jaanna hai ki **agla kaun hai**. **Heap** theek yahi deta hai.
+
+  ## Rule
+
+  Heap ek binary tree hai jismein har parent apne children se **chhota ya barabar** hota hai. Ise **min-heap** kehte hain, aur sabse chhota item root par hota hai. Agar har parent apne children se bada ya barabar ho, toh woh max-heap hai.
+
+  ```text
+          1
+        /   \
+       3     2
+      / \   / \
+     7   4 5   6
+  ```
+
+  Bhai-behan nodes ke beech koi rule nahi hai. Yahan 3, 2 ke left mein hai, aur isme koi problem nahi. Isliye heap sorted list **nahi** hoti.
+
+  ## List ke andar tree
+
+  Tree hamesha level by level, left se right bharta hai, beech mein koi jagah khaali nahi rehti. Isliye yeh ek normal list mein aa jaata hai: `[1, 3, 2, 7, 4, 5, 6]`. Na node objects chahiye, na links. Index `i` wale item ke liye:
+
+  - left child: `2 * i + 1`
+  - right child: `2 * i + 2`
+  - parent: `(i - 1) // 2`
+
+  ## Add karna: sift up
+
+  Naya item list ke end mein rakho. Jab tak woh apne parent se chhota hai, dono ko swap karte jao. Ise **sift up** kehte hain. Jab parent bada na ho, ya item root par pahunch jaaye, tab ruk jao.
+
+  ## Sabse chhota nikalna: sift down
+
+  Sabse chhota item index 0 par hai. Use seedha nikaal doge toh wahan khaali jagah ban jaayegi. Isliye **aakhri** item ko index 0 par le aao. Phir jab tak woh apne kisi child se bada hai, use **chhote wale** child se swap karo. Ise **sift down** kehte hain.
+
+  Chhota child hi kyun? Kyunki upar jaakar woh doosre child ka parent ban jaayega. Agar bade wale ko upar bheja, toh rule wahin toot jaayega.
+
+  ## Kharcha kitna hai
+
+  Bina khaali jagah wale tree mein `n` items hon toh lagbhag log₂ n levels hote hain. Dus lakh items ke liye sirf 20 levels. Sift karte waqt ek baar mein ek level chalte hain, isliye add aur remove dono **O(log n)** hain. Sabse chhota item sirf dekhna O(1) hai.
+
+  ## List se heap banana
+
+  Ek-ek karke `n` items add kar sakte ho, jo worst case mein O(n log n) hai. Isse better: har parent ko sift down karo, aakhri parent se shuru karke root tak. Ismein sirf **O(n)** lagta hai. Wajah yeh hai ki zyadatar items neeche ki taraf hote hain. Aadhe toh leaves hain, jo hilte hi nahi. Ek chauthai zyada se zyada ek level hilte hain, aur aise hi aage.
+
+  ## Kab use karna hai
+
+  - Sabse chhota ya sabse bada item baar-baar chahiye, aur beech mein naye items bhi aa rahe hain.
+  - Bahut saare items mein se sirf best kuch items chahiye.
+
+  Kisi aur value ko dhoondhne ke liye heap mat lo. Usme O(n) hi lagega, kyunki rule yeh nahi batata ki kis taraf dekhna hai. Agar sab kuch sirf ek baar order mein chahiye, toh sort kar lo.
+examples:
+  - title: Add items and sift up
+    note: Each new item starts at the end and climbs while it is smaller than its parent.
+    code: |
+      heap = []
+
+      for val in [5, 3, 8, 1]:
+          heap.append(val)
+          i = len(heap) - 1
+          while i > 0:
+              parent = (i - 1) // 2
+              if heap[i] >= heap[parent]:
+                  break
+              heap[i], heap[parent] = heap[parent], heap[i]
+              i = parent
+          print("Added", val, "->", heap)
+    viz:
+      heap: {as: heap}
+  - title: Remove the smallest and sift down
+    note: The last item, 6, moves to the root and then sinks past the smaller child each time.
+    code: |
+      heap = [1, 3, 2, 7, 4, 5, 6]
+
+      smallest = heap[0]
+      heap[0] = heap[-1]
+      heap.pop()
+
+      i = 0
+      while True:
+          child = 2 * i + 1
+          if child >= len(heap):
+              break
+          right = child + 1
+          if right < len(heap) and heap[right] < heap[child]:
+              child = right
+          if heap[i] <= heap[child]:
+              break
+          heap[i], heap[child] = heap[child], heap[i]
+          i = child
+
+      print("Removed", smallest)
+      print("Heap is now", heap)
+    viz:
+      heap: {as: heap}
+mistakes:
+  - Thinking the list is sorted. Only index 0 is certain to be the smallest.
+  - Swapping with any child that is smaller, not with the smallest child. The rule then breaks between the two children.
+  - Forgetting that a node may have a left child and no right child. Checking the right child without a length check gives an IndexError.
+  - Removing the root with `pop(0)`. Every item shifts, and parents and children get mixed up.
+complexity:
+  - {what: Look at the smallest, time: O(1), space: O(1)}
+  - {what: Add an item, time: O(log n), space: O(1)}
+  - {what: Remove the smallest, time: O(log n), space: O(1)}
+  - {what: Build a heap from a list, time: O(n), space: O(1)}
+  - {what: Search for any other value, time: O(n), space: O(1)}
+quiz:
+  - q: Which of these lists is **not** a min-heap?
+    options: ["`[1, 2, 3, 4]`", "`[1, 5, 2, 6, 7]`", "`[2, 2, 2]`", "`[1, 4, 3, 2]`"]
+    answer: 3
+    why: "Index 3 holds 2 and its parent at index 1 holds 4, which is larger. `[1, 5, 2, 6, 7]` is not sorted, but every parent is small enough."
+  - q: What is the index of the parent of the item at index 6?
+    options: ["3", "2", "5", "1"]
+    answer: 1
+    why: "`(6 - 1) // 2` is 2. The answer 3 comes from using `6 // 2`, which is the formula when counting starts from 1."
+  - q: While sifting down, why do you swap with the smaller child?
+    options:
+      - It becomes the parent of the other child, so it must not be larger
+      - It is always on the left
+      - It makes the tree shorter
+      - It keeps the whole list sorted
+    answer: 0
+    why: The child that moves up sits above its former brother. The larger one would break the rule there. The smaller child can be on either side.
+  - q: How long does it take to check whether some value, such as 42, is in a heap of `n` items?
+    options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"]
+    answer: 2
+    why: The rule compares only parents with children, so 42 could be in either half. O(log n) searching needs an order between left and right, as in a binary search tree.
+exercises:
+  - id: is-min-heap
+    title: Is it a min-heap?
+    level: easy
+    prompt: |
+      Write `is_min_heap(items)` that returns `True` if the list follows the min-heap rule, and `False` if it does not.
+
+      `is_min_heap([1, 3, 2, 7, 4])` returns `True`. `is_min_heap([1, 3, 2, 0])` returns `False`, because 0 is below 3.
+
+      Equal values are allowed. An empty list and a list with one item are heaps.
+    starter: |
+      def is_min_heap(items):
+          pass
+    tests:
+      - {call: "is_min_heap([1, 3, 2, 7, 4])", expect: "True"}
+      - {call: "is_min_heap([1, 3, 2, 0])", expect: "False"}
+      - {call: "is_min_heap([])", expect: "True"}
+      - {call: "is_min_heap([5])", expect: "True"}
+      - {call: "is_min_heap([2, 2, 2, 2])", expect: "True"}
+      - {call: "is_min_heap([2, 3, 1])", expect: "False"}
+      - {call: "is_min_heap([1, 2, 5, 3, 4, 4])", expect: "False"}
+    hints:
+      - Every item except the root has exactly one parent. Check each item against it.
+      - Loop from index 1 and compare `items[i]` with `items[(i - 1) // 2]`.
+    solution: |
+      def is_min_heap(items):
+          for i in range(1, len(items)):
+              if items[i] < items[(i - 1) // 2]:
+                  return False
+          return True
+    explanation: If no item is smaller than its parent, the rule holds everywhere. One pass takes O(n) time and O(1) space.
+  - id: replace-smallest
+    title: Replace the smallest
+    level: medium
+    prompt: |
+      Write `replace_smallest(heap, val)`. `heap` is a min-heap with at least one item. Put `val` in place of the smallest item, repair the heap in place, and return the item that was removed.
+
+      For `heap = [1, 3, 2]` and `val = 9`, it returns `1`, and the heap now holds 2, 3 and 9 with 2 at the front.
+
+      `val` may be smaller than everything in the heap. Do not use `heapq` or sorting.
+
+      The helper `try_replace` returns three things: what your function returned, whether the list is still a heap, and its items in sorted order.
+    support: |
+      def try_replace(heap, val):
+          """Return (returned value, still a heap?, items in sorted order)."""
+          removed = replace_smallest(heap, val)
+          valid = all(heap[(i - 1) // 2] <= heap[i] for i in range(1, len(heap)))
+          return removed, valid, sorted(heap)
+    starter: |
+      def replace_smallest(heap, val):
+          pass
+    tests:
+      - {call: "try_replace([1, 3, 2], 9)", expect: "(1, True, [2, 3, 9])"}
+      - {call: "try_replace([1, 3, 2, 7, 4, 5, 6], 8)", expect: "(1, True, [2, 3, 4, 5, 6, 7, 8])"}
+      - {call: "try_replace([4], 7)", expect: "(4, True, [7])"}
+      - {call: "try_replace([5, 6, 7], 0)", expect: "(5, True, [0, 6, 7])"}
+      - {call: "try_replace([1, 2], 3)", expect: "(1, True, [2, 3])"}
+      - {call: "try_replace([1, 2, 9, 4, 3], 10)", expect: "(1, True, [2, 3, 4, 9, 10])"}
+    hints:
+      - Save `heap[0]`, write `val` there, and sift it down.
+      - The left child is at `2 * i + 1`. If that is outside the list, `i` is a leaf and you are done.
+      - Choose the smaller child, being careful that the right child may not exist. Stop when `heap[i]` is not larger than it.
+    solution: |
+      def replace_smallest(heap, val):
+          removed = heap[0]
+          heap[0] = val
+          i = 0
+          while 2 * i + 1 < len(heap):
+              child = 2 * i + 1
+              if child + 1 < len(heap) and heap[child + 1] < heap[child]:
+                  child += 1
+              if heap[i] <= heap[child]:
+                  break
+              heap[i], heap[child] = heap[child], heap[i]
+              i = child
+          return removed
+    explanation: Only one path from the root down can be affected, and it has about log n levels. Time is O(log n) and space is O(1).
+  - id: build-heap
+    title: Build a heap
+    level: hard
+    prompt: |
+      Write `build_heap(items)` that rearranges any list in place into a min-heap, and then returns it.
+
+      `build_heap([5, 1, 4])` may return `[1, 5, 4]`. Often several arrangements are correct, so the helper `good_build` checks the heap rule and checks that no item was lost or added.
+
+      A sorted list is also a heap, but sorting costs O(n log n). Sift down from the last parent to the root to do it in O(n). Do not use `heapq`.
+    support: |
+      def good_build(items):
+          """True if build_heap returns a heap with the same items."""
+          result = build_heap(items[:])
+          if result is None or sorted(result) != sorted(items):
+              return False
+          return all(result[(i - 1) // 2] <= result[i] for i in range(1, len(result)))
+    starter: |
+      def build_heap(items):
+          pass
+    tests:
+      - {call: "good_build([5, 1, 4])", expect: "True"}
+      - {call: "good_build([9, 8, 7, 6, 5, 4, 3, 2, 1])", expect: "True"}
+      - {call: "good_build([])", expect: "True"}
+      - {call: "good_build([3])", expect: "True"}
+      - {call: "good_build([2, 2, 1, 1, 0, 0])", expect: "True"}
+      - {call: "good_build([10, -1, 7, 3, 3, 8, -5, 0])", expect: "True"}
+    hints:
+      - Items in the second half of the list are leaves. They have no children, so they are already fine.
+      - The last parent is at index `len(items) // 2 - 1`. Go backwards from there to 0.
+      - For each of these positions, run the same sift-down loop as in the previous exercise.
+    solution: |
+      def build_heap(items):
+          n = len(items)
+          for start in range(n // 2 - 1, -1, -1):
+              i = start
+              while 2 * i + 1 < n:
+                  child = 2 * i + 1
+                  if child + 1 < n and items[child + 1] < items[child]:
+                      child += 1
+                  if items[i] <= items[child]:
+                      break
+                  items[i], items[child] = items[child], items[i]
+                  i = child
+          return items
+    explanation: Going backwards means both subtrees are already heaps when a parent is sifted down. Most items are near the bottom and move very little, so the total time is O(n) with O(1) extra space.

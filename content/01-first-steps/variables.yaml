@@ -1,0 +1,292 @@
+title: Variables
+minutes: 15
+summary: Store values under a name, use them again, and change them later.
+en: |
+  You run a small tea stall. The price of chai is ₹12, and you have written `12` in twenty places in your code. Tomorrow the price becomes ₹15. Now you must find and change all twenty.
+
+  It is better to write the price once, give it a name, and use the name everywhere.
+
+  ## Making a variable
+
+  ```python
+  price = 12
+  ```
+
+  A **variable** is a name that refers to a value. Think of a label stuck on a jar. This line says: "stick the label `price` on the value 12."
+
+  The `=` sign does **not** mean "is equal to", as it does in maths. It means "take the value on the right and store it under the name on the left". This is called **assignment**. The name is always on the left.
+
+  Now you can use the name in place of the value:
+
+  ```python
+  price = 12
+  print(price)
+  print(price * 3)
+  ```
+
+  This shows `12` and then `36`. In Python, `*` means multiply. There are no quotes around `price`, because we want the value and not the word.
+
+  ## Types of values
+
+  Every value has a **type**, which is the kind of thing it is.
+
+  | Type | What it holds | Example |
+  |---|---|---|
+  | `int` | whole numbers | `12` |
+  | `float` | numbers with a decimal point | `99.5` |
+  | `str` | text, called a string | `"chai"` |
+  | `bool` | yes or no | `True`, `False` |
+
+  `print(type(price))` tells you the type of a value. It shows `<class 'int'>`. For now, read only the word in quotes.
+
+  ## Changing a variable
+
+  Assign again, and the label moves to the new value. The old value is forgotten.
+
+  ```python
+  score = 10
+  score = score + 5
+  print(score)
+  ```
+
+  Line 2 looks strange if you read `=` as "equals". Read it in two steps. First Python works out the right side: `10 + 5` is `15`. Then it stores `15` under the name `score`. A short way to write the same line is `score += 5`. There is also `score -= 5`, which takes 5 away.
+
+  ## Copying is a one-time thing
+
+  After `b = a`, both names have the same value. If you later assign a new value to `a`, `b` still has the old one. Python does not remember that `b` "came from" `a`.
+
+  ## Rules for names
+
+  - Use letters, digits and `_`. No spaces, and no digit at the start.
+  - Capital and small letters are different: `Price` and `price` are two variables.
+  - Words that Python uses itself, such as `if` and `for`, are not allowed.
+  - Do not use names like `print` for a variable, or you will lose the real `print`.
+
+  Choose names that explain themselves. `total_marks` is better than `t`.
+hi: |
+  Maan lo tumhari ek chhoti si chai ki dukaan hai. Chai ₹12 ki hai, aur tumne code mein bees jagah `12` likh diya. Kal price ₹15 ho gaya. Ab bees ki bees jagah dhoondhkar badalna padega.
+
+  Isse achha hai ki price ek hi baar likho, use ek naam do, aur har jagah wahi naam use karo.
+
+  ## Variable banana
+
+  ```python
+  price = 12
+  ```
+
+  **Variable** ek naam hota hai jo kisi value ki taraf ishara karta hai. Dabbe par chipke label jaisa samjho. Yeh line keh rahi hai: "12 wali value par `price` naam ka label laga do."
+
+  Yahan `=` ka matlab maths wala "barabar hai" **nahi** hai. Iska matlab hai "right side ki value lo aur use left side wale naam se store kar do". Ise **assignment** kehte hain. Naam hamesha left mein aata hai.
+
+  Ab value ki jagah naam use kar sakte ho:
+
+  ```python
+  price = 12
+  print(price)
+  print(price * 3)
+  ```
+
+  Yeh pehle `12` aur phir `36` dikhayega. Python mein `*` ka matlab multiply hai. `price` par quotes nahi lagaye, kyunki humein value chahiye, "price" shabd nahi.
+
+  ## Values ke types
+
+  Har value ka ek **type** hota hai, yaani woh kis tarah ki cheez hai.
+
+  | Type | Isme kya hota hai | Example |
+  |---|---|---|
+  | `int` | poore numbers | `12` |
+  | `float` | decimal point wale numbers | `99.5` |
+  | `str` | text, yaani string | `"chai"` |
+  | `bool` | haan ya na | `True`, `False` |
+
+  Kisi value ka type dekhna ho toh `print(type(price))` likho. Yeh `<class 'int'>` dikhata hai. Abhi ke liye bas quotes wala word padho.
+
+  ## Variable ki value badalna
+
+  Dobara assign kar do, label nayi value par chala jaayega. Purani value bhool jao.
+
+  ```python
+  score = 10
+  score = score + 5
+  print(score)
+  ```
+
+  Agar `=` ko "barabar" padhoge toh line 2 ajeeb lagegi. Ise do steps mein padho. Pehle Python right side nikaalta hai: `10 + 5` matlab `15`. Phir `15` ko `score` naam se store kar deta hai. Isi line ko chhote mein `score += 5` likh sakte hain. Aise hi `score -= 5` bhi hota hai, jo 5 ghata deta hai.
+
+  ## Copy sirf ek baar hoti hai
+
+  `b = a` likhne ke baad dono naamon ki value same hai. Baad mein agar `a` ko nayi value doge, toh `b` ke paas purani value hi rahegi. Python yaad nahi rakhta ki `b` ki value kabhi `a` se aayi thi.
+
+  ## Naam rakhne ke rules
+
+  - Letters, digits aur `_` use karo. Space nahi chalega, aur naam digit se shuru nahi ho sakta.
+  - Capital aur small letters alag maane jaate hain: `Price` aur `price` do alag variables hain.
+  - Jo words Python khud use karta hai, jaise `if` aur `for`, woh naam nahi ban sakte.
+  - Variable ka naam `print` jaisa mat rakhna, warna asli `print` haath se nikal jaayega.
+
+  Aisa naam rakho jo khud bata de ki andar kya hai. `t` se behtar hai `total_marks`.
+examples:
+  - title: A tea stall bill
+    note: Change `price` to 15 and run again. Every line that uses it changes too.
+    code: |
+      item = "chai"
+      price = 12
+      cups = 3
+      total = price * cups
+      print(cups, "cups of", item)
+      print("Total:", total)
+  - title: A score that keeps changing
+    note: Step through it and watch the single value under `score` get replaced.
+    code: |
+      score = 10
+      print(score)
+      score = score + 5
+      print(score)
+      score -= 3
+      print(score)
+  - title: A copy does not follow the original
+    note: "`backup` keeps 100 even after `marks` changes."
+    code: |
+      marks = 100
+      backup = marks
+      marks = 35
+      print("marks:", marks)
+      print("backup:", backup)
+      print(type(marks))
+mistakes:
+  - 'Writing the assignment backwards. `12 = price` is a `SyntaxError`, because the name must be on the left.'
+  - 'Using a variable before giving it a value. Python runs from top to bottom, so it gives a `NameError`.'
+  - 'Putting quotes around the name. `print("price")` shows the word `price`, not the value stored in it.'
+  - 'Expecting `total` to update by itself when `price` changes later. It was worked out once, on the line where you assigned it.'
+quiz:
+  - q: What does this show?
+    code: |
+      x = 5
+      y = x
+      x = 9
+      print(y)
+    options: ["`9`", "`x`", "`5`", "An error"]
+    answer: 2
+    why: "`y` was given the value 5 on line 2. Changing `x` afterwards does not affect it, so `9` is wrong."
+  - q: Which of these is a valid variable name?
+    options: ["`total_marks`", "`2nd_marks`", "`total marks`", "`total-marks`"]
+    answer: 0
+    why: Names use letters, digits and underscores, and cannot start with a digit or contain a space. Python reads the `-` in the last one as a minus sign.
+  - q: What does this show?
+    code: |
+      n = 4
+      n = n + n
+      n = n + 1
+      print(n)
+    options: ["`5`", "`9`", "`10`", "An error, because `n` cannot equal `n + 1`"]
+    answer: 1
+    why: The right side is worked out first, so `n` becomes 8 and then 9. The last option reads `=` as maths, but in Python it means "store".
+  - q: What is the type of the value in `pin = "560001"`?
+    options: ["`int`", "`float`", "`bool`", "`str`"]
+    answer: 3
+    why: The quotes make it text, even though every character is a digit. Without quotes it would be an `int`.
+exercises:
+  - id: stationery-bill
+    title: Stationery bill
+    level: easy
+    prompt: |
+      Make these four variables:
+
+      - `item` with the text `notebook`
+      - `price` with the whole number `45`
+      - `quantity` with the whole number `4`
+      - `total`, worked out by multiplying `price` and `quantity`
+
+      The checker looks at the value inside each variable, so the names must match exactly. Then print the total on a line by itself. The output is `180`.
+    starter: |
+      item = "notebook"
+      # Make price, quantity and total, then print total
+    tests:
+      - {call: "item", expect: "'notebook'"}
+      - {call: "price", expect: "45"}
+      - {call: "quantity", expect: "4"}
+      - {call: "total", expect: "180"}
+      - {stdin: "", stdout: "180"}
+    hints:
+      - Numbers do not need quotes. Write one assignment on each line.
+      - 'Multiply with `*`, and use the variable names, not the numbers.'
+    solution: |
+      item = "notebook"
+      price = 45
+      quantity = 4
+      total = price * quantity
+      print(total)
+    explanation: Python works out `price * quantity` first and then stores the answer, 180, under `total`.
+  - id: wallet-balance
+    title: Wallet balance
+    level: easy
+    prompt: |
+      A wallet starts with ₹500. The first line, `opening = 500`, is given.
+
+      1. Make a variable `balance` that starts with the value of `opening`.
+      2. Someone sends you ₹200. Update `balance`.
+      3. You spend ₹150. Update `balance` again.
+      4. Print `balance`.
+
+      The output is `550`. The value of `opening` must still be `500` at the end.
+    starter: |
+      opening = 500
+      balance = opening
+      # Update balance twice, then print it
+    tests:
+      - {call: "balance", expect: "550"}
+      - {call: "opening", expect: "500"}
+      - {call: "balance - opening", expect: "50"}
+      - {stdin: "", stdout: "550"}
+    hints:
+      - '`balance = balance + 200` takes the old value, adds 200 and stores the result.'
+      - Do not assign to `opening` again. Only `balance` should change.
+    solution: |
+      opening = 500
+      balance = opening
+      balance += 200
+      balance -= 150
+      print(balance)
+    explanation: Only the name `balance` is given new values, so `opening` keeps its first value.
+  - id: swap-seats
+    title: Swap two seats
+    level: medium
+    prompt: |
+      Two students want to exchange seats. The first two lines are given. They read the names of the students in seat `a` and seat `b`.
+
+      Exchange the values of `a` and `b`, so that the two `print` lines at the end show them in the new order. Do not change the `print` lines.
+
+      For the typed names `Asha` and `Bilal`, the output is:
+
+      ```text
+      Seat a: Bilal
+      Seat b: Asha
+      ```
+
+      Both students may have the same name.
+    starter: |
+      a = input()
+      b = input()
+      # Exchange a and b here
+
+      print("Seat a:", a)
+      print("Seat b:", b)
+    tests:
+      - {stdin: "Asha\nBilal", stdout: "Seat a: Bilal\nSeat b: Asha"}
+      - {stdin: "Tara\nOm", stdout: "Seat a: Om\nSeat b: Tara"}
+      - {stdin: "Riya\nRiya", stdout: "Seat a: Riya\nSeat b: Riya"}
+      - {stdin: "1\n2", stdout: "Seat a: 2\nSeat b: 1"}
+    hints:
+      - 'If you write `a = b` first, the old value of `a` is lost.'
+      - To swap the contents of two glasses, you need a third, empty glass.
+      - 'Start with `spare = a`. Then it is safe to change `a`.'
+    solution: |
+      a = input()
+      b = input()
+      spare = a
+      a = b
+      b = spare
+
+      print("Seat a:", a)
+      print("Seat b:", b)
+    explanation: The third variable keeps the old value of `a` safe while `a` is being replaced. Python also has a short form, `a, b = b, a`, which does the same job.

@@ -1,0 +1,267 @@
+title: Lists
+minutes: 25
+summary: Keep many values in order under one name, and read, change, add and remove them.
+en: |
+  You want to store your marks in five subjects. You could make `marks1`, `marks2` up to `marks5`. Now find the average. Now do it for 60 students. Separate variables stop working very quickly.
+
+  A **list** keeps many values in order under a single name.
+
+  ```python
+  marks = [72, 85, 60, 91]
+  ```
+
+  Each value is an **item**. Each item has a position number called its **index**, and counting starts at 0, as it does with strings.
+
+  ```text
+  index       0    1    2    3
+  marks     [72,  85,  60,  91]
+  from end   -4   -3   -2   -1
+  ```
+
+  ## Reading and changing
+
+  - `marks[0]` is `72`, the first item. `marks[-1]` is `91`, the last one.
+  - `len(marks)` is `4`. The last index is always `len(marks) - 1`.
+  - `marks[2] = 65` replaces the item at index 2. Strings do not allow this, but lists do. We say a list is **mutable**, which means it can be changed.
+  - `marks[1:3]` is a **slice**: a new list with the items from index 1 up to, but not including, 3.
+  - `60 in marks` tells you whether a value is present.
+
+  Asking for an index that does not exist, such as `marks[4]` here, stops the program with an `IndexError`.
+
+  ## Adding and removing
+
+  - `marks.append(88)` adds one item at the end. You will use this most.
+  - `marks.insert(0, 50)` puts an item at an index and pushes the rest to the right.
+  - `marks.pop()` removes the last item and returns it. `marks.pop(0)` does the same for index 0.
+  - `marks.remove(60)` removes the first item equal to 60. It gives an error if there is none.
+  - `marks.sort()` puts the same list in order. `sorted(marks)` leaves it alone and returns a new, sorted list.
+
+  `append`, `insert`, `remove` and `sort` change the list and return `None`. So `marks = marks.append(88)` loses your list.
+
+  ## Going through a list
+
+  When you only need the values, loop over them directly. When you also need the positions, loop over the indexes.
+
+  ```python
+  marks = [72, 85, 60]
+  for m in marks:
+      print(m)
+  for i in range(len(marks)):
+      print(i, marks[i])
+  ```
+
+  Python also has `sum(marks)`, `max(marks)` and `min(marks)`.
+
+  ## Two names, one list
+
+  `b = a` does **not** copy a list. It gives the same list a second name, so a change made through `b` is also seen through `a`. For a separate list, write `b = a.copy()` or `b = a[:]`. The third example shows both. The same thing happens when you pass a list to a function: the function works on your list, not on a copy.
+
+  ## When to use a list
+
+  Use one when the order matters or when you will go through all the items. If you want to find things by name, such as a phone number for "Asha", a dictionary fits better. That comes two lessons from now.
+hi: |
+  Tumhe apne paanch subjects ke marks store karne hain. Tum `marks1`, `marks2` se lekar `marks5` tak bana sakte ho. Ab average nikalo. Ab yahi 60 students ke liye karo. Alag alag variables se kaam bahut jaldi haath se nikal jaata hai.
+
+  **List** bahut saari values ko order mein, ek hi naam ke andar rakhti hai.
+
+  ```python
+  marks = [72, 85, 60, 91]
+  ```
+
+  Har value ek **item** hai. Har item ka ek position number hota hai jise **index** kehte hain, aur ginti 0 se shuru hoti hai, bilkul strings ki tarah.
+
+  ```text
+  index       0    1    2    3
+  marks     [72,  85,  60,  91]
+  peeche se  -4   -3   -2   -1
+  ```
+
+  ## Padhna aur badalna
+
+  - `marks[0]` pehla item hai, yaani `72`. `marks[-1]` aakhri item hai, yaani `91`.
+  - `len(marks)` yahan `4` hai. Aakhri index hamesha `len(marks) - 1` hota hai.
+  - `marks[2] = 65` index 2 wale item ko badal deta hai. Strings mein aisa nahi kar sakte, lists mein kar sakte ho. Isliye list ko **mutable** kehte hain, yaani jise badla ja sake.
+  - `marks[1:3]` ek **slice** hai: ek nayi list jisme index 1 se items aate hain aur 3 se pehle ruk jaate hain. Index 3 wala item nahi aata.
+  - `60 in marks` batata hai ki value list mein hai ya nahi.
+
+  Jo index hai hi nahi, jaise yahan `marks[4]`, usko maangoge toh program `IndexError` dekar ruk jaayega.
+
+  ## Item jodna aur hatana
+
+  - `marks.append(88)` end mein ek item jodta hai. Sabse zyada yahi kaam aayega.
+  - `marks.insert(0, 50)` kisi index par item daalta hai aur baaki sabko right mein khiska deta hai.
+  - `marks.pop()` aakhri item nikaalta hai aur usko return karta hai. `marks.pop(0)` yahi kaam index 0 ke saath karta hai.
+  - `marks.remove(60)` us pehle item ko hatata hai jo 60 ke barabar ho. Agar 60 nahi mila toh error aata hai.
+  - `marks.sort()` usi list ko order mein laga deta hai. `sorted(marks)` purani list ko nahi chhedta, ek nayi sorted list return karta hai.
+
+  `append`, `insert`, `remove` aur `sort` list ko badalte hain aur `None` return karte hain. Isliye `marks = marks.append(88)` likhoge toh tumhari list hi chali jaayegi.
+
+  ## List par loop chalana
+
+  Sirf values chahiye toh seedha unhi par loop chalao. Position bhi chahiye toh index par loop chalao.
+
+  ```python
+  marks = [72, 85, 60]
+  for m in marks:
+      print(m)
+  for i in range(len(marks)):
+      print(i, marks[i])
+  ```
+
+  Python mein `sum(marks)`, `max(marks)` aur `min(marks)` bhi bane banaye milte hain.
+
+  ## Do naam, ek hi list
+
+  `b = a` likhne se list ki copy **nahi** banti. Usi list ko bas doosra naam mil jaata hai. Isliye `b` se kuch badloge toh `a` mein bhi dikhega. Alag list chahiye toh `b = a.copy()` ya `b = a[:]` likho. Teesre example mein dono cheezein dikhengi. Function ko list dete waqt bhi yahi hota hai: function tumhari asli list par kaam karta hai, copy par nahi.
+
+  ## List kab use karni hai
+
+  Jab order matter karta ho, ya tumhe saare items ek ek karke dekhne hon. Agar cheezein naam se dhoondhni hain, jaise "Asha" ka phone number, toh dictionary better hai. Woh do lesson baad aayegi.
+examples:
+  - title: Change, add and remove
+    note: "Watch the boxes shift after `insert` and `pop`. The indexes always run from 0 without gaps."
+    code: |
+      marks = [72, 85, 60]
+
+      marks[2] = 65
+      marks.append(91)
+      marks.insert(0, 50)
+      last = marks.pop()
+
+      print("Removed:", last)
+      print("List now:", marks)
+      print("First:", marks[0], "Last:", marks[-1])
+      print("Middle part:", marks[1:3])
+  - title: Build a new list while looping
+    note: "`passed` starts empty and grows only when the `if` is true. This pattern appears everywhere."
+    code: |
+      marks = [72, 35, 60, 28, 91]
+      passed = []
+
+      for m in marks:
+          if m >= 40:
+              passed.append(m)
+
+      print("Passed:", passed)
+      print("Average of those:", sum(passed) / len(passed))
+  - title: Two names or two lists?
+    note: "`b` is another name for `a`, so both show the 99. `c` is a real copy and stays as it was."
+    code: |
+      a = [1, 2, 3]
+      b = a
+      c = a.copy()
+
+      b[0] = 99
+
+      print("a:", a)
+      print("b:", b)
+      print("c:", c)
+mistakes:
+  - "Using `marks[len(marks)]` for the last item. Counting starts at 0, so the last index is `len(marks) - 1`."
+  - "Writing `marks = marks.append(5)`. `append` returns `None`, so the list is lost."
+  - "Expecting `b = a` to make a copy. Both names then point to the same list."
+  - Removing items from a list while looping over that same list. Items shift left and some get skipped. Build a new list instead.
+quiz:
+  - q: "`nums = [4, 7, 9]`. What is `nums[1]`?"
+    options: ["4", "9", "7", "An `IndexError`"]
+    answer: 2
+    why: "Index 0 is 4, so index 1 is 7. The tempting answer, 4, comes from counting from 1."
+  - q: What does this print?
+    code: |
+      a = [1, 2]
+      b = a
+      b.append(3)
+      print(a)
+    options: ["`[1, 2]`", "`[1, 2, 3]`", "`[3]`", "`None`"]
+    answer: 1
+    why: "`b = a` does not copy, so there is one list with two names. `[1, 2]` would be right if the second line were `b = a.copy()`."
+  - q: "`nums = [10, 20, 30, 40, 50]`. What is `nums[1:3]`?"
+    options: ["`[10, 20, 30]`", "`[20, 30, 40]`", "`[10, 20]`", "`[20, 30]`"]
+    answer: 3
+    why: "The slice starts at index 1 and stops before index 3, so it has two items. The end index is never included."
+  - q: What is in `x` after this runs?
+    code: |
+      nums = [3, 1, 2]
+      x = nums.sort()
+    options: ["`None`", "`[1, 2, 3]`", "`[3, 1, 2]`", "`1`"]
+    answer: 0
+    why: "`sort` changes `nums` itself and returns `None`. To get a new sorted list, use `sorted(nums)`."
+exercises:
+  - id: average-marks
+    title: Average marks
+    level: easy
+    prompt: |
+      Write `average(marks)` that returns the average of a list of numbers: their total divided by how many there are.
+
+      `average([70, 80, 90])` returns `80.0`. For an empty list, return `0`.
+    starter: |
+      def average(marks):
+          pass
+    tests:
+      - {call: "average([70, 80, 90])", expect: "80.0"}
+      - {call: "average([5])", expect: "5.0"}
+      - {call: "average([1, 2])", expect: "1.5"}
+      - {call: "average([])", expect: "0"}
+      - {call: "average([-3, 3])", expect: "0"}
+    hints:
+      - "Dividing by `len(marks)` fails when the list is empty, so check for that first."
+      - "Add the items with a loop, or use `sum(marks)`."
+    solution: |
+      def average(marks):
+          if len(marks) == 0:
+              return 0
+          return sum(marks) / len(marks)
+    explanation: "The check at the top protects the division. Without it, an empty list would mean dividing by zero."
+  - id: marks-above
+    title: Marks above a limit
+    level: easy
+    prompt: |
+      Write `above(marks, limit)` that returns a **new list** with every mark strictly greater than `limit`, in the original order.
+
+      `above([45, 80, 62, 30], 50)` returns `[80, 62]`. A mark equal to the limit is left out. If nothing qualifies, return `[]`.
+    starter: |
+      def above(marks, limit):
+          pass
+    tests:
+      - {call: "above([45, 80, 62, 30], 50)", expect: "[80, 62]"}
+      - {call: "above([50, 51], 50)", expect: "[51]"}
+      - {call: "above([1, 2, 3], 10)", expect: "[]"}
+      - {call: "above([], 0)", expect: "[]"}
+      - {call: "above([7, 9, 7], 5)", expect: "[7, 9, 7]"}
+    hints:
+      - "Start with an empty list called `result`."
+      - "Loop over `marks` and append the ones that pass the check. Return after the loop, not inside it."
+    solution: |
+      def above(marks, limit):
+          result = []
+          for m in marks:
+              if m > limit:
+                  result.append(m)
+          return result
+    explanation: Each mark is looked at once and kept only if it passes the check. The original list is not touched.
+  - id: reversed-copy
+    title: Reversed copy
+    level: medium
+    prompt: |
+      Write `reversed_copy(items)` that returns a new list with the items in the opposite order. The original list must stay as it was. Do not use `reverse()` or `reversed()`, and try it with a loop, not a slice.
+
+      `reversed_copy([1, 2, 3])` returns `[3, 2, 1]`. An empty list gives `[]`.
+    starter: |
+      def reversed_copy(items):
+          pass
+    tests:
+      - {call: "reversed_copy([1, 2, 3])", expect: "[3, 2, 1]"}
+      - {call: "reversed_copy([])", expect: "[]"}
+      - {call: "reversed_copy([5])", expect: "[5]"}
+      - {call: 'reversed_copy(["a", "b", "a", "c"])', expect: '["c", "a", "b", "a"]'}
+      - {call: "(lambda a: [reversed_copy(a), a])([1, 2, 3])", expect: "[[3, 2, 1], [1, 2, 3]]"}
+    hints:
+      - "The last index is `len(items) - 1`. You need to go from there down to 0."
+      - "`range(len(items) - 1, -1, -1)` counts down and includes 0."
+    solution: |
+      def reversed_copy(items):
+          result = []
+          for i in range(len(items) - 1, -1, -1):
+              result.append(items[i])
+          return result
+    explanation: The loop reads the items from last to first and appends each one to a separate list, so the original is never changed.

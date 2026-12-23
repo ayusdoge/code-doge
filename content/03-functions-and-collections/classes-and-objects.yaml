@@ -1,0 +1,333 @@
+title: Classes and objects
+minutes: 30
+summary: Make your own type that keeps related data together with the functions that work on it.
+en: |
+  You are writing a program for a small bank. Each account has an owner and a balance, and money goes in and out. With separate variables you need `asha_balance`, `ravi_balance` and so on. Nothing ties an owner to a balance, and any line can change either one.
+
+  A **class** lets you describe an account once: what it stores and what it can do. From that description you make as many real accounts as you want. Each one is an **object**.
+
+  A class is like a blank admission form. An object is one filled-in form. There is one design and many filled copies, and writing on one copy does not change another.
+
+  ## Writing a class
+
+  ```python
+  class Account:
+      def __init__(self, owner):
+          self.owner = owner
+          self.balance = 0
+
+      def deposit(self, amount):
+          self.balance += amount
+
+  a = Account("Asha")
+  a.deposit(500)
+  print(a.balance)
+  ```
+
+  This prints `500`. Piece by piece:
+
+  - `class Account:` begins the description. Class names usually start with a capital letter.
+  - `Account("Asha")` makes a new object. Python then runs `__init__` by itself to set it up. The name has two underscores on each side.
+  - `self.owner` and `self.balance` are **attributes**, which are variables that live inside the object.
+  - `deposit` is a **method**, a function that belongs to the class. You call it with a dot: `a.deposit(500)`.
+
+  You have used methods already. `marks.append(5)` calls a method of a list object.
+
+  ## What is self?
+
+  One `deposit` method serves every account, so it must know **which** account to change. That is `self`: the object before the dot.
+
+  When you write `a.deposit(500)`, Python runs `deposit` with `self` as `a` and `amount` as `500`. You write `self` in the definition but never pass it in the call.
+
+  Inside a method, `self.balance` is the object's own balance. Plain `balance` would be an ordinary local variable that disappears when the method ends.
+
+  ## Objects can point to objects
+
+  An attribute can hold anything, including another object. This small class is the start of the linked lists and trees you will meet later:
+
+  ```python
+  class Node:
+      def __init__(self, val):
+          self.val = val
+          self.next = None
+
+  first = Node(10)
+  second = Node(20)
+  first.next = second
+  print(first.next.val)
+  ```
+
+  This prints `20`. Read `first.next.val` from left to right: start at `first`, follow `next`, then take its `val`. `None` means "points to nothing yet".
+
+  As with lists, `x = first` does not copy the object. It gives the same object a second name.
+
+  ## When to use a class
+
+  Use one when several values belong together and you will have many such groups, or when some functions always work on the same data. For one quick calculation, a function is enough. For a few fixed values, a tuple will do. In this course classes are mostly used for nodes and for building data structures.
+hi: |
+  Tum ek chhote bank ka program likh rahe ho. Har account ka ek owner hai aur ek balance, aur paisa aata jaata rehta hai. Alag alag variables se `asha_balance`, `ravi_balance` banate jaoge. Owner aur balance ko jodne wali koi cheez nahi hogi, aur koi bhi line kisi ko bhi badal degi.
+
+  **Class** mein tum ek baar bata dete ho ki account kya hota hai: usme kya store hota hai aur woh kya kya kar sakta hai. Phir us description se jitne chaho utne asli accounts bana lo. Har ek ko **object** kehte hain.
+
+  Class ko khaali admission form samjho. Object matlab ek bhara hua form. Design ek hai, bhari hui copies bahut saari, aur ek copy par likhne se doosri nahi badalti.
+
+  ## Class likhna
+
+  ```python
+  class Account:
+      def __init__(self, owner):
+          self.owner = owner
+          self.balance = 0
+
+      def deposit(self, amount):
+          self.balance += amount
+
+  a = Account("Asha")
+  a.deposit(500)
+  print(a.balance)
+  ```
+
+  Yeh `500` print karega. Ab ek ek hissa dekhte hain:
+
+  - `class Account:` se description shuru hoti hai. Class ka naam aam taur par capital letter se shuru karte hain.
+  - `Account("Asha")` naya object banata hai. Uske baad Python khud `__init__` chalata hai taaki object taiyaar ho jaaye. Is naam ke dono taraf do do underscore hain.
+  - `self.owner` aur `self.balance` **attributes** hain, yaani woh variables jo object ke andar rehte hain.
+  - `deposit` ek **method** hai, yaani class ka apna function. Isko dot lagakar call karte hain: `a.deposit(500)`.
+
+  Methods tum pehle bhi use kar chuke ho. `marks.append(5)` list object ka ek method hi toh hai.
+
+  ## self kya hai?
+
+  `deposit` method ek hi hai aur saare accounts usi ko use karte hain. Toh usko pata hona chahiye ki **kaunsa** account badalna hai. Wahi `self` hai: dot se pehle jo object likha hai.
+
+  Jab tum `a.deposit(500)` likhte ho, Python `deposit` ko chalata hai jisme `self` hota hai `a` aur `amount` hota hai `500`. Definition mein `self` likhna padta hai, lekin call karte waqt nahi bhejte.
+
+  Method ke andar `self.balance` us object ka apna balance hai. Sirf `balance` likhoge toh woh ek normal local variable hoga, jo method khatam hote hi gayab ho jaayega.
+
+  ## Object doosre object ko point kar sakta hai
+
+  Attribute mein kuch bhi rakh sakte ho, doosra object bhi. Yeh chhoti si class un linked lists aur trees ki shuruaat hai jo aage aayenge:
+
+  ```python
+  class Node:
+      def __init__(self, val):
+          self.val = val
+          self.next = None
+
+  first = Node(10)
+  second = Node(20)
+  first.next = second
+  print(first.next.val)
+  ```
+
+  Yeh `20` print karega. `first.next.val` ko left se right padho: `first` se shuru karo, `next` ke peeche jao, phir uska `val` lo. `None` ka matlab hai "abhi kisi ko point nahi kar raha".
+
+  Lists ki tarah yahan bhi `x = first` likhne se object ki copy nahi banti. Usi object ko doosra naam mil jaata hai.
+
+  ## Class kab banani chahiye
+
+  Jab kuch values hamesha saath rehti hon aur aise bahut saare groups banne hon, ya jab kuch functions hamesha ek hi data par kaam karte hon. Ek chhoti calculation ke liye function kaafi hai. Do teen fixed values ke liye tuple chalega. Is course mein classes zyadatar nodes ke liye aur data structures banane ke liye use hongi.
+examples:
+  - title: Two accounts from one class
+    note: "The same `deposit` code runs each time, but `self` is a different object. Asha's balance changes and Ravi's does not."
+    code: |
+      class Account:
+          def __init__(self, owner):
+              self.owner = owner
+              self.balance = 0
+
+          def deposit(self, amount):
+              self.balance += amount
+
+      a = Account("Asha")
+      b = Account("Ravi")
+
+      a.deposit(500)
+      a.deposit(200)
+      b.deposit(50)
+
+      print(a.owner, a.balance)
+      print(b.owner, b.balance)
+  - title: A method that returns an answer
+    note: "`add` changes the object and returns nothing. `average` changes nothing and returns a value."
+    code: |
+      class Student:
+          def __init__(self, name):
+              self.name = name
+              self.marks = []
+
+          def add(self, mark):
+              self.marks.append(mark)
+
+          def average(self):
+              if len(self.marks) == 0:
+                  return 0
+              return sum(self.marks) / len(self.marks)
+
+      s = Student("Meena")
+      s.add(80)
+      s.add(90)
+      print(s.name, s.average())
+  - title: Join three nodes into a chain
+    note: "Each `next` arrow is an attribute holding another object. The loop runs while `current` is an object and stops when it becomes `None`."
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.next = None
+
+      first = Node(10)
+      second = Node(20)
+      third = Node(30)
+      first.next = second
+      second.next = third
+
+      current = first
+      while current is not None:
+          print(current.val)
+          current = current.next
+mistakes:
+  - "Forgetting `self` as the first parameter of a method. Python then complains about the number of arguments."
+  - "Writing `balance = 0` in `__init__` when you mean `self.balance = 0`. The value is lost as soon as `__init__` ends."
+  - "Writing `_init_` with single underscores. Python never calls it, so the attributes are not created."
+  - "Calling `a.deposit` without brackets. That does not run the method."
+quiz:
+  - q: "In the call `a.deposit(100)`, what is `self` inside `deposit`?"
+    options: ["The class `Account`", "The number 100", "`None`", "The object `a`"]
+    answer: 3
+    why: "`self` is the object written before the dot. The 100 goes to the next parameter, `amount`."
+  - q: What does this print?
+    code: |
+      class Box:
+          def __init__(self):
+              self.items = 0
+
+      p = Box()
+      q = Box()
+      p.items = 5
+      print(q.items)
+    options: ["0", "5", "None", "An error"]
+    answer: 0
+    why: "`p` and `q` are two separate objects, each with its own `items`. It would be 5 if the second line were `q = p`."
+  - q: "When does `__init__` run?"
+    options:
+      - When Python reads the class definition
+      - "Only when you write `a.__init__()`"
+      - Each time you make a new object
+      - The first time you call any other method
+    answer: 2
+    why: "`Account(\"Asha\")` creates an object and runs `__init__` to set it up. Reading the class only defines the method and does not run it."
+  - q: What goes wrong here?
+    code: |
+      class Counter:
+          def __init__(self):
+              count = 0
+
+      c = Counter()
+      print(c.count)
+    options:
+      - It prints 0 as expected
+      - "There is an `AttributeError`, because `count` was only a local variable"
+      - "It prints `None`"
+      - "There is a `SyntaxError` in the class"
+    answer: 1
+    why: "Without `self.`, the value belongs to the function call and disappears. The object never gets a `count` attribute. The syntax is valid, which makes this bug easy to miss."
+exercises:
+  - id: rectangle
+    title: Rectangle
+    level: easy
+    prompt: |
+      Write a class `Rectangle`.
+
+      - `Rectangle(width, height)` stores both numbers in the attributes `width` and `height`.
+      - `area()` returns width times height.
+      - `is_square()` returns `True` if both sides are equal, and `False` if not.
+
+      `Rectangle(4, 5).area()` returns `20` and `Rectangle(4, 5).is_square()` returns `False`.
+    starter: |
+      class Rectangle:
+          pass
+    tests:
+      - {call: "Rectangle(4, 5).area()", expect: "20"}
+      - {call: "Rectangle(4, 5).is_square()", expect: "False"}
+      - {call: "Rectangle(3, 3).is_square()", expect: "True"}
+      - {call: "Rectangle(0, 7).area()", expect: "0"}
+      - {call: "Rectangle(6, 2).width", expect: "6"}
+      - {call: "Rectangle(6, 2).height", expect: "2"}
+    hints:
+      - "`__init__` needs three parameters: `self`, `width` and `height`."
+      - "In the methods, read the stored numbers as `self.width` and `self.height`."
+    solution: |
+      class Rectangle:
+          def __init__(self, width, height):
+              self.width = width
+              self.height = height
+
+          def area(self):
+              return self.width * self.height
+
+          def is_square(self):
+              return self.width == self.height
+    explanation: "`__init__` stores the sides on the object, so the methods can use them later without receiving them again."
+  - id: scoreboard
+    title: Scoreboard
+    level: medium
+    prompt: |
+      Write a class `Scoreboard` that keeps points for players.
+
+      - `Scoreboard()` starts with no players.
+      - `add(name, points)` adds points to a player. A new player starts from 0.
+      - `score(name)` returns that player's points, or `0` if the player is not known.
+      - `leader()` returns the name with the most points. On a tie, return the player who was added first. With no players, return `None`.
+
+      The tests use the helper `play`, which makes a board and adds each `(name, points)` pair. After `play([("Asha", 10), ("Ravi", 25), ("Asha", 5)])`, `score("Asha")` returns `15` and `leader()` returns `"Ravi"`. Points are never negative and every first score is above 0.
+    starter: |
+      class Scoreboard:
+          def __init__(self):
+              pass
+
+          def add(self, name, points):
+              pass
+
+          def score(self, name):
+              pass
+
+          def leader(self):
+              pass
+    support: |
+      def play(rounds):
+          board = Scoreboard()
+          for name, points in rounds:
+              board.add(name, points)
+          return board
+    tests:
+      - {call: 'play([("Asha", 10), ("Ravi", 25), ("Asha", 5)]).score("Asha")', expect: "15"}
+      - {call: 'play([("Asha", 10), ("Ravi", 25), ("Asha", 5)]).leader()', expect: '"Ravi"'}
+      - {call: 'play([("Asha", 10)]).score("Meena")', expect: "0"}
+      - {call: "play([]).leader()", expect: "None"}
+      - {call: 'play([("Om", 7), ("Zoya", 7)]).leader()', expect: '"Om"'}
+      - {call: '[play([("Om", 7)]).score("Om"), play([]).score("Om")]', expect: "[7, 0]"}
+    hints:
+      - "Keep a dictionary in `self.points`, created in `__init__`."
+      - "`add` is the counting pattern from the dictionaries lesson, with `points` in place of 1."
+      - "In `leader`, loop over `self.points.items()` and replace the best only when a score is strictly greater."
+    solution: |
+      class Scoreboard:
+          def __init__(self):
+              self.points = {}
+
+          def add(self, name, points):
+              self.points[name] = self.points.get(name, 0) + points
+
+          def score(self, name):
+              return self.points.get(name, 0)
+
+          def leader(self):
+              best_name = None
+              best_points = 0
+              for name, points in self.points.items():
+                  if points > best_points:
+                      best_name = name
+                      best_points = points
+              return best_name
+    explanation: "The dictionary lives on the object, so every method sees the same scores and each board has its own. The dictionary keeps players in the order they were added, which settles ties."

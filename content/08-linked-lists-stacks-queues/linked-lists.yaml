@@ -1,0 +1,314 @@
+title: Linked lists
+minutes: 25
+summary: Build a chain of nodes, walk through it, and add or remove items by changing links.
+en: |
+  Think of a treasure hunt. The first clue tells you where the second clue is. The second tells you where the third is. Nobody gives you the full list of places. You only know where to start.
+
+  A **linked list** stores data in exactly this way.
+
+  ## Nodes and links
+
+  Each item sits in a small object called a **node**. A node holds two things:
+
+  - `val`, the data
+  - `next`, a link to the node that comes after it
+
+  The first node is called the **head**. The last node has `next = None`, which means "nothing after me".
+
+  ```text
+  head
+   |
+   v
+  [10 | next] -> [20 | next] -> [30 | None]
+  ```
+
+  In Python a link is just a variable that refers to another object. Writing `a.next = b` does not copy `b`. It only makes `a` point to it.
+
+  ## Walking the list
+
+  There is no `items[2]` here. To reach the third node, start at the head and follow `next` twice. The usual loop is:
+
+  ```python
+  current = head
+  while current is not None:
+      print(current.val)
+      current = current.next
+  ```
+
+  Use a separate variable such as `current`. If you move `head` itself, you lose the only way back to the start.
+
+  ## Adding and removing
+
+  To add at the front, make a new node, point it to the old head, and call it the new head. That is always the same small amount of work, even with a million nodes.
+
+  A Python list keeps its items side by side, so `items.insert(0, x)` must shift every item by one place. That is O(n).
+
+  To remove a node, make the node **before** it skip over it: `before.next = before.next.next`. Once you are standing at `before`, this is one step. Finding `before` is what takes time.
+
+  ## The dummy node trick
+
+  Removing the head is a special case, because no node comes before it. Many people create an extra node, called a **dummy**, and point it to the head. Now every real node has a node before it, and one rule works for all of them. The answer at the end is `dummy.next`.
+
+  ## When to use it
+
+  - You often add or remove at the front, or at a node you are already holding.
+  - You are building another structure on top, such as a stack, a queue or a cache.
+
+  Do not use it when you need `items[i]` often. For everyday Python work, a normal list is simpler and usually faster. Linked lists matter because they teach you to handle links, and trees and graphs are made of links too.
+hi: |
+  Ek treasure hunt socho. Pehli parchi batati hai ki doosri kahan hai. Doosri batati hai ki teesri kahan hai. Saari jagahon ki poori list tumhe koi nahi deta. Tumhe bas itna pata hai ki shuru kahan se karna hai.
+
+  **Linked list** data ko bilkul aise hi rakhti hai.
+
+  ## Node aur link
+
+  Har item ek chhote object mein rehta hai, jise **node** kehte hain. Node ke andar do cheezein hoti hain:
+
+  - `val`, yaani data
+  - `next`, yaani agle node ka link
+
+  Pehle node ko **head** kehte hain. Aakhri node mein `next = None` hota hai, matlab "mere baad koi nahi".
+
+  ```text
+  head
+   |
+   v
+  [10 | next] -> [20 | next] -> [30 | None]
+  ```
+
+  Python mein link bas ek variable hai jo kisi doosre object ko refer karta hai. `a.next = b` likhne se `b` ki copy nahi banti. Bas `a` ab `b` ki taraf point karne lagta hai.
+
+  ## List mein chalna
+
+  Yahan `items[2]` jaisa kuch nahi hota. Teesre node tak jaana hai toh head se shuru karo aur do baar `next` follow karo. Loop aam taur par aisa dikhta hai:
+
+  ```python
+  current = head
+  while current is not None:
+      print(current.val)
+      current = current.next
+  ```
+
+  Chalne ke liye `current` jaisa alag variable rakho. Agar `head` ko hi aage badha diya, toh shuruaat tak wapas jaane ka raasta kho jaayega.
+
+  ## Jodna aur hatana
+
+  Front mein add karna ho toh naya node banao, use purane head ki taraf point karo, aur ab usi ko naya head maan lo. Dus lakh nodes hon tab bhi kaam utna hi chhota rehta hai.
+
+  Python list apne items ko ek ke baad ek, saath-saath rakhti hai. Isliye `items.insert(0, x)` mein har item ko ek jagah khiskana padta hai. Yeh O(n) hai.
+
+  Kisi node ko hatana ho toh uske **pehle wale** node se kaho ki use skip kar de: `before.next = before.next.next`. Agar tum `before` par khade ho toh yeh ek hi step hai. Time `before` ko dhoondhne mein lagta hai.
+
+  ## Dummy node wali trick
+
+  Head ko hatana thoda alag case hai, kyunki uske pehle koi node hota hi nahi. Isliye log aksar ek extra node banate hain, jise **dummy** kehte hain, aur use head ki taraf point kar dete hain. Ab har asli node ke pehle koi na koi node hai, toh ek hi rule sab par chal jaata hai. End mein answer `dummy.next` hota hai.
+
+  ## Kab use karna hai
+
+  - Tumhe baar-baar front par, ya kisi aise node par jo pehle se tumhare paas hai, add ya remove karna hai.
+  - Tum iske upar kuch aur bana rahe ho, jaise stack, queue ya cache.
+
+  Agar `items[i]` baar-baar chahiye, toh ise mat use karo. Roz ke Python kaam mein normal list zyada simple hai aur aksar fast bhi. Phir bhi linked list seekhna zaroori hai, kyunki isse links sambhalna aata hai, aur trees aur graphs bhi links se hi bante hain.
+examples:
+  - title: Build a list and walk through it
+    note: Watch `current` move from node to node while `head` stays where it is.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      head = Node(10)
+      head.next = Node(20)
+      head.next.next = Node(30)
+
+      current = head
+      while current is not None:
+          print(current.val)
+          current = current.next
+
+      print("Head is still", head.val)
+  - title: Add at the front, then remove a value
+    note: Removing 20 changes only one link, the one inside the node before it.
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def show(head):
+          current = head
+          parts = []
+          while current is not None:
+              parts.append(str(current.val))
+              current = current.next
+          print(" -> ".join(parts))
+
+      head = Node(20, Node(30))
+      head = Node(10, head)
+      show(head)
+
+      before = head
+      while before.next is not None and before.next.val != 20:
+          before = before.next
+      if before.next is not None:
+          before.next = before.next.next
+      show(head)
+mistakes:
+  - Moving `head` while walking. After the loop `head` is `None` and the list is lost.
+  - Reading `current.next` when `current` is already `None`. Python then raises an AttributeError.
+  - Changing `head.next` before saving the old link when adding a node. Everything after the head gets cut off.
+  - Forgetting that the head itself may be the node to remove.
+complexity:
+  - {what: Add or remove at the front, time: O(1), space: O(1)}
+  - {what: Reach the item at position i, time: O(i), space: O(1)}
+  - {what: Search for a value, time: O(n), space: O(1)}
+  - {what: Remove the node after one you already hold, time: O(1), space: O(1)}
+quiz:
+  - q: How do you know you have reached the last node?
+    options:
+      - Its `val` is `None`
+      - Its `next` is the head
+      - Its `next` is `None`
+      - Its index is `len(head) - 1`
+    answer: 2
+    why: The last node has nothing after it, so its link is `None`. A node's value says nothing about its position, and our nodes have no `len`.
+  - q: What does this print?
+    code: |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      a = Node(1, Node(2, Node(3)))
+      a.next = a.next.next
+      print(a.next.val)
+    options: ["1", "2", "3", "It raises an error"]
+    answer: 2
+    why: "`a.next` was the node with 2. It now points to the node after that, which holds 3. The node with 2 has been skipped."
+  - q: Which job is faster on a linked list than on a Python list of the same size?
+    options:
+      - Adding an item at the front
+      - Reading the item in the middle
+      - Checking whether a value is present
+      - Adding an item at the end when you only have the head
+    answer: 0
+    why: Adding at the front changes one link, while a Python list shifts every item. Reading the middle is slower on a linked list, because you must walk there.
+exercises:
+  - id: count-nodes
+    title: Count the nodes
+    level: easy
+    prompt: |
+      Write `count_nodes(head)` that returns how many nodes are in the linked list starting at `head`.
+
+      For the list `4 -> 7 -> 9` it returns `3`. An empty list has `head = None`, and the answer is `0`.
+
+      The `Node` class and the helpers `from_list` and `to_list` are given to you.
+    support: &support |
+      class Node:
+          def __init__(self, val, next=None):
+              self.val = val
+              self.next = next
+
+      def from_list(values):
+          """Make a linked list and return its head."""
+          head = None
+          for val in reversed(values):
+              head = Node(val, head)
+          return head
+
+      def to_list(head):
+          """Read a linked list back into a Python list."""
+          values = []
+          while head is not None:
+              values.append(head.val)
+              head = head.next
+          return values
+    starter: |
+      def count_nodes(head):
+          pass
+    tests:
+      - {call: "count_nodes(from_list([4, 7, 9]))", expect: "3"}
+      - {call: "count_nodes(from_list([5]))", expect: "1"}
+      - {call: "count_nodes(None)", expect: "0"}
+      - {call: "count_nodes(from_list([0, 0, 0, 0]))", expect: "4"}
+    hints:
+      - Start with `count = 0` and `current = head`.
+      - Inside `while current is not None`, add one to the count and move to `current.next`.
+    solution: |
+      def count_nodes(head):
+          count = 0
+          current = head
+          while current is not None:
+              count += 1
+              current = current.next
+          return count
+    explanation: Every node is visited once, so the time is O(n). Only two variables are used, so the space is O(1).
+  - id: insert-at
+    title: Insert at a position
+    level: medium
+    prompt: |
+      Write `insert_at(head, index, val)` that adds a new node holding `val` so that it ends up at position `index`, counting from 0. Return the head of the list.
+
+      For `10 -> 20 -> 30`, `insert_at(head, 1, 15)` gives `10 -> 15 -> 20 -> 30`.
+
+      `index` is always between 0 and the length of the list. Index 0 gives the list a new head. An index equal to the length adds at the end.
+    support: *support
+    starter: |
+      def insert_at(head, index, val):
+          pass
+    tests:
+      - {call: "to_list(insert_at(from_list([10, 20, 30]), 1, 15))", expect: "[10, 15, 20, 30]"}
+      - {call: "to_list(insert_at(from_list([10, 20]), 0, 5))", expect: "[5, 10, 20]"}
+      - {call: "to_list(insert_at(from_list([10, 20]), 2, 30))", expect: "[10, 20, 30]"}
+      - {call: "to_list(insert_at(None, 0, 1))", expect: "[1]"}
+      - {call: "to_list(insert_at(from_list([1, 2, 4]), 2, 3))", expect: "[1, 2, 3, 4]"}
+    hints:
+      - Handle index 0 first. The new node points to the old head and becomes the new head.
+      - Otherwise walk to the node at position `index - 1`.
+      - Build the new node with its `next` already set to `before.next`, then set `before.next` to the new node.
+    solution: |
+      def insert_at(head, index, val):
+          if index == 0:
+              return Node(val, head)
+          before = head
+          for _ in range(index - 1):
+              before = before.next
+          before.next = Node(val, before.next)
+          return head
+    explanation: Walking to the right place takes O(index) time, which is O(n) at worst. The insertion itself changes a single link. Extra space is O(1).
+  - id: remove-value
+    title: Remove every copy
+    level: medium
+    prompt: |
+      Write `remove_value(head, target)` that removes **every** node whose value equals `target`. Return the head of the list that remains.
+
+      For `3 -> 1 -> 3 -> 2` and target `3`, the result is `1 -> 2`.
+
+      The head may need to go, several matching nodes may be next to each other, and the result may be empty (`None`).
+    support: *support
+    starter: |
+      def remove_value(head, target):
+          pass
+    tests:
+      - {call: "to_list(remove_value(from_list([3, 1, 3, 2]), 3))", expect: "[1, 2]"}
+      - {call: "to_list(remove_value(from_list([1, 5, 5, 5, 2]), 5))", expect: "[1, 2]"}
+      - {call: "to_list(remove_value(from_list([7, 7, 7]), 7))", expect: "[]"}
+      - {call: "to_list(remove_value(from_list([1, 2]), 9))", expect: "[1, 2]"}
+      - {call: "to_list(remove_value(None, 1))", expect: "[]"}
+      - {call: "to_list(remove_value(from_list([1, 2, 4]), 4))", expect: "[1, 2]"}
+    hints:
+      - Create `dummy = Node(0, head)` so that the head also has a node before it.
+      - Stand on `before` and look at `before.next`. If it matches, skip over it.
+      - Move `before` forward only when you did not remove anything. The next node may match too.
+    solution: |
+      def remove_value(head, target):
+          dummy = Node(0, head)
+          before = dummy
+          while before.next is not None:
+              if before.next.val == target:
+                  before.next = before.next.next
+              else:
+                  before = before.next
+          return dummy.next
+    explanation: The dummy removes the special case for the head. Each node is checked once, giving O(n) time and O(1) space.

@@ -1,0 +1,329 @@
+title: Memoization
+minutes: 25
+summary: Spot a recursion that repeats its own work, and fix it by saving each answer the first time.
+en: |
+  Your hostel has a staircase with 5 steps. You can climb 1 step or 2 steps at a time. In how many different ways can you reach the top?
+
+  Think about your **last move**. You either came from one step below or from two steps below. So:
+
+  ```text
+  ways(5) = ways(4) + ways(3)
+  ```
+
+  That is a recursion you can already write. The trouble is how much work it does.
+
+  ## The same question, again and again
+
+  ```text
+  ways(5)
+  ├─ ways(4)
+  │  ├─ ways(3)      <- solved here
+  │  └─ ways(2)
+  └─ ways(3)         <- solved again from zero
+  ```
+
+  Inside `ways(5)`, the function works out `ways(3)` 2 times and `ways(2)` 3 times. For 5 steps that is 15 calls in total. For 30 steps it is 2,692,537 calls, even though there are only 31 different questions, `ways(0)` to `ways(30)`.
+
+  A smaller question of the same kind is called a **subproblem**. When the same subproblem keeps coming back, we say the subproblems **overlap**.
+
+  ## The idea
+
+  Keep a notebook. Before solving a subproblem, look in the notebook. If the answer is there, use it. If not, solve it once and write it down.
+
+  This is **memoization**. The notebook is usually a dictionary called `memo`. With it, `ways(30)` needs only 59 calls.
+
+  Solving every subproblem once and reusing the answers is called **dynamic programming**, or DP. The name sounds heavy, but the idea is just this notebook.
+
+  ## The recipe, first four steps
+
+  You will use the same recipe in this whole stage. Write these down before any code:
+
+  1. **Meaning.** Say in words what the function returns. "`ways(n)` is the number of ways to climb `n` steps."
+  2. **Choice.** What was the last decision? Here: a jump of 1 or a jump of 2.
+  3. **Recurrence.** Write the answer using smaller answers. `ways(n) = ways(n - 1) + ways(n - 2)`. A **recurrence** is a rule like this one.
+  4. **Base cases.** Which answers need no work? `ways(0) = 1`, because standing still is the one way to climb nothing, and `ways(1) = 1`.
+
+  Two more steps, fill order and space, come in the next lesson.
+
+  ## What it costs
+
+  Count the different subproblems and multiply by the work done in each one. Here there are `n + 1` subproblems with one addition each, so the time is **O(n)**. The memo and the call stack each take O(n) space.
+
+  ## The short way in Python
+
+  Python can keep the notebook for you:
+
+  ```python
+  from functools import cache
+
+  @cache
+  def ways(n):
+      if n <= 1:
+          return 1
+      return ways(n - 1) + ways(n - 2)
+  ```
+
+  The line `@cache` makes Python remember every result. The arguments must be hashable, so numbers, strings and tuples work but lists do not. Learn the dictionary version first, because it shows what is really going on.
+
+  ## When it helps and when it does not
+
+  Use it when the answer is built from smaller answers **and** the same smaller questions repeat. Merge sort also uses recursion, but its halves are different pieces of the list, so a notebook would save almost nothing.
+
+  Watch the depth too. Python stops at about 1,000 nested calls by default, so `ways(5000)` raises `RecursionError` even with a memo. The next lesson removes that limit.
+hi: |
+  Tumhare hostel mein 5 steps ki seedhi hai. Ek baar mein tum 1 step ya 2 steps chadh sakte ho. Upar pahunchne ke kitne alag tareeke hain?
+
+  Apne **last move** ke baare mein socho. Ya toh tum ek step neeche se aaye, ya do step neeche se. Matlab:
+
+  ```text
+  ways(5) = ways(4) + ways(3)
+  ```
+
+  Yeh recursion tum pehle se likh sakte ho. Dikkat yeh hai ki yeh kaam bahut zyada karta hai.
+
+  ## Wahi sawaal, baar baar
+
+  ```text
+  ways(5)
+  ├─ ways(4)
+  │  ├─ ways(3)      <- yahan solve kiya
+  │  └─ ways(2)
+  └─ ways(3)         <- phir se zero se solve kiya
+  ```
+
+  `ways(5)` ke andar function `ways(3)` ko 2 baar aur `ways(2)` ko 3 baar nikaalta hai. 5 steps ke liye total 15 calls lagti hain. 30 steps ke liye 2,692,537 calls, jabki alag sawaal sirf 31 hain, `ways(0)` se `ways(30)` tak.
+
+  Usi type ke chhote sawaal ko **subproblem** kehte hain. Jab wahi subproblem baar baar laut kar aaye, toh hum kehte hain ki subproblems **overlap** kar rahe hain.
+
+  ## Idea kya hai
+
+  Ek notebook rakho. Koi subproblem solve karne se pehle notebook mein dekho. Answer likha hai toh wahi use karo. Nahi likha, toh ek baar solve karo aur likh lo.
+
+  Isi ko **memoization** kehte hain. Notebook aam taur par ek dictionary hoti hai jiska naam `memo` rakhte hain. Iske saath `ways(30)` mein sirf 59 calls lagti hain.
+
+  Har subproblem ko ek hi baar solve karna aur answer ko dobara use karna, isi ko **dynamic programming** ya DP kehte hain. Naam bhaari lagta hai, par andar baat bas isi notebook ki hai.
+
+  ## Recipe ke pehle chaar steps
+
+  Is poore stage mein hum yahi recipe chalayenge. Code likhne se pehle yeh cheezein likh lo:
+
+  1. **Meaning.** Shabdon mein bolo ki function kya return karta hai. "`ways(n)` matlab `n` steps chadhne ke kitne tareeke hain."
+  2. **Choice.** Aakhri decision kya tha? Yahan: 1 ka jump ya 2 ka jump.
+  3. **Recurrence.** Answer ko chhote answers se likho. `ways(n) = ways(n - 1) + ways(n - 2)`. Aise rule ko hi **recurrence** kehte hain.
+  4. **Base cases.** Kaunse answers bina mehnat ke pata hain? `ways(0) = 1`, kyunki kuch na chadhne ka ek hi tareeka hai, khade raho. Aur `ways(1) = 1`.
+
+  Do steps aur hain, fill order aur space. Woh agle lesson mein aayenge.
+
+  ## Kharcha kitna hai
+
+  Gino ki alag subproblems kitne hain, aur usko har subproblem ke kaam se multiply karo. Yahan `n + 1` subproblems hain aur har ek mein ek addition, toh time **O(n)** hai. Memo aur call stack, dono O(n) space lete hain.
+
+  ## Python ka short tareeka
+
+  Python yeh notebook khud bhi sambhal sakta hai:
+
+  ```python
+  from functools import cache
+
+  @cache
+  def ways(n):
+      if n <= 1:
+          return 1
+      return ways(n - 1) + ways(n - 2)
+  ```
+
+  `@cache` wali line se Python har result yaad rakhta hai. Arguments hashable hone chahiye, yaani numbers, strings aur tuples chalenge, lists nahi. Pehle dictionary wala version seekho, kyunki usmein dikhta hai ki andar sach mein kya ho raha hai.
+
+  ## Kab kaam aata hai, kab nahi
+
+  Tab use karo jab bada answer chhote answers se banta ho **aur** wahi chhote sawaal repeat hote hon. Merge sort mein bhi recursion hai, lekin uske halves list ke alag alag tukde hote hain, toh notebook se lagbhag kuch nahi bachega.
+
+  Depth ka bhi dhyan rakho. Python default mein lagbhag 1,000 nested calls par ruk jaata hai, isliye `ways(5000)` memo ke saath bhi `RecursionError` dega. Agla lesson yeh limit hata deta hai.
+examples:
+  - title: Plain recursion repeats its work
+    note: Watch how often `ways(2)` and `ways(3)` start again from nothing. Five steps already need 15 calls.
+    code: |
+      calls = 0
+
+      def ways(n):
+          global calls
+          calls += 1
+          if n <= 1:
+              return 1
+          return ways(n - 1) + ways(n - 2)
+
+      print("Ways:", ways(5))
+      print("Calls:", calls)
+  - title: The same recursion with a notebook
+    note: Watch `memo` fill up from the small answers. The second time `ways(3)` is asked, it returns at once.
+    code: |
+      calls = 0
+
+      def ways(n, memo):
+          global calls
+          calls += 1
+          if n <= 1:
+              return 1
+          if n in memo:
+              return memo[n]
+          memo[n] = ways(n - 1, memo) + ways(n - 2, memo)
+          return memo[n]
+
+      print("Ways:", ways(5, {}))
+      print("Calls:", calls)
+mistakes:
+  - Computing the answer and returning it without saving it in `memo`. The program is still correct, but just as slow as before.
+  - "Writing `if memo.get(n):` to check the notebook. A saved answer of `0` or `False` looks like a missing one, so it is solved again. Use `if n in memo:`."
+  - "Using `def ways(n, memo={})`. Python creates that dictionary once and shares it between all calls, so answers from one problem can leak into another."
+complexity:
+  - {what: Stairs with plain recursion, time: O(2ⁿ) at most, space: O(n) call stack}
+  - {what: Stairs with a memo, time: O(n), space: O(n)}
+quiz:
+  - q: What does memoization change about a recursive function?
+    options:
+      - It removes the base cases
+      - It turns the recursion into a loop
+      - It saves each answer so the same subproblem is not solved twice
+      - It makes every single call run faster
+    answer: 2
+    why: The recursion and its base cases stay the same. Only the repeated solving disappears. One call is not faster, there are just far fewer of them.
+  - q: Which problem gains almost nothing from a memo?
+    options:
+      - Merge sort on a list
+      - Counting ways to climb stairs
+      - Fibonacci numbers
+      - Counting paths in a grid
+    answer: 0
+    why: The two halves in merge sort are different pieces, so no subproblem comes back. In the other three, the same smaller question is asked many times.
+  - q: "A function `f(i, j)` is memoized. `i` can be 0 to 9 and `j` can be 0 to 19. At most how many answers are stored?"
+    options: ["30", "10", "20", "200"]
+    answer: 3
+    why: "Every pair `(i, j)` is a different subproblem, so there are 10 × 20 = 200. Adding them to get 30 is the common slip."
+  - q: Why is `if n in memo` safer than `if memo.get(n)`?
+    options:
+      - "`get` raises an error when the key is missing"
+      - A saved answer may be `0` or `False`, which `if` treats as nothing saved
+      - "`in` is O(1) but `get` is O(n)"
+    answer: 1
+    why: "`get` returns `None` for a missing key, and `if` treats `None`, `0` and `False` in the same way. Both operations are O(1) on average, and `get` does not raise an error."
+exercises:
+  - id: three-before
+    title: Sum of the three before
+    level: easy
+    prompt: |
+      A sequence starts with `0, 1, 1`. After that, every number is the sum of the **three** numbers before it: `0, 1, 1, 2, 4, 7, 13, ...`
+
+      Write `three_before(n)` that returns the number at position `n`, counting from 0. Use recursion with a memo.
+
+      `three_before(5)` returns `7`, because `1 + 2 + 4 = 7`. `n` is between 0 and 200.
+    starter: |
+      def three_before(n):
+          pass
+    tests:
+      - {call: "three_before(5)", expect: "7"}
+      - {call: "three_before(0)", expect: "0"}
+      - {call: "three_before(1)", expect: "1"}
+      - {call: "three_before(2)", expect: "1"}
+      - {call: "three_before(10)", expect: "149"}
+      - {call: "three_before(60)", expect: "2544489349890656"}
+    hints:
+      - Positions 0, 1 and 2 are the base cases.
+      - Write an inner function `solve(k)` that checks `memo` before doing any work.
+      - Save the sum in `memo[k]` first, then return it.
+    solution: |
+      def three_before(n):
+          memo = {0: 0, 1: 1, 2: 1}
+
+          def solve(k):
+              if k in memo:
+                  return memo[k]
+              memo[k] = solve(k - 1) + solve(k - 2) + solve(k - 3)
+              return memo[k]
+
+          return solve(n)
+    explanation: Putting the base cases straight into the memo keeps the code short. Each position is solved once, so time and space are both O(n).
+  - id: can-pay
+    title: Exact payment
+    level: medium
+    prompt: |
+      A shop has no change, so you must pay exactly. You have as many coins as you like of each value in `coins`.
+
+      Write `can_pay(coins, amount)` that returns `True` if some coins add up to exactly `amount`, and `False` if not. Coin values are positive.
+
+      `can_pay([5, 7], 17)` returns `True`, because `5 + 5 + 7 = 17`. `can_pay([5, 7], 13)` returns `False`. An amount of `0` is always payable, by giving nothing.
+    starter: |
+      def can_pay(coins, amount):
+          pass
+    tests:
+      - {call: "can_pay([5, 7], 17)", expect: "True"}
+      - {call: "can_pay([5, 7], 13)", expect: "False"}
+      - {call: "can_pay([3], 0)", expect: "True"}
+      - {call: "can_pay([], 4)", expect: "False"}
+      - {call: "can_pay([4, 6, 8, 10], 301)", expect: "False"}
+      - {call: "can_pay([10, 3], 11)", expect: "False"}
+    hints:
+      - "Meaning: `solve(left)` says whether exactly `left` can be paid. Choice: which coin do you give next?"
+      - "`solve(0)` is `True`, and `solve` of a negative number is `False`."
+      - Most saved answers here are `False`, so check the notebook with `if left in memo`.
+    solution: |
+      def can_pay(coins, amount):
+          memo = {}
+
+          def solve(left):
+              if left == 0:
+                  return True
+              if left < 0:
+                  return False
+              if left in memo:
+                  return memo[left]
+              memo[left] = False
+              for coin in coins:
+                  if solve(left - coin):
+                      memo[left] = True
+                      break
+              return memo[left]
+
+          return solve(amount)
+    explanation: There are at most `amount` subproblems and each tries every coin, so the time is O(amount × number of coins) and the space is O(amount).
+  - id: count-messages
+    title: Hidden messages
+    level: medium
+    prompt: |
+      Your friend sends secret messages by turning letters into numbers: A is `1`, B is `2`, up to Z which is `26`. The numbers are joined without spaces, so one string of digits can have several meanings.
+
+      Write `count_messages(digits)` that returns how many different messages the string could stand for. `digits` has at least one character. No letter has a code starting with `0`.
+
+      `count_messages("123")` returns `3`: `1 2 3` is ABC, `12 3` is LC, and `1 23` is AW. `count_messages("06")` returns `0`.
+    starter: |
+      def count_messages(digits):
+          pass
+    tests:
+      - {call: 'count_messages("123")', expect: "3"}
+      - {call: 'count_messages("06")', expect: "0"}
+      - {call: 'count_messages("10")', expect: "1"}
+      - {call: 'count_messages("27")', expect: "1"}
+      - {call: 'count_messages("100")', expect: "0"}
+      - {call: 'count_messages("1" * 30)', expect: "1346269"}
+    hints:
+      - "Meaning: `solve(i)` is the number of messages in `digits` from position `i` to the end."
+      - "Choice: read one digit as a letter, or read two digits as a letter. This is the staircase again, with some jumps not allowed."
+      - "If `digits[i]` is `0`, the answer is 0. If `i` has reached the end, the answer is 1, because one full message is complete."
+    solution: |
+      def count_messages(digits):
+          memo = {}
+
+          def solve(i):
+              if i == len(digits):
+                  return 1
+              if digits[i] == "0":
+                  return 0
+              if i in memo:
+                  return memo[i]
+              total = solve(i + 1)
+              if i + 1 < len(digits) and int(digits[i:i + 2]) <= 26:
+                  total += solve(i + 2)
+              memo[i] = total
+              return total
+
+          return solve(0)
+    explanation: There is one subproblem per position and each makes at most two choices, so time and space are both O(n).

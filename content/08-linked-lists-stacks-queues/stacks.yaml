@@ -1,0 +1,331 @@
+title: Stacks
+minutes: 25
+summary: Use a last-in, first-out structure to undo actions, match brackets and evaluate expressions.
+en: |
+  Think of a pile of steel plates in a hostel mess. A clean plate goes on top. The next person takes the plate from the top. The plate placed last is the first to leave.
+
+  A **stack** works like this. The rule is called **LIFO**: last in, first out.
+
+  ## The operations
+
+  - **push**: put an item on top
+  - **pop**: remove the top item and get it
+  - **peek**: look at the top item without removing it
+
+  You do not touch anything below the top. This limit is useful, because it makes the behaviour easy to predict.
+
+  ## A stack in Python
+
+  A normal list already does the job. The end of the list is the top.
+
+  ```python
+  stack = []
+  stack.append("a")    # push
+  stack.append("b")
+  top = stack[-1]      # peek, gives "b"
+  item = stack.pop()   # pop, gives "b"
+  ```
+
+  `append` and `pop()` at the end take O(1) time. (An `append` is occasionally slower because the list has to grow, but it averages out to O(1).) Do not use the front of the list as the top. `insert(0, x)` and `pop(0)` shift every item, which is O(n).
+
+  Popping from an empty list raises an `IndexError`. So check `if stack:` first. An empty list counts as `False`.
+
+  ## Matching brackets
+
+  Is `{[()]}` written correctly? Every closing bracket must match the **most recent** bracket that is still open. "Most recent" is the clue that a stack fits.
+
+  - Opening bracket: push it.
+  - Closing bracket: pop the top. It must be the matching opening bracket.
+  - At the end: the stack must be empty.
+
+  ```text
+  text:  ( [ ) ]
+  push (          stack: (
+  push [          stack: ( [
+  see  )          top is [, not (, so the text is wrong
+  ```
+
+  Counting brackets is not enough. `([)]` has equal numbers of every kind, and it is still wrong.
+
+  ## You already use one
+
+  When a function calls another function, Python puts the new call on top of the **call stack**. The function called last finishes first. That is why every recursive solution can also be written with a loop and your own stack.
+
+  ## When to use it
+
+  - The latest thing must be handled first: undo, back button, nested brackets, nested folders.
+  - You want to turn recursion into a loop.
+  - You need the nearest earlier item that fits some condition. The next lesson is about this.
+
+  If items must leave in the order they came, like people at a ticket counter, a stack is wrong. You need a queue, which comes at the end of this stage.
+hi: |
+  Hostel mess mein steel ki plates ka dher socho. Saaf plate upar rakhi jaati hai. Agla banda bhi upar se hi plate uthata hai. Jo plate sabse baad mein rakhi, wahi sabse pehle jaati hai.
+
+  **Stack** aise hi kaam karta hai. Is rule ka naam hai **LIFO**: last in, first out.
+
+  ## Operations
+
+  - **push**: item ko upar rakhna
+  - **pop**: upar wala item hatana aur use le lena
+  - **peek**: upar wale item ko bina hataye dekhna
+
+  Top ke neeche ki kisi cheez ko haath nahi lagate. Yeh pabandi kaam ki hai, kyunki isse behaviour samajhna aasan ho jaata hai.
+
+  ## Python mein stack
+
+  Normal list hi kaafi hai. List ka end hi top hai.
+
+  ```python
+  stack = []
+  stack.append("a")    # push
+  stack.append("b")
+  top = stack[-1]      # peek, "b" milega
+  item = stack.pop()   # pop, "b" milega
+  ```
+
+  End par `append` aur `pop()` O(1) time lete hain. (Kabhi-kabhi list ko bada hona padta hai toh ek `append` slow hota hai, par average O(1) hi aata hai.) List ke front ko top mat banao. `insert(0, x)` aur `pop(0)` har item ko khiskate hain, jo O(n) hai.
+
+  Khaali list par `pop()` karoge toh `IndexError` aayega. Isliye pehle `if stack:` check karo. Khaali list `False` maani jaati hai.
+
+  ## Brackets match karna
+
+  Kya `{[()]}` sahi likha hai? Har closing bracket ko us opening bracket se match karna chahiye jo **sabse baad mein** khula aur abhi tak band nahi hua. "Sabse baad wala" sunte hi stack yaad aana chahiye.
+
+  - Opening bracket mila: push karo.
+  - Closing bracket mila: top ko pop karo. Woh usi type ka opening bracket hona chahiye.
+  - End mein: stack khaali hona chahiye.
+
+  ```text
+  text:  ( [ ) ]
+  push (          stack: (
+  push [          stack: ( [
+  dekha )         top par [ hai, ( nahi, toh text galat hai
+  ```
+
+  Sirf brackets ginne se kaam nahi chalega. `([)]` mein har type ke brackets barabar hain, phir bhi yeh galat hai.
+
+  ## Tum ise pehle se use kar rahe ho
+
+  Jab ek function doosre function ko call karta hai, Python nayi call ko **call stack** ke upar rakh deta hai. Jo function sabse baad mein call hua, wahi pehle khatam hota hai. Isi liye har recursive solution ko loop aur apne stack se bhi likha ja sakta hai.
+
+  ## Kab use karna hai
+
+  - Jo sabse naya hai use pehle handle karna hai: undo, back button, nested brackets, folder ke andar folder.
+  - Recursion ko loop mein badalna hai.
+  - Peeche ki taraf sabse paas wala aisa item chahiye jo koi condition poori kare. Agla lesson isi par hai.
+
+  Agar items ko usi order mein nikalna hai jismein woh aaye the, jaise ticket counter ki line, toh stack galat choice hai. Wahan queue chahiye, jo is stage ke end mein aayegi.
+examples:
+  - title: Undo in a text editor
+    note: Each typed word is pushed. Undo pops the most recent one.
+    code: |
+      actions = ["type hello", "type world", "undo", "type India", "undo", "undo", "undo"]
+      stack = []
+
+      for action in actions:
+          if action == "undo":
+              if stack:
+                  removed = stack.pop()
+                  print("Undo removed", removed)
+              else:
+                  print("Nothing to undo")
+          else:
+              word = action[5:]
+              stack.append(word)
+              print("Text:", " ".join(stack))
+  - title: Check that brackets match
+    note: In the second text the counts are equal, but the top of the stack is the wrong kind.
+    code: |
+      def is_balanced(text):
+          partner = {")": "(", "]": "[", "}": "{"}
+          stack = []
+          for ch in text:
+              if ch in "([{":
+                  stack.append(ch)
+              elif ch in partner:
+                  if not stack or stack.pop() != partner[ch]:
+                      return False
+          return len(stack) == 0
+
+      print(is_balanced("{a[0]}"))
+      print(is_balanced("([)]"))
+      print(is_balanced("(("))
+mistakes:
+  - Popping without checking that the stack has something in it. An extra closing bracket then causes an IndexError.
+  - Forgetting to check that the stack is empty at the end. The text `((` would be accepted.
+  - Using `pop(0)`. That removes the oldest item, so it is not a stack any more, and it is slow too.
+complexity:
+  - {what: Push with append, time: O(1) on average, space: O(1)}
+  - {what: Pop or peek at the end, time: O(1), space: O(1)}
+  - {what: Check brackets in a text of n characters, time: O(n), space: O(n)}
+quiz:
+  - q: You push 1, 2, 3, then pop once, then push 4. What do the next two pops return?
+    options: ["1, then 2", "3, then 4", "4, then 2", "4, then 3"]
+    answer: 2
+    why: The first pop removed 3. Pushing 4 leaves `[1, 2, 4]`, so 4 leaves first and then 2. The 3 is already gone.
+  - q: Why is counting opening and closing brackets not enough?
+    options:
+      - Counting is slower than using a stack
+      - The counts can be equal while the order is wrong, as in `([)]`
+      - Counting fails on long texts
+      - Python cannot count brackets in a string
+    answer: 1
+    why: A bracket must close the most recent open one. Counts say nothing about order. Counting is also O(n), so speed is not the reason.
+  - q: Which end of a Python list should be the top of the stack?
+    options:
+      - The end, because `append` and `pop()` do not shift other items
+      - The front, because index 0 is found fastest
+      - Either one, the cost is the same
+      - The middle, to balance the work
+    answer: 0
+    why: Adding or removing at the front makes Python shift every other item. Reading index 0 is fast, but `insert(0, x)` and `pop(0)` are O(n).
+  - q: Which job is a poor fit for a stack?
+    options:
+      - Undoing the last action
+      - Checking nested brackets
+      - Going back to the previous page
+      - Serving customers in the order they arrived
+    answer: 3
+    why: Customers should be served first come, first served. A stack would serve the newest one first. The other three all need the most recent item.
+exercises:
+  - id: collapse-pairs
+    title: Collapse equal neighbours
+    level: easy
+    prompt: |
+      Write `collapse(text)`. Whenever two equal letters are next to each other, both disappear. This can bring two other equal letters together, and they disappear too. Return what is left.
+
+      `collapse("abba")` returns `""`. First `bb` goes, then the two `a`s meet and go. `collapse("aaab")` returns `"ab"`, because only a **pair** of letters disappears.
+
+      An empty string gives an empty string.
+    starter: |
+      def collapse(text):
+          pass
+    tests:
+      - {call: 'collapse("abba")', expect: '""'}
+      - {call: 'collapse("aaab")', expect: '"ab"'}
+      - {call: 'collapse("abc")', expect: '"abc"'}
+      - {call: 'collapse("cabbad")', expect: '"cd"'}
+      - {call: 'collapse("")', expect: '""'}
+      - {call: 'collapse("zz")', expect: '""'}
+    hints:
+      - Go through the letters and keep the ones that have survived so far on a stack.
+      - If the new letter equals the top of the stack, pop. If not, push.
+      - Join the stack into a string at the end.
+    solution: |
+      def collapse(text):
+          stack = []
+          for ch in text:
+              if stack and stack[-1] == ch:
+                  stack.pop()
+              else:
+                  stack.append(ch)
+          return "".join(stack)
+    explanation: The top of the stack is always the left neighbour of the next letter. Each letter is pushed and popped at most once, so the time is O(n) and the space is O(n).
+  - id: postfix
+    title: Evaluate a postfix expression
+    level: medium
+    prompt: |
+      In **postfix** notation the operator comes after its two numbers. `2 3 +` means `2 + 3`. No brackets are ever needed. `2 3 + 4 *` means `(2 + 3) * 4`.
+
+      Write `evaluate(tokens)` that takes a list of strings and returns the result as an integer. Each token is a whole number (it may be negative, like `"-3"`) or one of `"+"`, `"-"`, `"*"`. The expression is always valid.
+
+      `evaluate(["2", "3", "+", "4", "*"])` returns `20`. Order matters for minus: `["9", "4", "-"]` is `9 - 4`, which is `5`.
+    starter: |
+      def evaluate(tokens):
+          pass
+    tests:
+      - {call: 'evaluate(["2", "3", "+", "4", "*"])', expect: "20"}
+      - {call: 'evaluate(["9", "4", "-"])', expect: "5"}
+      - {call: 'evaluate(["7"])', expect: "7"}
+      - {call: 'evaluate(["-3", "2", "*"])', expect: "-6"}
+      - {call: 'evaluate(["10", "2", "3", "*", "-"])', expect: "4"}
+      - {call: 'evaluate(["1", "2", "3", "4", "-", "-", "-"])', expect: "-2"}
+    hints:
+      - Push numbers. When an operator comes, pop two numbers, calculate, and push the result.
+      - The first number you pop is the **right** one.
+      - The last item left on the stack is the answer.
+    solution: |
+      def evaluate(tokens):
+          stack = []
+          for token in tokens:
+              if token in ("+", "-", "*"):
+                  right = stack.pop()
+                  left = stack.pop()
+                  if token == "+":
+                      stack.append(left + right)
+                  elif token == "-":
+                      stack.append(left - right)
+                  else:
+                      stack.append(left * right)
+              else:
+                  stack.append(int(token))
+          return stack.pop()
+    explanation: An operator always works on the two most recent results, which are on top of the stack. Each token is handled once, so time is O(n) and space is O(n).
+  - id: min-stack
+    title: Stack that knows its minimum
+    level: medium
+    prompt: |
+      Write a class `MinStack` with these methods. All of them must take O(1) time.
+
+      - `push(val)` puts a number on top.
+      - `pop()` removes the top number and returns it.
+      - `smallest()` returns the smallest number now in the stack, without removing it.
+
+      After pushing 5, 2 and 7, `smallest()` is `2`. After two pops it is `5`.
+
+      `pop` and `smallest` are only called when the stack is not empty. Numbers may repeat. The helper `run_stack` carries out steps and collects what `pop` and `smallest` return.
+    support: |
+      def run_stack(steps):
+          """A number is pushed. "pop" and "min" call pop() and smallest()."""
+          stack = MinStack()
+          results = []
+          for step in steps:
+              if step == "pop":
+                  results.append(stack.pop())
+              elif step == "min":
+                  results.append(stack.smallest())
+              else:
+                  stack.push(step)
+          return results
+    starter: |
+      class MinStack:
+          def __init__(self):
+              pass
+
+          def push(self, val):
+              pass
+
+          def pop(self):
+              pass
+
+          def smallest(self):
+              pass
+    tests:
+      - {call: 'run_stack([5, 2, 7, "min", "pop", "pop", "min"])', expect: "[2, 7, 2, 5]"}
+      - {call: 'run_stack([3, "min", "pop"])', expect: "[3, 3]"}
+      - {call: 'run_stack([4, 1, 1, "pop", "min", "pop", "min"])', expect: "[1, 1, 1, 4]"}
+      - {call: 'run_stack([1, 2, 3, "min", "pop", "min"])', expect: "[1, 3, 1]"}
+      - {call: 'run_stack([0, -5, "min", "pop", "min", 8, "min"])', expect: "[-5, -5, 0, 0]"}
+    hints:
+      - Searching the whole stack for the minimum is O(n). Remember it while pushing.
+      - Keep a second list. Its top is the smallest number in the stack at this moment.
+      - On every push, add `min(val, previous smallest)` to the second list. On every pop, pop both lists.
+    solution: |
+      class MinStack:
+          def __init__(self):
+              self.items = []
+              self.mins = []
+
+          def push(self, val):
+              self.items.append(val)
+              if self.mins:
+                  val = min(val, self.mins[-1])
+              self.mins.append(val)
+
+          def pop(self):
+              self.mins.pop()
+              return self.items.pop()
+
+          def smallest(self):
+              return self.mins[-1]
+    explanation: Each level of the stack remembers the minimum up to that level, so a pop brings back the older minimum. Every operation is O(1), with O(n) extra space.

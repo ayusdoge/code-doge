@@ -1,0 +1,370 @@
+title: Tries
+minutes: 25
+summary: Store words letter by letter so that you can check prefixes and suggest completions quickly.
+en: |
+  You type "te" in a search box and it suggests "tea" and "ten". It does not read the whole dictionary each time. It follows the letters you typed and looks at what can come next.
+
+  A **trie** (usually said like "try") is a tree made for this. Each link stands for one letter, and a path from the root spells the start of a word. The start of a word is called a **prefix**.
+
+  ```text
+          (root)
+             |
+             t
+           /   \
+          e     o*        * marks the end of a word
+         / \
+        a*  n*            words: tea, ten, to
+  ```
+
+  "tea" and "ten" share the path t, e. Common beginnings are stored only once.
+
+  ## A trie node
+
+  A binary tree node has two children. A trie node can have many, so it keeps them in a dictionary: letter to child node.
+
+  ```python
+  class TrieNode:
+      def __init__(self):
+          self.children = {}
+          self.is_word = False
+  ```
+
+  The letter is not stored inside the node. It is the key in the parent's `children`.
+
+  Why do we need `is_word`? In the picture, "te" is a path but we never added it as a word. A word can also end in the middle of a longer one: if you add "tea" and "team", the node for "tea" is not a leaf. The flag is the only sure sign that a word ends here.
+
+  ## The three operations
+
+  All of them start at the root and walk one letter at a time.
+
+  - **Insert:** if the letter has no child, create one. Move down. After the last letter, set `is_word = True`.
+  - **Search for a word:** if a letter has no child, the word is not there. After the last letter, return `is_word`.
+  - **Check a prefix:** the same walk, but reaching the end is enough. Return `True`.
+
+  To list completions, walk to the end of the prefix. Then visit everything below it and collect each node where `is_word` is true.
+
+  ## Cost
+
+  For a word of `k` letters, each operation takes **O(k)** steps on average. The number of words stored does not matter.
+
+  A `set` of words also checks a whole word in O(k) on average, because it must read all the letters to hash them. So for exact words, a set is simpler and uses less memory. The trie wins when the question is about **prefixes**. With a set you would have to test every word.
+
+  The price is memory. In the worst case there is one node, with its own dictionary, for every letter of every word.
+
+  ## When to use it
+
+  - Suggestions while typing, or counting words that start with something.
+  - Checking many words against a grid or a text one letter at a time, so that you can stop as soon as no word fits.
+
+  If you only ask "is this exact word in the list?", use a set.
+hi: |
+  Search box mein tum "te" type karte ho aur woh "tea" aur "ten" suggest kar deta hai. Woh har baar poori dictionary nahi padhta. Tumne jo letters likhe unke peeche chalta hai, aur dekhta hai ki aage kya aa sakta hai.
+
+  **Trie** (aam taur par "try" jaisa bolte hain) isi kaam ke liye bana tree hai. Har link ek letter hai, aur root se neeche ka raasta kisi word ki shuruaat banata hai. Word ki shuruaat wale hisse ko **prefix** kehte hain.
+
+  ```text
+          (root)
+             |
+             t
+           /   \
+          e     o*        * matlab yahan word khatam hota hai
+         / \
+        a*  n*            words: tea, ten, to
+  ```
+
+  "tea" aur "ten" dono t, e wala raasta share karte hain. Same shuruaat sirf ek baar store hoti hai.
+
+  ## Trie ka node
+
+  Binary tree ke node mein do children hote hain. Trie ke node mein kai ho sakte hain, isliye woh unhe dictionary mein rakhta hai: letter se child node tak.
+
+  ```python
+  class TrieNode:
+      def __init__(self):
+          self.children = {}
+          self.is_word = False
+  ```
+
+  Letter node ke andar store nahi hota. Woh parent ke `children` mein key hota hai.
+
+  `is_word` kyun chahiye? Upar ki picture mein "te" ka raasta toh hai, par humne use word ki tarah kabhi add nahi kiya. Aur koi word kisi lambe word ke beech mein bhi khatam ho sakta hai: "tea" aur "team" dono add karo, toh "tea" wala node leaf nahi rahega. Word yahan khatam hota hai, iska pakka nishaan sirf yeh flag hai.
+
+  ## Teen operations
+
+  Teeno root se shuru hote hain aur ek ek letter karke neeche chalte hain.
+
+  - **Insert:** agar letter ka child nahi hai toh bana do. Neeche jao. Aakhri letter ke baad `is_word = True` kar do.
+  - **Word search:** kisi letter ka child nahi mila toh word nahi hai. Aakhri letter ke baad `is_word` return karo.
+  - **Prefix check:** walk wahi hai, bas end tak pahunchna hi kaafi hai. `True` return karo.
+
+  Suggestions nikaalni hon toh pehle prefix ke end tak jao. Phir uske neeche sab jagah ghoomo, aur jahan `is_word` true mile woh word collect kar lo.
+
+  ## Cost
+
+  `k` letters ke word ke liye har operation average mein **O(k)** steps leta hai. Kitne words store hain, isse fark nahi padta.
+
+  Words ka `set` bhi poora word average mein O(k) mein check karta hai, kyunki hash nikaalne ke liye use saare letters padhne padte hain. Toh exact word ke liye set zyada simple hai aur memory bhi kam leta hai. Trie tab jeetta hai jab sawaal **prefix** ka ho. Set mein tumhe har word ko test karna padega.
+
+  Iski keemat memory hai. Worst case mein har word ke har letter ke liye ek node banta hai, aur har node ki apni dictionary hoti hai.
+
+  ## Kab use karna hai
+
+  - Type karte waqt suggestions dena, ya ginna ki kitne words kisi cheez se shuru hote hain.
+  - Bahut saare words ko grid ya text ke saath ek ek letter karke match karna, taaki jaise hi koi word fit na ho wahin ruk sako.
+
+  Agar sirf yeh poochhna hai ki "kya yeh exact word list mein hai?", toh set use karo.
+examples:
+  - title: Build a trie and search it
+    note: "\"te\" is a prefix but not a word, because no one set `is_word` on that node."
+    code: |
+      class TrieNode:
+          def __init__(self):
+              self.children = {}
+              self.is_word = False
+
+      def insert(root, word):
+          node = root
+          for ch in word:
+              if ch not in node.children:
+                  node.children[ch] = TrieNode()
+              node = node.children[ch]
+          node.is_word = True
+
+      def find(root, text):
+          node = root
+          for ch in text:
+              if ch not in node.children:
+                  return None
+              node = node.children[ch]
+          return node
+
+      root = TrieNode()
+      for word in ["tea", "ten", "to"]:
+          insert(root, word)
+
+      for text in ["tea", "te", "tap"]:
+          node = find(root, text)
+          print(text, "prefix:", node is not None, "word:", node is not None and node.is_word)
+  - title: Suggest words for a prefix
+    note: First walk to the node for "te". Then the recursion visits only what is below it, so "to" is never touched.
+    code: |
+      class TrieNode:
+          def __init__(self):
+              self.children = {}
+              self.is_word = False
+
+      root = TrieNode()
+      for word in ["ten", "to", "tea"]:
+          node = root
+          for ch in word:
+              if ch not in node.children:
+                  node.children[ch] = TrieNode()
+              node = node.children[ch]
+          node.is_word = True
+
+      def collect(node, path, found):
+          if node.is_word:
+              found.append(path)
+          for ch in sorted(node.children):
+              collect(node.children[ch], path + ch, found)
+
+      prefix = "te"
+      node = root
+      for ch in prefix:
+          node = node.children[ch]
+
+      found = []
+      collect(node, prefix, found)
+      print(found)
+mistakes:
+  - Forgetting to set `is_word` after the last letter. The path exists, but searching for the word returns `False`.
+  - Returning `True` from a word search as soon as the letters run out. That checks a prefix, so return `node.is_word`.
+  - Creating missing nodes while searching. A search should only read, or the trie fills up with letters of words that were never added.
+  - Stopping at the first `is_word` when collecting suggestions. Longer words such as "team" can continue below "tea".
+complexity:
+  - {what: "Insert, search or prefix check for k letters", time: O(k) on average, space: O(k) new nodes for an insert}
+  - {what: Whole trie with L letters in total, time: O(L) to build on average, space: O(L)}
+  - {what: "Prefix check using a list of n words", time: O(n · k), space: O(1)}
+quiz:
+  - q: You insert only "car" and "card". How many nodes does the trie have, without counting the root?
+    options: [7, 2, 4, 3]
+    answer: 2
+    why: The path c, a, r is shared and "card" adds one more node. The answer 7 counts every letter of both words separately.
+  - q: Only "team" was inserted. What should a search for the word "tea" return?
+    options:
+      - "`False`, because `is_word` is not set on that node"
+      - "`True`, because the path exists"
+      - It raises a `KeyError`
+      - "`True`, because the node for `a` has a child"
+    answer: 0
+    why: The path t, e, a exists, so "tea" is a prefix. No word was marked as ending there.
+  - q: A trie holds 10,000 words. How many steps down does it take to check whether any word starts with "pre"?
+    options: ["10,000", "About 14", "It depends on the longest word", "At most 3"]
+    answer: 3
+    why: You follow one link for each letter of the prefix. About 14 would be binary search over a sorted list of words.
+  - q: You only need to check whether whole words are in a fixed list. What is the best choice?
+    options: [A trie, A set, A binary tree, A sorted linked list]
+    answer: 1
+    why: A set checks a whole word in O(k) on average, like a trie, with simpler code and less memory. A trie is worth it when you need prefixes.
+exercises:
+  - id: trie-insert
+    title: Insert a word
+    level: easy
+    prompt: |
+      Write `insert(root, word)` that adds a word to a trie. Create only the nodes that are missing, and mark the last node with `is_word = True`. Return nothing.
+
+      The `TrieNode` class is given. The tests use the given helper `words_after(words)`. It makes an empty trie, inserts each word with your function, and returns all stored words in alphabetical order.
+
+      `words_after(["to", "tea", "to"])` returns `["tea", "to"]`. The helper `count_nodes(words)` does the same but returns the number of nodes without the root, so `count_nodes(["tea", "ten"])` returns `4`.
+    support: |
+      class TrieNode:
+          def __init__(self):
+              self.children = {}
+              self.is_word = False
+
+      def make(words):
+          root = TrieNode()
+          for word in words:
+              insert(root, word)
+          return root
+
+      def words_after(words):
+          found = []
+
+          def collect(node, path):
+              if node.is_word:
+                  found.append(path)
+              for ch in sorted(node.children):
+                  collect(node.children[ch], path + ch)
+
+          collect(make(words), "")
+          return found
+
+      def count_nodes(words):
+          def count(node):
+              return sum(1 + count(child) for child in node.children.values())
+
+          return count(make(words))
+    starter: |
+      def insert(root, word):
+          pass
+    tests:
+      - {call: 'words_after(["to", "tea", "to"])', expect: '["tea", "to"]'}
+      - {call: 'count_nodes(["tea", "ten"])', expect: "4"}
+      - {call: 'words_after(["team", "tea"])', expect: '["tea", "team"]'}
+      - {call: 'words_after(["tea", "team"])', expect: '["tea", "team"]'}
+      - {call: 'count_nodes(["car", "card", "car"])', expect: "4"}
+      - {call: 'words_after(["a"])', expect: '["a"]'}
+    hints:
+      - Keep a variable `node` that starts at `root` and moves down one letter at a time.
+      - If `ch` is not in `node.children`, put a new `TrieNode()` there. Then move into it in both cases.
+      - Set `is_word` after the loop, not inside it.
+    solution: |
+      def insert(root, word):
+          node = root
+          for ch in word:
+              if ch not in node.children:
+                  node.children[ch] = TrieNode()
+              node = node.children[ch]
+          node.is_word = True
+    explanation: Shared beginnings reuse nodes that are already there. A word of k letters takes O(k) time on average and adds at most k nodes.
+  - id: autocomplete
+    title: Autocomplete
+    level: medium
+    prompt: |
+      Write `suggest(root, prefix)` that returns all words in the trie that start with `prefix`, in alphabetical order. If there are none, return `[]`.
+
+      The helper `make_trie(words)` builds the trie for you and returns its root.
+
+      `suggest(make_trie(["ten", "to", "tea"]), "te")` returns `["tea", "ten"]`. The prefix itself counts if it is a stored word. An empty prefix matches every word.
+    support: &trie |
+      class TrieNode:
+          def __init__(self):
+              self.children = {}
+              self.is_word = False
+
+      def make_trie(words):
+          root = TrieNode()
+          for word in words:
+              node = root
+              for ch in word:
+                  if ch not in node.children:
+                      node.children[ch] = TrieNode()
+                  node = node.children[ch]
+              node.is_word = True
+          return root
+    starter: |
+      def suggest(root, prefix):
+          pass
+    tests:
+      - {call: 'suggest(make_trie(["ten", "to", "tea"]), "te")', expect: '["tea", "ten"]'}
+      - {call: 'suggest(make_trie(["ten", "to", "tea"]), "x")', expect: "[]"}
+      - {call: 'suggest(make_trie(["team", "tea"]), "tea")', expect: '["tea", "team"]'}
+      - {call: 'suggest(make_trie(["b", "a", "ab"]), "")', expect: '["a", "ab", "b"]'}
+      - {call: 'suggest(make_trie([]), "a")', expect: "[]"}
+      - {call: 'suggest(make_trie(["tea"]), "team")', expect: "[]"}
+    hints:
+      - Do it in two parts. First walk to the last letter of the prefix, and return `[]` if a letter is missing.
+      - From there, use recursion that carries the word so far. If `is_word` is true, save that word, then go on to the children.
+      - Going through `sorted(node.children)` gives alphabetical order without sorting at the end.
+    solution: |
+      def suggest(root, prefix):
+          node = root
+          for ch in prefix:
+              if ch not in node.children:
+                  return []
+              node = node.children[ch]
+
+          found = []
+
+          def collect(node, path):
+              if node.is_word:
+                  found.append(path)
+              for ch in sorted(node.children):
+                  collect(node.children[ch], path + ch)
+
+          collect(node, prefix)
+          return found
+    explanation: Reaching the prefix takes one step for each of its letters. After that only the part of the trie below it is visited, so words with other beginnings cost nothing.
+  - id: dot-search
+    title: Search with a missing letter
+    level: hard
+    prompt: |
+      In a crossword you know some letters but not all. Write `matches(root, pattern)` that returns `True` if some word in the trie fits the whole pattern, and `False` if not. A dot `.` stands for exactly one letter, whichever it is.
+
+      The helper `make_trie(words)` builds the trie.
+
+      `matches(make_trie(["tea", "to"]), "t.a")` returns `True`. `matches(make_trie(["tea", "to"]), "t.")` returns `True` because of "to". `matches(make_trie(["tea"]), "t.")` returns `False`, because "te" is not a stored word.
+    support: *trie
+    starter: |
+      def matches(root, pattern):
+          pass
+    tests:
+      - {call: 'matches(make_trie(["tea", "to"]), "t.a")', expect: "True"}
+      - {call: 'matches(make_trie(["tea", "to"]), "t.")', expect: "True"}
+      - {call: 'matches(make_trie(["tea"]), "t.")', expect: "False"}
+      - {call: 'matches(make_trie(["tea"]), "tea")', expect: "True"}
+      - {call: 'matches(make_trie(["cat", "dog"]), "c.g")', expect: "False"}
+      - {call: 'matches(make_trie(["cat", "dog"]), ".o.")', expect: "True"}
+      - {call: 'matches(make_trie(["tea"]), "....")', expect: "False"}
+      - {call: 'matches(make_trie([]), ".")', expect: "False"}
+    hints:
+      - Write a recursive helper `fits(node, i)` that asks whether `pattern[i:]` can be matched from this node.
+      - When `i` reaches the end of the pattern, the answer is `node.is_word`.
+      - For a normal letter there is one child to try. For a dot, try every child and return `True` if any of them works.
+    solution: |
+      def matches(root, pattern):
+          def fits(node, i):
+              if i == len(pattern):
+                  return node.is_word
+              if pattern[i] == ".":
+                  for child in node.children.values():
+                      if fits(child, i + 1):
+                          return True
+                  return False
+              if pattern[i] not in node.children:
+                  return False
+              return fits(node.children[pattern[i]], i + 1)
+
+          return fits(root, 0)
+    explanation: Without dots this is a normal O(k) search on average. Each dot can branch into every child, so in the worst case the whole trie is visited, which is O(L) for L letters in total. The stack uses O(k) space.

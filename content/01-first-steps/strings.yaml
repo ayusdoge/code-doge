@@ -1,0 +1,280 @@
+title: Strings
+minutes: 20
+summary: Pick out parts of a text, change it, and build neat messages.
+en: |
+  An app shows your phone number as `******3210`. It hides six digits and keeps the last four. To do that, a program must be able to reach **inside** a string.
+
+  A string is a row of characters. A **character** is one letter, digit, space or symbol.
+
+  ## Each character has a position
+
+  The position is called an **index**, and counting starts from **0**.
+
+  ```text
+  text      P   Y   T   H   O   N
+  index     0   1   2   3   4   5
+  negative -6  -5  -4  -3  -2  -1
+  ```
+
+  With `text = "PYTHON"`:
+
+  - `text[0]` is `"P"`
+  - `text[-1]` is `"N"`. Negative numbers count from the end.
+  - `len(text)` is `6`, the number of characters.
+
+  The last index is `len(text) - 1`, so `text[6]` stops with an `IndexError`.
+
+  ## Slices
+
+  A **slice** takes a piece: `text[start:stop]`. It includes `start` and leaves out `stop`.
+
+  - `text[0:2]` is `"PY"`
+  - `text[2:]` is `"THON"`, up to the end
+  - `text[:3]` is `"PYT"`, from the beginning
+  - `text[::-1]` is `"NOHTYP"`, the whole string backwards
+
+  ## Joining and checking
+
+  `"ab" + "cd"` gives `"abcd"`, and `"-" * 5` gives `"-----"`. `"THO" in text` is `True`, because that piece is inside. Capitals matter, so `"tho" in text` is `False`.
+
+  ## Methods
+
+  A **method** is an action that belongs to a value. You write it after a dot.
+
+  | Code | Result |
+  |---|---|
+  | `"Asha".upper()` | `"ASHA"` |
+  | `"Asha".lower()` | `"asha"` |
+  | `"  hi ".strip()` | `"hi"`, spaces at both ends removed |
+  | `"a-b-c".replace("-", "/")` | `"a/b/c"` |
+  | `"banana".count("a")` | `3` |
+  | `"banana".find("n")` | `2`, the first index, or `-1` if it is not there |
+
+  ## Strings never change
+
+  A string cannot be edited after it is made. `text[0] = "J"` is a `TypeError`. A method such as `upper()` gives you a **new** string and leaves the old one alone, so you must store the result: `text = text.upper()`.
+
+  ## f-strings
+
+  Put an `f` before the opening quote, and you can place values inside curly brackets:
+
+  ```python
+  name = "Asha"
+  marks = 91.456
+  print(f"{name} got {marks:.1f} marks")
+  ```
+
+  This shows `Asha got 91.5 marks`. `:.1f` means "show 1 digit after the point", and `:.2f` shows 2, which is handy for money. With f-strings, you control every space yourself.
+hi: |
+  App mein tumhara phone number `******3210` jaisa dikhta hai. Chhe digits chhupe hue hain aur last ke chaar dikh rahe hain. Aisa karne ke liye program ko string ke **andar** tak pahunchna padega.
+
+  String characters ki ek line hoti hai. Ek **character** matlab ek letter, digit, space ya symbol.
+
+  ## Har character ki ek position hoti hai
+
+  Is position ko **index** kehte hain, aur ginti **0** se shuru hoti hai.
+
+  ```text
+  text      P   Y   T   H   O   N
+  index     0   1   2   3   4   5
+  negative -6  -5  -4  -3  -2  -1
+  ```
+
+  Maan lo `text = "PYTHON"`:
+
+  - `text[0]` hai `"P"`
+  - `text[-1]` hai `"N"`. Negative numbers peeche se ginte hain.
+  - `len(text)` hai `6`, yaani kitne characters hain.
+
+  Last index `len(text) - 1` hota hai, isliye `text[6]` likhoge toh `IndexError` aayega.
+
+  ## Slices
+
+  **Slice** se string ka ek tukda milta hai: `text[start:stop]`. Isme `start` shaamil hota hai, `stop` nahi hota.
+
+  - `text[0:2]` hai `"PY"`
+  - `text[2:]` hai `"THON"`, yaani end tak
+  - `text[:3]` hai `"PYT"`, yaani shuru se
+  - `text[::-1]` hai `"NOHTYP"`, poori string ulti
+
+  ## Jodna aur check karna
+
+  `"ab" + "cd"` se `"abcd"` banta hai, aur `"-" * 5` se `"-----"`. `"THO" in text` ka answer `True` hai, kyunki yeh tukda andar maujood hai. Capital-small ka farak padta hai, isliye `"tho" in text` `False` hai.
+
+  ## Methods
+
+  **Method** ek aisa kaam hai jo kisi value ke saath juda hota hai. Ise dot lagakar likhte hain.
+
+  | Code | Result |
+  |---|---|
+  | `"Asha".upper()` | `"ASHA"` |
+  | `"Asha".lower()` | `"asha"` |
+  | `"  hi ".strip()` | `"hi"`, dono taraf ke spaces hat gaye |
+  | `"a-b-c".replace("-", "/")` | `"a/b/c"` |
+  | `"banana".count("a")` | `3` |
+  | `"banana".find("n")` | `2`, yaani pehla index, aur na mile toh `-1` |
+
+  ## String kabhi badalti nahi
+
+  Ek baar ban gayi string ko edit nahi kar sakte. `text[0] = "J"` likhoge toh `TypeError` aayega. `upper()` jaisa method tumhe **nayi** string deta hai aur purani ko waise hi chhod deta hai. Isliye result ko store karna padta hai: `text = text.upper()`.
+
+  ## f-strings
+
+  Quote se pehle `f` laga do, phir curly brackets ke andar seedha values rakh sakte ho:
+
+  ```python
+  name = "Asha"
+  marks = 91.456
+  print(f"{name} got {marks:.1f} marks")
+  ```
+
+  Yeh `Asha got 91.5 marks` dikhayega. `:.1f` ka matlab hai "point ke baad 1 digit dikhao". `:.2f` 2 digits dikhata hai, jo paise dikhane ke liye badhiya hai. f-string mein har space tumhare control mein hota hai, Python apne aap kuch nahi jodta.
+examples:
+  - title: Reaching inside a string
+    note: The slice `word[0:3]` stops before index 3.
+    code: |
+      word = "MUMBAI"
+      print(len(word))
+      print(word[0], word[-1])
+      print(word[0:3])
+      print(word[3:])
+      print(word[::-1])
+  - title: Hide a phone number
+    note: The slice `phone[-4:]` starts four characters from the end and goes to the end.
+    code: |
+      phone = "9876543210"
+      last = phone[-4:]
+      stars = "*" * (len(phone) - 4)
+      hidden = stars + last
+      print(f"Code sent to {hidden}")
+  - title: Clean up a typed name
+    note: "`raw` never changes. Each method gives a new string, which is stored under a new name."
+    code: |
+      raw = "  aSHa  "
+      trimmed = raw.strip()
+      small = trimmed.lower()
+      name = small[0].upper() + small[1:]
+      print(f"[{raw}] became [{name}]")
+      price = 49.5
+      print(f"{name} pays {price:.2f}")
+mistakes:
+  - 'Thinking the first character is at index 1. It is at index 0, and the last is at `len(text) - 1`.'
+  - 'Calling a method and not storing the result. `name.upper()` on a line by itself does not change `name`.'
+  - 'Forgetting the `f` before the quote. `print("{name}")` shows the brackets and the word `name`.'
+  - 'Joining text and a number with `+`. `"Age " + 18` is a `TypeError`; use an f-string or `str(18)`.'
+quiz:
+  - q: "If `s = \"HELLO\"`, what is `s[1:3]`?"
+    options: ["`\"HE\"`", "`\"ELL\"`", "`\"HEL\"`", "`\"EL\"`"]
+    answer: 3
+    why: The slice takes indexes 1 and 2 and leaves out 3. `"ELL"` would need `s[1:4]`.
+  - q: What does this show?
+    code: |
+      city = "delhi"
+      city.upper()
+      print(city)
+    options: ["`delhi`", "`DELHI`", "`Delhi`", "An error"]
+    answer: 0
+    why: "`upper()` makes a new string, but nothing stores it, so `city` is unchanged. Write `city = city.upper()` to keep the result."
+  - q: "Which one gives the last character of any string `s` that is not empty?"
+    options: ["`s[len(s)]`", "`s[-1]`", "`s[0]`", "`s[-0]`"]
+    answer: 1
+    why: "Index -1 counts from the end. `s[len(s)]` is one step too far and gives an `IndexError`, and `-0` is just 0, the first character."
+  - q: What does this show?
+    code: |
+      price = 7.5
+      print(f"Rs {price:.2f}")
+    options: ["`Rs 7.5`", "`Rs {price:.2f}`", "`Rs 7.50`", "`Rs 8`"]
+    answer: 2
+    why: "`.2f` always shows exactly two digits after the point, so a zero is added. You would see the brackets only if the `f` before the quote were missing."
+exercises:
+  - id: first-last-length
+    title: First, last and length
+    level: easy
+    prompt: |
+      Read one word. It has at least one character. Print three lines: its first character, its last character and its length.
+
+      For the input `Python`, the output is:
+
+      ```text
+      P
+      n
+      6
+      ```
+
+      For a word with one character, the first and last characters are the same.
+    starter: |
+      word = input()
+      # Print the first character, the last character and the length
+    tests:
+      - {stdin: "Python", stdout: "P\nn\n6"}
+      - {stdin: "A", stdout: "A\nA\n1"}
+      - {stdin: "ok", stdout: "o\nk\n2"}
+      - {stdin: "banana", stdout: "b\na\n6"}
+    hints:
+      - Counting starts at 0, so the first character is at index 0.
+      - Use a negative index for the last character, and `len` for the length.
+    solution: |
+      word = input()
+      print(word[0])
+      print(word[-1])
+      print(len(word))
+    explanation: Index 0 is the first character, and index -1 is the last one for any length.
+  - id: make-username
+    title: Make a username
+    level: medium
+    prompt: |
+      Read two lines: a full name and a year of birth with four digits. Print a username made like this:
+
+      1. Remove spaces from both ends of the name.
+      2. Change all letters to small letters.
+      3. Replace every space inside the name with `_`.
+      4. Add the last two digits of the year at the end.
+
+      For the inputs `Asha Rao` and `2007`, the output is `asha_rao07`. A name with only one word has no `_`.
+    starter: |
+      name = input()
+      year = input()
+      # Build the username and print it
+    tests:
+      - {stdin: "Asha Rao\n2007", stdout: "asha_rao07"}
+      - {stdin: "OM\n1999", stdout: "om99"}
+      - {stdin: "  Ravi Kumar \n2010", stdout: "ravi_kumar10"}
+      - {stdin: "A P J Abdul Kalam\n1931", stdout: "a_p_j_abdul_kalam31"}
+    hints:
+      - '`strip`, `lower` and `replace` each give a new string. Store the result every time.'
+      - Remove the spaces at the ends before you replace the spaces inside.
+      - 'Keep the year as text. Its last two characters are `year[2:]`.'
+    solution: |
+      name = input()
+      year = input()
+      name = name.strip()
+      name = name.lower()
+      name = name.replace(" ", "_")
+      print(name + year[2:])
+    explanation: Each step stores a cleaner string under `name`. The year is still text, so `+` joins it to the name.
+  - id: price-label
+    title: Price label
+    level: medium
+    prompt: |
+      Read two lines: the name of an item and its price, a number that may have a decimal point. Print one line in this form:
+
+      `Item: MANGO | Rs 80.00`
+
+      That is the output for the inputs `mango` and `80`. The name is in capital letters, and the price has exactly two digits after the point. A free item has the price `0`, which is shown as `0.00`.
+    starter: |
+      item = input()
+      price = float(input())
+      print(f"Item: {item}")
+    tests:
+      - {stdin: "mango\n80", stdout: "Item: MANGO | Rs 80.00"}
+      - {stdin: "Milk\n27.5", stdout: "Item: MILK | Rs 27.50"}
+      - {stdin: "sticker\n0", stdout: "Item: STICKER | Rs 0.00"}
+      - {stdin: "sunflower oil\n142.759", stdout: "Item: SUNFLOWER OIL | Rs 142.76"}
+    hints:
+      - 'You can call a method inside the curly brackets, as in `{item.upper()}`.'
+      - 'Use `:.2f` after the variable name, inside the brackets.'
+    solution: |
+      item = input()
+      price = float(input())
+      print(f"Item: {item.upper()} | Rs {price:.2f}")
+    explanation: The f-string holds the fixed text, and each pair of brackets is replaced by a value in the format you asked for.

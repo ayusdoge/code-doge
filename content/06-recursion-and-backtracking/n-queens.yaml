@@ -1,0 +1,321 @@
+title: N-Queens
+minutes: 30
+summary: Place queens on a board so that none attack each other, by leaving bad paths early.
+en: |
+  In chess, a queen attacks along her row, her column and both diagonals. The puzzle: place `n` queens on an `n × n` board so that no queen attacks another. Here is one answer for `n = 4`:
+
+  ```text
+  .  Q  .  .
+  .  .  .  Q
+  Q  .  .  .
+  .  .  Q  .
+  ```
+
+  On a normal 8 × 8 board there are 442 crore ways to put 8 queens on 64 squares. We need something better than trying them all.
+
+  ## Make the problem smaller
+
+  Two queens can never share a row, so every row has exactly one. The question becomes: **in which column does each row's queen stand?** Work on one row at a time, from top to bottom.
+
+  - **Choose:** put a queen in a safe column of this row.
+  - **Explore:** solve the next row.
+  - **Undo:** pick the queen up and try the next column.
+
+  If no column in a row is safe, the loop ends and the function returns `False`. That sends us back to the previous row, which moves its queen and tries again. This going back is where the name backtracking comes from.
+
+  ## Checking safety quickly
+
+  We place only one queen in each row, so rows are never a problem. For columns, remember the ones that are taken in a set.
+
+  Diagonals have a neat property:
+
+  ```text
+  r + c                  r - c
+  0  1  2  3             0 -1 -2 -3
+  1  2  3  4             1  0 -1 -2
+  2  3  4  5             2  1  0 -1
+  3  4  5  6             3  2  1  0
+  ```
+
+  - Along a diagonal that goes down to the **left**, `r + c` stays the same.
+  - Along a diagonal that goes down to the **right**, `r - c` stays the same.
+
+  So two more sets are enough. A square is safe if its column, its `r + c` and its `r - c` are all missing from the sets. Each check is O(1) on average, with no need to scan the board.
+
+  ## Why this is so much faster
+
+  A bad position is dropped as soon as it appears. If the first two queens attack each other, we never look at the rows below. For `n = 8`, one queen in each row gives 1,67,77,216 possible boards. The backtracking search, finding **all** 92 solutions, places a queen only 2,056 times.
+
+  ## What it costs
+
+  The first row has n choices, the second at most n - 1, and so on. This gives an upper limit of O(n!) placements. The true number is lower, but it still grows very fast. The stack is only n + 1 calls deep.
+
+  ## Where else this helps
+
+  Any problem with step by step choices and rules you can check early: Sudoku, timetables without clashes, or finding a way through a maze. If you cannot tell early that a path is bad, backtracking is no better than trying everything.
+hi: |
+  Chess mein queen apni row, apni column aur dono diagonals par attack karti hai. Puzzle yeh hai: `n × n` board par `n` queens aise rakho ki koi queen kisi doosri par attack na kare. `n = 4` ka ek jawab:
+
+  ```text
+  .  Q  .  .
+  .  .  .  Q
+  Q  .  .  .
+  .  .  Q  .
+  ```
+
+  Normal 8 × 8 board par 64 squares mein 8 queens rakhne ke 442 crore tareeke hain. Sab try karne se behtar kuch chahiye.
+
+  ## Problem ko chhota karo
+
+  Do queens ek hi row mein nahi ho sakti, toh har row mein exactly ek queen hogi. Ab sawaal yeh ban gaya: **har row ki queen kaunsi column mein khadi hogi?** Upar se neeche, ek ek row par kaam karo.
+
+  - **Choose:** is row ki kisi safe column mein queen rakho.
+  - **Explore:** agli row solve karo.
+  - **Undo:** queen uthao aur agli column try karo.
+
+  Agar row mein koi column safe nahi hai, toh loop khatam ho jaata hai aur function `False` return karta hai. Hum pichhli row mein wapas aate hain, uski queen ko hatakar aage try karte hain. Yahi wapas aana hai jisse backtracking naam pada.
+
+  ## Safe hai ya nahi, jaldi check karo
+
+  Har row mein hum ek hi queen rakhte hain, toh row ki chinta nahi. Jo columns bhar chuki hain unhe ek set mein yaad rakho.
+
+  Diagonals ki ek mazedaar baat hai:
+
+  ```text
+  r + c                  r - c
+  0  1  2  3             0 -1 -2 -3
+  1  2  3  4             1  0 -1 -2
+  2  3  4  5             2  1  0 -1
+  3  4  5  6             3  2  1  0
+  ```
+
+  - Jo diagonal neeche **left** ki taraf jaata hai, uspar `r + c` same rehta hai.
+  - Jo diagonal neeche **right** ki taraf jaata hai, uspar `r - c` same rehta hai.
+
+  Toh bas do aur sets kaafi hain. Square safe hai agar uski column, uska `r + c` aur uska `r - c`, teeno apne apne set mein nahi hain. Har check average mein O(1) hai, board scan karne ki zaroorat nahi.
+
+  ## Yeh itna fast kyun hai
+
+  Galat position dikhte hi chhod di jaati hai. Agar pehli do queens hi ek doosre par attack kar rahi hain, toh neeche ki rows dekhte hi nahi. `n = 8` mein har row mein ek queen rakhne se 1,67,77,216 boards ban sakte hain. Backtracking **saare** 92 solutions dhoondhne mein sirf 2,056 baar queen rakhta hai.
+
+  ## Kharcha kitna hai
+
+  Pehli row mein n choices, doosri mein zyada se zyada n - 1, aur aise hi aage. Toh upper limit O(n!) placements hai. Asli number isse kam hota hai, phir bhi bahut tezi se badhta hai. Stack sirf n + 1 calls gehra hota hai.
+
+  ## Aur kahan kaam aata hai
+
+  Jahan bhi step by step choices hon aur rules jaldi check ho sakein: Sudoku, bina clash wala timetable, ya maze mein raasta dhoondhna. Agar pehle se pata hi nahi chal sakta ki raasta galat hai, toh backtracking sab kuch try karne se behtar nahi hai.
+examples:
+  - title: Which squares does one queen attack?
+    note: "Each cell is tested with the same three checks: same column, same `r + c`, same `r - c`. The row check is there because this example looks at the whole board."
+    code: |
+      n = 4
+      queen_row, queen_col = 1, 2
+      board = [["."] * n for r in range(n)]
+      board[queen_row][queen_col] = "Q"
+
+      for r in range(n):
+          for c in range(n):
+              if board[r][c] == "Q":
+                  continue
+              same_line = r == queen_row or c == queen_col
+              same_sum = r + c == queen_row + queen_col
+              same_diff = r - c == queen_row - queen_col
+              if same_line or same_sum or same_diff:
+                  board[r][c] = "x"
+
+      for line in board:
+          print(" ".join(line))
+    viz:
+      board: {as: grid, row: r, col: c}
+  - title: Solve the 4 × 4 board
+    note: "The search first puts a queen at row 0, column 0 and gets stuck. Watch it undo everything and move that first queen to column 1."
+    code: |
+      n = 4
+      board = [["."] * n for r in range(n)]
+      cols = set()
+      sums = set()
+      diffs = set()
+
+      def solve(row):
+          if row == n:
+              return True
+          for col in range(n):
+              if col in cols or row + col in sums or row - col in diffs:
+                  continue
+              board[row][col] = "Q"      # choose
+              cols.add(col)
+              sums.add(row + col)
+              diffs.add(row - col)
+              if solve(row + 1):         # explore
+                  return True
+              board[row][col] = "."      # undo
+              cols.remove(col)
+              sums.remove(row + col)
+              diffs.remove(row - col)
+          return False
+
+      solve(0)
+      for line in board:
+          print(" ".join(line))
+    viz:
+      board: {as: grid, row: row, col: col}
+mistakes:
+  - Undoing the board but forgetting one of the sets. Squares that are really free then look attacked, and solutions are missed.
+  - Checking only one diagonal direction. You need both `r + c` and `r - c`.
+  - "Ignoring the result of `solve(row + 1)` when you want a single solution. The search then carries on and removes the queens it had placed correctly."
+complexity:
+  - {what: Search for all solutions, time: O(n!) placements at most, space: O(n) for the sets and stack}
+  - {what: Check one square using sets, time: O(1) on average, space: O(1)}
+quiz:
+  - q: A queen stands at row 2, column 3. Which of these squares does she attack along a diagonal?
+    options:
+      - Row 4, column 1
+      - Row 4, column 4
+      - Row 2, column 0
+      - Row 0, column 2
+    answer: 0
+    why: "For the queen, `r + c` is 5, and 4 + 1 is also 5. Row 2, column 0 is attacked too, but along the row. The other two match neither the sum 5 nor the difference -1."
+  - q: Why do we not need a set for rows?
+    options:
+      - Queens do not attack along rows
+      - The `r + c` set already covers rows
+      - Python lists prevent two items in the same row
+      - Each call places one queen in its own row, so two can never share a row
+    answer: 3
+    why: The design of the search guarantees it. Queens do attack along rows, but the situation never comes up.
+  - q: What happens when no column is safe in the current row?
+    options:
+      - The program ends without a solution
+      - A queen is placed in the least bad column
+      - The call returns False and the previous row tries its next column
+      - The search starts again from row 0 with an empty board
+    answer: 2
+    why: Only the latest choice is undone, not the whole board. The search fails completely only when row 0 has also run out of columns.
+  - q: For which board size is there no solution?
+    options: ["1", "3", "4", "8"]
+    answer: 1
+    why: On a 3 × 3 board every way of placing queens leads to an attack. Sizes 2 and 3 are the only ones without a solution. A 1 × 1 board has one queen and nothing to attack her.
+exercises:
+  - id: is-safe
+    title: Is this column safe?
+    level: easy
+    prompt: |
+      Queens are already placed in the first rows of a board. `queens[r]` is the column of the queen in row `r`. The next queen goes in row `len(queens)`.
+
+      Write `is_safe(queens, col)` that returns `True` if she can stand in column `col` without being attacked, and `False` if not.
+
+      `is_safe([1], 3)` returns `True`. `is_safe([1], 2)` returns `False`, because row 1, column 2 is diagonal to row 0, column 1. With no queens placed, every column is safe.
+    starter: |
+      def is_safe(queens, col):
+          pass
+    tests:
+      - {call: "is_safe([1], 3)", expect: "True"}
+      - {call: "is_safe([1], 2)", expect: "False"}
+      - {call: "is_safe([1], 0)", expect: "False"}
+      - {call: "is_safe([1], 1)", expect: "False"}
+      - {call: "is_safe([], 0)", expect: "True"}
+      - {call: "is_safe([0, 3], 2)", expect: "False"}
+      - {call: "is_safe([1, 3, 0], 2)", expect: "True"}
+      - {call: "is_safe([0, 4, 1], 3)", expect: "False"}
+    hints:
+      - Loop over the queens already placed. The row of each one is its index in the list.
+      - Two squares share a diagonal when their `r + c` is equal or their `r - c` is equal.
+    solution: |
+      def is_safe(queens, col):
+          row = len(queens)
+          for r in range(row):
+              c = queens[r]
+              if c == col or r + c == row + col or r - c == row - col:
+                  return False
+          return True
+    explanation: Each earlier queen is compared once, so the time is O(row) and the space is O(1). The sets in the lesson make this check O(1).
+  - id: first-solution
+    title: First solution
+    level: medium
+    prompt: |
+      Write `place_queens(n)` that returns one solution as a list, where position `r` holds the column of the queen in row `r`. Fill the rows from top to bottom and try the columns from left to right, so that everyone gets the same answer. `n` is at least 1.
+
+      `place_queens(4)` returns `[1, 3, 0, 2]`. If there is no solution, return `None`.
+    starter: |
+      def place_queens(n):
+          pass
+    tests:
+      - {call: "place_queens(4)", expect: "[1, 3, 0, 2]"}
+      - {call: "place_queens(1)", expect: "[0]"}
+      - {call: "place_queens(2)", expect: "None"}
+      - {call: "place_queens(3)", expect: "None"}
+      - {call: "place_queens(5)", expect: "[0, 2, 4, 1, 3]"}
+      - {call: "place_queens(8)", expect: "[0, 4, 7, 5, 2, 6, 1, 3]"}
+    hints:
+      - "Keep one list `queens`. Its length tells you which row comes next."
+      - "The helper returns `True` when all rows are filled. When a deeper call returns `True`, return `True` at once without undoing."
+      - "If a deeper call returns `False`, pop the queen and try the next column."
+    solution: |
+      def is_safe(queens, col):
+          row = len(queens)
+          for r in range(row):
+              c = queens[r]
+              if c == col or r + c == row + col or r - c == row - col:
+                  return False
+          return True
+
+      def solve(n, queens):
+          if len(queens) == n:
+              return True
+          for col in range(n):
+              if is_safe(queens, col):
+                  queens.append(col)
+                  if solve(n, queens):
+                      return True
+                  queens.pop()
+          return False
+
+      def place_queens(n):
+          queens = []
+          if solve(n, queens):
+              return queens
+          return None
+    explanation: The search stops at the first full board and passes `True` all the way up, so the queens stay in place. In the worst case it is still limited by about n! placements.
+  - id: count-solutions
+    title: Count all solutions
+    level: hard
+    prompt: |
+      Write `count_queens(n)` that returns the number of different ways to place `n` queens on an `n × n` board so that none attack each other. Boards that are mirror images or rotations of each other count separately. `n` is at least 1.
+
+      `count_queens(4)` returns `2`. `count_queens(3)` returns `0`.
+    starter: |
+      def count_queens(n):
+          pass
+    tests:
+      - {call: "count_queens(4)", expect: "2"}
+      - {call: "count_queens(1)", expect: "1"}
+      - {call: "count_queens(2)", expect: "0"}
+      - {call: "count_queens(3)", expect: "0"}
+      - {call: "count_queens(5)", expect: "10"}
+      - {call: "count_queens(6)", expect: "4"}
+      - {call: "count_queens(8)", expect: "92"}
+    hints:
+      - A full board counts as 1. Return 1 from the base case.
+      - Each call adds up the counts from all its safe columns, and always undoes its choice.
+      - Use three sets for the columns, `row + col` and `row - col`.
+    solution: |
+      def solve(n, row, cols, sums, diffs):
+          if row == n:
+              return 1
+          count = 0
+          for col in range(n):
+              if col in cols or row + col in sums or row - col in diffs:
+                  continue
+              cols.add(col)
+              sums.add(row + col)
+              diffs.add(row - col)
+              count += solve(n, row + 1, cols, sums, diffs)
+              cols.remove(col)
+              sums.remove(row + col)
+              diffs.remove(row - col)
+          return count
+
+      def count_queens(n):
+          return solve(n, 0, set(), set(), set())
+    explanation: The search does not stop at the first solution, so every choice is undone and every safe path is counted. The number of placements is at most about n!, and the sets and stack use O(n) space.

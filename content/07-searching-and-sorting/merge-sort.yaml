@@ -1,0 +1,347 @@
+title: Merge sort
+minutes: 25
+summary: Sort by splitting a list in half, sorting each half and joining the two sorted halves.
+en: |
+  Two class monitors each have a pile of answer sheets, already sorted by roll number. You need one sorted pile. You do not start from zero. Look at the two top sheets, take the smaller one, and repeat.
+
+  That joining step is called **merging**, and it is the heart of merge sort.
+
+  ## Merging two sorted lists
+
+  Keep one pointer in each list. Compare the two items, copy the smaller one to the result, and move that pointer. When one list ends, copy whatever is left in the other.
+
+  ```text
+  left = [2, 6]    right = [4, 9]    result
+  2 or 4 ?  take 2                   [2]
+  6 or 4 ?  take 4                   [2, 4]
+  6 or 9 ?  take 6                   [2, 4, 6]
+  left is empty, copy the rest       [2, 4, 6, 9]
+  ```
+
+  Every step copies one item, so merging `n` items in total takes O(n).
+
+  The invariant: `result` is sorted, and holds the smallest items of both lists together. The next smallest must be at one of the two pointers, because both lists are sorted.
+
+  ## The full sort
+
+  Merging needs sorted halves. Where do they come from? Recursion:
+
+  1. A list with 0 or 1 items is already sorted. This is the base case.
+  2. Split the list in the middle.
+  3. Sort each half with the same function.
+  4. Merge the two halves.
+
+  ```text
+  [6, 2, 9, 4]
+  [6, 2]        [9, 4]          split
+  [6]  [2]      [9]  [4]        split
+  [2, 6]        [4, 9]          merge
+  [2, 4, 6, 9]                  merge
+  ```
+
+  ## What it costs
+
+  Halving `n` until 1 item is left takes about log n levels. All the merges on one level together copy `n` items. So the time is **O(n log n)**.
+
+  This is true for the best, average and worst cases. The standard version splits and merges in the same way even if the list is already sorted.
+
+  The price is memory. Merging needs a second list, so the extra space is **O(n)**. The recursion is only about log n calls deep.
+
+  ## Stability
+
+  When both items are equal, take the one from the **left** list. Use `<=`, not `<`. Then equal items keep their original order and the sort is **stable**. With `<`, the result is still sorted but no longer stable.
+
+  ## When to use it
+
+  - You need O(n log n) guaranteed, whatever the input is.
+  - You need a stable sort.
+  - The data is too big for memory. Sort it in pieces, then merge the pieces from disk.
+
+  If memory is tight, an in-place sort is better. In Python, `sorted` is already built on merging. It also uses parts of the data that are in order already.
+hi: |
+  Do class monitors ke paas answer sheets ke do dher hain, aur dono roll number ke hisaab se pehle se sorted hain. Tumhe ek hi sorted dher chahiye. Zero se shuru karne ki zaroorat nahi. Dono dher ki upar wali sheet dekho, jo chhoti hai woh uthao, aur yahi dohrate raho.
+
+  Is jodne wale step ko **merging** kehte hain. Merge sort ka asli kaam yahi hai.
+
+  ## Do sorted lists ko merge karna
+
+  Dono lists mein ek ek pointer rakho. Dono items compare karo, chhota wala result mein copy karo, aur usi list ka pointer aage badhao. Jab ek list khatam ho jaaye, doosri mein jo bacha hai woh seedha copy kar do.
+
+  ```text
+  left = [2, 6]    right = [4, 9]    result
+  2 ya 4 ?  2 lo                     [2]
+  6 ya 4 ?  4 lo                     [2, 4]
+  6 ya 9 ?  6 lo                     [2, 4, 6]
+  left khatam, baaki copy karo       [2, 4, 6, 9]
+  ```
+
+  Har step mein ek item copy hota hai, isliye kul `n` items merge karne mein O(n) lagta hai.
+
+  Invariant: `result` hamesha sorted hai, aur usmein dono lists ke sabse chhote items hain. Agla sabse chhota item inhi do pointers mein se kisi ek par hoga, kyunki dono lists sorted hain.
+
+  ## Poora sort
+
+  Merge karne ke liye sorted halves chahiye. Woh kahan se aayenge? Recursion se:
+
+  1. Jis list mein 0 ya 1 item hai, woh pehle se sorted hai. Yeh base case hai.
+  2. List ko beech se do hisson mein baanto.
+  3. Dono hisson ko isi function se sort karo.
+  4. Dono ko merge kar do.
+
+  ```text
+  [6, 2, 9, 4]
+  [6, 2]        [9, 4]          baanto
+  [6]  [2]      [9]  [4]        baanto
+  [2, 6]        [4, 9]          merge
+  [2, 4, 6, 9]                  merge
+  ```
+
+  ## Kitna time aur space lagta hai
+
+  `n` ko aadha karte jao jab tak 1 item na bache, toh lagbhag log n levels bante hain. Ek level ke saare merges milakar `n` items copy karte hain. Isliye time **O(n log n)** hai.
+
+  Best, average aur worst, teeno mein yahi hai. Standard version sorted list ko bhi usi tarah todta aur jodta hai.
+
+  Keemat memory mein deni padti hai. Merge ke liye doosri list chahiye, toh extra space **O(n)** hai. Recursion sirf lagbhag log n calls gehri jaati hai.
+
+  ## Stability
+
+  Dono items barabar hon toh **left** list wala pehle lo. Matlab `<=` likho, `<` nahi. Tab barabar items ka purana order bana rehta hai aur sort **stable** hota hai. `<` likhoge toh result sorted toh hoga, par stable nahi rahega.
+
+  ## Kab use karna hai
+
+  - Input kaisa bhi ho, tumhe pakka O(n log n) chahiye.
+  - Tumhe stable sort chahiye.
+  - Data itna bada hai ki memory mein nahi aata. Use tukdon mein sort karo, phir disk se tukde merge kar lo.
+
+  Memory kam ho toh in-place sort better hai. Python ka `sorted` bhi andar se merging par hi bana hai. Woh data ke un hisson ka fayda bhi uthata hai jo pehle se order mein hain.
+examples:
+  - title: Merge two sorted lists
+    note: Watch `i` and `j`. Only the pointer whose item was copied moves.
+    code: |
+      left = [2, 6, 8]
+      right = [4, 6, 9]
+      result = []
+      i = 0
+      j = 0
+
+      while i < len(left) and j < len(right):
+          if left[i] <= right[j]:
+              result.append(left[i])
+              i += 1
+          else:
+              result.append(right[j])
+              j += 1
+
+      result.extend(left[i:])
+      result.extend(right[j:])
+      print(result)
+    viz:
+      left: {as: bars, pointers: [i]}
+      right: {as: bars, pointers: [j]}
+      result: {as: bars}
+  - title: The full merge sort
+    note: The function goes all the way down the left half first. Each printed line is one finished merge.
+    code: |
+      def merge(left, right):
+          result = []
+          i = 0
+          j = 0
+          while i < len(left) and j < len(right):
+              if left[i] <= right[j]:
+                  result.append(left[i])
+                  i += 1
+              else:
+                  result.append(right[j])
+                  j += 1
+          result.extend(left[i:])
+          result.extend(right[j:])
+          return result
+
+      def merge_sort(nums):
+          if len(nums) <= 1:
+              return nums
+          mid = len(nums) // 2
+          left = merge_sort(nums[:mid])
+          right = merge_sort(nums[mid:])
+          merged = merge(left, right)
+          print(left, "+", right, "->", merged)
+          return merged
+
+      print(merge_sort([6, 2, 9, 4, 1]))
+    viz:
+      nums: {as: bars}
+      left: {as: bars, pointers: [i]}
+      right: {as: bars, pointers: [j]}
+      result: {as: bars}
+mistakes:
+  - Forgetting to copy the leftover items after the loop. The result is then shorter than the input.
+  - Leaving out the base case, or checking only for length 1. An empty list then splits into two empty lists for ever and ends in a `RecursionError`.
+  - Calling `merge_sort(left)` and ignoring what it returns. This version builds a new list, so you must store the result.
+  - Comparing with `<` in place of `<=`. Equal items from the right half then come first, and the sort is no longer stable.
+complexity:
+  - {what: "Merging two sorted lists, n items in total", time: O(n), space: O(n)}
+  - {what: Merge sort (stable), time: "O(n log n) best, average and worst", space: O(n)}
+quiz:
+  - q: Why is merge sort O(n log n)?
+    options:
+      - There are `n` levels, and each one does log n work
+      - Each item is compared with every other item
+      - Binary search is used to place each item
+      - There are about log n levels, and each one copies `n` items
+    answer: 3
+    why: Halving gives about log n levels, and the merges on one level handle all `n` items. The first option gives the same product, but the picture is wrong.
+  - q: The list is already sorted. How long does standard merge sort take?
+    options: ["O(n log n)", "O(n)", "O(1)", "O(n²)"]
+    answer: 0
+    why: It still splits and merges everything. O(n) is the best case of insertion sort, which notices sorted input.
+  - q: In the merge step, both current items are equal. Which one should you take to keep the sort stable?
+    options:
+      - The one from the right half
+      - The one from the left half
+      - Either one, it makes no difference
+    answer: 1
+    why: Left items came first in the original list, so they must come first in the result. For plain numbers you cannot see a difference, but for records you can.
+  - q: What is the main cost of merge sort compared with insertion sort?
+    options:
+      - It is slower on large lists
+      - It cannot handle repeated values
+      - It needs O(n) extra space
+      - It is not stable
+    answer: 2
+    why: Merging copies items into another list. Insertion sort needs only O(1) extra space, but it is much slower on large random lists.
+exercises:
+  - id: merge-two
+    title: Merge two sorted lists
+    level: easy
+    prompt: |
+      Write `merge(a, b)`. Both lists are sorted in increasing order. Return a new sorted list with all the items of both, including repeats.
+
+      Do not use `sorted` or `sort`. Either list may be empty.
+
+      `merge([1, 5], [2, 5, 8])` returns `[1, 2, 5, 5, 8]`.
+    starter: |
+      def merge(a, b):
+          pass
+    tests:
+      - {call: "merge([1, 5], [2, 5, 8])", expect: "[1, 2, 5, 5, 8]"}
+      - {call: "merge([1, 2], [3, 4])", expect: "[1, 2, 3, 4]"}
+      - {call: "merge([7, 8], [1])", expect: "[1, 7, 8]"}
+      - {call: "merge([], [3, 4])", expect: "[3, 4]"}
+      - {call: "merge([-2], [])", expect: "[-2]"}
+      - {call: "merge([], [])", expect: "[]"}
+    hints:
+      - Keep one pointer for each list and compare the two items they point to.
+      - After the loop, at most one list still has items. Add them all.
+    solution: |
+      def merge(a, b):
+          result = []
+          i = 0
+          j = 0
+          while i < len(a) and j < len(b):
+              if a[i] <= b[j]:
+                  result.append(a[i])
+                  i += 1
+              else:
+                  result.append(b[j])
+                  j += 1
+          result.extend(a[i:])
+          result.extend(b[j:])
+          return result
+    explanation: The smallest item not yet copied is always at one of the two pointers. Each item is copied once, so time and space are O(n) for `n` items in total.
+  - id: merge-sort
+    title: Merge sort
+    level: medium
+    prompt: |
+      Write `merge_sort(nums)` that returns a new list with the same numbers in increasing order. Do not change the original list.
+
+      Use splitting and merging. Do not use `sorted` or `sort`.
+
+      `merge_sort([6, 2, 9, 4])` returns `[2, 4, 6, 9]`. An empty list gives `[]`.
+    starter: |
+      def merge_sort(nums):
+          pass
+    tests:
+      - {call: "merge_sort([6, 2, 9, 4])", expect: "[2, 4, 6, 9]"}
+      - {call: "merge_sort([3, 3, 1, 2, 1])", expect: "[1, 1, 2, 3, 3]"}
+      - {call: "merge_sort([5, 4, 3, 2, 1])", expect: "[1, 2, 3, 4, 5]"}
+      - {call: "merge_sort([0, -4, 7, -4])", expect: "[-4, -4, 0, 7]"}
+      - {call: "merge_sort([8])", expect: "[8]"}
+      - {call: "merge_sort([])", expect: "[]"}
+      - {call: "(lambda a: (merge_sort(a), a))([2, 1])", expect: "([1, 2], [2, 1])"}
+    hints:
+      - "Base case: a list with 0 or 1 items. Return a copy of it."
+      - Sort `nums[:mid]` and `nums[mid:]` with the same function.
+      - Write the merge step as a separate function.
+    solution: |
+      def merge(left, right):
+          result = []
+          i = 0
+          j = 0
+          while i < len(left) and j < len(right):
+              if left[i] <= right[j]:
+                  result.append(left[i])
+                  i += 1
+              else:
+                  result.append(right[j])
+                  j += 1
+          result.extend(left[i:])
+          result.extend(right[j:])
+          return result
+
+      def merge_sort(nums):
+          if len(nums) <= 1:
+              return nums[:]
+          mid = len(nums) // 2
+          return merge(merge_sort(nums[:mid]), merge_sort(nums[mid:]))
+    explanation: About log n levels of splitting, with O(n) merging on each, give O(n log n) time. The new lists need O(n) extra space.
+  - id: count-out-of-order
+    title: Count pairs out of order
+    level: hard
+    prompt: |
+      A pair of positions `i < j` is out of order if `nums[i] > nums[j]`. Write `out_of_order(nums)` that returns how many such pairs there are.
+
+      Checking every pair is O(n²). Aim for O(n log n) by counting during a merge sort.
+
+      `out_of_order([3, 1, 2])` returns `2`, for the pairs (3, 1) and (3, 2). Equal numbers are not out of order. An empty list gives `0`.
+    starter: |
+      def out_of_order(nums):
+          pass
+    tests:
+      - {call: "out_of_order([3, 1, 2])", expect: "2"}
+      - {call: "out_of_order([1, 2, 3])", expect: "0"}
+      - {call: "out_of_order([4, 3, 2, 1])", expect: "6"}
+      - {call: "out_of_order([2, 2, 2])", expect: "0"}
+      - {call: "out_of_order([5, 1, 5, 1])", expect: "3"}
+      - {call: "out_of_order([])", expect: "0"}
+      - {call: "out_of_order(list(range(3000, 0, -1)))", expect: "4498500"}
+    hints:
+      - Write a helper that returns two things, the sorted list and the count inside it.
+      - The total is the count in the left half, the count in the right half, and the pairs across both.
+      - While merging, when you take an item from the right, it is smaller than every item still left in the left half. Add `len(left) - i`.
+    solution: |
+      def sort_and_count(nums):
+          if len(nums) <= 1:
+              return nums[:], 0
+          mid = len(nums) // 2
+          left, a = sort_and_count(nums[:mid])
+          right, b = sort_and_count(nums[mid:])
+          count = a + b
+          result = []
+          i = 0
+          j = 0
+          while i < len(left) and j < len(right):
+              if left[i] <= right[j]:
+                  result.append(left[i])
+                  i += 1
+              else:
+                  result.append(right[j])
+                  j += 1
+                  count += len(left) - i
+          result.extend(left[i:])
+          result.extend(right[j:])
+          return result, count
+
+      def out_of_order(nums):
+          return sort_and_count(nums)[1]
+    explanation: Because the left half is sorted, one comparison counts a whole group of pairs at once. The work is that of merge sort, O(n log n) time and O(n) space.

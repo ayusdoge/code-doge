@@ -1,0 +1,291 @@
+title: String techniques
+minutes: 20
+summary: Build, count and compare text without hidden slow steps.
+en: |
+  Two friends send you the words "listen" and "silent". Are they made of the same letters? You could cross out letters one by one. A quicker way is to count how many times each letter appears in each word and compare the counts.
+
+  Strings behave like lists of characters: indexing, slicing and loops all work. The main difference is that a string is **immutable**, which means it cannot be changed after it is made.
+
+  ## Building text the right way
+
+  `word[0] = "B"` raises a TypeError. And `result = result + ch` does not add to the old string. In general it makes a new one and copies everything into it. Inside a loop, that can copy 1, then 2, then 3 characters, up to `n`. The total is O(n²).
+
+  Collect the pieces in a list and join them once at the end:
+
+  ```python
+  parts = []
+  for ch in "abc":
+      parts.append(ch.upper())
+  result = "".join(parts)
+  ```
+
+  Appending is cheap, and `join` copies each character once, so the total is O(n).
+
+  ## Letters are numbers underneath
+
+  Every character has a number. `ord("a")` is 97 and `chr(97)` is `"a"`. The letters a to z have numbers in a row, so:
+
+  ```python
+  position = ord("d") - ord("a")
+  ```
+
+  gives 3. This turns a letter into an index from 0 to 25.
+
+  ## Counting letters
+
+  With lowercase English letters you need only 26 counters:
+
+  ```python
+  counts = [0] * 26
+  for ch in "banana":
+      counts[ord(ch) - ord("a")] += 1
+  ```
+
+  Two words with the same letters in the same amounts are **anagrams**. Add 1 for each letter of the first word and subtract 1 for each letter of the second. If every counter is back at 0, they match. For other characters, such as capitals, digits or Hindi text, use a dictionary for the counts.
+
+  ## Cleaning before comparing
+
+  Real text has capitals, spaces and punctuation. `text.lower()` makes the case the same. `ch.isalnum()` is `True` for letters and digits, so you can skip the rest.
+
+  ## Reading runs
+
+  In `"aaabcc"` the same letters sit together in groups called **runs**. To handle runs, compare each character with the previous one. If they are equal, the run grows. If not, one run has ended and another begins. After the loop, one run is still waiting to be written, and forgetting it is a very common bug.
+
+  ## When to use what
+
+  - Building text piece by piece: a list and `join`.
+  - Same letters, any order: counting.
+  - Reading from both ends: two pointers.
+  - Longest part that follows a rule: sliding window.
+  - Finding a word inside a text: `in` and `find` are fine for everyday use. Faster guaranteed methods, KMP and Rabin-Karp, come in the last stage.
+hi: |
+  Do dost tumhe "listen" aur "silent" bhejte hain. Kya dono same letters se bane hain? Ek ek letter kaat kar dekh sakte ho. Usse jaldi hoga agar tum gin lo ki har letter dono words mein kitni baar aaya hai, aur ginti compare kar lo.
+
+  String characters ki list jaisi hi chalti hai: index, slice, loop sab hota hai. Bada fark yeh hai ki string **immutable** hai, yaani banne ke baad badli nahi ja sakti.
+
+  ## Text banane ka sahi tareeka
+
+  `word[0] = "B"` likhoge toh TypeError aayega. Aur `result = result + ch` purani string mein nahi jodta. Aam taur par yeh nayi string banata hai aur sab kuch usme copy karta hai. Loop ke andar pehle 1, phir 2, phir 3, aise `n` characters tak copy ho sakte hain. Kul milakar O(n²).
+
+  Isliye tukde ek list mein jama karo aur end mein ek baar join karo:
+
+  ```python
+  parts = []
+  for ch in "abc":
+      parts.append(ch.upper())
+  result = "".join(parts)
+  ```
+
+  Append sasta hai, aur `join` har character ko ek baar copy karta hai, toh total O(n) hai.
+
+  ## Letters andar se numbers hain
+
+  Har character ka ek number hota hai. `ord("a")` 97 hai aur `chr(97)` `"a"` hai. a se z tak ke numbers ek line mein aate hain, toh:
+
+  ```python
+  position = ord("d") - ord("a")
+  ```
+
+  se 3 milta hai. Is tarah letter 0 se 25 tak ka index ban jaata hai.
+
+  ## Letters ginna
+
+  Sirf lowercase English letters hon toh 26 counters kaafi hain:
+
+  ```python
+  counts = [0] * 26
+  for ch in "banana":
+      counts[ord(ch) - ord("a")] += 1
+  ```
+
+  Jin do words mein same letters utni hi baar hon, unhe **anagram** kehte hain. Pehle word ke har letter par 1 jodo, doosre word ke har letter par 1 ghatao. Agar saare counters wapas 0 par aa gaye, toh match hai. Capital letters, digits ya Hindi text jaise doosre characters hon toh ginti ke liye dictionary use karo.
+
+  ## Compare karne se pehle saaf karo
+
+  Asli text mein capitals, spaces aur punctuation hote hain. `text.lower()` sabko ek jaise case mein le aata hai. `ch.isalnum()` letters aur digits ke liye `True` deta hai, toh baaki sab chhod sakte ho.
+
+  ## Runs padhna
+
+  `"aaabcc"` mein same letters saath saath groups mein baithe hain, inhe **runs** kehte hain. Har character ko pichhle character se compare karo. Same hai toh run lamba ho raha hai. Alag hai toh ek run khatam hua aur doosra shuru. Loop khatam hone ke baad ek run abhi bhi likhna baaki hota hai, aur use bhool jaana bahut common bug hai.
+
+  ## Kab kya use karna hai
+
+  - Tukdon se text banana hai: list aur `join`.
+  - Same letters, koi bhi order: ginti.
+  - Dono kinaron se padhna hai: two pointers.
+  - Kisi rule wala sabse lamba hissa: sliding window.
+  - Text ke andar word dhoondhna hai: roz ke kaam ke liye `in` aur `find` theek hain. Guaranteed fast tareeke, KMP aur Rabin-Karp, last stage mein aayenge.
+examples:
+  - title: Do two words use the same letters?
+    note: The counters go up for the first word and come back down for the second.
+    code: |
+      a = "seat"
+      b = "east"
+
+      counts = [0] * 26
+      for ch in a:
+          counts[ord(ch) - ord("a")] += 1
+      for ch in b:
+          counts[ord(ch) - ord("a")] -= 1
+
+      print("Same letters:", counts == [0] * 26)
+  - title: Shorten repeated letters
+    note: "`count` grows while letters repeat. The lines after the loop write the last run."
+    code: |
+      text = "aaabcc"
+
+      parts = []
+      count = 1
+      for i in range(1, len(text)):
+          if text[i] == text[i - 1]:
+              count += 1
+          else:
+              parts.append(text[i - 1] + str(count))
+              count = 1
+      parts.append(text[-1] + str(count))
+
+      print(parts)
+      print("".join(parts))
+  - title: Shift every letter forward
+    note: "`% 26` brings the letters after z back to a."
+    code: |
+      word = "xyz"
+      shift = 2
+
+      parts = []
+      for ch in word:
+          position = ord(ch) - ord("a")
+          position = (position + shift) % 26
+          parts.append(chr(position + ord("a")))
+
+      print("".join(parts))
+mistakes:
+  - "Trying to change one character with `text[0] = \"x\"`. Strings cannot be changed, so build a new one."
+  - Calling `text.lower()` without storing the result. It returns a new string and leaves `text` as it was.
+  - Forgetting to write the last run after the loop ends. The final group of letters then goes missing.
+complexity:
+  - {what: Build text with a list and join, time: O(n), space: O(n)}
+  - {what: Build text with + in a loop (worst case), time: O(n²), space: O(n)}
+  - {what: Compare letter counts of two words, time: O(n + m), space: O(1) for 26 letters}
+quiz:
+  - q: What does this print?
+    code: |
+      name = "Ravi"
+      name.lower()
+      print(name)
+    options: ["ravi", "None", "Ravi", "An error message"]
+    answer: 2
+    why: "`lower` makes a new string, which is thrown away here. To keep it, write `name = name.lower()`."
+  - q: Why is collecting pieces in a list and joining them better than `result += piece` in a long loop?
+    options:
+      - "`+=` does not work on strings"
+      - "`+=` may copy the whole text built so far, every time"
+      - A list uses no memory
+      - "`join` sorts the pieces first"
+    answer: 1
+    why: Strings cannot grow in place in general, so each `+=` can mean a full copy, and the copies add up to O(n²). `join` copies each piece once.
+  - q: "What is `chr(ord(\"a\") + 4)`?"
+    options: ["`\"d\"`", "`\"a4\"`", "`101`", "`\"e\"`"]
+    answer: 3
+    why: "Position 0 is a, so position 4 is e. 101 is the number of e, but `chr` turns it back into a letter."
+  - q: Which pair would fool a check that compares only the **set** of letters in each word?
+    options:
+      - "`\"aab\"` and `\"abb\"`"
+      - "`\"tea\"` and `\"eat\"`"
+      - "`\"cat\"` and `\"dog\"`"
+      - "`\"abc\"` and `\"abd\"`"
+    answer: 0
+    why: "Both have the set {a, b}, but the amounts differ, so they are not anagrams. \"tea\" and \"eat\" really are anagrams, so the check is right there."
+exercises:
+  - id: reverse-words
+    title: Reverse the words
+    level: easy
+    prompt: |
+      Write `reverse_words(sentence)` that returns the words in reverse order, separated by single spaces. The words themselves stay the same. Extra spaces at the ends or between words must disappear.
+
+      `reverse_words("chai is hot")` returns `"hot is chai"`. An empty string gives `""`.
+    starter: |
+      def reverse_words(sentence):
+          pass
+    tests:
+      - {call: 'reverse_words("chai is hot")', expect: '"hot is chai"'}
+      - {call: 'reverse_words("hello")', expect: '"hello"'}
+      - {call: 'reverse_words("  too   many  spaces ")', expect: '"spaces many too"'}
+      - {call: 'reverse_words("")', expect: '""'}
+      - {call: 'reverse_words("   ")', expect: '""'}
+    hints:
+      - "`sentence.split()` with nothing in the brackets already ignores extra spaces."
+      - Reverse the list of words, then join it with one space.
+    solution: |
+      def reverse_words(sentence):
+          words = sentence.split()
+          words.reverse()
+          return " ".join(words)
+    explanation: Splitting, reversing and joining each go over the text once, so the time and space are O(n).
+  - id: first-single
+    title: First letter that appears once
+    level: medium
+    prompt: |
+      Write `first_single(text)` that returns the index of the first character that appears exactly once in `text`. Return `-1` if there is none. The text can contain any characters, and capital and small letters are different.
+
+      `first_single("noon time")` returns `4`, the space, because `n` and `o` both repeat.
+    starter: |
+      def first_single(text):
+          pass
+    tests:
+      - {call: 'first_single("noon time")', expect: "4"}
+      - {call: 'first_single("abc")', expect: "0"}
+      - {call: 'first_single("aabb")', expect: "-1"}
+      - {call: 'first_single("aabbz")', expect: "4"}
+      - {call: 'first_single("aA")', expect: "0"}
+      - {call: 'first_single("")', expect: "-1"}
+    hints:
+      - You cannot tell whether a character repeats until you have seen the whole text.
+      - Count everything in a dictionary first, then walk through the text again.
+    solution: |
+      def first_single(text):
+          counts = {}
+          for ch in text:
+              counts[ch] = counts.get(ch, 0) + 1
+          for i in range(len(text)):
+              if counts[text[i]] == 1:
+                  return i
+          return -1
+    explanation: One pass counts and a second pass finds the first count of 1. The time is O(n) on average, and the dictionary holds one entry per different character.
+  - id: compress-text
+    title: Compress text
+    level: medium
+    prompt: |
+      Write `compress(text)` that replaces each run of the same character with the character and the length of the run. A run of length 1 is written without a number.
+
+      `compress("aaabccdddd")` returns `"a3bc2d4"`. An empty string gives `""`.
+    starter: |
+      def compress(text):
+          pass
+    tests:
+      - {call: 'compress("aaabccdddd")', expect: '"a3bc2d4"'}
+      - {call: 'compress("abc")', expect: '"abc"'}
+      - {call: 'compress("zzzzzzzzzzzz")', expect: '"z12"'}
+      - {call: 'compress("aabaa")', expect: '"a2ba2"'}
+      - {call: 'compress("x")', expect: '"x"'}
+      - {call: 'compress("")', expect: '""'}
+    hints:
+      - Handle the empty string before anything else.
+      - Go from index 1 up to and including `len(text)`, and treat the end of the text as the end of a run.
+      - Collect the pieces in a list and join them at the end.
+    solution: |
+      def compress(text):
+          if text == "":
+              return ""
+          parts = []
+          count = 1
+          for i in range(1, len(text) + 1):
+              if i < len(text) and text[i] == text[i - 1]:
+                  count += 1
+              else:
+                  parts.append(text[i - 1])
+                  if count > 1:
+                      parts.append(str(count))
+                  count = 1
+          return "".join(parts)
+    explanation: Letting the loop run one step past the end means the last run is written by the same code as the others. The time and space are O(n).

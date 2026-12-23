@@ -1,0 +1,317 @@
+title: Paths in a grid
+minutes: 25
+summary: Use a two-dimensional table to count paths and find the cheapest path through a grid.
+en: |
+  You are at the top-left corner of a campus map drawn as a grid. The canteen is at the bottom-right corner. You may move only **right** or **down**. How many different routes are there?
+
+  On a grid with 3 rows and 4 columns the answer is 10. On a grid with 18 rows and 18 columns it is more than 2 billion, so walking every route one by one is hopeless.
+
+  ## The table is the map
+
+  Stand on any cell and ask how you got there. There are only two ways: from the cell **above**, or from the cell to the **left**.
+
+  1. **Meaning.** `dp[r][c]` is the number of routes from the start to the cell in row `r`, column `c`.
+  2. **Choice.** The last move was down (from above) or right (from the left).
+  3. **Recurrence.** `dp[r][c] = dp[r - 1][c] + dp[r][c - 1]`
+  4. **Base cases.** Every cell in the top row is 1, because you can only go right. Every cell in the left column is 1, because you can only go down.
+  5. **Fill order.** Row by row from the top, and left to right inside a row. Then the cell above and the cell to the left are always ready.
+  6. **Space.** Each row needs only the row above it, so one row is enough.
+
+  ```text
+  1   1   1   1
+  1   2   3   4
+  1   3   6  10     above 10 is 4, left is 6, 4 + 6 = 10
+  ```
+
+  This is your first **2D table**. The meaning now needs two numbers, because "where am I?" needs a row and a column.
+
+  ## The cheapest path
+
+  Say each cell has a cost, such as minutes of waiting. You want the route with the smallest total. Only the meaning and the recurrence change:
+
+  - `dp[r][c]` is the least total cost to reach that cell, counting the cell itself.
+  - `dp[r][c] = cost[r][c] + min(dp[r - 1][c], dp[r][c - 1])`
+
+  Cells in the top row have no cell above, and cells in the left column have no cell to the left, so they just add up along the edge.
+
+  ## One row is enough
+
+  Keep a single list `row`. Before you update `row[c]`, it still holds the value from the row above. And `row[c - 1]` was updated a moment ago, so it is the value to the left. So the whole recurrence becomes:
+
+  ```text
+  row[c] = row[c] + row[c - 1]
+           above    left
+  ```
+
+  Space falls from O(rows × cols) to O(cols). Remember this trick: in a one-row table, an old value and a new value sit side by side, and the direction of the loop decides which one you read. The knapsack lesson depends on it.
+
+  ## When it works and when it does not
+
+  It works because you can never come back to a cell. Right and down only move forward, so there is a clear order to fill the table.
+
+  If you could move in all four directions, cell A would need cell B and cell B would need cell A. No fill order exists then. Use BFS when each move costs the same, and Dijkstra when costs differ but are never negative.
+hi: |
+  Socho campus ka map ek grid hai aur tum top-left corner par khade ho. Canteen bottom-right corner mein hai. Tum sirf **right** ya **down** ja sakte ho. Kitne alag raaste hain?
+
+  3 rows aur 4 columns ke grid mein answer 10 hai. 18 rows aur 18 columns ke grid mein yeh 2 billion se bhi zyada hai, toh ek ek raasta chal kar ginna bekaar hai.
+
+  ## Table hi map hai
+
+  Kisi bhi cell par khade hokar socho ki yahan aaye kaise. Sirf do tareeke hain: **upar** wale cell se, ya **left** wale cell se.
+
+  1. **Meaning.** `dp[r][c]` matlab start se row `r`, column `c` wale cell tak kitne raaste hain.
+  2. **Choice.** Aakhri move down tha (upar se aaye) ya right tha (left se aaye).
+  3. **Recurrence.** `dp[r][c] = dp[r - 1][c] + dp[r][c - 1]`
+  4. **Base cases.** Top row ka har cell 1 hai, kyunki wahan sirf right chal kar pahunchte hain. Left column ka har cell bhi 1 hai, kyunki wahan sirf down chal kar pahunchte hain.
+  5. **Fill order.** Upar se row by row, aur har row mein left se right. Isse upar wala aur left wala cell hamesha pehle se ready milta hai.
+  6. **Space.** Har row ko sirf apne upar wali row chahiye, toh ek hi row kaafi hai.
+
+  ```text
+  1   1   1   1
+  1   2   3   4
+  1   3   6  10     10 ke upar 4 hai, left mein 6 hai, 4 + 6 = 10
+  ```
+
+  Yeh tumhara pehla **2D table** hai. Ab meaning mein do numbers lagte hain, kyunki "main kahan hoon?" batane ke liye row aur column dono chahiye.
+
+  ## Sabse sasta raasta
+
+  Maan lo har cell ka ek cost hai, jaise wahan kitne minute rukna padega. Tumhe sabse kam total wala raasta chahiye. Bas meaning aur recurrence badalte hain:
+
+  - `dp[r][c]` matlab us cell tak pahunchne ka sabse kam total cost, us cell ko bhi gin kar.
+  - `dp[r][c] = cost[r][c] + min(dp[r - 1][c], dp[r][c - 1])`
+
+  Top row ke cells ke upar kuch nahi hai, aur left column ke cells ke left mein kuch nahi hai, isliye wahan cost bas kinare kinare judta jaata hai.
+
+  ## Ek row kaafi hai
+
+  Sirf ek list `row` rakho. `row[c]` ko update karne se pehle usmein upar wali row ki value padi hoti hai. Aur `row[c - 1]` abhi abhi update hua hai, toh woh left wali value hai. Poora recurrence itna reh jaata hai:
+
+  ```text
+  row[c] = row[c] + row[c - 1]
+           upar     left
+  ```
+
+  Space O(rows × cols) se ghatkar O(cols) ho jaata hai. Yeh baat yaad rakhna: ek row wale table mein purani value aur nayi value saath saath baithi hoti hain, aur loop ki direction tay karti hai ki tum kaunsi padhoge. Knapsack wala lesson isi par tika hai.
+
+  ## Kab chalega, kab nahi
+
+  Yeh isliye chalta hai kyunki tum kisi cell par wapas nahi aa sakte. Right aur down hamesha aage hi le jaate hain, toh table bharne ka ek saaf order mil jaata hai.
+
+  Agar chaaron direction mein chal sakte, toh cell A ko cell B chahiye hota aur cell B ko cell A. Phir koi fill order banta hi nahi. Wahan BFS use karo jab har move ka cost same ho, aur Dijkstra jab cost alag alag hon par negative na hon.
+examples:
+  - title: Count the routes
+    note: Each new cell is the cell above it plus the cell to its left.
+    code: |
+      rows = 3
+      cols = 4
+      dp = [[1] * cols for _ in range(rows)]
+
+      for r in range(1, rows):
+          for c in range(1, cols):
+              dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
+
+      for line in dp:
+          print(line)
+      print("Routes:", dp[rows - 1][cols - 1])
+    viz:
+      dp: {as: grid, row: r, col: c}
+  - title: The cheapest route
+    note: The edges have only one way in. Every other cell picks the cheaper of its two neighbours.
+    code: |
+      cost = [
+          [2, 1, 4],
+          [5, 3, 1],
+          [1, 2, 2],
+      ]
+      rows = len(cost)
+      cols = len(cost[0])
+      dp = [[0] * cols for _ in range(rows)]
+
+      for r in range(rows):
+          for c in range(cols):
+              if r == 0 and c == 0:
+                  before = 0
+              elif r == 0:
+                  before = dp[r][c - 1]
+              elif c == 0:
+                  before = dp[r - 1][c]
+              else:
+                  before = min(dp[r - 1][c], dp[r][c - 1])
+              dp[r][c] = cost[r][c] + before
+
+      for line in dp:
+          print(line)
+      print("Cheapest total:", dp[rows - 1][cols - 1])
+    viz:
+      dp: {as: grid, row: r, col: c}
+      cost: {as: grid, row: r, col: c}
+  - title: Count the routes with one row
+    note: "Just before the update, `row[c]` is the old value from above and `row[c - 1]` is the new value on the left."
+    code: |
+      rows = 3
+      cols = 4
+      row = [1] * cols
+      print(row)
+
+      for r in range(1, rows):
+          for c in range(1, cols):
+              row[c] = row[c] + row[c - 1]
+          print(row)
+
+      print("Routes:", row[cols - 1])
+    viz:
+      row: {as: array, pointers: [c]}
+mistakes:
+  - "Building the table with `[[0] * cols] * rows`. All rows are then the same list, so changing one row changes every row."
+  - "Reading `dp[r - 1][c]` when `r` is 0. Python does not complain, because index `-1` means the last row, and you can silently get a wrong answer."
+  - "Mixing up rows and columns. The number of rows is `len(grid)` and the number of columns is `len(grid[0])`."
+complexity:
+  - {what: Full table, time: O(rows × cols), space: O(rows × cols)}
+  - {what: One row, time: O(rows × cols), space: O(cols)}
+quiz:
+  - q: "Why is every cell in the top row equal to 1 when counting routes?"
+    options:
+      - Because the start cell is free
+      - Because there is exactly one way to get there, going right all the time
+      - Because Python lists start with 1
+      - Because each cell is one step from the start
+    answer: 1
+    why: With no row above, the only way in is from the left, all the way back to the start. The cells are at different distances, but each still has a single route.
+  - q: How many routes are there in a grid with 3 rows and 3 columns?
+    options: ["9", "4", "8", "6"]
+    answer: 3
+    why: "The table is `1 1 1`, `1 2 3`, `1 3 6`. The number 9 is the count of cells, not routes."
+  - q: A robot may move up, down, left and right, and each move costs 1. What should you use for the shortest route?
+    options:
+      - BFS
+      - The same 2D table, filled row by row
+      - The one-row version of the table
+    answer: 0
+    why: With four directions, cells depend on each other in circles, so row by row order reads values that are not final. BFS handles equal move costs.
+  - q: "In `row[c] = row[c] + row[c - 1]`, what is the `row[c]` on the right-hand side?"
+    options:
+      - The value to the left in the same row
+      - Always 1
+      - The value from the row above
+      - The final answer
+    answer: 2
+    why: "It has not been overwritten yet, so it is left over from the previous row. The value to the left is `row[c - 1]`."
+exercises:
+  - id: count-routes
+    title: Count the routes
+    level: easy
+    prompt: |
+      Write `count_routes(rows, cols)` that returns the number of routes from the top-left to the bottom-right cell, moving only right or down. Both numbers are at least 1.
+
+      `count_routes(3, 4)` returns `10`. A grid with a single row has exactly 1 route.
+    starter: |
+      def count_routes(rows, cols):
+          pass
+    tests:
+      - {call: "count_routes(3, 4)", expect: "10"}
+      - {call: "count_routes(1, 1)", expect: "1"}
+      - {call: "count_routes(1, 9)", expect: "1"}
+      - {call: "count_routes(5, 1)", expect: "1"}
+      - {call: "count_routes(4, 3)", expect: "10"}
+      - {call: "count_routes(18, 18)", expect: "2333606220"}
+    hints:
+      - Start with a table full of 1s. The top row and left column are then already right.
+      - Fill the rest from row 1 and column 1 with above plus left.
+    solution: |
+      def count_routes(rows, cols):
+          row = [1] * cols
+          for r in range(1, rows):
+              for c in range(1, cols):
+                  row[c] += row[c - 1]
+          return row[cols - 1]
+    explanation: Each cell takes one addition, so the time is O(rows × cols). One row is reused, so the space is O(cols).
+  - id: routes-with-walls
+    title: Routes around walls
+    level: medium
+    prompt: |
+      Some cells are blocked. In `grid`, a `0` is an open cell and a `1` is a wall. Write `routes_with_walls(grid)` that returns the number of routes from top-left to bottom-right, moving only right or down and never entering a wall.
+
+      ```text
+      0 0 0
+      0 1 0
+      0 0 0
+      ```
+
+      For this grid the answer is `2`. If the start or the end is a wall, return `0`. The grid has at least one cell.
+    starter: |
+      def routes_with_walls(grid):
+          pass
+    tests:
+      - {call: "routes_with_walls([[0, 0, 0], [0, 1, 0], [0, 0, 0]])", expect: "2"}
+      - {call: "routes_with_walls([[1]])", expect: "0"}
+      - {call: "routes_with_walls([[0]])", expect: "1"}
+      - {call: "routes_with_walls([[0, 1, 0, 0]])", expect: "0"}
+      - {call: "routes_with_walls([[0, 0], [0, 1]])", expect: "0"}
+      - {call: "routes_with_walls([[0, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 0]])", expect: "4"}
+    hints:
+      - A wall has 0 routes. An open cell is above plus left, as before.
+      - You cannot fill the top row with 1s now, because everything after a wall in that row is unreachable.
+      - Set the start to 1 if it is open. For every other open cell, add the cell above when `r > 0` and the cell to the left when `c > 0`.
+    solution: |
+      def routes_with_walls(grid):
+          rows = len(grid)
+          cols = len(grid[0])
+          dp = [[0] * cols for _ in range(rows)]
+          for r in range(rows):
+              for c in range(cols):
+                  if grid[r][c] == 1:
+                      continue
+                  if r == 0 and c == 0:
+                      dp[r][c] = 1
+                      continue
+                  if r > 0:
+                      dp[r][c] += dp[r - 1][c]
+                  if c > 0:
+                      dp[r][c] += dp[r][c - 1]
+          return dp[rows - 1][cols - 1]
+    explanation: Walls keep the value 0, so no route passes through them. Every cell is handled once, which gives O(rows × cols) time and space.
+  - id: largest-square
+    title: Largest empty square
+    level: hard
+    prompt: |
+      A field is a grid of `0` and `1`, where `1` means the land is free. Write `largest_square(field)` that returns the **side length** of the largest square made only of free land.
+
+      ```text
+      1 0 1 1
+      1 1 1 1
+      0 1 1 1
+      ```
+
+      Here the answer is `2`. Return `0` if there is no free land. The grid has at least one cell.
+    starter: |
+      def largest_square(field):
+          pass
+    tests:
+      - {call: "largest_square([[1, 0, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]])", expect: "2"}
+      - {call: "largest_square([[0, 0], [0, 0]])", expect: "0"}
+      - {call: "largest_square([[1]])", expect: "1"}
+      - {call: "largest_square([[1, 1, 1], [1, 1, 1], [1, 1, 1]])", expect: "3"}
+      - {call: "largest_square([[1, 1, 1, 1]])", expect: "1"}
+      - {call: "largest_square([[0, 1], [1, 0]])", expect: "1"}
+    hints:
+      - "Meaning: `dp[r][c]` is the side of the largest free square whose **bottom-right corner** is this cell."
+      - A square of side 3 ending here needs squares of side 2 ending above, to the left, and diagonally up-left.
+      - "So a free cell has `dp[r][c] = 1 + min(above, left, diagonal)`. On the top row and left column it is just 1."
+    solution: |
+      def largest_square(field):
+          rows = len(field)
+          cols = len(field[0])
+          dp = [[0] * cols for _ in range(rows)]
+          best = 0
+          for r in range(rows):
+              for c in range(cols):
+                  if field[r][c] == 0:
+                      continue
+                  if r == 0 or c == 0:
+                      dp[r][c] = 1
+                  else:
+                      dp[r][c] = 1 + min(dp[r - 1][c], dp[r][c - 1], dp[r - 1][c - 1])
+                  best = max(best, dp[r][c])
+          return best
+    explanation: The smallest of the three neighbouring squares limits how far this one can grow. The time and space are O(rows × cols). The answer is the largest box, not the last one.

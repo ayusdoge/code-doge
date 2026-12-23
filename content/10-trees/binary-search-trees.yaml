@@ -1,0 +1,405 @@
+title: Binary search trees
+minutes: 30
+summary: Search, insert, delete and validate in a tree that keeps smaller values on the left and larger ones on the right.
+en: |
+  You are guessing a number, and after each guess you hear "smaller" or "bigger". Every answer rules out one side completely. A **binary search tree**, or **BST**, is a tree built so that every node gives you such an answer.
+
+  ## The rule
+
+  For **every** node:
+
+  - all values in its left subtree are smaller than it
+  - all values in its right subtree are larger than it
+
+  ```text
+            50
+           /  \
+         30    70
+        /  \     \
+      20    40    80
+  ```
+
+  The rule is about whole subtrees, not just children. If 60 were placed as the right child of 40, it would be larger than its parent 40, but it would sit to the left of 50. That breaks the tree. In this lesson all values are different.
+
+  ## Search and insert
+
+  To **search** for 40, start at 50. It is smaller, so go left to 30. It is larger, so go right to 40. Found. At each node you leave one whole side unread.
+
+  To **insert** a value, search for it. The search ends at an empty place, and that is where the new node goes. A new value always becomes a leaf.
+
+  ## Sorted order for free
+
+  Inorder visits left, node, right. In a BST that means smaller values, then the node, then larger values. So **inorder gives the values in sorted order**.
+
+  ## Delete
+
+  First find the node. Then there are three cases:
+
+  1. **No children:** remove it.
+  2. **One child:** put that child in its place.
+  3. **Two children:** find the smallest value in the right subtree. It is called the **inorder successor**, because it comes next in sorted order. Copy it into the node, then delete it from the right subtree.
+
+  The successor is larger than everything on the left and smaller than everything else on the right, so the rule still holds. It has no left child, so deleting it is one of the easy cases.
+
+  ## Checking the rule
+
+  Comparing each node with its two children is **not enough**, as the 60 above shows. Instead pass down a range. Everything left of 50 must be below 50. Everything right of 30 *and* left of 50 must lie between 30 and 50.
+
+  ## The cost depends on the height
+
+  Search, insert and delete walk down one path, so they take **O(h)** time for height `h`.
+
+  - If the tree is well spread, `h` is about log₂ n. For a million values that is around 20 steps.
+  - If you insert values that are already sorted, every new node goes to the right. The tree becomes a chain, `h` equals `n`, and each operation is **O(n)**.
+
+  The next lesson fixes that problem.
+
+  ## When to use it
+
+  A dictionary is faster on average when you only look up exact keys. Choose an ordered tree when order matters while data keeps changing: the smallest value, the next larger value, or everything between 30 and 60.
+hi: |
+  Tum ek number guess kar rahe ho, aur har guess ke baad jawab milta hai "chhota" ya "bada". Har jawab se ek poori side bahar ho jaati hai. **Binary search tree**, yaani **BST**, aisa tree hai jiska har node tumhe aisa hi jawab deta hai.
+
+  ## Rule kya hai
+
+  **Har** node ke liye:
+
+  - left subtree ki saari values usse chhoti hain
+  - right subtree ki saari values usse badi hain
+
+  ```text
+            50
+           /  \
+         30    70
+        /  \     \
+      20    40    80
+  ```
+
+  Rule poore subtree ke baare mein hai, sirf children ke baare mein nahi. Agar 60 ko 40 ka right child bana dein, toh woh apne parent 40 se toh bada hai, par baitha hai 50 ke left mein. Isse tree galat ho gaya. Is lesson mein saari values alag alag hain.
+
+  ## Search aur insert
+
+  40 ko **search** karna hai toh 50 se shuru karo. 40 chhota hai, left mein 30 par jao. 40 bada hai, right mein 40 par jao. Mil gaya. Har node par ek poori side bina dekhe chhoot jaati hai.
+
+  Koi value **insert** karni ho toh pehle use search karo. Search ek khaali jagah par jaakar rukegi, naya node wahin lagega. Nayi value hamesha leaf banti hai.
+
+  ## Sorted order free mein
+
+  Inorder pehle left, phir node, phir right visit karta hai. BST mein iska matlab hai pehle chhoti values, phir node, phir badi values. Isliye **inorder se values sorted order mein milti hain**.
+
+  ## Delete
+
+  Pehle node dhoondho. Phir teen cases hain:
+
+  1. **Koi child nahi:** bas hata do.
+  2. **Ek child:** us child ko uski jagah par laga do.
+  3. **Do children:** right subtree ki sabse chhoti value dhoondho. Ise **inorder successor** kehte hain, kyunki sorted order mein yahi agli hai. Use node mein copy karo, phir right subtree se use delete karo.
+
+  Successor left ki har value se bada hai aur right ki baaki har value se chhota, isliye rule bana rehta hai. Uska left child hota hi nahi, toh use delete karna aasaan case hi hai.
+
+  ## Rule check karna
+
+  Har node ko sirf uske do children se compare karna **kaafi nahi** hai, 60 wale example mein tumne dekha. Iski jagah neeche jaate waqt ek range saath lekar chalo. 50 ke left mein sab kuch 50 se chhota hona chahiye. Jo 30 ke right mein hai *aur* 50 ke left mein, woh 30 aur 50 ke beech hona chahiye.
+
+  ## Cost height par depend karta hai
+
+  Search, insert aur delete ek hi raste se neeche jaate hain, isliye height `h` ho toh time **O(h)** lagta hai.
+
+  - Tree achhe se phaila hua ho toh `h` lagbhag log₂ n hota hai. Das lakh values ke liye karib 20 steps.
+  - Agar pehle se sorted values insert karoge, toh har naya node right mein hi jaayega. Tree ek chain ban jaayega, `h` aur `n` barabar ho jaayenge, aur har operation **O(n)** ka ho jaayega.
+
+  Yeh problem agle lesson mein theek karenge.
+
+  ## Kab use karna hai
+
+  Sirf exact key dhoondhni ho toh dictionary average mein zyada fast hai. Ordered tree tab chuno jab data badalta rahe aur order bhi matter kare: sabse chhoti value, usse agli badi value, ya 30 se 60 ke beech ka sab kuch.
+examples:
+  - title: Insert values, then read them in order
+    note: Each new value walks down from the root and lands in an empty place. Inorder then prints them sorted.
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.left = None
+              self.right = None
+
+      def insert(node, val):
+          if node is None:
+              return Node(val)
+          if val < node.val:
+              node.left = insert(node.left, val)
+          elif val > node.val:
+              node.right = insert(node.right, val)
+          return node
+
+      def inorder(node):
+          if node is None:
+              return []
+          return inorder(node.left) + [node.val] + inorder(node.right)
+
+      root = None
+      for val in [50, 30, 70, 40, 20]:
+          root = insert(root, val)
+      print(inorder(root))
+  - title: Search follows one path
+    note: Only three of the six nodes are compared before 40 is found.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def search(root, target):
+          node = root
+          while node is not None:
+              print("Compare with", node.val)
+              if target == node.val:
+                  return True
+              if target < node.val:
+                  node = node.left
+              else:
+                  node = node.right
+          return False
+
+      root = Node(50, Node(30, Node(20), Node(40)), Node(70, None, Node(80)))
+      print(search(root, 40))
+      print(search(root, 60))
+  - title: Delete a node with two children
+    note: Deleting 50 copies 60, the smallest value on its right, into the root. Then the old 60 is removed.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def delete(node, val):
+          if node is None:
+              return None
+          if val < node.val:
+              node.left = delete(node.left, val)
+          elif val > node.val:
+              node.right = delete(node.right, val)
+          elif node.left is None:
+              return node.right
+          elif node.right is None:
+              return node.left
+          else:
+              next_node = node.right
+              while next_node.left is not None:
+                  next_node = next_node.left
+              node.val = next_node.val
+              node.right = delete(node.right, next_node.val)
+          return node
+
+      root = Node(50, Node(30), Node(70, Node(60), Node(80)))
+      root = delete(root, 50)
+      print("Root:", root.val)
+      print("Right child:", root.right.val)
+      print("60 is gone from below:", root.right.left is None)
+mistakes:
+  - Checking a BST by comparing each node only with its children. A value deeper down can still be on the wrong side of an ancestor.
+  - Calling `insert(node.left, val)` without storing the result in `node.left`. The new node is then never joined to the tree.
+  - Saying that BST search is always O(log n). It is O(h), and a tree built from sorted values has height `n`.
+complexity:
+  - {what: "Search, insert or delete", time: O(h), space: O(h) with recursion or O(1) with a loop}
+  - {what: Same operations when the tree is balanced, time: O(log n), space: O(log n) with recursion}
+  - {what: "Same operations on a chain, the worst case", time: O(n), space: O(n) with recursion}
+  - {what: Inorder listing in sorted order, time: O(n), space: O(h) for the stack}
+quiz:
+  - q: |
+      Is this a valid binary search tree?
+
+      ```text
+          10
+         /  \
+        5    15
+            /  \
+           6    20
+      ```
+    options:
+      - Yes, every child is on the correct side of its parent
+      - Yes, because its leaves are in sorted order
+      - No, because 5 has no children
+      - No, because 6 is in the right subtree of 10 but is smaller than 10
+    answer: 3
+    why: Everything to the right of 10 must be larger than 10. The 6 is fine next to its parent 15, which is why checking only parents and children misses the problem.
+  - q: You insert 1, 2, 3, 4, 5 in this order into an empty BST with no balancing. What does the tree look like?
+    options: [A chain going right, A tree with 3 at the root, A chain going left, A full tree]
+    answer: 0
+    why: Each value is larger than all the earlier ones, so it always goes to the far right. A plain BST never moves its root, so 3 cannot rise to the top.
+  - q: You delete a node with two children. Which value can take its place?
+    options:
+      - The value of its left child, always
+      - The largest value in the right subtree
+      - The smallest value in the right subtree
+      - Any leaf below it
+    answer: 2
+    why: The replacement must be larger than everything on the left and smaller than the rest of the right. The left child may have larger values below it on its right side.
+  - q: Which traversal of a BST lists its values from smallest to largest?
+    options: [Preorder, Inorder, Postorder, Level order]
+    answer: 1
+    why: Inorder does the smaller left side, then the node, then the larger right side. Preorder starts with the root, which is usually not the smallest.
+exercises:
+  - id: bst-insert
+    title: Insert into a BST
+    level: easy
+    prompt: |
+      Write `insert(root, val)` that adds `val` to a binary search tree as a new leaf and returns the root. If `val` is already there, change nothing. If the tree is empty, return the new node.
+
+      The `Node` class is given, with two helpers. `build(values)` makes a tree from a level by level list, where `None` marks a missing child. `to_list(root)` does the reverse.
+
+      `to_list(insert(build([50, 30, 70]), 40))` returns `[50, 30, 70, None, 40]`.
+    support: &support |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def build(values):
+          """Make a tree from a level by level list. None marks a missing child."""
+          if not values or values[0] is None:
+              return None
+          root = Node(values[0])
+          waiting = deque([root])
+          i = 1
+          while i < len(values):
+              node = waiting.popleft()
+              if values[i] is not None:
+                  node.left = Node(values[i])
+                  waiting.append(node.left)
+              if i + 1 < len(values) and values[i + 1] is not None:
+                  node.right = Node(values[i + 1])
+                  waiting.append(node.right)
+              i += 2
+          return root
+
+      def to_list(root):
+          """The reverse of build."""
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+
+      def inorder(root):
+          if root is None:
+              return []
+          return inorder(root.left) + [root.val] + inorder(root.right)
+    starter: |
+      def insert(root, val):
+          pass
+    tests:
+      - {call: "to_list(insert(build([50, 30, 70]), 40))", expect: "[50, 30, 70, None, 40]"}
+      - {call: "to_list(insert(None, 5))", expect: "[5]"}
+      - {call: "to_list(insert(build([50, 30, 70]), 30))", expect: "[50, 30, 70]"}
+      - {call: "to_list(insert(build([50, 30, 70]), 90))", expect: "[50, 30, 70, None, None, None, 90]"}
+      - {call: "to_list(insert(build([2, 1]), 3))", expect: "[2, 1, 3]"}
+      - {call: "to_list(insert(insert(insert(None, 1), 2), 3))", expect: "[1, None, 2, None, 3]"}
+    hints:
+      - When you reach an empty place, return a new `Node(val)`.
+      - "Otherwise go to one side and store what comes back: `root.left = insert(root.left, val)`."
+      - Return `root` at the end so that the parent stays joined to it.
+    solution: |
+      def insert(root, val):
+          if root is None:
+              return Node(val)
+          if val < root.val:
+              root.left = insert(root.left, val)
+          elif val > root.val:
+              root.right = insert(root.right, val)
+          return root
+    explanation: The search path ends at the only empty place where the value fits. The time is O(h), and the recursion uses O(h) stack space.
+  - id: valid-bst
+    title: Is it a valid BST?
+    level: medium
+    prompt: |
+      Write `is_bst(root)` that returns `True` if the tree follows the binary search tree rule at every node, and `False` if not. Equal values are not allowed. An empty tree is valid.
+
+      `is_bst(build([10, 5, 15]))` returns `True`. `is_bst(build([10, 5, 15, None, None, 6, 20]))` returns `False`, because 6 is somewhere to the right of 10.
+    support: *support
+    starter: |
+      def is_bst(root):
+          pass
+    tests:
+      - {call: "is_bst(build([10, 5, 15]))", expect: "True"}
+      - {call: "is_bst(build([10, 5, 15, None, None, 6, 20]))", expect: "False"}
+      - {call: "is_bst(None)", expect: "True"}
+      - {call: "is_bst(build([1]))", expect: "True"}
+      - {call: "is_bst(build([5, 5]))", expect: "False"}
+      - {call: "is_bst(build([5, None, 5]))", expect: "False"}
+      - {call: "is_bst(build([0, -5, 9, -8, -1]))", expect: "True"}
+      - {call: "is_bst(build([50, 30, 70, 20, 60]))", expect: "False"}
+    hints:
+      - Checking a node against its children misses the second case in the prompt.
+      - Give every node a range it must lie inside. Going left lowers the upper limit, and going right raises the lower limit.
+      - Start with no limits. You can use `None` for "no limit", or `float("-inf")` and `float("inf")`.
+    solution: |
+      def is_bst(root):
+          def fits(node, low, high):
+              if node is None:
+                  return True
+              if not low < node.val < high:
+                  return False
+              return fits(node.left, low, node.val) and fits(node.right, node.val, high)
+
+          return fits(root, float("-inf"), float("inf"))
+    explanation: The range carries the limits set by every ancestor, not only the parent. Each node is checked once, so the time is O(n) and the stack uses O(h) space. Another way is to check that the inorder list is strictly increasing.
+  - id: bst-delete
+    title: Delete from a BST
+    level: hard
+    prompt: |
+      Write `delete(root, val)` that removes `val` from a binary search tree and returns the root of the result. The result must still be a binary search tree. If `val` is not there, change nothing. If the tree becomes empty, return `None`.
+
+      There can be more than one correct shape, so the tests read the result with the given helper `inorder(root)`, which lists the values from left to right.
+
+      `inorder(delete(build([50, 30, 70, 20, 40]), 30))` returns `[20, 40, 50, 70]`.
+    support: *support
+    starter: |
+      def delete(root, val):
+          pass
+    tests:
+      - {call: "inorder(delete(build([50, 30, 70, 20, 40]), 30))", expect: "[20, 40, 50, 70]"}
+      - {call: "inorder(delete(build([50, 30, 70, 20, 40]), 20))", expect: "[30, 40, 50, 70]"}
+      - {call: "inorder(delete(build([50, 30, 70, None, None, 60, 80]), 50))", expect: "[30, 60, 70, 80]"}
+      - {call: "inorder(delete(build([50, 30, None, 20]), 50))", expect: "[20, 30]"}
+      - {call: "inorder(delete(build([50, 30, 70]), 99))", expect: "[30, 50, 70]"}
+      - {call: "delete(build([5]), 5)", expect: "None"}
+      - {call: "delete(None, 5)", expect: "None"}
+      - {call: "inorder(delete(build([50, 30, 90, None, None, 70, None, 60, 80]), 50))", expect: "[30, 60, 70, 80, 90]"}
+    hints:
+      - Walk down as in insert, storing what each call returns in `root.left` or `root.right`.
+      - At the right node, if one side is empty, return the other side. This also covers a leaf.
+      - With two children, find the smallest value on the right, copy it into this node, and delete that value from the right subtree.
+    solution: |
+      def delete(root, val):
+          if root is None:
+              return None
+          if val < root.val:
+              root.left = delete(root.left, val)
+          elif val > root.val:
+              root.right = delete(root.right, val)
+          elif root.left is None:
+              return root.right
+          elif root.right is None:
+              return root.left
+          else:
+              next_node = root.right
+              while next_node.left is not None:
+                  next_node = next_node.left
+              root.val = next_node.val
+              root.right = delete(root.right, next_node.val)
+          return root
+    explanation: The smallest value on the right is the next one in sorted order, so putting it here keeps both sides correct. The work follows at most two walks down the tree, which is O(h) time and O(h) stack space.

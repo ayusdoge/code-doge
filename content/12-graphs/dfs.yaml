@@ -1,0 +1,297 @@
+title: Depth-first search
+minutes: 25
+summary: Follow one path as far as it goes, then back up, to explore everything that is connected.
+en: |
+  You are in a maze. One sensible plan: keep walking until you hit a dead end, go back to the last junction, and try the next passage. Put a chalk mark on every junction so you do not go round in circles.
+
+  That is **depth-first search** (DFS). BFS spreads out evenly. DFS goes deep first and comes back later.
+
+  ## The idea
+
+  Recursion does the "come back" part for you. When a call finishes, Python returns to the node that called it, and the loop there continues with the next neighbour.
+
+  ```python
+  def dfs(graph, node, seen):
+      seen.add(node)
+      for nxt in graph[node]:
+          if nxt not in seen:
+              dfs(graph, nxt, seen)
+  ```
+
+  The set `seen` is the chalk. A tree traversal does not need it, because a tree has no loops. A graph can, so here it is essential.
+
+  ## Without recursion
+
+  Python stops recursion after about 1,000 nested calls. A long chain of nodes can break that limit. You can avoid this by keeping your own **stack**: push neighbours, pop the newest one.
+
+  It is almost the same code as BFS, with a stack where the queue was. One detail: the stack reverses the neighbours, because the last one pushed comes out first. The second example pushes them in reverse so the order matches the recursive version.
+
+  ## Counting separate groups
+
+  A single DFS reaches everything connected to its starting node and nothing else. In an undirected graph, such a group is called a **connected component**.
+
+  To count the groups, go through all nodes. Each time you meet an unseen one, you have found a new group. Run DFS from it to mark the whole group, then carry on.
+
+  ## What it costs
+
+  Each node is entered once and each neighbour list is read once, so the time is **O(V + E)**. The `seen` set and the stack of calls use O(V) space.
+
+  ## DFS or BFS?
+
+  - Both answer "can I get there?" and both can count groups. Use whichever you find easier to write.
+  - Need the **fewest edges**? Use BFS. The first path DFS finds may be a long detour.
+  - Need to try every path, find cycles, or order tasks? DFS fits well, because at any moment the open calls are exactly the path you are standing on.
+hi: |
+  Tum ek maze mein ho. Ek seedha plan yeh hai: chalte raho jab tak raasta band na ho, phir pichhle junction par wapas aao aur agla raasta try karo. Har junction par chalk se nishaan laga do, taaki gol-gol na ghoomo.
+
+  Yahi **depth-first search** (DFS) hai. BFS charon taraf barabar phailta hai. DFS pehle gehraai mein jaata hai, baad mein wapas aata hai.
+
+  ## Idea kya hai
+
+  "Wapas aana" recursion khud sambhal leta hai. Jab ek call khatam hoti hai, Python usi node par lautta hai jahan se call hui thi, aur wahan ka loop agle neighbour se aage badhta hai.
+
+  ```python
+  def dfs(graph, node, seen):
+      seen.add(node)
+      for nxt in graph[node]:
+          if nxt not in seen:
+              dfs(graph, nxt, seen)
+  ```
+
+  Yahan `seen` set hi chalk ka nishaan hai. Tree traversal mein iski zaroorat nahi padti thi, kyunki tree mein loop nahi hote. Graph mein ho sakte hain, isliye yahan yeh bahut zaroori hai.
+
+  ## Recursion ke bina
+
+  Python lagbhag 1,000 nested calls ke baad recursion rok deta hai. Nodes ki lambi chain ho toh yeh limit toot sakti hai. Isse bachne ke liye apna **stack** rakho: neighbours push karo, aur sabse naya wala pop karo.
+
+  Code lagbhag BFS jaisa hi hai, bas queue ki jagah stack hai. Ek baat dhyan rakhna: stack neighbours ka order ulta kar deta hai, kyunki jo aakhir mein gaya woh pehle niklega. Doosre example mein unhe reverse karke push kiya hai, taaki order recursive version jaisa hi aaye.
+
+  ## Alag-alag groups ginna
+
+  Ek DFS sirf un nodes tak pahunchta hai jo uske start se jude hain, baaki kisi tak nahi. Undirected graph mein aise ek group ko **connected component** kehte hain.
+
+  Groups ginne ke liye saare nodes par ek-ek karke jao. Jab bhi koi unseen node mile, matlab naya group mila. Wahan se DFS chalao taaki poora group mark ho jaaye, phir aage badho.
+
+  ## Kitna kharcha hai
+
+  Har node mein ek baar ghuste hain aur har neighbour list ek baar padhte hain, isliye time **O(V + E)** hai. `seen` set aur calls ka stack O(V) space lete hain.
+
+  ## DFS ya BFS?
+
+  - "Kya main wahan pahunch sakta hoon?" ka jawab dono dete hain, aur groups bhi dono gin sakte hain. Jo likhna aasaan lage, woh use karo.
+  - **Sabse kam edges** chahiye? BFS lo. DFS ko jo raasta pehle mile, woh lamba chakkar bhi ho sakta hai.
+  - Har path try karna hai, cycle dhoondhni hai, ya tasks ko order mein lagana hai? Wahan DFS achha baithta hai, kyunki kisi bhi waqt jo calls khuli hain, wahi exactly woh path hai jis par tum khade ho.
+examples:
+  - title: Recursive DFS
+    note: It reaches node 3 through 1 before it ever looks at node 2.
+    code: |
+      graph = {0: [1, 2], 1: [0, 3], 2: [0, 4], 3: [1, 5], 4: [2], 5: [3]}
+
+      def dfs(node):
+          seen.append(node)
+          for nxt in graph[node]:
+              if nxt not in seen:
+                  dfs(nxt)
+
+      # A list, only so that you can see the order. Use a set in real code.
+      seen = []
+      dfs(0)
+      print("Visit order:", seen)
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+  - title: DFS with your own stack
+    note: Compare this with BFS. The newest node leaves first, so the search goes deep.
+    code: |
+      graph = {0: [1, 2], 1: [0, 3], 2: [0, 4], 3: [1, 5], 4: [2], 5: [3]}
+
+      seen = set()
+      stack = [0]
+      order = []
+
+      while stack:
+          node = stack.pop()
+          if node in seen:
+              continue
+          seen.add(node)
+          order.append(node)
+          for nxt in reversed(graph[node]):
+              if nxt not in seen:
+                  stack.append(nxt)
+
+      print("Visit order:", order)
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+  - title: Count separate groups
+    note: The count goes up only when the outer loop meets a node that no earlier search has reached.
+    code: |
+      graph = {0: [1], 1: [0], 2: [3, 4], 3: [2], 4: [2], 5: []}
+      seen = set()
+
+      def dfs(node):
+          seen.add(node)
+          for nxt in graph[node]:
+              if nxt not in seen:
+                  dfs(nxt)
+
+      groups = 0
+      for start in graph:
+          if start not in seen:
+              groups += 1
+              dfs(start)
+              print("Group", groups, "starts at", start)
+
+      print("Total groups:", groups)
+    viz:
+      graph: {as: graph, current: node, visited: seen}
+mistakes:
+  - Forgetting to mark the node before visiting its neighbours. Two neighbours then call each other until Python raises a `RecursionError`.
+  - Starting DFS from one node only and expecting to see the whole graph. Nodes in other components are never reached.
+  - Treating the first path DFS finds as the shortest one.
+complexity:
+  - {what: Recursive DFS, time: O(V + E), space: O(V)}
+  - {what: "Own stack, where a node may be pushed twice", time: O(V + E), space: O(V + E) at worst}
+  - {what: Counting connected components, time: O(V + E), space: O(V)}
+quiz:
+  - q: Recursive DFS starts at 0 and reads neighbours in the listed order. What is the visit order?
+    code: |
+      graph = {0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2]}
+    options:
+      - 0, 1, 2, 3
+      - 0, 2, 3, 1
+      - 0, 1, 3, 2
+    answer: 2
+    why: From 0 it goes to 1, from 1 to 3, and from 3 to 2. The order 0, 1, 2, 3 is what BFS gives.
+  - q: An undirected graph has 5 nodes and no edges. How many connected components does it have?
+    options: ["5", "0", "1"]
+    answer: 0
+    why: Each node on its own is a group of one, so there are 5. A component does not need an edge.
+  - q: Why would you write DFS with your own stack?
+    options:
+      - It has a better Big-O than recursion
+      - It finds the shortest path
+      - It does not need a `seen` set
+      - Recursion can hit Python's depth limit on a long path
+    answer: 3
+    why: The Big-O time is the same and `seen` is still needed. The stack version only avoids deep nesting of calls.
+exercises:
+  - id: can-reach
+    title: Is there a way through?
+    level: easy
+    prompt: |
+      Write `can_reach(graph, start, goal)` for a **directed** graph given as an adjacency list where every node is a key.
+
+      Return `True` if you can get from `start` to `goal` by following edges, and `False` if not. A node can always reach itself.
+
+      `can_reach({0: [1], 1: [2], 2: []}, 0, 2)` returns `True`, and with the same graph `can_reach(graph, 2, 0)` returns `False`.
+    starter: |
+      def can_reach(graph, start, goal):
+          pass
+    tests:
+      - {call: "can_reach({0: [1], 1: [2], 2: []}, 0, 2)", expect: "True"}
+      - {call: "can_reach({0: [1], 1: [2], 2: []}, 2, 0)", expect: "False"}
+      - {call: "can_reach({0: [1], 1: [0], 2: [0]}, 0, 2)", expect: "False"}
+      - {call: "can_reach({5: []}, 5, 5)", expect: "True"}
+      - {call: "can_reach({i: [i + 1] if i < 4999 else [] for i in range(5000)}, 0, 4999)", expect: "True"}
+    hints:
+      - Explore everything reachable from `start`, then ask whether `goal` was seen.
+      - The last test is a chain of 5,000 nodes. Recursion is too deep for that, so use a stack.
+    solution: |
+      def can_reach(graph, start, goal):
+          seen = {start}
+          stack = [start]
+          while stack:
+              node = stack.pop()
+              if node == goal:
+                  return True
+              for nxt in graph[node]:
+                  if nxt not in seen:
+                      seen.add(nxt)
+                      stack.append(nxt)
+          return False
+    explanation: Each reachable node goes on the stack once, so the time is O(V + E) and the space is O(V). Using your own stack avoids the recursion limit.
+  - id: largest-group
+    title: Largest friend group
+    level: medium
+    prompt: |
+      There are `n` people numbered `0` to `n - 1`. `pairs` is a list of `(a, b)` friendships, which work both ways. Two people are in the same group if you can get from one to the other through friendships.
+
+      Write `largest_group(n, pairs)` that returns the size of the largest group. Return `0` if `n` is `0`.
+
+      `largest_group(5, [(0, 1), (1, 2), (3, 4)])` returns `3`.
+    starter: |
+      def largest_group(n, pairs):
+          pass
+    tests:
+      - {call: "largest_group(5, [(0, 1), (1, 2), (3, 4)])", expect: "3"}
+      - {call: "largest_group(4, [])", expect: "1"}
+      - {call: "largest_group(0, [])", expect: "0"}
+      - {call: "largest_group(3, [(0, 1), (1, 2), (2, 0)])", expect: "3"}
+      - {call: "largest_group(6, [(5, 4), (4, 3), (3, 2), (0, 1)])", expect: "4"}
+    hints:
+      - Turn the pairs into an adjacency list first.
+      - Let `dfs(node)` return the number of new nodes it reached, counting itself.
+      - Start a search from each unseen person and keep the largest size.
+    solution: |
+      def largest_group(n, pairs):
+          graph = {}
+          for person in range(n):
+              graph[person] = []
+          for a, b in pairs:
+              graph[a].append(b)
+              graph[b].append(a)
+
+          seen = set()
+
+          def dfs(node):
+              seen.add(node)
+              size = 1
+              for nxt in graph[node]:
+                  if nxt not in seen:
+                      size += dfs(nxt)
+              return size
+
+          best = 0
+          for person in range(n):
+              if person not in seen:
+                  best = max(best, dfs(person))
+          return best
+    explanation: Every person is visited in exactly one search, so all the searches together cost O(V + E) time and O(V + E) space for the graph.
+  - id: all-paths
+    title: Every route
+    level: medium
+    prompt: |
+      `graph` is a directed adjacency list with **no cycles**. Write `all_paths(graph, start, goal)` that returns a list of every path from `start` to `goal`. Each path is a list of nodes.
+
+      Try neighbours in the order they are listed, so the paths come out in depth-first order. Return `[]` if there is no path. If `start` equals `goal`, the only path is `[start]`.
+
+      `all_paths({0: [1, 2], 1: [3], 2: [3], 3: []}, 0, 3)` returns `[[0, 1, 3], [0, 2, 3]]`.
+    starter: |
+      def all_paths(graph, start, goal):
+          pass
+    tests:
+      - {call: "all_paths({0: [1, 2], 1: [3], 2: [3], 3: []}, 0, 3)", expect: "[[0, 1, 3], [0, 2, 3]]"}
+      - {call: "all_paths({0: [2, 1], 1: [2], 2: []}, 0, 2)", expect: "[[0, 2], [0, 1, 2]]"}
+      - {call: "all_paths({0: [1], 1: [], 2: []}, 0, 2)", expect: "[]"}
+      - {call: "all_paths({4: []}, 4, 4)", expect: "[[4]]"}
+      - {call: 'all_paths({"A": ["B", "C"], "B": ["C", "D"], "C": ["D"], "D": []}, "A", "D")', expect: '[["A", "B", "C", "D"], ["A", "B", "D"], ["A", "C", "D"]]'}
+    hints:
+      - This is backtracking. Add a node to the path, explore, then remove it.
+      - Do not use a `seen` set. Node 3 belongs to two different paths in the example.
+      - Save a copy of the path with `path[:]`, because the original keeps changing.
+    solution: |
+      def all_paths(graph, start, goal):
+          result = []
+          path = []
+
+          def dfs(node):
+              path.append(node)
+              if node == goal:
+                  result.append(path[:])
+              else:
+                  for nxt in graph[node]:
+                      dfs(nxt)
+              path.pop()
+
+          dfs(start)
+          return result
+    explanation: With no cycles every walk must end, so `seen` is not needed. The number of paths can grow exponentially, up to about 2^V, so the time is exponential in the worst case. Apart from the result, the path and the call stack use O(V) space.

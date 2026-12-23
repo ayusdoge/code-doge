@@ -1,0 +1,372 @@
+title: Binary trees
+minutes: 25
+summary: Build a binary tree from nodes and answer questions about it with short recursive functions.
+en: |
+  Think of the folders on your computer. One main folder holds other folders, and those hold more. You cannot show this well as a line. It branches.
+
+  A **tree** is a structure for data that branches. In a **binary tree**, every item has at most two items below it, called left and right.
+
+  ## The words you need
+
+  ```text
+            10            10 is the root
+           /  \
+          5    20         5 and 20 are children of 10
+         / \     \
+        3   8     30      3, 8 and 30 are leaves
+  ```
+
+  - A **node** is one item together with its links.
+  - The **root** is the top node. Every other node has exactly one **parent**.
+  - A **leaf** is a node with no children.
+  - A **subtree** is any node together with everything below it. The 5 with its 3 and 8 is a subtree.
+
+  Yes, computer science trees grow downwards.
+
+  ## A node in Python
+
+  A linked list node has one link, `next`. A tree node has two, `left` and `right`. If there is no child on a side, that link is `None`.
+
+  ```python
+  class Node:
+      def __init__(self, val, left=None, right=None):
+          self.val = val
+          self.left = left
+          self.right = right
+
+  root = Node(10, Node(5), Node(20))
+  ```
+
+  You keep only `root`. Every other node is reached from it. An empty tree is simply `None`.
+
+  ## Trees and recursion fit together
+
+  The left child is itself the root of a smaller tree. So is the right child. This gives a pattern that solves a large share of tree questions:
+
+  1. **Base case:** if the node is `None`, return the answer for an empty tree.
+  2. Ask the left subtree. Ask the right subtree.
+  3. Combine the two answers with this node.
+
+  To count nodes, an empty tree has 0. Any other tree has the left count, plus the right count, plus 1 for the node itself.
+
+  You do not have to follow the whole recursion in your head. Trust that the smaller calls are right, and check only the base case and the combining step.
+
+  ## What it costs
+
+  Counting visits every node once, so it takes **O(n)** time. The call stack holds one call for each level on the current path. The **height** of a tree is the number of nodes on the longest path from the root down to a leaf. So the extra space is **O(h)** for height `h`. If the tree is one long chain, `h` equals `n`.
+
+  ## When to use a tree
+
+  Use one when the data itself has levels: folders, a family tree, the parts of a web page. Trees with an ordering rule also make searching fast, and those come later in this stage. If your data is just a sequence, a list is simpler and better.
+hi: |
+  Apne computer ke folders ke baare mein socho. Ek main folder ke andar aur folders hain, aur unke andar aur bhi. Ise ek seedhi line mein theek se nahi dikha sakte. Isme branches nikalti hain.
+
+  **Tree** aise hi branch hone wale data ke liye bana structure hai. **Binary tree** mein har item ke neeche zyada se zyada do items ho sakte hain, jinhe left aur right kehte hain.
+
+  ## Zaroori words
+
+  ```text
+            10            10 root hai
+           /  \
+          5    20         5 aur 20, 10 ke children hain
+         / \     \
+        3   8     30      3, 8 aur 30 leaves hain
+  ```
+
+  - **Node** matlab ek item aur uske links.
+  - **Root** sabse upar wala node hai. Baaki har node ka exactly ek **parent** hota hai.
+  - **Leaf** woh node hai jiska koi child nahi.
+  - **Subtree** matlab koi bhi node aur uske neeche ka sab kuch. 5 apne 3 aur 8 ke saath ek subtree hai.
+
+  Haan, computer science ke tree ulte hote hain, upar se neeche badhte hain.
+
+  ## Python mein node
+
+  Linked list ke node mein ek link hota hai, `next`. Tree ke node mein do hote hain, `left` aur `right`. Jis taraf child nahi hai, us taraf ka link `None` hota hai.
+
+  ```python
+  class Node:
+      def __init__(self, val, left=None, right=None):
+          self.val = val
+          self.left = left
+          self.right = right
+
+  root = Node(10, Node(5), Node(20))
+  ```
+
+  Tumhe sirf `root` sambhalkar rakhna hai. Baaki sab nodes tak wahin se pahunch jaaoge. Khaali tree matlab bas `None`.
+
+  ## Tree aur recursion ki jodi
+
+  Left child khud ek chhote tree ka root hai. Right child bhi. Isse ek pattern milta hai jo tree ke bahut saare sawaal solve kar deta hai:
+
+  1. **Base case:** agar node `None` hai, toh khaali tree ka jawab return karo.
+  2. Left subtree se poochho. Right subtree se poochho.
+  3. Dono jawabon ko is node ke saath jodkar apna jawab banao.
+
+  Nodes ginne hon toh khaali tree mein 0 hain. Kisi aur tree mein left ka count, plus right ka count, plus khud is node ka 1.
+
+  Poori recursion ko dimaag mein chalane ki zaroorat nahi. Maan lo ki chhote calls sahi jawab denge, aur sirf base case aur jodne wala step check karo.
+
+  ## Kitna cost lagta hai
+
+  Ginne mein har node par ek baar jaate hain, isliye time **O(n)** hai. Call stack mein current raste ke har level ka ek call hota hai. Root se neeche kisi leaf tak ke sabse lambe raste mein jitne nodes hain, woh tree ki **height** hai. Toh height `h` ho toh extra space **O(h)** hai. Agar tree ek lambi chain jaisa hai, toh `h` aur `n` barabar ho jaate hain.
+
+  ## Tree kab use karna hai
+
+  Jab data mein khud levels hon: folders, family tree, web page ke parts. Jin trees mein order ka ek rule hota hai unme search bhi fast hoti hai, woh isi stage mein aage aayenge. Agar tumhara data bas ek sequence hai, toh list zyada simple aur better hai.
+examples:
+  - title: Build a tree and look around
+    note: Watch the tree gain one node with every assignment to `left` or `right`.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      root = Node(10)
+      root.left = Node(5)
+      root.right = Node(20)
+      root.left.left = Node(3)
+      root.left.right = Node(8)
+
+      print("Root:", root.val)
+      print("Left child of 5:", root.left.left.val)
+      print("20 is a leaf:", root.right.left is None and root.right.right is None)
+  - title: Count the nodes
+    note: Each call waits for its left and right answers, then adds 1 for itself.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def count(node):
+          if node is None:
+              return 0
+          left_count = count(node.left)
+          right_count = count(node.right)
+          return left_count + right_count + 1
+
+      root = Node(10, Node(5, Node(3), Node(8)), Node(20))
+      print("Nodes:", count(root))
+  - title: Look for a value anywhere in the tree
+    note: The search stops as soon as one side says yes, so the right side of the root is never visited.
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def contains(node, target):
+          if node is None:
+              return False
+          print("Looking at", node.val)
+          if node.val == target:
+              return True
+          return contains(node.left, target) or contains(node.right, target)
+
+      root = Node(10, Node(5, Node(3), Node(8)), Node(20))
+      print(contains(root, 8))
+mistakes:
+  - Reading `node.val` before checking `node is None`. The function then crashes with an `AttributeError` below every leaf.
+  - Treating a node with one child as a leaf. A leaf has no left child and no right child.
+  - Calling the function on the children but not using what it returns. The answers from the subtrees are then lost.
+complexity:
+  - {what: Visit every node, time: O(n), space: O(h) for the call stack}
+  - {what: Find a value in a tree with no ordering rule, time: O(n), space: O(h) for the call stack}
+  - {what: Attach a child to a node you already hold, time: O(1), space: O(1)}
+quiz:
+  - q: "In this tree, how many leaves are there?"
+    code: |
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def leaves(node):
+          if node is None:
+              return 0
+          if node.left is None and node.right is None:
+              return 1
+          return leaves(node.left) + leaves(node.right)
+
+      root = Node(1, Node(2, Node(4)), Node(3))
+      print(leaves(root))
+    options: [1, 2, 3, 4]
+    answer: 1
+    why: The leaves are 4 and 3. Node 2 has a left child, so it is not a leaf even though its right side is empty.
+  - q: What should `count(None)` return in a function that counts nodes?
+    options: ["`None`", "`1`", "`-1`", "`0`"]
+    answer: 3
+    why: An empty tree has no nodes. Returning `None` would crash the addition in the parent, and 1 would count nodes that do not exist.
+  - q: How much call stack space does a recursive count need on a tree shaped like a single chain of `n` nodes?
+    options: [O(n), O(1), O(log n), O(n²)]
+    answer: 0
+    why: The stack is as deep as the tree is tall, and a chain has height `n`. O(log n) is true only when the tree is well balanced.
+  - q: What does the subtree of a node contain?
+    options:
+      - Only its two children
+      - Every node on the same level
+      - The node itself and everything below it
+      - The path from the root to that node
+    answer: 2
+    why: A subtree is a full tree in its own right, with that node as its root. The two children alone would miss the levels below them.
+exercises:
+  - id: tree-sum
+    title: Add up the tree
+    level: easy
+    prompt: |
+      Write `tree_sum(root)` that returns the sum of all values in a binary tree. The sum of an empty tree is `0`.
+
+      The `Node` class and a helper `build(values)` are given. `build` makes a tree from a list written level by level, from left to right. `None` marks a missing child, and nothing is written for the children of a missing node.
+
+      `build([10, 5, 20, None, 8])` makes this tree:
+
+      ```text
+          10
+         /  \
+        5    20
+         \
+          8
+      ```
+
+      `tree_sum(build([10, 5, 20, None, 8]))` returns `43`.
+    support: &support |
+      from collections import deque
+
+      class Node:
+          def __init__(self, val, left=None, right=None):
+              self.val = val
+              self.left = left
+              self.right = right
+
+      def build(values):
+          """Make a tree from a level by level list. None marks a missing child."""
+          if not values or values[0] is None:
+              return None
+          root = Node(values[0])
+          waiting = deque([root])
+          i = 1
+          while i < len(values):
+              node = waiting.popleft()
+              if values[i] is not None:
+                  node.left = Node(values[i])
+                  waiting.append(node.left)
+              if i + 1 < len(values) and values[i + 1] is not None:
+                  node.right = Node(values[i + 1])
+                  waiting.append(node.right)
+              i += 2
+          return root
+
+      def to_list(root):
+          """The reverse of build."""
+          values = []
+          waiting = deque([root])
+          while waiting:
+              node = waiting.popleft()
+              if node is None:
+                  values.append(None)
+              else:
+                  values.append(node.val)
+                  waiting.append(node.left)
+                  waiting.append(node.right)
+          while values and values[-1] is None:
+              values.pop()
+          return values
+    starter: |
+      def tree_sum(root):
+          pass
+    tests:
+      - {call: "tree_sum(build([10, 5, 20, None, 8]))", expect: "43"}
+      - {call: "tree_sum(None)", expect: "0"}
+      - {call: "tree_sum(build([7]))", expect: "7"}
+      - {call: "tree_sum(build([1, -1, 2, -2]))", expect: "0"}
+      - {call: "tree_sum(build([1, None, 2, None, 3]))", expect: "6"}
+    hints:
+      - What is the sum of an empty tree? That is your base case.
+      - The sum of a tree is the root's value plus the sums of its two subtrees.
+    solution: |
+      def tree_sum(root):
+          if root is None:
+              return 0
+          return root.val + tree_sum(root.left) + tree_sum(root.right)
+    explanation: Every node is added exactly once, so the time is O(n). The call stack uses O(h) space, where h is the height.
+  - id: mirror
+    title: Mirror the tree
+    level: easy
+    prompt: |
+      Write `mirror(root)` that swaps the left and right child of every node, and returns the root. Change the tree in place. For an empty tree return `None`.
+
+      The tests use `build`, and also `to_list(root)`, which turns a tree back into a level by level list.
+
+      `to_list(mirror(build([1, 2, 3, 4])))` returns `[1, 3, 2, None, None, None, 4]`:
+
+      ```text
+          1               1
+         / \             / \
+        2   3    ->     3   2
+       /                     \
+      4                       4
+      ```
+    support: *support
+    starter: |
+      def mirror(root):
+          pass
+    tests:
+      - {call: "to_list(mirror(build([1, 2, 3, 4])))", expect: "[1, 3, 2, None, None, None, 4]"}
+      - {call: "to_list(mirror(build([1, 2, 3, 4, 5, 6, 7])))", expect: "[1, 3, 2, 7, 6, 5, 4]"}
+      - {call: "mirror(None)", expect: "None"}
+      - {call: "to_list(mirror(build([9])))", expect: "[9]"}
+      - {call: "to_list(mirror(build([1, 2, None, 3])))", expect: "[1, None, 2, None, 3]"}
+      - {call: "(lambda r: mirror(r) is r)(build([1, 2]))", expect: "True"}
+    hints:
+      - Swap the two links of the current node, then do the same inside both subtrees.
+      - "Python can swap in one line: `root.left, root.right = root.right, root.left`."
+      - Do not forget to return `root` at the end.
+    solution: |
+      def mirror(root):
+          if root is None:
+              return None
+          root.left, root.right = root.right, root.left
+          mirror(root.left)
+          mirror(root.right)
+          return root
+    explanation: Swapping links moves whole subtrees at once, and recursion repeats it at every node. The time is O(n) and the call stack uses O(h) space.
+  - id: same-tree
+    title: Are two trees the same?
+    level: medium
+    prompt: |
+      Write `same_tree(a, b)` that returns `True` if both trees have the same shape and the same values in the same places, and `False` if not.
+
+      `same_tree(build([1, 2]), build([1, 2]))` returns `True`. `same_tree(build([1, 2]), build([1, None, 2]))` returns `False`, because the 2 is on different sides. Two empty trees are the same.
+    support: *support
+    starter: |
+      def same_tree(a, b):
+          pass
+    tests:
+      - {call: "same_tree(build([1, 2]), build([1, 2]))", expect: "True"}
+      - {call: "same_tree(build([1, 2]), build([1, None, 2]))", expect: "False"}
+      - {call: "same_tree(None, None)", expect: "True"}
+      - {call: "same_tree(build([1]), None)", expect: "False"}
+      - {call: "same_tree(None, build([1]))", expect: "False"}
+      - {call: "same_tree(build([1, 2, 3, 4]), build([1, 2, 3, 5]))", expect: "False"}
+      - {call: "same_tree(build([1, 2, 3, None, 4]), build([1, 2, 3, None, 4]))", expect: "True"}
+    hints:
+      - Walk both trees together, one node from each at a time.
+      - There are three cases to settle first. Both are `None`, only one is `None`, or the values differ.
+      - If this pair of nodes matches, the left subtrees must match and the right subtrees must match.
+    solution: |
+      def same_tree(a, b):
+          if a is None and b is None:
+              return True
+          if a is None or b is None:
+              return False
+          if a.val != b.val:
+              return False
+          return same_tree(a.left, b.left) and same_tree(a.right, b.right)
+    explanation: The order of the checks matters, because values can be read only when both nodes exist. At most every pair of matching positions is visited, so the time is O(n) for the smaller tree, with O(h) stack space.

@@ -1,0 +1,364 @@
+title: Doubly linked lists
+minutes: 25
+summary: Link nodes in both directions so you can walk backwards and remove any node instantly.
+en: |
+  You are listening to a playlist. You can press "next" and you can also press "previous". With the linked list you know so far, "next" is easy. For "previous" you would have to start from the first song and walk again.
+
+  The fix is simple. Let every node remember both neighbours.
+
+  ## Two links per node
+
+  In a **doubly linked list**, each node has `val`, `next` and `prev`. The first node has `prev = None` and the last node has `next = None`.
+
+  ```text
+  None <- [A] <-> [B] <-> [C] -> None
+  ```
+
+  The list from the earlier lessons, with only `next`, is called a **singly** linked list.
+
+  ## Removing a node you already hold
+
+  This is the main reason to use two links. In a singly linked list you must first find the node before the one you want to remove. Here the node itself knows it:
+
+  ```python
+  node.prev.next = node.next
+  node.next.prev = node.prev
+  ```
+
+  Read it as: "my left neighbour should now point to my right neighbour, and the other way round." There is no walking, so it takes O(1) time.
+
+  ## The four-link rule
+
+  To put a new node between two neighbours, four links must be set: two inside the new node, and one in each neighbour. A common bug is to set only the `next` links. The list then looks fine from the front and is broken from the back. So always test by walking in **both** directions.
+
+  ## Sentinel nodes
+
+  What if the node is the first one? Then `node.prev` is `None`, and `node.prev.next` crashes. You can write extra `if` checks. The cleaner way is to keep two extra nodes that never hold data, one before the first item and one after the last. They are called **sentinels**. They are the same idea as the dummy node. Now every real node always has two neighbours, and the two lines above always work.
+
+  ## The cost
+
+  Each node stores one more link, so it takes more memory. Every change also has more links to keep correct.
+
+  ## When to use it
+
+  - You need to move forward and backward, as in browser history or a music player.
+  - You need to remove or move items from the middle, and you already hold the node. The LRU cache in the next stage does exactly this.
+  - You need fast adding and removing at both ends. Python's `deque`, which comes later in this stage, is built with doubly linked blocks.
+
+  If you only ever move forward, a singly linked list is enough. If you need position `i` quickly, use a Python list. A doubly linked list still has to walk to reach it.
+hi: |
+  Tum playlist sun rahe ho. "Next" bhi daba sakte ho aur "previous" bhi. Ab tak wali linked list mein "next" toh aasan hai. Lekin "previous" ke liye pehle gaane se dobara chalna padega.
+
+  Iska solution simple hai. Har node ko dono padosi yaad rakhne do.
+
+  ## Har node mein do links
+
+  **Doubly linked list** ke har node mein `val`, `next` aur `prev` hote hain. Pehle node mein `prev = None` hota hai aur aakhri node mein `next = None`.
+
+  ```text
+  None <- [A] <-> [B] <-> [C] -> None
+  ```
+
+  Pichhle lessons wali list, jismein sirf `next` tha, use **singly** linked list kehte hain.
+
+  ## Jo node haath mein hai use hatana
+
+  Do links rakhne ki sabse badi wajah yahi hai. Singly linked list mein node hatane ke liye pehle uske pehle wala node dhoondhna padta hai. Yahan node khud jaanta hai ki uske pehle kaun hai:
+
+  ```python
+  node.prev.next = node.next
+  node.next.prev = node.prev
+  ```
+
+  Ise aise padho: "mere left wala ab mere right wale ko point kare, aur right wala left wale ko." Kahin chalna nahi pada, isliye time O(1) hai.
+
+  ## Chaar links ka rule
+
+  Do padosiyon ke beech naya node daalna ho toh chaar links set karne padte hain: do naye node ke andar, aur ek-ek dono padosiyon mein. Aam galti yeh hai ki log sirf `next` wale links set karte hain. Phir list aage se theek dikhti hai, par peeche se tooti hoti hai. Isliye test karte waqt hamesha **dono** direction mein chalkar dekho.
+
+  ## Sentinel nodes
+
+  Agar node sabse pehla ho toh? Tab `node.prev` `None` hai, aur `node.prev.next` crash karega. Tum extra `if` laga sakte ho. Saaf tareeka yeh hai ki do extra nodes rakho jinmein data nahi hota, ek pehle item se pehle aur ek aakhri item ke baad. Inhe **sentinel** kehte hain. Yeh dummy node wala hi idea hai. Ab har asli node ke dono taraf koi na koi hai, aur upar ki do lines hamesha chalti hain.
+
+  ## Iski keemat
+
+  Har node ek link zyada rakhta hai, toh memory zyada lagti hai. Aur har badlav mein sambhalne ke liye links bhi zyada hote hain.
+
+  ## Kab use karna hai
+
+  - Aage-peeche dono taraf jaana hai, jaise browser history ya music player mein.
+  - Beech se item hatana ya hilana hai, aur node pehle se tumhare paas hai. Agle stage ka LRU cache bilkul yahi karta hai.
+  - Dono ends par jaldi add aur remove karna hai. Python ka `deque`, jo isi stage mein aage aayega, doubly linked blocks se bana hai.
+
+  Agar sirf aage hi jaana hai toh singly linked list kaafi hai. Agar position `i` jaldi chahiye toh Python list lo. Doubly linked list ko bhi wahan tak chalkar hi jaana padta hai.
+examples:
+  - title: Walk forwards and backwards
+    note: Each node has two arrows. The second loop uses only `prev`.
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      a = Node("A")
+      b = Node("B")
+      c = Node("C")
+      a.next = b
+      b.prev = a
+      b.next = c
+      c.prev = b
+
+      node = a
+      while node is not None:
+          print("forward", node.val)
+          last = node
+          node = node.next
+
+      node = last
+      while node is not None:
+          print("backward", node.val)
+          node = node.prev
+  - title: Remove a song without searching
+    note: The sentinels `start` and `end` let the same two lines remove any song, even the first one.
+    code: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      start = Node("start")
+      end = Node("end")
+      start.next = end
+      end.prev = start
+
+      def add_last(val):
+          node = Node(val)
+          before = end.prev
+          node.prev = before
+          node.next = end
+          before.next = node
+          end.prev = node
+          return node
+
+      def remove(node):
+          node.prev.next = node.next
+          node.next.prev = node.prev
+
+      first = add_last("Song 1")
+      second = add_last("Song 2")
+      third = add_last("Song 3")
+      remove(first)
+      remove(second)
+
+      node = start.next
+      while node is not end:
+          print(node.val)
+          node = node.next
+mistakes:
+  - Updating `next` but forgetting `prev`. The list looks right from the front and is broken from the back.
+  - Using `node.prev.next` on the first node when there is no sentinel. `node.prev` is `None`, so it crashes.
+  - Overwriting `before.next` before the new node has saved it. You lose the right side of the list.
+complexity:
+  - {what: Remove a node you already hold, time: O(1), space: O(1)}
+  - {what: Add at either end when you keep both ends, time: O(1), space: O(1)}
+  - {what: Find a value or a position, time: O(n), space: O(1)}
+quiz:
+  - q: You already hold a node in the middle of the list. What does a doubly linked list make faster than a singly linked list?
+    options:
+      - Reading its value
+      - Removing it
+      - Moving to the next node
+      - Finding another value
+    answer: 1
+    why: Removing needs the node before it. With `prev` you have it at once, while a singly linked list has to walk from the head. Searching is O(n) in both.
+  - q: How many links must be set to insert a new node between two existing nodes?
+    options: ["1", "2", "3", "4"]
+    answer: 3
+    why: Two inside the new node, one in the left neighbour and one in the right neighbour. Setting only 2 is enough in a singly linked list.
+  - q: What is the purpose of sentinel nodes?
+    options:
+      - Every real node always has two neighbours, so no special cases are needed
+      - They make searching O(1)
+      - They store the length of the list
+      - They stop duplicate values
+    answer: 0
+    why: Sentinels hold no useful data. They only remove the `None` checks at both ends. Searching still has to walk the list.
+exercises:
+  - id: add-first
+    title: Add at the front
+    level: easy
+    prompt: |
+      Write `add_first(head, val)` that adds a new node at the front of a doubly linked list and returns the new head. There are no sentinel nodes in this list.
+
+      Adding `1` to `2 <-> 3` gives `1 <-> 2 <-> 3`. `head` can be `None`, and then the new node is the whole list.
+
+      The helper `both(head)` reads the list forwards and then backwards, so the tests can check both kinds of links.
+    support: &support |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      def from_list(values):
+          """Make a doubly linked list and return its head."""
+          head = None
+          last = None
+          for val in values:
+              node = Node(val)
+              if last is None:
+                  head = node
+              else:
+                  last.next = node
+                  node.prev = last
+              last = node
+          return head
+
+      def node_at(head, index):
+          """Return the node at a position, counting from 0."""
+          for _ in range(index):
+              head = head.next
+          return head
+
+      def both(head):
+          """Return the values read forwards, then read backwards."""
+          forward, backward = [], []
+          last = None
+          while head is not None:
+              forward.append(head.val)
+              last = head
+              head = head.next
+          while last is not None:
+              backward.append(last.val)
+              last = last.prev
+          return forward, backward
+    starter: |
+      def add_first(head, val):
+          pass
+    tests:
+      - {call: "both(add_first(from_list([2, 3]), 1))", expect: "([1, 2, 3], [3, 2, 1])"}
+      - {call: "both(add_first(None, 5))", expect: "([5], [5])"}
+      - {call: "both(add_first(from_list([9]), 8))", expect: "([8, 9], [9, 8])"}
+      - {call: "both(add_first(add_first(None, 2), 1))", expect: "([1, 2], [2, 1])"}
+    hints:
+      - The new node's `next` should be the old head.
+      - The old head's `prev` should be the new node, but only if there is an old head.
+    solution: |
+      def add_first(head, val):
+          node = Node(val)
+          node.next = head
+          if head is not None:
+              head.prev = node
+          return node
+    explanation: A fixed number of links change, so the time and the extra space are both O(1).
+  - id: remove-node
+    title: Remove this node
+    level: medium
+    prompt: |
+      Write `remove_node(head, node)` that removes `node` from a doubly linked list and returns the head of the remaining list. `node` is always a node of this list. There are no sentinel nodes.
+
+      Removing the middle node of `1 <-> 2 <-> 3` gives `1 <-> 3`.
+
+      Take care when `node` is the first node, the last node, or the only node. Removing the only node gives `None`. Do not walk through the list.
+    support: *support
+    starter: |
+      def remove_node(head, node):
+          pass
+    tests:
+      - {call: "(lambda h: both(remove_node(h, node_at(h, 1))))(from_list([1, 2, 3]))", expect: "([1, 3], [3, 1])"}
+      - {call: "(lambda h: both(remove_node(h, h)))(from_list([1, 2, 3]))", expect: "([2, 3], [3, 2])"}
+      - {call: "(lambda h: both(remove_node(h, node_at(h, 2))))(from_list([1, 2, 3]))", expect: "([1, 2], [2, 1])"}
+      - {call: "(lambda h: remove_node(h, h))(from_list([4]))", expect: "None"}
+      - {call: "(lambda h: both(remove_node(h, node_at(h, 1))))(from_list([6, 6]))", expect: "([6], [6])"}
+    hints:
+      - If `node.prev` exists, its `next` must skip the node. If it does not exist, the head changes.
+      - If `node.next` exists, its `prev` must skip the node.
+    solution: |
+      def remove_node(head, node):
+          if node.prev is not None:
+              node.prev.next = node.next
+          else:
+              head = node.next
+          if node.next is not None:
+              node.next.prev = node.prev
+          return head
+    explanation: The node knows both neighbours, so nothing has to be searched. Time and space are O(1).
+  - id: browser-history
+    title: Browser history
+    level: medium
+    prompt: |
+      Write a class `BrowserHistory` that works like the back and forward buttons.
+
+      - `BrowserHistory(page)` starts on `page`.
+      - `visit(page)` opens a new page. Everything that was ahead is forgotten.
+      - `back()` moves one page back and returns the current page. On the first page it stays there.
+      - `forward()` moves one page forward and returns the current page. On the last page it stays there.
+
+      Start on `"home"`, visit `"news"`, then `"cricket"`. Now `back()` returns `"news"`, `back()` returns `"home"`, and `forward()` returns `"news"`.
+
+      `Node` is given. The helper `browse(start, steps)` carries out a list of steps and collects what `back` and `forward` return.
+    support: |
+      class Node:
+          def __init__(self, val):
+              self.val = val
+              self.prev = None
+              self.next = None
+
+      def browse(start, steps):
+          """Steps are "back", "forward" or a page to visit."""
+          history = BrowserHistory(start)
+          seen = []
+          for step in steps:
+              if step == "back":
+                  seen.append(history.back())
+              elif step == "forward":
+                  seen.append(history.forward())
+              else:
+                  history.visit(step)
+          return seen
+    starter: |
+      class BrowserHistory:
+          def __init__(self, page):
+              pass
+
+          def visit(self, page):
+              pass
+
+          def back(self):
+              pass
+
+          def forward(self):
+              pass
+    tests:
+      - {call: 'browse("home", ["news", "cricket", "back", "back", "forward"])', expect: '["news", "home", "news"]'}
+      - {call: 'browse("home", ["back", "forward"])', expect: '["home", "home"]'}
+      - {call: 'browse("a", ["b", "back", "c", "forward", "back"])', expect: '["a", "c", "a"]'}
+      - {call: 'browse("a", ["b", "c", "back", "back", "back", "forward", "forward", "forward"])', expect: '["b", "a", "a", "b", "c", "c"]'}
+      - {call: 'browse("a", ["b", "c", "back", "back", "d", "back", "forward", "forward"])', expect: '["b", "a", "a", "d", "d"]'}
+    hints:
+      - The object only needs to remember one thing, the node for the current page.
+      - In `visit`, link the new node after the current one and move to it. The old forward pages can no longer be reached.
+      - In `back`, move only if `self.current.prev` is not `None`. Return the value in both cases.
+    solution: |
+      class BrowserHistory:
+          def __init__(self, page):
+              self.current = Node(page)
+
+          def visit(self, page):
+              node = Node(page)
+              node.prev = self.current
+              self.current.next = node
+              self.current = node
+
+          def back(self):
+              if self.current.prev is not None:
+                  self.current = self.current.prev
+              return self.current.val
+
+          def forward(self):
+              if self.current.next is not None:
+                  self.current = self.current.next
+              return self.current.val
+    explanation: Replacing `current.next` drops all forward pages in one step. Every operation is O(1), and the history takes O(n) space for `n` pages.

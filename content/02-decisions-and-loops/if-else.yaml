@@ -1,0 +1,309 @@
+title: If and else
+minutes: 18
+summary: Make a program do different things in different situations.
+en: |
+  A cinema charges ₹100 for children under 12 and ₹200 for everyone else. The person at the counter asks your age and then **decides**. Until now, our programs ran every line, every time. Now they will choose which lines to run.
+
+  ## Asking a yes-or-no question
+
+  A **condition** is a question whose answer is `True` or `False`. You usually make one by comparing two values:
+
+  | Code | Question |
+  |---|---|
+  | `a == b` | are they equal? |
+  | `a != b` | are they different? |
+  | `a < b` | is `a` smaller? |
+  | `a > b` | is `a` bigger? |
+  | `a <= b` | is `a` smaller or equal? |
+  | `a >= b` | is `a` bigger or equal? |
+
+  Look closely at the first row. One `=` stores a value. Two, `==`, ask whether two values are equal.
+
+  ## if and else
+
+  ```python
+  age = 10
+  if age < 12:
+      print("Child ticket")
+      print("Pay 100")
+  else:
+      print("Full ticket")
+      print("Pay 200")
+  print("Enjoy the film")
+  ```
+
+  If the condition is `True`, Python runs the lines under `if`. If it is `False`, it runs the lines under `else`. It never runs both. The last line has no spaces in front, so it belongs to neither part and always runs.
+
+  Two details matter:
+
+  - The **colon** `:` at the end of the `if` and `else` lines.
+  - The **indentation**, which means the spaces at the start of a line. Use 4 spaces. Indentation is how Python knows which lines belong to the `if`. In Python it is a rule, not decoration.
+
+  You can leave out `else` when there is nothing to do in the other case.
+
+  ## More than two choices
+
+  `elif` is short for "else if". It asks another question, but only if every question above it was `False`.
+
+  ```python
+  marks = 78
+  if marks >= 90:
+      print("Grade A")
+  elif marks >= 75:
+      print("Grade B")
+  elif marks >= 40:
+      print("Grade C")
+  else:
+      print("Fail")
+  ```
+
+  Python goes from top to bottom and stops at the **first** `True`. Here 78 is not at least 90, but it is at least 75, so the output is `Grade B`. The condition `marks >= 40` is also true for 78, but Python never reaches it.
+
+  This is why order matters. If you put `marks >= 40` first, a student with 95 marks would get a C.
+
+  ## if after if, or elif?
+
+  Use `elif` when only one of the choices should happen. Use separate `if` lines when the questions have nothing to do with each other and more than one may be true, such as "is it raining?" and "is it a holiday?".
+
+  An `if` can also be placed inside another `if`. Add 4 more spaces for the inner lines.
+hi: |
+  Ek cinema hall mein 12 saal se chhote bachchon ka ticket ₹100 ka hai aur baaki sabka ₹200 ka. Counter wala tumhari age poochta hai aur phir **decide** karta hai. Ab tak hamare programs har line ko har baar chalate the. Ab woh khud chunenge ki kaunsi lines chalani hain.
+
+  ## Haan ya na wala sawaal
+
+  **Condition** ek aisa sawaal hai jiska answer `True` ya `False` hota hai. Aam taur par do values ko compare karke condition banate hain:
+
+  | Code | Sawaal |
+  |---|---|
+  | `a == b` | kya dono barabar hain? |
+  | `a != b` | kya dono alag hain? |
+  | `a < b` | kya `a` chhota hai? |
+  | `a > b` | kya `a` bada hai? |
+  | `a <= b` | kya `a` chhota ya barabar hai? |
+  | `a >= b` | kya `a` bada ya barabar hai? |
+
+  Pehli row ko dhyan se dekho. Ek `=` value store karta hai. Do `==` poochte hain ki dono values barabar hain ya nahi.
+
+  ## if aur else
+
+  ```python
+  age = 10
+  if age < 12:
+      print("Child ticket")
+      print("Pay 100")
+  else:
+      print("Full ticket")
+      print("Pay 200")
+  print("Enjoy the film")
+  ```
+
+  Condition `True` hai toh Python `if` ke neeche wali lines chalata hai. `False` hai toh `else` ke neeche wali. Dono kabhi ek saath nahi chalti. Last line ke aage koi space nahi hai, matlab woh na `if` ki hai na `else` ki, isliye hamesha chalegi.
+
+  Do cheezon ka dhyan rakhna:
+
+  - `if` aur `else` wali line ke end mein **colon** `:` lagta hai.
+  - **Indentation**, yaani line ke shuru mein diye gaye spaces. 4 spaces do. Isi se Python samajhta hai ki kaunsi lines `if` ke andar hain. Python mein yeh sajawat nahi, rule hai.
+
+  Agar doosre case mein kuch karna hi nahi hai, toh `else` mat likho.
+
+  ## Do se zyada options
+
+  `elif` ka matlab hai "else if". Yeh ek aur sawaal poochta hai, lekin tabhi jab upar ke saare sawaalon ka answer `False` raha ho.
+
+  ```python
+  marks = 78
+  if marks >= 90:
+      print("Grade A")
+  elif marks >= 75:
+      print("Grade B")
+  elif marks >= 40:
+      print("Grade C")
+  else:
+      print("Fail")
+  ```
+
+  Python upar se neeche jaata hai aur jo **pehla** `True` mile, wahin ruk jaata hai. 78 kam se kam 90 toh nahi hai, par kam se kam 75 hai, isliye output `Grade B` aayega. `marks >= 40` bhi 78 ke liye sach hai, lekin Python wahan tak pahunchta hi nahi.
+
+  Isi liye order matter karta hai. Agar `marks >= 40` ko sabse upar rakh doge, toh 95 marks wale ko bhi C mil jaayega.
+
+  ## Baar-baar if, ya elif?
+
+  Jab options mein se sirf ek hona chahiye, tab `elif` use karo. Jab sawaalon ka aapas mein koi rishta nahi aur ek se zyada sach ho sakte hain, tab alag-alag `if` likho. Jaise "baarish ho rahi hai?" aur "aaj chhutti hai?".
+
+  Ek `if` ke andar doosra `if` bhi likh sakte ho. Andar wali lines ko 4 spaces aur aage kar do.
+examples:
+  - title: Cinema ticket
+    note: Change the input to 12 and run again. 12 is not less than 12, so the other part runs.
+    stdin: "10"
+    code: |
+      age = int(input("Age? "))
+      if age < 12:
+          print("Child ticket")
+          price = 100
+      else:
+          print("Full ticket")
+          price = 200
+      print("Pay", price)
+  - title: Grades with elif
+    note: Step through it and see that Python never looks at the conditions below the first true one.
+    code: |
+      marks = 78
+      if marks >= 90:
+          grade = "A"
+      elif marks >= 75:
+          grade = "B"
+      elif marks >= 40:
+          grade = "C"
+      else:
+          grade = "Fail"
+      print("Grade:", grade)
+  - title: An if inside an if
+    note: The question about the coupon is asked only when the bill is at least 500.
+    code: |
+      bill = 800
+      coupon = "yes"
+      if bill >= 500:
+          print("Free delivery")
+          if coupon == "yes":
+              bill = bill - 100
+              print("Coupon used")
+      print("Pay", bill)
+mistakes:
+  - 'Using `=` in a condition. `if age = 12:` is a `SyntaxError`. Use `==` to compare.'
+  - 'Forgetting the colon at the end of `if`, `elif` or `else`.'
+  - 'Indenting the lines unevenly. All lines of one part must have the same number of spaces, or you get an `IndentationError`.'
+  - 'Comparing text with a number. `input()` gives a string, so `input() == 5` is always `False`, even if the user types 5.'
+quiz:
+  - q: What does this show?
+    code: |
+      n = 95
+      if n >= 40:
+          print("C")
+      elif n >= 75:
+          print("B")
+      elif n >= 90:
+          print("A")
+    options: ["`C`", "`A`", "`C`, `B` and `A`", "Nothing"]
+    answer: 0
+    why: Python stops at the first true condition, and 95 is at least 40. To get `A`, the biggest limit must come first.
+  - q: What does this show?
+    code: |
+      x = 3
+      if x > 5:
+          print("big")
+      print("done")
+    options: ["`big` and `done`", "Nothing", "`done`", "`big`"]
+    answer: 2
+    why: The condition is false, so `big` is skipped. `print("done")` is not indented, so it is outside the `if` and always runs.
+  - q: Which condition is true exactly when `n` is an even number?
+    options: ["`n / 2 == 0`", "`n % 2 == 0`", "`n % 2 == 1`", "`n // 2 == 0`"]
+    answer: 1
+    why: An even number leaves remainder 0 when divided by 2. `n / 2 == 0` is true only when `n` itself is 0.
+  - q: What does this show?
+    code: |
+      n = 10
+      if n > 5:
+          print("P")
+      if n > 8:
+          print("Q")
+      else:
+          print("R")
+    options: ["`P` only", "`P` and `R`", "`Q` only", "`P` and `Q`"]
+    answer: 3
+    why: These are two separate `if` statements, so both questions are asked. The `else` belongs only to the second one, and that condition is true.
+exercises:
+  - id: even-or-odd
+    title: Even or odd
+    level: easy
+    prompt: |
+      Read one whole number. Print `Even` if it is even, and `Odd` if it is not.
+
+      For the input `7`, the output is `Odd`. `0` counts as even. The number may be negative.
+    starter: |
+      n = int(input())
+      # Print Even or Odd
+    tests:
+      - {stdin: "7", stdout: "Odd"}
+      - {stdin: "10", stdout: "Even"}
+      - {stdin: "0", stdout: "Even"}
+      - {stdin: "-3", stdout: "Odd"}
+      - {stdin: "-8", stdout: "Even"}
+    hints:
+      - What remainder does an even number leave when you divide it by 2?
+      - 'Compare `n % 2` with 0, using `==`.'
+    solution: |
+      n = int(input())
+      if n % 2 == 0:
+          print("Even")
+      else:
+          print("Odd")
+    explanation: Every whole number leaves a remainder of 0 or 1 when divided by 2 in Python, so one question is enough.
+  - id: bigger-of-two
+    title: The bigger number
+    level: easy
+    prompt: |
+      Read two whole numbers, one on each line. Print the bigger one. If they are equal, print `Equal`.
+
+      For the inputs `4` and `9`, the output is `9`. For `5` and `5`, it is `Equal`. The numbers may be negative.
+
+      Use `if`, `elif` and `else`.
+    starter: |
+      a = int(input())
+      b = int(input())
+      # Compare a and b
+    tests:
+      - {stdin: "4\n9", stdout: "9"}
+      - {stdin: "12\n3", stdout: "12"}
+      - {stdin: "5\n5", stdout: "Equal"}
+      - {stdin: "-2\n-7", stdout: "-2"}
+      - {stdin: "9\n10", stdout: "10"}
+    hints:
+      - There are three possible situations, so you need three parts.
+      - 'Ask `a > b` first, then `b > a`. What is left for `else`?'
+    solution: |
+      a = int(input())
+      b = int(input())
+      if a > b:
+          print(a)
+      elif b > a:
+          print(b)
+      else:
+          print("Equal")
+    explanation: If neither number is bigger, they must be equal, so `else` needs no question.
+  - id: parking-charge
+    title: Parking charge
+    level: medium
+    prompt: |
+      Read the number of hours a scooter was parked, a whole number that is 0 or more. Print what the owner pays, in rupees:
+
+      - up to 2 hours, including 0: `20`
+      - more than 2 and up to 6 hours: `50`
+      - more than 6 hours: `50`, plus `10` for each hour after the 6th
+
+      For the input `8`, the output is `70`, because there are 2 extra hours.
+
+      Be careful at the limits: exactly 2 hours costs `20`, and exactly 6 hours costs `50`.
+    starter: |
+      hours = int(input())
+      # Work out the charge and print it
+    tests:
+      - {stdin: "8", stdout: "70"}
+      - {stdin: "0", stdout: "20"}
+      - {stdin: "2", stdout: "20"}
+      - {stdin: "3", stdout: "50"}
+      - {stdin: "6", stdout: "50"}
+      - {stdin: "7", stdout: "60"}
+    hints:
+      - 'Begin with `if hours <= 2:`.'
+      - 'When Python reaches `elif hours <= 6:`, it already knows that `hours` is more than 2.'
+      - 'The number of extra hours is `hours - 6`.'
+    solution: |
+      hours = int(input())
+      if hours <= 2:
+          charge = 20
+      elif hours <= 6:
+          charge = 50
+      else:
+          charge = 50 + (hours - 6) * 10
+      print(charge)
+    explanation: The limits go from small to large, so each `elif` only has to check the upper end of its own range.

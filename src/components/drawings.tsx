@@ -34,6 +34,17 @@ function nodeLabel(e: Entry, heap: Heap): string | null {
   return null
 }
 
+/** Says what changed in one variable, pointing at the single cell when a long list was edited in place. */
+export function describeChange(name: string, before: Val, oldHeap: Heap, after: Val, heap: Heap): string {
+  const a = at(oldHeap, before), b = at(heap, after)
+  if (isSeq(a) && isSeq(b) && a.t === 'list' && b.t === 'list' && a.n === b.n) {
+    const spots = b.items.flatMap((v, i) => (show(a.items[i], oldHeap) !== show(v, heap) ? [i] : []))
+    if (spots.length === 1) return describeChange(`${name}[${spots[0]}]`, a.items[spots[0]], oldHeap, b.items[spots[0]], heap)
+  }
+  const text = `${name} changed from ${show(before, oldHeap)} to ${show(after, heap)}`
+  return text.length > 110 ? `${name} changed` : text
+}
+
 /** Variables visible now: the running function first, then its callers. */
 const lookup = (step: Step, name: string): Val | undefined => {
   for (let i = step.frames.length - 1; i >= 0; i--) {
@@ -157,7 +168,7 @@ function Tree({ roots }: { roots: TNode[] }) {
         <g key={n.id} transform={`translate(${n.x} ${n.y})`}>
           <circle r="18" className={n.mark ? 'mark' : ''} />
           <text dy="5">{n.label.length > 5 ? n.label.slice(0, 4) + '…' : n.label}</text>
-          {n.tags.length > 0 && <text className="tag" dy="34">{n.tags.join(', ')}</text>}
+          {n.tags.length > 0 && <text className="tag" x="17" y="-15">{n.tags.join(', ')}</text>}
         </g>
       ))}
     </svg>
@@ -181,9 +192,9 @@ function objectTree(id: number, heap: Heap, tags: Tags, seen: Set<number>, edge?
 
 function HeapTree({ e, step, hint }: { e: Seq; step: Step; hint?: VizHint }) {
   if (!e.items.length) return <p className="quiet">empty</p>
-  const pointers = pointersFor(step, hint, e.n)
-  // Segment and Fenwick trees often leave slot 0 unused, so the root is at 1.
-  const from = e.items.length > 1 && /^(0|None)$/.test(show(e.items[0], step.heap)) && e.items.length % 2 === 0 ? 1 : 0
+  const from = hint?.base ?? 0
+  if (e.items.length <= from) return <p className="quiet">empty</p>
+  const pointers = hint?.pointers ? pointersFor(step, hint, e.n) : {}
   const kid = (i: number) => (from ? [2 * i, 2 * i + 1] : [2 * i + 1, 2 * i + 2])
   const make = (i: number): TNode | null => i >= e.items.length ? null : {
     id: String(i), label: show(e.items[i], step.heap, 1), mark: !!pointers[i], tags: pointers[i] ?? [], kids: kid(i).map(make),

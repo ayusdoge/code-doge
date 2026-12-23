@@ -1,0 +1,328 @@
+title: How hash tables work
+minutes: 25
+summary: Build a small hash table yourself and explain why a dictionary lookup is usually fast, and when it is not.
+en: |
+  A college library has 500 lockers. If your bag could be in any locker, you would have to open them one by one. Now suppose the rule is "use the last two digits of your roll number". Roll number 4137 goes straight to locker 37. Nobody searches.
+
+  A **hash table** stores data with this trick. Python's `dict` and `set` are both hash tables.
+
+  ## From key to position
+
+  A hash table keeps its data in a list. Each place in that list is called a **bucket**. To find the bucket for a key, it does two things:
+
+  1. A **hash function** turns the key into an integer. The same key must always give the same integer.
+  2. The remainder `% size` brings that integer into the range `0` to `size - 1`.
+
+  ```text
+  size = 5
+  key 12  ->  12 % 5 = 2  ->  bucket 2
+  key 15  ->  15 % 5 = 0  ->  bucket 0
+  key 22  ->  22 % 5 = 2  ->  bucket 2 again
+  ```
+
+  ## Collisions
+
+  Keys 12 and 22 want the same bucket. This is a **collision**. It is normal, because there are far more possible keys than buckets.
+
+  One fix is **chaining**: each bucket holds a small list of `[key, value]` pairs. To look up a key, go to its bucket and compare the key with each pair there. This is why the key is stored along with the value.
+
+  Python's own `dict` handles collisions differently. It tries other places in the same table. The idea of hash first, compare after is the same.
+
+  ## How fast is it?
+
+  With a good hash function and enough buckets, each bucket holds only a few pairs. Then `put` and `get` take **O(1) on average**.
+
+  In the **worst case** every key lands in one bucket. You are then searching a plain list, and one lookup costs **O(n)**. So say "O(1) on average", not just "O(1)".
+
+  The number of pairs divided by the number of buckets is the **load factor**. When it gets too high, the table makes a bigger list and places every key again. That one insert costs O(n), but it happens rarely, so inserts are still O(1) on average.
+
+  ## Strings and Python's hash()
+
+  Python has a built-in `hash()`. For small non-negative integers it gives back the same number. For strings, Python normally picks a new random seed each time it starts, so `hash("asha")` can change from one run to the next. Never save that number in a file or expect a fixed value. The third example uses a hand-written hash so that you see the same result every time.
+
+  ## When to use it
+
+  Use a hash table when you ask "have I seen this?" or "what is stored for this key?". Do not use it when you need the smallest key, the next larger key, or a range of keys. A hash table does not keep keys in sorted order.
+
+  Keys must be **hashable**. Numbers, strings and tuples of those work. A list does not, because its contents can change and then its bucket would be wrong.
+hi: |
+  Socho college library mein 500 lockers hain. Agar tumhara bag kisi bhi locker mein ho sakta hai, toh ek ek karke sab kholne padenge. Ab maan lo rule hai ki "apne roll number ke last do digits wala locker use karo". Roll number 4137 seedha locker 37 par jaayega. Kisi ko dhoondhna hi nahi pada.
+
+  **Hash table** isi trick se data store karta hai. Python ke `dict` aur `set` dono andar se hash table hi hain.
+
+  ## Key se position tak
+
+  Hash table apna data ek list mein rakhta hai. Us list ki har jagah ko **bucket** kehte hain. Kisi key ka bucket nikaalne ke liye do kaam hote hain:
+
+  1. **Hash function** key ko ek integer mein badalta hai. Same key se hamesha same integer aana chahiye.
+  2. `% size` wala remainder us integer ko `0` se `size - 1` ke beech le aata hai.
+
+  ```text
+  size = 5
+  key 12  ->  12 % 5 = 2  ->  bucket 2
+  key 15  ->  15 % 5 = 0  ->  bucket 0
+  key 22  ->  22 % 5 = 2  ->  phir se bucket 2
+  ```
+
+  ## Collision
+
+  Key 12 aur 22 dono ko same bucket chahiye. Ise **collision** kehte hain. Yeh normal baat hai, kyunki possible keys buckets se kahin zyada hoti hain.
+
+  Ek solution hai **chaining**: har bucket ke andar `[key, value]` pairs ki ek chhoti list rakho. Key dhoondhni ho toh uske bucket mein jao aur wahan ke har pair ki key se compare karo. Isi liye value ke saath key bhi store karni padti hai.
+
+  Python ka apna `dict` collision ko alag tareeke se sambhalta hai. Woh usi table mein doosri jagah try karta hai. Par basic idea wahi hai: pehle hash karo, phir compare karo.
+
+  ## Yeh kitna fast hai?
+
+  Agar hash function achha hai aur buckets kaafi hain, toh har bucket mein bas do chaar pairs honge. Tab `put` aur `get` **average mein O(1)** lete hain.
+
+  **Worst case** mein saari keys ek hi bucket mein gir jaati hain. Phir tum ek normal list mein hi dhoondh rahe ho, aur ek lookup **O(n)** ka ho jaata hai. Isliye sirf "O(1)" mat bolo, "average mein O(1)" bolo.
+
+  Pairs ki ginti ko buckets ki ginti se divide karo toh **load factor** milta hai. Jab yeh zyada badh jaata hai, table ek badi list banata hai aur har key ko dobara sahi jagah rakhta hai. Us ek insert mein O(n) lagta hai, lekin aisa kabhi kabhi hi hota hai, isliye insert bhi average mein O(1) hi rehta hai.
+
+  ## Strings aur Python ka hash()
+
+  Python mein `hash()` pehle se bana hua hai. Chhote non-negative integers ke liye yeh wahi number wapas de deta hai. Strings ke liye Python normally har baar start hone par ek naya random seed leta hai, isliye `hash("asha")` ek run se doosre run mein badal sakta hai. Us number ko kabhi file mein save mat karo, aur kisi fixed value ki umeed mat rakho. Teesre example mein humne apna hash khud likha hai, taaki tumhe har baar same result dikhe.
+
+  ## Kab use karna hai
+
+  Jab sawaal ho "kya yeh maine pehle dekha hai?" ya "is key ke liye kya store hai?", tab hash table use karo. Jab sabse chhoti key, usse agli badi key, ya keys ki range chahiye ho, tab yeh sahi tool nahi hai. Hash table keys ko sorted order mein nahi rakhta.
+
+  Key **hashable** honi chahiye. Numbers, strings aur inse bane tuples chalte hain. List nahi chalti, kyunki uske andar ka data badal sakta hai aur phir uska bucket galat ho jaayega.
+examples:
+  - title: Drop keys into buckets
+    note: Watch 12, 7 and 22 all land in bucket 2 while some buckets stay empty.
+    code: |
+      size = 5
+      buckets = [[] for _ in range(size)]
+
+      for key in [12, 7, 15, 22, 9]:
+          index = key % size
+          buckets[index].append(key)
+          print(key, "goes to bucket", index)
+
+      print(buckets)
+  - title: A hash table with chaining
+    note: The second `put` for roll number 12 changes the old pair. It does not add a new one.
+    code: |
+      class HashTable:
+          def __init__(self, size):
+              self.buckets = [[] for _ in range(size)]
+
+          def find_bucket(self, key):
+              return self.buckets[key % len(self.buckets)]
+
+          def put(self, key, value):
+              bucket = self.find_bucket(key)
+              for pair in bucket:
+                  if pair[0] == key:
+                      pair[1] = value
+                      return
+              bucket.append([key, value])
+
+          def get(self, key):
+              for pair in self.find_bucket(key):
+                  if pair[0] == key:
+                      return pair[1]
+              return None
+
+      names = HashTable(4)
+      names.put(12, "Asha")
+      names.put(20, "Ravi")
+      names.put(7, "Meena")
+      names.put(12, "Asha K")
+
+      print(names.get(12))
+      print(names.get(20))
+      print(names.get(8))
+      print(names.buckets)
+  - title: A weak hash and a better one for strings
+    note: Adding letter codes ignores their order, so "act" and "cat" always collide. Multiplying by 31 makes position count.
+    code: |
+      def add_hash(text):
+          total = 0
+          for ch in text:
+              total += ord(ch)
+          return total
+
+      def better_hash(text):
+          total = 0
+          for ch in text:
+              total = total * 31 + ord(ch)
+          return total
+
+      for word in ["act", "cat"]:
+          print(word, add_hash(word) % 8, better_hash(word) % 8)
+mistakes:
+  - Storing only the value in a bucket. After a collision you cannot tell which value belongs to which key.
+  - Saying a lookup is always O(1). It is O(1) on average, and O(n) in the worst case when many keys share a bucket.
+  - Using a list as a dictionary key. Python raises a `TypeError`, so turn it into a tuple first.
+  - Adding a pair without checking whether the key is already in the bucket. The table then holds two values for one key.
+complexity:
+  - {what: Get or put on average, time: O(1), space: O(1)}
+  - {what: "Get or put, worst case", time: O(n), space: O(1)}
+  - {what: Table holding n pairs, time: O(n) to build on average, space: O(n)}
+quiz:
+  - q: A table has 7 buckets and uses `key % 7`. Which two keys collide?
+    options: [10 and 11, 14 and 20, 3 and 24, 7 and 8]
+    answer: 2
+    why: Both `3 % 7` and `24 % 7` are 3. The keys 14 and 20 give 0 and 6, so they do not meet.
+  - q: Why does a bucket store the key along with the value?
+    options:
+      - So that the right pair can be recognised when several keys share a bucket
+      - So that the keys stay in sorted order
+      - Because the hash function needs it to work out the bucket
+      - It is not needed and only wastes memory
+    answer: 0
+    why: The bucket number narrows the search, but different keys can share it. Only comparing the real key settles it. The bucket itself is worked out from the key you pass in, not the stored one.
+  - q: Every one of `n` keys has landed in the same bucket. What does one lookup cost in the worst case?
+    options: [O(1), O(log n), O(n²), O(n)]
+    answer: 3
+    why: The bucket is a plain unsorted list with `n` pairs, so you may compare with all of them. O(1) is only the average when keys are spread out.
+  - q: Why should you not save `hash("asha")` in a file and compare with it tomorrow?
+    options:
+      - "`hash()` does not work on strings"
+      - Python can give a different value the next time it starts
+      - The number is too large for a file
+      - Two strings can never have the same hash
+    answer: 1
+    why: String hashes normally use a random seed chosen when Python starts. Within one run the value stays the same, which is all a dictionary needs.
+exercises:
+  - id: string-bucket
+    title: Bucket for a string
+    level: easy
+    prompt: |
+      Write `bucket_of(text, size)` that returns the bucket number for a string.
+
+      Start with `total = 0`. For each character, multiply `total` by 31 and add `ord(character)`. At the end return the remainder when `total` is divided by `size`.
+
+      `bucket_of("ab", 10)` returns `5`, because `97 * 31 + 98 = 3105` and `3105 % 10 = 5`. An empty string goes to bucket `0`.
+    starter: |
+      def bucket_of(text, size):
+          pass
+    tests:
+      - {call: 'bucket_of("ab", 10)', expect: "5"}
+      - {call: 'bucket_of("a", 10)', expect: "7"}
+      - {call: 'bucket_of("", 8)', expect: "0"}
+      - {call: 'bucket_of("act", 8)', expect: "2"}
+      - {call: 'bucket_of("cat", 8)', expect: "6"}
+      - {call: 'bucket_of("anything", 1)', expect: "0"}
+    hints:
+      - Loop over the characters and update one running total.
+      - The update is `total = total * 31 + ord(ch)`. Take `% size` after the loop.
+    solution: |
+      def bucket_of(text, size):
+          total = 0
+          for ch in text:
+              total = total * 31 + ord(ch)
+          return total % size
+    explanation: Each character is used once, so there are O(k) steps for a string of k characters. For very long strings, taking the remainder inside the loop keeps the number small and gives the same answer.
+  - id: longest-chain
+    title: Longest chain
+    level: easy
+    prompt: |
+      Write `longest_chain(keys, size)`. Place each integer from `keys` into bucket `key % size`, and return how many keys the fullest bucket holds.
+
+      All keys are different.
+
+      `longest_chain([12, 7, 15, 22, 9], 5)` returns `3`, because 12, 7 and 22 share bucket 2. If there are no keys, return `0`.
+    starter: |
+      def longest_chain(keys, size):
+          pass
+    tests:
+      - {call: "longest_chain([12, 7, 15, 22, 9], 5)", expect: "3"}
+      - {call: "longest_chain([], 4)", expect: "0"}
+      - {call: "longest_chain([1, 2, 3], 10)", expect: "1"}
+      - {call: "longest_chain([10, 20, 30, 40], 10)", expect: "4"}
+      - {call: "longest_chain([5, 6, 7], 1)", expect: "3"}
+      - {call: "longest_chain([8], 3)", expect: "1"}
+    hints:
+      - You only need a count for each bucket, not the keys themselves.
+      - Make `counts = [0] * size`, add 1 at `key % size` for each key, then take the largest count.
+    solution: |
+      def longest_chain(keys, size):
+          counts = [0] * size
+          for key in keys:
+              counts[key % size] += 1
+          return max(counts)
+    explanation: One pass fills the counts and one more finds the largest, so the time is O(n + size) and the space is O(size).
+  - id: hash-table-class
+    title: Hash table with remove
+    level: medium
+    prompt: |
+      Write a class `HashTable` for integer keys, using chaining. Do not use a `dict` or a `set`.
+
+      - `HashTable(size)` makes a table with `size` buckets.
+      - `put(key, value)` stores the value. If the key is already there, replace its value.
+      - `get(key)` returns the value, or `None` if the key is missing.
+      - `remove(key)` deletes the key and returns `True`, or returns `False` if it was missing.
+
+      The tests use the given helper `play(size, steps)`. It makes your table, runs each step, and returns a list of what each call returned. `put` returns nothing, so it shows as `None`.
+
+      `play(2, [("put", 1, "a"), ("get", 1), ("remove", 1), ("get", 1)])` returns `[None, "a", True, None]`.
+    support: |
+      def play(size, steps):
+          table = HashTable(size)
+          results = []
+          for name, *values in steps:
+              if name == "put":
+                  results.append(table.put(*values))
+              elif name == "get":
+                  results.append(table.get(*values))
+              else:
+                  results.append(table.remove(*values))
+          return results
+    starter: |
+      class HashTable:
+          def __init__(self, size):
+              pass
+
+          def put(self, key, value):
+              pass
+
+          def get(self, key):
+              pass
+
+          def remove(self, key):
+              pass
+    tests:
+      - {call: 'play(2, [("put", 1, "a"), ("get", 1), ("remove", 1), ("get", 1)])', expect: '[None, "a", True, None]'}
+      - {call: 'play(4, [("put", 3, "x"), ("put", 7, "y"), ("get", 3), ("get", 7)])', expect: '[None, None, "x", "y"]'}
+      - {call: 'play(4, [("put", 3, "x"), ("put", 3, "z"), ("get", 3), ("remove", 3), ("get", 3)])', expect: '[None, None, "z", True, None]'}
+      - {call: 'play(3, [("get", 5), ("remove", 5)])', expect: "[None, False]"}
+      - {call: 'play(1, [("put", 1, 10), ("put", 2, 20), ("put", 3, 30), ("remove", 2), ("get", 1), ("get", 2), ("get", 3)])', expect: "[None, None, None, True, 10, None, 30]"}
+      - {call: 'play(5, [("put", 0, 0), ("get", 0), ("remove", 0), ("remove", 0)])', expect: "[None, 0, True, False]"}
+    hints:
+      - Store a list of empty lists. Every method starts by finding the bucket `key % size`.
+      - In `put`, look for the key first and append only if the loop did not find it.
+      - In `remove`, loop over positions with `range(len(bucket))` so you can call `bucket.pop(i)`, then return at once.
+    solution: |
+      class HashTable:
+          def __init__(self, size):
+              self.buckets = [[] for _ in range(size)]
+
+          def find_bucket(self, key):
+              return self.buckets[key % len(self.buckets)]
+
+          def put(self, key, value):
+              bucket = self.find_bucket(key)
+              for pair in bucket:
+                  if pair[0] == key:
+                      pair[1] = value
+                      return
+              bucket.append([key, value])
+
+          def get(self, key):
+              for pair in self.find_bucket(key):
+                  if pair[0] == key:
+                      return pair[1]
+              return None
+
+          def remove(self, key):
+              bucket = self.find_bucket(key)
+              for i in range(len(bucket)):
+                  if bucket[i][0] == key:
+                      bucket.pop(i)
+                      return True
+              return False
+    explanation: Each method looks inside one bucket only. That is O(1) on average if keys are spread over enough buckets, and O(n) if they all share one. The table uses O(n + size) space.

@@ -1,0 +1,288 @@
+title: Monotonic stack
+minutes: 30
+summary: Find the nearest larger or smaller item for every position in one pass.
+en: |
+  You have the daily temperatures for a week. For each day you want to know the next day that is warmer.
+
+  The direct way is to look ahead from every day until you find a warmer one. If the days keep getting colder, you look at almost everything each time. That is O(n²).
+
+  ## The idea
+
+  Go from left to right and keep a list of days that are **still waiting** for a warmer day. When a new day comes, ask: which waiting days does it answer?
+
+  Look at the most recent waiting day first. If today is warmer, that day has its answer, so remove it and check the one before it. Stop at the first waiting day that is not colder than today. Then today joins the list and waits.
+
+  Most recent first, so the waiting list is a stack.
+
+  ```text
+  temps = [30, 28, 25, 29]
+
+  day 0 (30): waiting: 30
+  day 1 (28): waiting: 30, 28
+  day 2 (25): waiting: 30, 28, 25
+  day 3 (29): answers 25, answers 28, stops at 30
+              waiting: 30, 29
+  ```
+
+  Days left on the stack at the end never get a warmer day.
+
+  ## Why it is called monotonic
+
+  Look at the waiting temperatures from bottom to top. They never go up. If a warmer one came after a colder one, the colder one would already have been answered and removed. Something that moves in only one direction is called **monotonic**.
+
+  This is also why you can stop early. If the top is not colder than today, everything below it is at least as warm, so nothing below can be answered either.
+
+  ## Why it is O(n)
+
+  There is a `while` loop inside a `for` loop, so it looks like O(n²). Count the work in another way. Each day is pushed exactly once and popped at most once. So over the whole run there are at most `n` pops in total. One day may cause many pops, but then those days are gone for good.
+
+  ## Store positions, not values
+
+  Push the **index**. From an index you can always get the value with `temps[i]`. You can also calculate the distance between two days. From a value alone you cannot get the position.
+
+  ## The four versions
+
+  - Next greater: pop while the top is smaller than the current item.
+  - Next smaller: pop while the top is larger than the current item.
+  - Previous greater or previous smaller: pop the items that can never be an answer again. Whatever is on top after popping is the answer for the current item.
+
+  Decide what should happen with equal values. Using `<` or `<=` changes the answer.
+
+  ## When to use it
+
+  - The question says "next", "previous" or "nearest", together with "greater" or "smaller".
+  - You need to know how far a bar, price or height can stretch before something blocks it.
+
+  If you need the largest item in the **whole** list, `max` is enough. If you need the largest in a window that moves, you need a deque, which is in the next lesson.
+hi: |
+  Tumhare paas ek hafte ka roz ka temperature hai. Har din ke liye jaanna hai ki usse zyada garam agla din kaunsa hai.
+
+  Seedha tareeka hai ki har din se aage dekhte jao jab tak garam din na mile. Agar har din pichhle se thanda hota jaaye, toh har baar lagbhag sab kuch dekhna padega. Yeh O(n²) hai.
+
+  ## Idea
+
+  Left se right chalo, aur un dinon ki list rakho jo abhi bhi garam din ka **wait** kar rahe hain. Naya din aaye toh poocho: isse kin waiting dinon ko answer mil gaya?
+
+  Sabse naye waiting din ko pehle dekho. Agar aaj usse zyada garam hai, toh use answer mil gaya. Use hatao aur uske pehle wale ko dekho. Jaise hi koi waiting din mile jo aaj se thanda nahi hai, ruk jao. Phir aaj ka din bhi list mein lag kar wait karega.
+
+  Sabse naya pehle, matlab yeh waiting list ek stack hai.
+
+  ```text
+  temps = [30, 28, 25, 29]
+
+  day 0 (30): waiting: 30
+  day 1 (28): waiting: 30, 28
+  day 2 (25): waiting: 30, 28, 25
+  day 3 (29): 25 ko answer mila, 28 ko answer mila, 30 par ruk gaye
+              waiting: 30, 29
+  ```
+
+  End mein jo din stack par bach gaye, unhe garam din kabhi nahi mila.
+
+  ## Monotonic kyun kehte hain
+
+  Waiting temperatures ko neeche se upar dekho. Woh kabhi badhte nahi. Agar thande din ke baad garam din aata, toh thande ko usi waqt answer mil jaata aur woh hat jaata. Jo cheez ek hi direction mein jaaye, use **monotonic** kehte hain.
+
+  Isi wajah se hum jaldi ruk sakte hain. Agar top aaj se thanda nahi hai, toh uske neeche wale bhi kam se kam utne hi garam hain. Unmein se bhi kisi ko answer nahi milega.
+
+  ## Yeh O(n) kyun hai
+
+  `for` ke andar `while` hai, toh dekhne mein O(n²) lagta hai. Kaam ko doosri tarah gino. Har din theek ek baar push hota hai aur zyada se zyada ek baar pop. Toh poore run mein kul `n` se zyada pops ho hi nahi sakte. Ho sakta hai ek din bahut saare pops karwa de, par phir woh din hamesha ke liye gaye.
+
+  ## Value nahi, position store karo
+
+  Stack mein **index** push karo. Index ho toh `temps[i]` se value kabhi bhi mil jaayegi. Do dinon ke beech ka gap bhi nikaal sakte ho. Sirf value se position pata nahi chalti.
+
+  ## Iske chaar roop
+
+  - Next greater: jab tak top current item se chhota hai, pop karo.
+  - Next smaller: jab tak top current item se bada hai, pop karo.
+  - Previous greater ya previous smaller: un items ko pop karo jo ab kabhi answer nahi ban sakte. Pop karne ke baad jo top par bacha, wahi current item ka answer hai.
+
+  Barabar values ka kya karna hai, yeh pehle soch lo. `<` aur `<=` se answer badal jaata hai.
+
+  ## Kab use karna hai
+
+  - Question mein "next", "previous" ya "nearest" ho, aur saath mein "greater" ya "smaller".
+  - Jaanna ho ki koi bar, price ya height kitni door tak ja sakti hai jab tak koi use rok na de.
+
+  Agar **poori** list ka sabse bada item chahiye toh `max` kaafi hai. Agar chalti hui window ka sabse bada chahiye toh deque lagega, jo agle lesson mein hai.
+examples:
+  - title: Next warmer day
+    note: When 29 arrives, two waiting days are popped one after the other. Day 0 is left waiting.
+    code: |
+      temps = [30, 28, 25, 29, 27]
+      answer = [None] * len(temps)
+      stack = []
+
+      for day in range(len(temps)):
+          while stack and temps[stack[-1]] < temps[day]:
+              waiting = stack.pop()
+              answer[waiting] = day
+          stack.append(day)
+
+      for day in range(len(temps)):
+          print("Day", day, "-> next warmer day:", answer[day])
+    viz:
+      temps: {as: bars, pointers: [day, waiting]}
+  - title: Nearest smaller item on the left
+    note: Here the answer is read from the top of the stack after popping, not while popping.
+    code: |
+      nums = [4, 6, 5, 2, 7]
+      stack = []
+      result = []
+
+      for i in range(len(nums)):
+          while stack and nums[stack[-1]] >= nums[i]:
+              stack.pop()
+          if stack:
+              result.append(nums[stack[-1]])
+          else:
+              result.append(None)
+          stack.append(i)
+
+      print(result)
+    viz:
+      nums: {as: bars, pointers: [i]}
+mistakes:
+  - Using `if` where `while` is needed. One new item can answer several waiting items.
+  - Pushing values when the question asks for a distance or a position.
+  - Forgetting the items left on the stack at the end. They have no answer, so give them a default such as `None` or `-1` from the start.
+  - Mixing up `<` and `<=` when values can be equal.
+complexity:
+  - {what: Next greater or smaller for every item, time: O(n), space: O(n)}
+  - {what: Looking ahead from every item, time: O(n²), space: O(1) besides the answer}
+quiz:
+  - q: A `while` loop sits inside a `for` loop. Why is the total time still O(n)?
+    options:
+      - The `while` loop runs at most once per item
+      - The list is sorted before the loop
+      - Each item is pushed once and popped at most once
+      - Popping from a list costs nothing
+    answer: 2
+    why: The total number of pops cannot be more than the number of pushes, which is `n`. The `while` loop may run many times for one item, so the first option is wrong.
+  - q: You need the next **smaller** item for every position. When do you pop?
+    options:
+      - While the top is smaller than the current item
+      - While the top is larger than the current item
+      - Only when the stack is full
+      - Only when the two are equal
+    answer: 1
+    why: The current item answers those waiting items that are larger than it. Popping smaller ones is the rule for next greater.
+  - q: "For `[5, 3, 4]`, which positions are still on the stack after the next-greater scan?"
+    options: ["0 and 2", "0 and 1", "Only 2", "None"]
+    answer: 0
+    why: The 4 at position 2 answers the 3 at position 1. The 5 at position 0 has nothing greater, and position 2 was just pushed.
+exercises:
+  - id: next-smaller-price
+    title: Next lower price
+    level: easy
+    prompt: |
+      A shop changes the price of an item every day. Write `next_lower(prices)` that returns a list. For each day it gives the next price that is **strictly lower**, or `-1` if there is none.
+
+      `next_lower([8, 4, 6, 2])` returns `[4, 2, 2, -1]`.
+
+      Equal prices do not count as lower. An empty list gives `[]`.
+    starter: |
+      def next_lower(prices):
+          pass
+    tests:
+      - {call: "next_lower([8, 4, 6, 2])", expect: "[4, 2, 2, -1]"}
+      - {call: "next_lower([1, 2, 3])", expect: "[-1, -1, -1]"}
+      - {call: "next_lower([3, 2, 1])", expect: "[2, 1, -1]"}
+      - {call: "next_lower([5, 5, 3])", expect: "[3, 3, -1]"}
+      - {call: "next_lower([7])", expect: "[-1]"}
+      - {call: "next_lower([])", expect: "[]"}
+    hints:
+      - Start with an answer list full of `-1`.
+      - Keep the positions of the days that are waiting for a lower price.
+      - Pop while the price at the top position is larger than today's price, and write today's price as the answer.
+    solution: |
+      def next_lower(prices):
+          answer = [-1] * len(prices)
+          stack = []
+          for i in range(len(prices)):
+              while stack and prices[stack[-1]] > prices[i]:
+                  answer[stack.pop()] = prices[i]
+              stack.append(i)
+          return answer
+    explanation: Every position enters the stack once and leaves at most once, so the time is O(n). The stack and the answer take O(n) space.
+  - id: price-span
+    title: Price span
+    level: medium
+    prompt: |
+      For each day, the **span** is the number of days in a row, ending with that day, on which the price was less than or equal to that day's price. The day itself counts.
+
+      Write `spans(prices)` that returns the list of spans.
+
+      `spans([100, 80, 60, 70, 75, 85])` returns `[1, 1, 1, 2, 3, 5]`. On the last day the price is 85. The days with 75, 70, 60 and 80 are all lower, and 100 stops the count, so the span is 5.
+
+      Aim for O(n) time.
+    starter: |
+      def spans(prices):
+          pass
+    tests:
+      - {call: "spans([100, 80, 60, 70, 75, 85])", expect: "[1, 1, 1, 2, 3, 5]"}
+      - {call: "spans([10, 20, 30])", expect: "[1, 2, 3]"}
+      - {call: "spans([30, 20, 10])", expect: "[1, 1, 1]"}
+      - {call: "spans([5, 5, 5])", expect: "[1, 2, 3]"}
+      - {call: "spans([42])", expect: "[1]"}
+      - {call: "spans([])", expect: "[]"}
+    hints:
+      - The span ends at the nearest earlier day with a **higher** price. So you need the previous greater item.
+      - Pop while the price at the top position is less than or equal to today's price.
+      - After popping, if the stack is empty the span is `i + 1`. If not, it is `i - stack[-1]`.
+    solution: |
+      def spans(prices):
+          result = []
+          stack = []
+          for i in range(len(prices)):
+              while stack and prices[stack[-1]] <= prices[i]:
+                  stack.pop()
+              if stack:
+                  result.append(i - stack[-1])
+              else:
+                  result.append(i + 1)
+              stack.append(i)
+          return result
+    explanation: Days with a price that is not higher than today can never block a later day before today does, so they can be dropped. Time is O(n) and space is O(n).
+  - id: largest-rectangle
+    title: Largest rectangle under bars
+    level: hard
+    prompt: |
+      Bars stand side by side, each 1 unit wide. `heights` gives their heights. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits completely inside the bars.
+
+      `largest_rectangle([2, 1, 5, 6, 2, 3])` returns `10`. The bars of height 5 and 6 together hold a rectangle that is 2 wide and 5 high.
+
+      Heights are 0 or more. An empty list gives `0`. Aim for O(n) time.
+    starter: |
+      def largest_rectangle(heights):
+          pass
+    tests:
+      - {call: "largest_rectangle([2, 1, 5, 6, 2, 3])", expect: "10"}
+      - {call: "largest_rectangle([2, 4])", expect: "4"}
+      - {call: "largest_rectangle([3, 3, 3])", expect: "9"}
+      - {call: "largest_rectangle([1, 2, 3, 4, 5])", expect: "9"}
+      - {call: "largest_rectangle([5, 4, 1, 2])", expect: "8"}
+      - {call: "largest_rectangle([0])", expect: "0"}
+      - {call: "largest_rectangle([])", expect: "0"}
+    hints:
+      - For each bar, imagine a rectangle with exactly that height. It stretches until a smaller bar stops it on each side.
+      - Keep positions with increasing heights. When a smaller bar arrives at `i`, the popped bar is blocked by `i` on the right and by the new top on the left.
+      - The width is `i - stack[-1] - 1`, or `i` if the stack is empty. Add an extra bar of height 0 at the end so that every bar gets popped.
+    solution: |
+      def largest_rectangle(heights):
+          bars = heights + [0]
+          stack = []
+          best = 0
+          for i in range(len(bars)):
+              while stack and bars[stack[-1]] >= bars[i]:
+                  height = bars[stack.pop()]
+                  if stack:
+                      width = i - stack[-1] - 1
+                  else:
+                      width = i
+                  best = max(best, height * width)
+              stack.append(i)
+          return best
+    explanation: Each bar is measured when it is popped, because both its borders are known then. With equal bars, the last one popped gets the full width. Time is O(n) and space is O(n).
