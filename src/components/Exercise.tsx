@@ -1,0 +1,92 @@
+import { useEffect, useRef, useState } from 'react'
+import { check, pythonReady, stop, trace } from '../python/client'
+import { clearCode, markSolved, setCode, useProgress } from '../store'
+import type { Problem, Test, TestResult, TraceResult } from '../types'
+import { ErrorBox } from './CodeRunner'
+import { Editor } from './Editor'
+import { Inline, Markdown } from './Markdown'
+import { Visualizer } from './Visualizer'
+
+const describeTest = (t: Test) => t.call ?? (t.stdin ? `Input: ${t.stdin.trim().split('\n').join(', ')}` : 'Run the program')
+
+export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey: string }) {
+  const progress = useProgress()
+  const code = progress.code[storeKey] ?? p.starter
+  const [results, setResults] = useState<TestResult[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [hints, setHints] = useState(0)
+  const [traced, setTraced] = useState<{ result: TraceResult; code: string } | null>(null)
+  const busyRef = useRef(false)
+  useEffect(() => () => { if (busyRef.current) stop() }, [])
+
+  async function work(job: () => Promise<void>) {
+    setBusy(true); busyRef.current = true
+    setTraced(null); setNotice(pythonReady() ? '' : 'Starting Python. The first time takes a few seconds.')
+    try { await job(); setNotice('') } catch (e) { setNotice((e as Error).message) }
+    setBusy(false); busyRef.current = false
+  }
+  const checkAll = () => work(async () => {
+    setResults(null)
+    const r = await check(code, p.support, p.tests)
+    setResults(r)
+    if (r.every((x) => x.ok)) markSolved(storeKey)
+  })
+  const watch = (t: Test) => work(async () => {
+    const full = t.call ? `${code.trimEnd()}\n\nresult = ${t.call}\n` : code
+    const r = await trace(full, t.stdin, p.support)
+    if (r.steps.length) setTraced({ result: r, code: full })
+    else setNotice(r.error?.trace ?? 'There was nothing to show.')
+  })
+
+  const passed = results?.filter((r) => r.ok).length ?? 0
+  const broken = results?.length && results.every((r) => r.error && r.error.trace === results[0].error?.trace) ? results[0].error : null
+  return (
+    <article className="exercise">
+      <header>
+        <h3>{p.title}</h3>
+        {p.level && <span className={`level ${p.level}`}>{p.level}</span>}
+        {progress.solved[storeKey] && <span className="solved">Solved</span>}
+      </header>
+      {p.plain ? <p>{p.prompt}</p> : <Markdown text={p.prompt} />}
+      {p.support && <details><summary>Code already provided for you</summary><pre className="output">{p.support}</pre></details>}
+      <Editor value={code} onChange={(v) => { setCode(storeKey, v); setResults(null) }} label={`Your answer for ${p.title}`} errorLine={broken?.line} minHeight="9rem" />
+      <div className="controls">
+        {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : <button className="primary" onClick={checkAll}>Check my answer</button>}
+        {!!p.hints?.length && hints < p.hints.length && <button onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'Show a hint'}</button>}
+        {code !== p.starter && !busy && <button className="plain" onClick={() => { clearCode(storeKey); setResults(null); setTraced(null) }}>Start over</button>}
+      </div>
+      {notice && <p className="notice" role="status">{notice}</p>}
+      {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
+      {results && (
+        <div className="results">
+          <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
+            {passed === results.length ? `All ${passed} tests passed.` : broken ? 'Your code stopped with the same error in every test.' : `${passed} of ${results.length} tests passed.`}
+          </p>
+          {broken && <ErrorBox error={broken} />}
+          <ul>
+            {results.map((r, i) => (
+              <li key={i} className={r.ok ? 'pass' : 'fail'}>
+                <span className="sign" aria-label={r.ok ? 'Passed' : 'Failed'}>{r.ok ? '✓' : '✗'}</span>
+                <div>
+                  <code>{describeTest(p.tests[i])}</code>
+                  {!r.ok && !broken && (r.error ? <ErrorBox error={r.error} /> : (
+                    <dl className="compare"><div><dt>Expected</dt><dd><pre>{r.want}</pre></dd></div><div><dt>Yours</dt><dd><pre>{r.got || '(nothing)'}</pre></dd></div></dl>
+                  ))}
+                  {!r.ok && p.tests[i].call && r.output && <p className="quiet">Your code also printed: <code>{r.output.slice(0, 200)}</code></p>}
+                </div>
+                <button className="plain" disabled={busy} onClick={() => watch(p.tests[i])}>Watch this test</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {traced && <Visualizer key={traced.code + traced.result.steps.length} {...traced} onClose={() => setTraced(null)} />}
+      <details>
+        <summary>Show the solution</summary>
+        <Editor value={p.solution.trimEnd()} label={`Solution for ${p.title}`} />
+        {p.explanation && <p><Inline text={p.explanation} /></p>}
+      </details>
+    </article>
+  )
+}
