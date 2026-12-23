@@ -1,0 +1,57 @@
+# Order of everything in the app. Each lesson id is a file: content/<stage id>/<lesson id>.yaml
+- id: 01-first-steps
+  title: First steps in Python
+  goal: Print, store and combine values, and read input.
+  lessons: [printing, variables, input-and-conversion, arithmetic, strings]
+- id: 02-decisions-and-loops
+  title: Decisions and loops
+  goal: Make programs choose and repeat.
+  lessons: [if-else, logical-operators, while-loops, for-and-range, break-and-continue, nested-loops-and-patterns]
+- id: 03-functions-and-collections
+  title: Functions and collections
+  goal: Organise code and data the way real programs do.
+  lessons: [functions, lists, tuples-and-sets, dictionaries, comprehensions, errors-and-debugging, classes-and-objects]
+- id: 04-measuring-code
+  title: Measuring code
+  goal: Tell a fast solution from a slow one before running it.
+  lessons: [what-is-dsa, big-o, analysing-loops, space-complexity, cost-of-python-operations]
+- id: 05-arrays-and-strings
+  title: Arrays and strings
+  goal: The patterns behind most interview questions.
+  lessons: [array-traversal, two-pointers, sliding-window, prefix-sums, kadane, matrices, string-techniques]
+- id: 06-recursion-and-backtracking
+  title: Recursion and backtracking
+  goal: Solve a problem using smaller copies of itself.
+  lessons: [recursion-basics, call-stack, recursion-on-lists, subsets, permutations, n-queens]
+- id: 07-searching-and-sorting
+  title: Searching and sorting
+  goal: Find things quickly and put them in order.
+  lessons: [linear-and-binary-search, binary-search-bounds, binary-search-on-answer, simple-sorts, merge-sort, quick-sort, counting-and-radix-sort, sorting-with-keys]
+- id: 08-linked-lists-stacks-queues
+  title: Linked lists, stacks and queues
+  goal: Structures that control how you reach your data.
+  lessons: [linked-lists, reversing-a-linked-list, fast-and-slow-pointers, doubly-linked-lists, stacks, monotonic-stack, queues-and-deques]
+- id: 09-hashing
+  title: Hashing
+  goal: Look things up without searching.
+  lessons: [how-hash-tables-work, frequency-counting, grouping-and-pair-sums, lru-cache]
+- id: 10-trees
+  title: Trees
+  goal: Store data in branches, not in a line.
+  lessons: [binary-trees, tree-traversals, level-order, height-and-diameter, binary-search-trees, balanced-trees, tries]
+- id: 11-heaps-and-greedy
+  title: Heaps and greedy
+  goal: Always reach the best next choice quickly.
+  lessons: [heaps, heapq-and-top-k, greedy-thinking, intervals, huffman-coding]
+- id: 12-graphs
+  title: Graphs
+  goal: Model roads, networks and anything connected.
+  lessons: [graph-representation, bfs, dfs, grids-and-islands, cycle-detection, topological-sort, dijkstra, bellman-ford, floyd-warshall, union-find, minimum-spanning-trees]
+- id: 13-dynamic-programming
+  title: Dynamic programming
+  goal: Never solve the same subproblem twice.
+  lessons: [memoization, tabulation, house-robber, grid-paths, coin-change, knapsack, longest-common-subsequence, edit-distance, longest-increasing-subsequence]
+- id: 14-advanced
+  title: Advanced algorithms
+  goal: Tools for contests and harder interviews.
+  lessons: [bit-manipulation, gcd-primes-and-modular-power, kmp, rabin-karp, fenwick-trees, segment-trees, strongly-connected-components, bitmask-dp, max-flow]

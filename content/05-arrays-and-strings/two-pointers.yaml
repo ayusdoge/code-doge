@@ -1,0 +1,243 @@
+title: Two pointers
+minutes: 20
+summary: Search a sorted list from both ends and avoid checking every pair.
+en: |
+  You have ₹90 and a price list sorted from cheapest to costliest. You want two items that cost exactly ₹90 together.
+
+  The obvious way is to try every pair. With 1,000 items that is about 500,000 pairs. But the list is **sorted**, and that lets you skip almost all of them.
+
+  ## The idea
+
+  Put one finger on the cheapest item and another on the costliest. Add the two prices.
+
+  - **Too small?** The cheap item is already paired with the costliest one available, so it can never reach the total. Drop it and move the left finger right.
+  - **Too big?** The costly item is already paired with the cheapest one available, so it is always too much. Drop it and move the right finger left.
+  - **Equal?** Done.
+
+  Each finger is a **pointer**. Here a pointer is just an integer that stores a position in the list.
+
+  ```text
+  prices = [10, 20, 35, 50, 75]     target = 70
+            L                R      10 + 75 = 85, too big, move R
+            L            R          10 + 50 = 60, too small, move L
+                L        R          20 + 50 = 70, found
+  ```
+
+  ## Why it is fast
+
+  Every step throws away one item for good. A list of `n` items can only lose items `n` times, so the loop runs at most `n - 1` times. That is **O(n)** time. Trying every pair is O(n²).
+
+  ## The other shape: same direction
+
+  Pointers do not have to start at opposite ends. Often one pointer reads every item while a slower one marks where the next good item should be written. This lets you edit a list without making a second one. The second example removes duplicates this way.
+
+  ## When to use it
+
+  - The list is sorted, or you are allowed to sort it, and you are looking for a pair.
+  - You are comparing something from both ends, such as checking a palindrome.
+  - You need to filter or rearrange a list in place.
+
+  If the list is not sorted and you must return the original positions, sorting would lose them. A dictionary is the better tool there, and you will meet it in the hashing stage.
+hi: |
+  Socho tumhare paas ₹90 hain aur ek price list hai jo saste se mehenge ke order mein sorted hai. Tumhe do aisi cheezein chahiye jinka total exactly ₹90 ho.
+
+  Seedha tareeka hai har pair try karna. 1,000 items hon toh lagbhag 500,000 pairs ban jaate hain. Lekin list **sorted** hai, aur isi wajah se hum zyadatar pairs dekhe bina chhod sakte hain.
+
+  ## Idea kya hai
+
+  Ek ungli sabse saste item par rakho, doosri sabse mehenge par. Dono ke price jodo.
+
+  - **Total chhota hai?** Sasta item already sabse mehenge item ke saath jud chuka hai, phir bhi total kam pada. Matlab yeh kisi ke saath kaam nahi karega. Ise chhodo aur left ungli ko aage badhao.
+  - **Total bada hai?** Mehenga item already sabse saste ke saath hai, phir bhi zyada ho gaya. Ise chhodo aur right ungli ko peeche lao.
+  - **Barabar hai?** Kaam ho gaya.
+
+  In ungliyon ko **pointer** kehte hain. Yahan pointer bas ek integer hai jo list mein ek position yaad rakhta hai.
+
+  ```text
+  prices = [10, 20, 35, 50, 75]     target = 70
+            L                R      10 + 75 = 85, bada hai, R ko hatao
+            L            R          10 + 50 = 60, chhota hai, L ko badhao
+                L        R          20 + 50 = 70, mil gaya
+  ```
+
+  ## Yeh fast kyun hai
+
+  Har step mein ek item hamesha ke liye bahar ho jaata hai. `n` items ki list mein yeh zyada se zyada `n - 1` baar ho sakta hai. Isliye time **O(n)** hai. Har pair try karne mein O(n²) lagta.
+
+  ## Doosra tareeka: dono pointer ek hi direction mein
+
+  Zaroori nahi ki pointers hamesha do alag kinaron se shuru hon. Kai baar ek pointer har item padhta hai, aur doosra dheere chalkar batata hai ki agla sahi item kahan likhna hai. Isse nayi list banaye bina usi list ko badal sakte ho. Doosra example isi tareeke se duplicates hatata hai.
+
+  ## Kab use karna hai
+
+  - List sorted hai, ya tum use sort kar sakte ho, aur tumhe ek pair dhoondhna hai.
+  - Dono kinaron se compare karna hai, jaise palindrome check karna.
+  - Usi list ke andar items filter ya rearrange karne hain.
+
+  Agar list sorted nahi hai aur tumhe original positions return karni hain, toh sort karne se positions kho jaayengi. Wahan dictionary better hai, jo hashing wale stage mein aayegi.
+examples:
+  - title: Find two prices that add up to a target
+    note: Watch the two arrows close in. Each step rules out one price for good.
+    code: |
+      prices = [10, 20, 35, 50, 75]
+      target = 70
+
+      left = 0
+      right = len(prices) - 1
+
+      while left < right:
+          total = prices[left] + prices[right]
+          if total == target:
+              print("Found", prices[left], "and", prices[right])
+              break
+          elif total < target:
+              left += 1
+          else:
+              right -= 1
+      else:
+          print("No pair")
+    viz:
+      prices: {as: bars, pointers: [left, right]}
+  - title: Remove duplicates without a second list
+    note: "`read` visits every item. `write` only moves when a new value turns up."
+    code: |
+      nums = [1, 1, 2, 3, 3, 3, 4]
+
+      write = 1
+      for read in range(1, len(nums)):
+          if nums[read] != nums[read - 1]:
+              nums[write] = nums[read]
+              write += 1
+
+      print("Unique values:", nums[:write])
+    viz:
+      nums: {as: array, pointers: [read, write]}
+mistakes:
+  - Using the opposite-ends method on an unsorted list. Moving a pointer only makes sense when you know which way the values grow.
+  - Writing `while left <= right` when you need two different items. The pointers can then meet and pair an item with itself.
+  - Moving both pointers after a sum that did not match. That can skip the correct pair.
+complexity:
+  - {what: Pair search in a sorted list, time: O(n), space: O(1)}
+  - {what: Trying every pair, time: O(n²), space: O(1)}
+  - {what: "Sorting first, then two pointers", time: O(n log n), space: O(n) in Python}
+quiz:
+  - q: The list is sorted and `nums[left] + nums[right]` is smaller than the target. What should you do?
+    options:
+      - Move `right` one step left
+      - Move `left` one step right
+      - Move both pointers
+      - Start again from the next `left`
+    answer: 1
+    why: You need a bigger sum. Moving `left` right gives a larger value. Moving `right` left would make the sum smaller still.
+  - q: Why does the opposite-ends method need a sorted list?
+    options:
+      - Python can only index sorted lists
+      - It makes the additions faster
+      - The loop would never end otherwise
+      - So that moving a pointer changes the sum in a direction you can predict
+    answer: 3
+    why: The whole argument for dropping an item depends on order. On an unsorted list the loop still ends, but it can miss the right pair.
+  - q: At most how many times does the loop run for a list of `n` items?
+    options: ["`n - 1`", "`n²`", "`log n`", "`2n`"]
+    answer: 0
+    why: The gap between the pointers starts at `n - 1` and shrinks by one each time. `log n` would need the gap to halve, which is binary search.
+exercises:
+  - id: is-palindrome
+    title: Same from both ends
+    level: easy
+    prompt: |
+      Write `is_palindrome(text)` that returns `True` if `text` reads the same forwards and backwards, and `False` if not.
+
+      Use two pointers. Do not reverse the string.
+
+      `is_palindrome("level")` returns `True` and `is_palindrome("hello")` returns `False`. An empty string counts as a palindrome.
+    starter: |
+      def is_palindrome(text):
+          pass
+    tests:
+      - {call: 'is_palindrome("level")', expect: "True"}
+      - {call: 'is_palindrome("hello")', expect: "False"}
+      - {call: 'is_palindrome("abba")', expect: "True"}
+      - {call: 'is_palindrome("ab")', expect: "False"}
+      - {call: 'is_palindrome("")', expect: "True"}
+      - {call: 'is_palindrome("abca")', expect: "False"}
+    hints:
+      - Start one pointer at position 0 and the other at the last position.
+      - If the two characters differ, you already know the answer.
+      - Move both pointers inwards while `left < right`. If the loop finishes, every pair matched.
+    solution: |
+      def is_palindrome(text):
+          left = 0
+          right = len(text) - 1
+          while left < right:
+              if text[left] != text[right]:
+                  return False
+              left += 1
+              right -= 1
+          return True
+    explanation: Each pair of characters is compared once, so the time is O(n) and the extra space is O(1).
+  - id: pair-with-sum
+    title: Pair with sum
+    level: medium
+    prompt: |
+      Write `pair_sum(nums, target)`. `nums` is sorted in increasing order and has no repeated values.
+
+      Return the positions of the two numbers that add up to `target`, as a list with the smaller position first. Return `[]` if there is no such pair. There is never more than one.
+
+      `pair_sum([1, 3, 5, 8], 11)` returns `[1, 3]`, because `3 + 8 = 11`.
+    starter: |
+      def pair_sum(nums, target):
+          pass
+    tests:
+      - {call: "pair_sum([1, 3, 5, 8], 11)", expect: "[1, 3]"}
+      - {call: "pair_sum([2, 4], 6)", expect: "[0, 1]"}
+      - {call: "pair_sum([-5, -2, 0, 7], 2)", expect: "[0, 3]"}
+      - {call: "pair_sum([1, 2, 3], 10)", expect: "[]"}
+      - {call: "pair_sum([4], 8)", expect: "[]"}
+      - {call: "pair_sum([], 0)", expect: "[]"}
+    hints:
+      - This is the first example with positions returned in place of values.
+      - If the sum is too small move `left`, and if it is too big move `right`.
+    solution: |
+      def pair_sum(nums, target):
+          left = 0
+          right = len(nums) - 1
+          while left < right:
+              total = nums[left] + nums[right]
+              if total == target:
+                  return [left, right]
+              if total < target:
+                  left += 1
+              else:
+                  right -= 1
+          return []
+    explanation: Every step removes one number that cannot be part of the answer, so the time is O(n) and the space is O(1).
+  - id: move-zeroes
+    title: Push zeroes to the end
+    level: medium
+    prompt: |
+      Write `move_zeroes(nums)` that moves every `0` to the end of the list and keeps the other numbers in their original order. Change the list in place, then return it.
+
+      `move_zeroes([0, 3, 0, 5])` returns `[3, 5, 0, 0]`.
+    starter: |
+      def move_zeroes(nums):
+          pass
+    tests:
+      - {call: "move_zeroes([0, 3, 0, 5])", expect: "[3, 5, 0, 0]"}
+      - {call: "move_zeroes([1, 2, 3])", expect: "[1, 2, 3]"}
+      - {call: "move_zeroes([0, 0])", expect: "[0, 0]"}
+      - {call: "move_zeroes([])", expect: "[]"}
+      - {call: "move_zeroes([4, 0, -1, 0, 2])", expect: "[4, -1, 2, 0, 0]"}
+      - {call: "(lambda a: move_zeroes(a) is a)([0, 1])", expect: "True"}
+    hints:
+      - Use a `write` pointer for the place where the next non-zero number belongs.
+      - Swapping `nums[write]` with `nums[read]` puts the zero behind you.
+    solution: |
+      def move_zeroes(nums):
+          write = 0
+          for read in range(len(nums)):
+              if nums[read] != 0:
+                  nums[write], nums[read] = nums[read], nums[write]
+                  write += 1
+          return nums
+    explanation: Everything before `write` is non-zero and in order. One pass gives O(n) time and O(1) space.
