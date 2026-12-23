@@ -69,7 +69,7 @@ en: |
 
   Use it when the answer is built from smaller answers **and** the same smaller questions repeat. Merge sort also uses recursion, but its halves are different pieces of the list, so a notebook would save almost nothing.
 
-  Watch the depth too. Python stops at about 1,000 nested calls by default, so `ways(5000)` raises `RecursionError` even with a memo. The next lesson removes that limit.
+  Watch the depth too. Python stops at about 1,000 nested calls by default, so `ways(5000)` raises `RecursionError` even with a `memo` dictionary. With `@cache`, going that deep can even crash the Python in this app, so keep `n` to a few hundred. The next lesson removes that limit.
 hi: |
   Tumhare hostel mein 5 steps ki seedhi hai. Ek baar mein tum 1 step ya 2 steps chadh sakte ho. Upar pahunchne ke kitne alag tareeke hain?
 
@@ -138,7 +138,7 @@ hi: |
 
   Tab use karo jab bada answer chhote answers se banta ho **aur** wahi chhote sawaal repeat hote hon. Merge sort mein bhi recursion hai, lekin uske halves list ke alag alag tukde hote hain, toh notebook se lagbhag kuch nahi bachega.
 
-  Depth ka bhi dhyan rakho. Python default mein lagbhag 1,000 nested calls par ruk jaata hai, isliye `ways(5000)` memo ke saath bhi `RecursionError` dega. Agla lesson yeh limit hata deta hai.
+  Depth ka bhi dhyan rakho. Python default mein lagbhag 1,000 nested calls par ruk jaata hai, isliye `ways(5000)` `memo` dictionary ke saath bhi `RecursionError` dega. `@cache` ke saath itna gehra jaane par is app ka Python crash bhi ho sakta hai, toh `n` ko kuch sau tak hi rakho. Agla lesson yeh limit hata deta hai.
 examples:
   - title: Plain recursion repeats its work
     note: Watch how often `ways(2)` and `ways(3)` start again from nothing. Five steps already need 15 calls.
@@ -302,6 +302,7 @@ exercises:
       - {call: 'count_messages("06")', expect: "0"}
       - {call: 'count_messages("10")', expect: "1"}
       - {call: 'count_messages("27")', expect: "1"}
+      - {call: 'count_messages("26")', expect: "2"}
       - {call: 'count_messages("100")', expect: "0"}
       - {call: 'count_messages("1" * 30)', expect: "1346269"}
     hints:

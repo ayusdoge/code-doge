@@ -117,7 +117,7 @@ examples:
       print("Most cash:", dp[n])
     viz:
       dp: {as: array, pointers: [i]}
-      money: {as: array}
+      money: {as: array, pointers: []}
   - title: Walk back to find the houses
     note: "In the second loop, `i` moves by 1 after a skipped house and by 2 after a taken one."
     code: |
@@ -141,6 +141,8 @@ examples:
       print("Positions taken:", taken)
     viz:
       dp: {as: array, pointers: [i]}
+      money: {as: array, pointers: []}
+      taken: {as: array, pointers: []}
   - title: Two variables are enough
     note: "`older` and `newer` play the roles of `dp[i - 2]` and `dp[i - 1]`. Starting both at 0 also handles an empty street."
     code: |
@@ -271,6 +273,7 @@ exercises:
       - {call: "best_points([3, 4, 2])", expect: "6"}
       - {call: "best_points([])", expect: "0"}
       - {call: "best_points([5])", expect: "5"}
+      - {call: "best_points([2, 2, 3, 3, 4])", expect: "8"}
       - {call: "best_points([1, 1, 1, 2, 4, 5, 5, 5, 6])", expect: "18"}
       - {call: "best_points([10, 1, 10])", expect: "21"}
     hints:

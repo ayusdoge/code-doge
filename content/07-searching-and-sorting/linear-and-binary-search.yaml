@@ -229,7 +229,7 @@ exercises:
     prompt: |
       Write `binary_search(nums, target)`. `nums` is sorted in increasing order with no repeats.
 
-      Return the position of `target`, or `-1` if it is not there. Halve the search area each time.
+      Return the position of `target`, or `-1` if it is not there. Halve the search area each time. One test uses a very large sorted `range`, which you can index like a list. Checking every item is too slow for it.
 
       `binary_search([4, 9, 15, 21], 15)` returns `2`. An empty list gives `-1`.
     starter: |
@@ -243,6 +243,7 @@ exercises:
       - {call: "binary_search([4, 9, 15, 21], 99)", expect: "-1"}
       - {call: "binary_search([8], 8)", expect: "0"}
       - {call: "binary_search([], 8)", expect: "-1"}
+      - {call: "binary_search(range(1000000000), 999999998)", expect: "999999998"}
     hints:
       - Start with `lo = 0` and `hi = len(nums) - 1`.
       - Use `while lo <= hi` so that a single remaining item is still checked.
@@ -267,7 +268,7 @@ exercises:
     prompt: |
       A leaderboard stores scores from highest to lowest, with no repeats.
 
-      Write `find_score(scores, target)` that returns the position of `target`, or `-1` if it is missing. Use binary search and do not reverse or sort the list.
+      Write `find_score(scores, target)` that returns the position of `target`, or `-1` if it is missing. Use binary search and do not reverse or sort the list. One test uses a very large `range` that goes down, which you can index like a list. Checking every item is too slow for it.
 
       `find_score([90, 72, 55, 31], 72)` returns `1`. An empty list gives `-1`.
     starter: |
@@ -280,6 +281,7 @@ exercises:
       - {call: "find_score([90, 72, 55, 31], 60)", expect: "-1"}
       - {call: "find_score([5], 5)", expect: "0"}
       - {call: "find_score([], 5)", expect: "-1"}
+      - {call: "find_score(range(1000000000, 0, -1), 2)", expect: "999999998"}
     hints:
       - The halving stays the same. Only the direction of the move changes.
       - If the middle score is bigger than the target, the target must be to the right.

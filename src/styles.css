@@ -128,6 +128,7 @@ figcaption b { color: var(--ink); font-family: var(--mono); }
 .link .quiet { padding-top: 0.3rem; white-space: nowrap; }
 .tree, .graph { display: block; }
 .tree line, .graph line { stroke: var(--muted); stroke-width: 1.6; }
+.graph .loop { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 .graph marker path { fill: var(--muted); }
 .tree circle, .graph circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6; }
 .tree circle.mark, .graph circle.mark { fill: var(--marker); stroke-width: 2.6; }
@@ -198,7 +199,7 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 @media (max-width: 50rem) {
   .hero, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .lessons { columns: 1; }
-  .stage > .editor .cm-editor { max-height: 13rem !important; }
+  .stage > .editor .cm-editor, .stage > .editor .cm-scroller { max-height: 13rem !important; }
   .bar nav { order: 1; flex-basis: 100%; }
   .brand { margin-right: auto; }
   .roadmap > li { grid-template-columns: 2.6rem minmax(0, 1fr); }

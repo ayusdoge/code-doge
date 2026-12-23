@@ -148,6 +148,9 @@ examples:
       add(3, 50)
       print(tree)
       print("Days 3 to 6:", prefix(6) - prefix(2))
+    viz:
+      tree: {as: array, pointers: [i]}
+      sales: {as: array, pointers: []}
 mistakes:
   - "Calling `add(0, x)`. The lowest bit of 0 is 0, so the loop never ends. Use positions from 1 to n."
   - "Mixing up the directions. A query subtracts `i & -i` and an update adds it."

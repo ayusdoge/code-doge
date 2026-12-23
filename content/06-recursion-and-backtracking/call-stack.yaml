@@ -61,7 +61,7 @@ en: |
 
   Recursion is fine when the depth is small, such as when the input halves each time. If the depth could reach thousands, for example one call for each item of a long list, use a loop.
 hi: |
-  Tum maths ka homework kar rahe ho, tabhi mummy kitchen mein madad ke liye bulati hain. Wahan ho hi ki doorbell baj jaati hai. Tum darwaza kholte ho, phir kitchen wapas, phir homework par wapas, theek usi line par jahan ruke the. Jo kaam sabse baad mein aaya, woh sabse pehle khatam hua.
+  Tum maths ka homework kar rahe ho, tabhi mummy kitchen mein madad ke liye bulati hain. Tum wahin ho, tabhi doorbell baj jaati hai. Tum darwaza kholte ho, phir kitchen wapas, phir homework par wapas, theek usi line par jahan ruke the. Jo kaam sabse baad mein aaya, woh sabse pehle khatam hua.
 
   Python bhi function calls ko aise hi sambhalta hai.
 
@@ -276,7 +276,7 @@ exercises:
     hints:
       - The biggest plate can move only when all the others are out of the way, on the spare table.
       - "That gives three steps: move `n - 1` plates to the spare, move the biggest, move `n - 1` plates on top of it."
-      - In the first step the spare table is the destination, so the roles of the tables change in the recursive call.
+      - In the first step the spare table is the destination, so the roles of the tables change in the recursive call. `moves.extend(more)` adds every item of the list `more` to `moves`.
     solution: |
       def hanoi(n, start, end, spare):
           if n == 0:

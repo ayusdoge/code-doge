@@ -269,6 +269,7 @@ exercises:
       - {call: 'sort_by_marks([("C", 3), ("B", 2), ("A", 1)])', expect: '[("A", 1), ("B", 2), ("C", 3)]'}
       - {call: 'sort_by_marks([("Asha", 90)])', expect: '[("Asha", 90)]'}
       - {call: "sort_by_marks([])", expect: "[]"}
+      - {call: '(lambda a: sort_by_marks(a) is a)([("B", 2), ("A", 1)])', expect: "True"}
     hints:
       - Keep the whole tuple in `key`, but compare only the marks at index 1.
       - Shift an item only when its marks are strictly greater than the marks in `key`.

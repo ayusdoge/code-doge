@@ -130,8 +130,9 @@ examples:
           print(mask, bin(mask), chosen)
     viz:
       names: {as: array, pointers: [i]}
+      chosen: {as: array, pointers: []}
   - title: Shortest delivery loop
-    note: "Rows of `dp` are masks and columns are the last place. Rows fill from top to bottom. `inf` means that state was never reached."
+    note: "Rows of `dp` are masks and columns are the last place. Rows fill from top to bottom. The loop steps by 2 because bit 0, the shop, is on in every mask we use. `inf` means that state was never reached."
     code: |
       dist = [
           [0, 4, 7, 3],
@@ -269,6 +270,7 @@ exercises:
       - {call: "shortest_trip([[0, 9], [1, 0]])", expect: "9"}
       - {call: "shortest_trip([[0, 1, 10], [1, 0, 10], [10, 1, 0]])", expect: "11"}
       - {call: "shortest_trip([[0, 5, 1], [1, 0, 1], [1, 1, 0]])", expect: "2"}
+      - {call: "shortest_trip([[0, 1, 2], [1, 0, 9], [2, 1, 0]])", expect: "3"}
       - {call: "shortest_trip([[abs(a - b) for b in range(9)] for a in range(9)])", expect: "8"}
     hints:
       - Use the same table and the same loops as the second example.

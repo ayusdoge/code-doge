@@ -52,7 +52,7 @@ Integers named in `pointers` are drawn as arrows under the array. Use `viz` hint
 - `as: heap` to draw a list as a tree (heaps, segment trees). The root is index 0 with children `2i+1` and `2i+2`.
   Add `base: 1` if the root is index 1 with children `2i` and `2i+1`
 - `as: grid`, and optional `row: r`, `col: c` naming the variables for the current cell
-- `pointers: [i, j]` for array and bars views
+- `pointers: [i, j]` for array and bars views. Without it, arrows appear only for names the code uses as `nums[i]`
 
 Node classes should use `val` (or `key`), `next`, `prev`, `left`, `right`, `children`.
 

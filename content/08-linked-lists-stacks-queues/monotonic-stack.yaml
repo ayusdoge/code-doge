@@ -144,6 +144,8 @@ examples:
       print(result)
     viz:
       nums: {as: bars, pointers: [i]}
+      stack: {as: array, pointers: []}
+      result: {as: array, pointers: []}
 mistakes:
   - Using `if` where `while` is needed. One new item can answer several waiting items.
   - Pushing values when the question asks for a distance or a position.

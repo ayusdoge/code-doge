@@ -54,6 +54,8 @@ en: |
   word = "".join(parts)
   ```
 
+  The string before `.join` goes between the pieces. Here it is empty, so nothing goes between them.
+
   CPython can sometimes extend a string without copying, so a small test may look fast. That shortcut does not always apply, so do not depend on it.
 
   ## When it matters
@@ -112,6 +114,8 @@ hi: |
   word = "".join(parts)
   ```
 
+  `.join` se pehle wali string tukdon ke beech mein lagti hai. Yahan woh khaali hai, isliye beech mein kuch nahi aata.
+
   CPython kabhi kabhi string ko bina copy kiye bhi lamba kar leta hai, isliye chhote test mein yeh fast lag sakta hai. Yeh shortcut har baar nahi chalta, toh iske bharose mat raho.
 
   ## Farak kab padta hai
@@ -119,7 +123,7 @@ hi: |
   20 items hain toh jo sabse saaf dikhe wahi likho. Farak tab padta hai jab operation **loop ke andar** ho ya data bada ho. Python code slow ho toh sabse pehle yeh dhoondho: list par `in`, `pop(0)`, ya loop ke andar slice.
 examples:
   - title: Why append is cheap on average
-    note: "This model doubles the room each time it is full. Real CPython adds a smaller share, but the idea is the same. 9 appends cause 15 copies in all, fewer than 2 each."
+    note: "This model doubles the room each time it is full. Real CPython adds a smaller share, but the idea is the same. 9 appends cause 15 copies in all, fewer than 2 each. `room *= 2` is short for `room = room * 2`."
     code: |
       room = 1
       used = 0

@@ -33,7 +33,7 @@ en: |
   - **Average case O(n log n).** Random splits are uneven, but good enough.
   - **Worst case O(n²).** The pivot is always the smallest or largest item. One side is empty and the other has `n - 1` items.
 
-  With the last item as pivot, an already sorted list causes the worst case. So pick a **random pivot**: swap a random item into the last place first. The worst case is still possible, but no fixed input causes it every time.
+  With the last item as pivot, an already sorted list causes the worst case. So pick a **random pivot**: swap a random item into the last place first. The worst case is still possible, but if the values are all different, no fixed list causes it every time.
 
   One input still hurts: many equal values. If all items are equal, this partition puts everything on one side, whatever pivot you choose. A **three-way partition** fixes that. It makes three groups: smaller, equal and larger. The equal group is finished at once.
 
@@ -78,7 +78,7 @@ hi: |
   - **Average case O(n log n).** Random splits ekdum barabar nahi hote, par kaam chal jaata hai.
   - **Worst case O(n²).** Pivot har baar sabse chhota ya sabse bada item nikalta hai. Ek side khaali, aur doosri mein `n - 1` items.
 
-  Last item ko pivot banaoge toh pehle se sorted list par hi worst case aa jaayega. Isliye **random pivot** lo: pehle kisi random item ko last jagah par swap kar do. Worst case ab bhi ho sakta hai, par koi ek fixed input use har baar nahi la sakta.
+  Last item ko pivot banaoge toh pehle se sorted list par hi worst case aa jaayega. Isliye **random pivot** lo: pehle kisi random item ko last jagah par swap kar do. Worst case ab bhi ho sakta hai, par agar saari values alag hain, toh koi ek fixed list use har baar nahi la sakti.
 
   Ek input phir bhi dikkat deta hai: bahut saari barabar values. Agar saare items barabar hain, toh pivot koi bhi lo, yeh partition sabko ek hi side mein daal dega. Iska ilaaj hai **three-way partition**. Isme teen group bante hain: chhote, barabar aur bade. Barabar wala group turant final ho jaata hai.
 
@@ -133,7 +133,7 @@ examples:
       nums: {as: bars, pointers: [lo, store, j, hi]}
       marks: {as: bars}
   - title: Three-way partition with a random pivot
-    note: The pivot can differ between runs, so the middle line changes. The items equal to the pivot always end up together.
+    note: The pivot can differ between runs, so the output can change. The items equal to the pivot always end up together.
     code: |
       import random
 
@@ -183,14 +183,14 @@ quiz:
       - An already sorted list
     answer: 2
     why: In a sorted list the last item is the largest, so one side is always empty. That gives n levels and O(n²) time.
-  - q: What does a random pivot give you?
+  - q: All values in your lists are different. What does a random pivot give you?
     options:
-      - No fixed input is slow every time
+      - No fixed list is slow every time
       - The worst case becomes O(n log n)
       - The sort becomes stable
       - The recursion is no longer needed
     answer: 0
-    why: The average becomes O(n log n) for any list of different values. Bad luck can still give O(n²), so the worst case itself does not change.
+    why: The average becomes O(n log n) for every list of different values. Bad luck can still give O(n²), so the worst case itself does not change.
   - q: You must sort records by city and keep equal cities in their old order. Which sort fits?
     options:
       - Quick sort with a random pivot

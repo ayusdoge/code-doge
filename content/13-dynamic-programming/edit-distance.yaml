@@ -86,7 +86,7 @@ hi: |
 
   - **Delete:** `a` ka aakhri letter chala gaya. Ab pehle `i - 1` letters ko poore `j` letters banana baaki hai.
   - **Insert:** `b` ko jo aakhri letter chahiye tha woh tumne daal diya. Ab `a` ke saare `i` letters ko pehle `j - 1` letters banana baaki hai.
-  - **Replace:** dono ke aakhri letters set ho gaye, toh dono ginti 1 se kam hoti hain.
+  - **Replace:** dono ke aakhri letters set ho gaye, toh `i` aur `j` dono mein se 1 ghat jaata hai.
 
   ## Base cases zero nahi hain
 
@@ -169,6 +169,7 @@ examples:
       print(edits)
     viz:
       dp: {as: grid, row: i, col: j}
+      edits: {as: array, pointers: []}
   - title: Only the number, with two rows
     note: "`curr` starts with `i`, not 0, because that box is the base case for deleting `i` letters."
     code: |

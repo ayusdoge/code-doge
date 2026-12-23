@@ -29,7 +29,7 @@ function settle(how: (j: Job) => void) {
 function startClock() {
   if (job?.limit) {
     const { limit } = job
-    job.timer = window.setTimeout(() => stop(`Stopped after ${limit / 1000} seconds. Look for a loop that never ends.`), limit)
+    job.timer = window.setTimeout(() => stop(`Stopped after ${limit / 1000} seconds. Look for a loop that never ends, or for a faster method.`), limit)
   }
 }
 

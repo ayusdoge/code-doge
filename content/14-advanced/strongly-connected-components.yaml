@@ -113,6 +113,7 @@ examples:
       print("Finished:", order)
     viz:
       graph: {as: graph, current: node, visited: seen}
+      order: {as: array, pointers: []}
   - title: "Round 2: collect groups on the reversed graph"
     note: "The arrow from 2 to 3 now points from 3 to 2, so the search from 0 cannot leak into the other group."
     code: |
@@ -141,6 +142,8 @@ examples:
               print("Component:", group)
     viz:
       back: {as: graph, current: node, visited: seen}
+      order: {as: array, pointers: []}
+      group: {as: array, pointers: []}
 mistakes:
   - Appending a node to the order when you enter it. Kosaraju needs the moment it finishes, after all its neighbours.
   - Running round 2 on the original graph. The search then leaks into other groups.

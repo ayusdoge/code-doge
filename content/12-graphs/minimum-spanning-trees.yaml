@@ -28,7 +28,7 @@ en: |
 
   ## Why being greedy works
 
-  Split the nodes into any two sets. Some edge has to cross between them, and taking a cheapest crossing edge is always safe. If a spanning tree used a costlier crossing edge, you could swap it for the cheap one and lower the total. Both algorithms only ever take such an edge.
+  Split the nodes into any two sets. Some edge has to cross between them, and taking a cheapest crossing edge is always safe. Suppose a spanning tree leaves that edge out. Add it, and a loop forms. That loop must cross between the two sets a second time, on an edge that costs at least as much. Remove that one: everything is still connected and the total has not gone up. Both algorithms only ever take such an edge.
 
   If all weights are different there is exactly one MST. With equal weights there may be several, all with the same total.
 
@@ -69,7 +69,7 @@ hi: |
 
   ## Greedy kaam kyun karta hai
 
-  Nodes ko kaise bhi do sets mein baant do. Dono ke beech koi na koi edge toh leni hi padegi, aur unmein se sabse sasti lena hamesha safe hai. Agar kisi spanning tree ne mehengi wali li hai, toh use sasti wali se badal kar total kam kar sakte ho. Dono algorithms hamesha aisi hi edge uthate hain.
+  Nodes ko kaise bhi do sets mein baant do. Dono ke beech koi na koi edge toh leni hi padegi, aur unmein se sabse sasti lena hamesha safe hai. Maan lo kisi spanning tree ne woh edge nahi li. Use jod do toh ek loop ban jaayega. Woh loop dono sets ke beech ek aur jagah se zaroor guzrega, aur wahan ki edge ka cost utna hi ya zyada hoga. Us doosri edge ko hata do: sab jude rahenge aur total badhega nahi. Dono algorithms hamesha aisi hi edge uthate hain.
 
   Saare weights alag hon toh MST ek hi hota hai. Kuch weights barabar hon toh kai MST ho sakte hain, par sabka total same hoga.
 

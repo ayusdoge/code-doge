@@ -19,10 +19,10 @@ for (const stage of new Set(paths.map((p) => p.split('/')[0])))
         const { steps } = h.trace(ex.code, ex.stdin ?? '')
         let last = ''
         steps.forEach((step, i) => {
-          last = renderToStaticMarkup(createElement(Picture, { step, prev: steps[i - 1], viz: ex.viz }))
+          last = renderToStaticMarkup(createElement(Picture, { step, prev: steps[i - 1], code: ex.code, viz: ex.viz }))
           assert.ok(!/NaN|undefined|Infinity/.test(last), `${path} "${ex.title}" step ${i + 1}`)
         })
         for (const [name, hint] of Object.entries(ex.viz ?? {}))
-          if (hint.as === 'graph') assert.ok(steps.some((step, i) => renderToStaticMarkup(createElement(Picture, { step, prev: steps[i - 1], viz: ex.viz })).includes('class="graph"')), `${path} "${ex.title}": ${name} is not drawn as a graph`)
+          if (hint.as === 'graph') assert.ok(steps.some((step, i) => renderToStaticMarkup(createElement(Picture, { step, prev: steps[i - 1], code: ex.code, viz: ex.viz })).includes('class="graph"')), `${path} "${ex.title}": ${name} is not drawn as a graph`)
       }
   })

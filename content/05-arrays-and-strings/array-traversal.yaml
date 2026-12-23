@@ -247,6 +247,7 @@ exercises:
       - {call: "second_largest([1, 2])", expect: "1"}
       - {call: "second_largest([-1, -7, -3])", expect: "-3"}
       - {call: "second_largest([10, 9, 0])", expect: "9"}
+      - {call: "second_largest([10, 0, -5])", expect: "0"}
       - {call: "second_largest([4, 4, 4])", expect: "None"}
       - {call: "second_largest([])", expect: "None"}
     hints:
@@ -289,7 +290,7 @@ exercises:
     hints:
       - Checking everyone to the right again for each person is O(n²). Which direction would let you remember just one value?
       - Walk from right to left and remember the tallest person seen so far.
-      - You will collect the answers in reverse order, so turn the result around at the end.
+      - You will collect the answers in reverse order, so turn the result around at the end. `result.reverse()` does that to the list itself.
     solution: |
       def leaders(heights):
           result = []

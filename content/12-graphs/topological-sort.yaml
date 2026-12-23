@@ -89,16 +89,16 @@ examples:
                  "DSA": ["ML"], "Stats": ["ML"], "ML": []}
 
       waiting = {}
-      for name in courses:
-          waiting[name] = 0
-      for name in courses:
-          for nxt in courses[name]:
+      for course in courses:
+          waiting[course] = 0
+      for course in courses:
+          for nxt in courses[course]:
               waiting[nxt] += 1
 
       queue = deque()
-      for name in courses:
-          if waiting[name] == 0:
-              queue.append(name)
+      for course in courses:
+          if waiting[course] == 0:
+              queue.append(course)
 
       order = []
       while queue:
@@ -267,6 +267,7 @@ exercises:
     tests:
       - {call: "task_order(4, [(3, 0), (3, 1)])", expect: "[2, 3, 0, 1]"}
       - {call: "task_order(3, [])", expect: "[0, 1, 2]"}
+      - {call: "task_order(3, [(0, 1)])", expect: "[0, 1, 2]"}
       - {call: "task_order(2, [(0, 1), (1, 0)])", expect: "[]"}
       - {call: "task_order(5, [(4, 0), (4, 1), (1, 2), (0, 3)])", expect: "[4, 0, 1, 2, 3]"}
       - {call: "task_order(3, [(2, 1), (1, 0)])", expect: "[2, 1, 0]"}

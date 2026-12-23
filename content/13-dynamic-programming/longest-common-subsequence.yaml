@@ -161,6 +161,7 @@ examples:
       print("LCS:", "".join(letters))
     viz:
       dp: {as: grid, row: i, col: j}
+      letters: {as: array, pointers: []}
   - title: Only the length, with two rows
     note: "`prev` is the finished row above. When `curr` is full, it becomes the new `prev`."
     code: |

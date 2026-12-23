@@ -136,7 +136,7 @@ examples:
     viz:
       spend: {as: array, pointers: [left, right]}
   - title: Longest part of a word with no repeated letter
-    note: The set `seen` always holds exactly the letters inside the window.
+    note: The set `seen` always holds exactly the letters inside the window. `max(a, b)` gives the bigger of two values.
     code: |
       word = "banana"
 

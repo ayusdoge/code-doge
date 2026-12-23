@@ -134,6 +134,7 @@ examples:
     viz:
       text: {as: array, pointers: [i]}
       pattern: {as: array, pointers: [j]}
+      table: {as: array, pointers: []}
 mistakes:
   - "Falling back with `j = 0` in place of `j = table[j - 1]`. That forgets the part that still matches and can miss answers."
   - "Using `if` where the fall-back needs `while`. One fall-back may not be enough."
@@ -184,6 +185,7 @@ exercises:
       - {call: 'longest_border("")', expect: '""'}
       - {call: 'longest_border("z")', expect: '""'}
       - {call: 'longest_border("aabaaab")', expect: '"aab"'}
+      - {call: 'longest_border("aaab")', expect: '""'}
     hints:
       - Build the prefix table exactly as in the first example.
       - The last value in the table is the length you need.
@@ -221,6 +223,8 @@ exercises:
       - {call: 'find_all("hello", "xyz")', expect: "[]"}
       - {call: 'find_all("", "a")', expect: "[]"}
       - {call: 'find_all("ab", "abc")', expect: "[]"}
+      - {call: 'find_all("aabaa", "aaa")', expect: "[]"}
+      - {call: 'find_all("aaaabaab", "aaaab")', expect: "[0]"}
       - {call: 'find_all("a" * 20000 + "b", "a" * 5000 + "b")', expect: "[15000]"}
     hints:
       - Write a small function that builds the table, then reuse the search loop.
@@ -271,6 +275,8 @@ exercises:
       - {call: 'repeating_unit("x")', expect: '"x"'}
       - {call: 'repeating_unit("ababa")', expect: '"ababa"'}
       - {call: 'repeating_unit("abaaba")', expect: '"aba"'}
+      - {call: 'repeating_unit("aaaaab")', expect: '"aaaaab"'}
+      - {call: 'repeating_unit("aabaaaba")', expect: '"aaba"'}
     hints:
       - Find the longest border of the whole word, using the last table value.
       - "If the border has length `b`, then the word repeats itself after a shift of `len(word) - b`."

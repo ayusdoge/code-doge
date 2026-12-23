@@ -108,6 +108,9 @@ examples:
               blocks.append([start, end])
 
       print("Busy:", blocks)
+    viz:
+      bookings: {as: array, pointers: []}
+      blocks: {as: grid, pointers: []}
   - title: Two greedy rules on the same meetings
     note: Shortest first picks (4, 7) and gets stuck. Earliest end first fits two meetings.
     code: |
@@ -131,6 +134,9 @@ examples:
       meetings = [(1, 5), (4, 7), (6, 10)]
       print("Shortest first:", choose(meetings, length))
       print("Earliest end first:", choose(meetings, end_time))
+    viz:
+      meetings: {as: array, pointers: []}
+      chosen: {as: array, pointers: []}
 mistakes:
   - Sorting by start when choosing the most meetings. One long early meeting can block many short ones.
   - Setting the end of a merged block to the new end without `max`. A booking inside the block would then make it shorter.

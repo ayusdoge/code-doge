@@ -109,7 +109,7 @@ hi: |
   Traffic ya network ki limit nikaalni ho, sabse kamzor links dhoondhne hon, ya matching karni ho, jaise students ko projects dena jahan har capacity 1 hai, tab use karo. Sawaal sirf ek sabse chhote ya saste path ka hai toh BFS ya Dijkstra lo.
 examples:
   - title: Edmonds-Karp with an undo step
-    note: "The second path goes from C to A, against the original pipe. That is the residual edge at work."
+    note: "The second path goes from C to A, against the original pipe. That is the residual edge at work. In the setup, `setdefault(u, 0)` adds the reverse edge only if that key is missing."
     code: |
       from collections import deque
 

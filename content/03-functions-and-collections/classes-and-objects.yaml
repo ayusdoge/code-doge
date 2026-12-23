@@ -169,7 +169,7 @@ examples:
       s.add(90)
       print(s.name, s.average())
   - title: Join three nodes into a chain
-    note: "Each `next` arrow is an attribute holding another object. The loop runs while `current` is an object and stops when it becomes `None`."
+    note: "Each `next` arrow is an attribute holding another object. The loop runs while `current` is an object and stops when it becomes `None`. To check for `None`, write `is None` or `is not None`."
     code: |
       class Node:
           def __init__(self, val):

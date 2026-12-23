@@ -351,6 +351,7 @@ exercises:
     tests:
       - {call: "same_tree(build([1, 2]), build([1, 2]))", expect: "True"}
       - {call: "same_tree(build([1, 2]), build([1, None, 2]))", expect: "False"}
+      - {call: "same_tree(build([2, 1]), build([1, None, 2]))", expect: "False"}
       - {call: "same_tree(None, None)", expect: "True"}
       - {call: "same_tree(build([1]), None)", expect: "False"}
       - {call: "same_tree(None, build([1]))", expect: "False"}

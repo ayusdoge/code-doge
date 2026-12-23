@@ -99,7 +99,7 @@ hi: |
   Jab values badalti hon aur range ka aisa answer chahiye jo minus karke nahi nikal sakta, tab use karo. Sirf sum chahiye toh Fenwick tree chhota padta hai. Kuch badalta hi nahi toh pehle se calculate karke rakhna simple hai.
 examples:
   - title: Build a tree and ask for a minimum
-    note: "The leaves are filled first and the root last. In the query, the node for positions 2 to 3 answers without opening its children."
+    note: "Each node is filled after its two children, so the root comes last. In the query, the node for positions 2 to 3 answers without opening its children."
     code: |
       prices = [4, 7, 2, 9]
       n = len(prices)
@@ -129,7 +129,7 @@ examples:
       print(tree)
       print("Lowest from 1 to 3:", query(0, 0, n - 1, 1, 3))
     viz:
-      tree: {as: heap}
+      tree: {as: heap, pointers: [node]}
   - title: Change one price
     note: "Only three nodes are written: the leaf for position 1, its parent, and the root."
     code: |
@@ -151,7 +151,7 @@ examples:
       update(0, 0, n - 1, 1, 1)
       print(tree)
     viz:
-      tree: {as: heap}
+      tree: {as: heap, pointers: [node]}
 mistakes:
   - "Returning 0 for no overlap in a minimum tree. Then 0 wins every comparison. Use infinity for min and 0 for sum."
   - "Changing the leaf but not recomputing its parents. Later queries still read the old answers."
@@ -312,6 +312,7 @@ exercises:
       - {call: "seat_groups([4, 4], [])", expect: "[]"}
       - {call: "seat_groups([1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 1])", expect: "[4, 3, 2, 1, 0, -1]"}
       - {call: "seat_groups([0, 10], [3, 3, 3, 3])", expect: "[1, 1, 1, -1]"}
+      - {call: "seat_groups([1, 1, 1, 1, 1, 2], [2, 1])", expect: "[5, 0]"}
       - {call: "(lambda f: (seat_groups(f, [2]), f))([3, 1])", expect: "([0], [3, 1])"}
     hints:
       - "If the root's maximum is smaller than the group, no table fits."

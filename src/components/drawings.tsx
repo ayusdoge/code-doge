@@ -57,21 +57,23 @@ const lookupInt = (step: Step, name?: string) => {
   return v?.[0] === 'p' && /^-?\d+$/.test(v[1]) ? Number(v[1]) : undefined
 }
 
-const AUTO_POINTERS = ['i', 'j', 'left', 'right', 'lo', 'hi', 'low', 'high', 'mid', 'start', 'end', 'slow', 'fast', 'read', 'write']
+/** Without a hint, a variable points into a list only if the code really uses it that way, as in nums[i]. */
+const indexVars = (code: string, lists: string[]) =>
+  [...new Set([...code.matchAll(/(\w+)\[(\w+)\]/g)].filter(([, list]) => lists.includes(list)).map(([, , i]) => i))]
 
-function pointersFor(step: Step, hint: VizHint | undefined, n: number) {
+function pointersFor(step: Step, names: string[], n: number) {
   const byIndex: Record<number, string[]> = {}
-  for (const name of hint?.pointers ?? AUTO_POINTERS) {
+  for (const name of names) {
     const i = lookupInt(step, name)
     if (i !== undefined && i >= -1 && i <= n) (byIndex[i] ??= []).push(name)
   }
   return byIndex
 }
 
-function Cells({ e, prev, step, hint }: { e: Seq; prev?: Entry; step: Step; hint?: VizHint }) {
+function Cells({ e, prev, step, hint, auto }: { e: Seq; prev?: Entry; step: Step; hint?: VizHint; auto: string[] }) {
   const before = isSeq(prev) ? prev : undefined
   const indexed = e.t !== 'set'
-  const pointers = indexed ? pointersFor(step, hint, e.n) : {}
+  const pointers = indexed ? pointersFor(step, hint?.pointers ?? auto, e.n) : {}
   const nums = e.items.map((v) => (v[0] === 'p' ? Number(v[1]) : NaN))
   const bars = hint?.as === 'bars' && nums.every(Number.isFinite)
   const low = Math.min(0, ...nums), span = Math.max(1, Math.max(0, ...nums) - low)
@@ -140,6 +142,8 @@ function Pairs({ e, prev, prevHeap, heap }: { e: Extract<Entry, { t: 'dict' }>; 
 
 /* ---------- trees: binary trees, tries, and lists drawn as heaps ---------- */
 
+const clip = (s: string) => (s.length > 5 ? s.slice(0, 4) + '…' : s)
+
 type TNode = { id: string; label: string; edge?: string; mark?: boolean; tags: string[]; kids: (TNode | null)[] }
 
 function Tree({ roots }: { roots: TNode[] }) {
@@ -167,7 +171,7 @@ function Tree({ roots }: { roots: TNode[] }) {
       {nodes.map((n) => (
         <g key={n.id} transform={`translate(${n.x} ${n.y})`}>
           <circle r="18" className={n.mark ? 'mark' : ''} />
-          <text dy="5">{n.label.length > 5 ? n.label.slice(0, 4) + '…' : n.label}</text>
+          <text dy="5">{clip(n.label)}</text>
           {n.tags.length > 0 && <text className="tag" x="17" y="-15">{n.tags.join(', ')}</text>}
         </g>
       ))}
@@ -194,7 +198,7 @@ function HeapTree({ e, step, hint }: { e: Seq; step: Step; hint?: VizHint }) {
   if (!e.items.length) return <p className="quiet">empty</p>
   const from = hint?.base ?? 0
   if (e.items.length <= from) return <p className="quiet">empty</p>
-  const pointers = hint?.pointers ? pointersFor(step, hint, e.n) : {}
+  const pointers = pointersFor(step, hint?.pointers ?? [], e.n)
   const kid = (i: number) => (from ? [2 * i, 2 * i + 1] : [2 * i + 1, 2 * i + 2])
   const make = (i: number): TNode | null => i >= e.items.length ? null : {
     id: String(i), label: show(e.items[i], step.heap, 1), mark: !!pointers[i], tags: pointers[i] ?? [], kids: kid(i).map(make),
@@ -225,16 +229,16 @@ function readGraph(e: Entry, heap: Heap): { nodes: string[]; edges: Edge[] } | n
 
 function visitedNodes(step: Step, name?: string): Set<string> {
   const e = at(step.heap, name ? lookup(step, name) : undefined)
-  const no = /^(False|None|inf|0|-1)$/
   if (e?.t === 'dict') return new Set(e.pairs.filter(([, v]) => v[0] === 'r' || !/^(False|inf)$/.test(v[1])).map(([k]) => show(k, step.heap)))
   if (!isSeq(e)) return new Set()
-  const flags = e.t === 'list' && e.items.length > 0 && e.items.every((v) => /^(True|False|inf)$/.test(show(v, step.heap)))
-  return new Set(flags ? e.items.flatMap((v, i) => (no.test(show(v, step.heap)) ? [] : [String(i)])) : e.items.map((v) => show(v, step.heap)))
+  // A list holding True, False, inf or None is indexed by node, as in seen[node] or dist[node].
+  const flags = e.t === 'list' && e.items.some((v) => /^(True|False|inf|None)$/.test(show(v, step.heap)))
+  return new Set(flags ? e.items.flatMap((v, i) => (/^(False|None|inf)$/.test(show(v, step.heap)) ? [] : [String(i)])) : e.items.map((v) => show(v, step.heap)))
 }
 
 function Graph({ e, step, hint }: { e: Entry; step: Step; hint: VizHint }) {
   const g = readGraph(e, step.heap)
-  if (!g) return null
+  if (!g) return <p className="quiet">empty</p>
   const size = Math.max(230, g.nodes.length * 42), mid = size / 2, ring = mid - 34
   const pos = new Map(g.nodes.map((n, i) => {
     const a = (i / g.nodes.length) * 2 * Math.PI - Math.PI / 2
@@ -248,7 +252,11 @@ function Graph({ e, step, hint }: { e: Entry; step: Step; hint: VizHint }) {
       <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" /></marker></defs>
       {g.edges.map(({ a, b, w }, i) => {
         const both = has.has(`${b}|${a}`)
-        if (a === b || (both && g.nodes.indexOf(a) > g.nodes.indexOf(b))) return null
+        if (a === b) {
+          const [x, y] = pos.get(a)!
+          return <path key={i} className="loop" d={`M${x - 9} ${y - 15}c-12 -24 30 -24 18 0`} />
+        }
+        if (both && g.nodes.indexOf(a) > g.nodes.indexOf(b)) return null
         const [x1, y1] = pos.get(a)!, [x2, y2] = pos.get(b)!, d = Math.hypot(x2 - x1, y2 - y1)
         const back = g.edges.find((x) => x.a === b && x.b === a)
         const label = w !== undefined && both && back?.w !== w ? `${w} / ${back?.w}` : w
@@ -264,7 +272,7 @@ function Graph({ e, step, hint }: { e: Entry; step: Step; hint: VizHint }) {
         return (
           <g key={n} transform={`translate(${x} ${y})`}>
             <circle r="18" className={n === current ? 'mark' : visited.has(n) ? 'seen' : ''} />
-            <text dy="5">{n.replace(/^'|'$/g, '').slice(0, 5)}</text>
+            <text dy="5">{clip(n.replace(/^'|'$/g, ''))}</text>
           </g>
         )
       })}
@@ -301,7 +309,7 @@ function Chains({ ids, heap, tags }: { ids: number[]; heap: Heap; tags: Tags }) 
             )
           })}
           <div className="link"><span className="arrow" aria-hidden>→</span>
-            <div className="slot"><span className="quiet">{end === undefined ? 'None' : heap[end] ? `back to ${nodeLabel(heap[end], heap) ?? 'a node'}` : '…'}</span></div></div>
+            <div className="slot"><span className="quiet">{end === undefined ? 'None' : heap[end] ? `${nodes.includes(end) ? 'back' : 'on'} to ${nodeLabel(heap[end], heap) ?? 'a node'}` : '…'}</span></div></div>
         </div>
       ))}
     </>
@@ -310,7 +318,7 @@ function Chains({ ids, heap, tags }: { ids: number[]; heap: Heap; tags: Tags }) 
 
 /* ---------- everything the current step can see ---------- */
 
-export function Picture({ step, prev, viz = {} }: { step: Step; prev?: Step; viz?: Viz }) {
+export function Picture({ step, prev, code, viz = {} }: { step: Step; prev?: Step; code: string; viz?: Viz }) {
   const { heap } = step
   const names: Tags = new Map()
   const add = (v: Val, label: string) => {
@@ -339,12 +347,13 @@ export function Picture({ step, prev, viz = {} }: { step: Step; prev?: Step; viz
 
   const cards = [...names].filter(([id]) => heap[id] && !kind(heap[id])).map(([id, labels]) => {
     const e = heap[id], before = prev?.heap[id], name = labels.find((l) => viz[l]), hint = name ? viz[name] : undefined
+    const auto = indexVars(code, labels)
     const nested = isSeq(e) && e.t !== 'set' && e.items.length > 0 && e.items.every((v) => { const x = at(heap, v); return isSeq(x) && x.t === 'list' })
     let body: React.ReactNode
     if (hint?.as === 'graph') body = <Graph e={e} step={step} hint={hint} />
-    else if (isSeq(e) && hint?.as === 'heap') body = <><HeapTree e={e} step={step} hint={hint} /><Cells e={e} prev={before} step={step} hint={hint} /></>
+    else if (isSeq(e) && hint?.as === 'heap') body = <><HeapTree e={e} step={step} hint={hint} /><Cells e={e} prev={before} step={step} hint={hint} auto={auto} /></>
     else if (isSeq(e) && nested) body = <Grid e={e} prev={before} prevHeap={prev?.heap} step={step} hint={hint} />
-    else if (isSeq(e)) body = <Cells e={e} prev={before} step={step} hint={hint} />
+    else if (isSeq(e)) body = <Cells e={e} prev={before} step={step} hint={hint} auto={auto} />
     else if (e.t === 'dict') body = <Pairs e={e} prev={before} prevHeap={prev?.heap} heap={heap} />
     else body = <dl className="object">{e.attrs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{show(v, heap)}</dd></div>)}</dl>
     return (

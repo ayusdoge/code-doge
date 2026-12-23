@@ -234,7 +234,7 @@ exercises:
     prompt: |
       Write `insert_position(nums, x)`. `nums` is sorted in increasing order and may have repeats.
 
-      Return the first position whose value is greater than or equal to `x`. If there is none, return `len(nums)`. Write the loop yourself, without the `bisect` module.
+      Return the first position whose value is greater than or equal to `x`. If there is none, return `len(nums)`. Write the loop yourself, without the `bisect` module. One test uses a very large sorted `range`, which you can index like a list. Checking every item is too slow for it.
 
       `insert_position([10, 20, 20, 30], 20)` returns `1`. An empty list gives `0`.
     starter: |
@@ -247,6 +247,7 @@ exercises:
       - {call: "insert_position([10, 20, 20, 30], 99)", expect: "4"}
       - {call: "insert_position([7, 7, 7], 7)", expect: "0"}
       - {call: "insert_position([], 3)", expect: "0"}
+      - {call: "insert_position(range(1000000000), 999999998)", expect: "999999998"}
     hints:
       - The answer can be `len(nums)`, so start `hi` there.
       - If `nums[mid] < x`, the answer is after `mid`. If not, `mid` might be the answer.

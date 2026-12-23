@@ -171,6 +171,7 @@ examples:
           print(i + 1, ranked[i][0], ranked[i][1])
     viz:
       ranked: {as: array, pointers: [i]}
+      students: {as: array, pointers: []}
   - title: Stability with two sorts
     note: The first sort puts names from Z to A. The second sorts by marks and leaves that name order alone for equal marks.
     code: |
@@ -264,6 +265,7 @@ exercises:
     tests:
       - {call: 'rank_list([("Ravi", 80, 19), ("Asha", 80, 18), ("Meena", 95, 20)])', expect: '["Meena", "Asha", "Ravi"]'}
       - {call: 'rank_list([("Zoya", 70, 18), ("Kabir", 70, 18)])', expect: '["Kabir", "Zoya"]'}
+      - {call: 'rank_list([("Asha", 70, 20), ("Zoya", 70, 18)])', expect: '["Zoya", "Asha"]'}
       - {call: 'rank_list([("A", 10, 18), ("B", 20, 18), ("C", 30, 18)])', expect: '["C", "B", "A"]'}
       - {call: 'rank_list([("Asha", 0, 18)])', expect: '["Asha"]'}
       - {call: "rank_list([])", expect: "[]"}

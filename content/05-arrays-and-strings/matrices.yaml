@@ -138,7 +138,7 @@ examples:
     viz:
       marks: {as: grid, row: r, col: c}
   - title: Rotate a square by 90 degrees
-    note: "The first loops swap across the diagonal. `c` starts at `r + 1` so that no pair is swapped twice."
+    note: "The first loops swap across the diagonal. `c` starts at `r + 1` so that no pair is swapped twice. `row.reverse()` turns one row around in place."
     code: |
       grid = [
           [1, 2, 3],
@@ -189,6 +189,7 @@ examples:
       print(result)
     viz:
       grid: {as: grid}
+      result: {as: array, pointers: []}
 mistakes:
   - "Making a grid with `[[0] * cols] * rows`. Every row is the same list, so one change shows up in all of them."
   - "Writing `grid[c][r]` when you mean `grid[r][c]`. On a square grid it gives wrong answers with no error."

@@ -169,7 +169,7 @@ mistakes:
   - Making `counts` with `max(nums)` boxes. You need `max(nums) + 1`, because 0 also needs a box.
   - Using counting sort when the range is far bigger than the number of items. Most of the time and memory then goes into empty boxes.
   - Starting radix sort from the largest digit with this simple method. Later passes on smaller digits then undo the order.
-  - Giving negative numbers to counting sort. `counts[-1]` is the last box in Python, so you get a wrong answer and no error.
+  - Giving negative numbers to counting sort. `counts[-1]` is the last box in Python, so you can get a wrong answer with no error.
 complexity:
   - {what: Counting sort for plain numbers from 0 to k, time: "O(n + k) best, average and worst", space: O(k) plus the result}
   - {what: Counting sort for records (stable), time: "O(n + k) best, average and worst", space: O(n + k)}

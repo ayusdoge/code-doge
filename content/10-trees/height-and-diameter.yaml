@@ -153,6 +153,8 @@ examples:
       root = Node(1, two)
       print("Height:", height(root))
       print("Diameter:", best[0])
+    viz:
+      best: {as: array, pointers: []}
 mistakes:
   - Returning the diameter to the parent when the parent needs the height. Keep the two values separate.
   - Assuming the longest path passes through the root. It can lie fully inside one subtree.

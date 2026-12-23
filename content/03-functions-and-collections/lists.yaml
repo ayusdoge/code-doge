@@ -246,6 +246,8 @@ exercises:
       Write `reversed_copy(items)` that returns a new list with the items in the opposite order. The original list must stay as it was. Do not use `reverse()` or `reversed()`, and try it with a loop, not a slice.
 
       `reversed_copy([1, 2, 3])` returns `[3, 2, 1]`. An empty list gives `[]`.
+
+      The last test checks that the original did not change. It uses `lambda`, a way to write a small function on one line. You do not need it yourself.
     starter: |
       def reversed_copy(items):
           pass

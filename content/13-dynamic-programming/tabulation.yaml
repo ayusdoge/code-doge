@@ -135,7 +135,7 @@ examples:
       print("Least toll:", dp[n])
     viz:
       dp: {as: array, pointers: [i]}
-      cost: {as: array}
+      cost: {as: array, pointers: []}
   - title: The stairs with two variables
     note: "`older` and `newer` hold the last two boxes of the table. Everything before them is forgotten."
     code: |

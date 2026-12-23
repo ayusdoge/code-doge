@@ -181,7 +181,7 @@ examples:
       print("0, 10, 110, 111 needs", tempting, "bits")
       print("Huffman needs", huffman, "bits")
     viz:
-      heap: {as: heap}
+      heap: {as: heap, pointers: []}
 mistakes:
   - Choosing codes by hand where one is the beginning of another. The bits can then be read in more than one way.
   - Joining the two **largest** counts. Common letters end up deep and the text gets longer.

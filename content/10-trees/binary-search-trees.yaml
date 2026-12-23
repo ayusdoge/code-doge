@@ -342,10 +342,11 @@ exercises:
       - {call: "is_bst(build([5, None, 5]))", expect: "False"}
       - {call: "is_bst(build([0, -5, 9, -8, -1]))", expect: "True"}
       - {call: "is_bst(build([50, 30, 70, 20, 60]))", expect: "False"}
+      - {call: "is_bst(build([0, None, 5, -1]))", expect: "False"}
     hints:
       - Checking a node against its children misses the second case in the prompt.
       - Give every node a range it must lie inside. Going left lowers the upper limit, and going right raises the lower limit.
-      - Start with no limits. You can use `None` for "no limit", or `float("-inf")` and `float("inf")`.
+      - Start with no limits. You can use `None` for "no limit", or `float("-inf")` and `float("inf")`, which are smaller and larger than every other number.
     solution: |
       def is_bst(root):
           def fits(node, low, high):

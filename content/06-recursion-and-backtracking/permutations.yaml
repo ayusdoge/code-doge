@@ -122,6 +122,7 @@ examples:
       explore([])
     viz:
       used: {as: array, pointers: [i]}
+      order: {as: array, pointers: []}
   - title: Every order of three numbers by swapping
     note: "Everything before `start` is fixed. After each explore, the second swap brings the list back."
     code: |
@@ -263,7 +264,7 @@ exercises:
 
       `different_words("aab")` returns `["aab", "aba", "baa"]`. An empty string gives `[""]`.
 
-      Do not build all the arrangements and remove repeats afterwards. One test has 10 letters but only 45 different words.
+      Do not build all the arrangements and remove repeats afterwards. One test has 13 letters but only 78 different words.
     starter: |
       def different_words(letters):
           pass
@@ -273,9 +274,9 @@ exercises:
       - {call: 'different_words("zzz")', expect: '["zzz"]'}
       - {call: 'different_words("")', expect: '[""]'}
       - {call: 'different_words("abab")', expect: '["aabb", "abab", "abba", "baab", "baba", "bbaa"]'}
-      - {call: 'len(different_words("aaaaaaaabb"))', expect: "45"}
+      - {call: 'len(different_words("aaaaaaaaaaabb"))', expect: "78"}
     hints:
-      - Sort the letters first, so that equal letters are next to each other and the words come out in alphabetical order.
+      - Sort the letters first, so that equal letters are next to each other and the words come out in alphabetical order. `sorted(letters)` gives a list of the letters in order.
       - Skip letter `i` if it equals letter `i - 1` and letter `i - 1` is not in use.
     solution: |
       def explore(letters, used, order, result):

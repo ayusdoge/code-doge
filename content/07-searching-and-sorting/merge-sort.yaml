@@ -139,23 +139,23 @@ examples:
     viz:
       left: {as: bars, pointers: [i]}
       right: {as: bars, pointers: [j]}
-      result: {as: bars}
+      result: {as: bars, pointers: []}
   - title: The full merge sort
     note: The function goes all the way down the left half first. Each printed line is one finished merge.
     code: |
-      def merge(left, right):
+      def merge(a, b):
           result = []
           i = 0
           j = 0
-          while i < len(left) and j < len(right):
-              if left[i] <= right[j]:
-                  result.append(left[i])
+          while i < len(a) and j < len(b):
+              if a[i] <= b[j]:
+                  result.append(a[i])
                   i += 1
               else:
-                  result.append(right[j])
+                  result.append(b[j])
                   j += 1
-          result.extend(left[i:])
-          result.extend(right[j:])
+          result.extend(a[i:])
+          result.extend(b[j:])
           return result
 
       def merge_sort(nums):
@@ -170,10 +170,12 @@ examples:
 
       print(merge_sort([6, 2, 9, 4, 1]))
     viz:
-      nums: {as: bars}
-      left: {as: bars, pointers: [i]}
-      right: {as: bars, pointers: [j]}
-      result: {as: bars}
+      a: {as: bars, pointers: [i]}
+      b: {as: bars, pointers: [j]}
+      result: {as: bars, pointers: []}
+      nums: {as: bars, pointers: []}
+      left: {as: bars, pointers: []}
+      right: {as: bars, pointers: []}
 mistakes:
   - Forgetting to copy the leftover items after the loop. The result is then shorter than the input.
   - Leaving out the base case, or checking only for length 1. An empty list then splits into two empty lists for ever and ends in a `RecursionError`.

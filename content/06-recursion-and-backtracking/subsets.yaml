@@ -35,6 +35,8 @@ en: |
       explore(i + 1, chosen)       # explore without it
   ```
 
+  `items` is created outside the function. A function can read such a variable.
+
   - **Choose:** take the item.
   - **Explore:** let recursion handle everything that can follow.
   - **Undo:** put things back exactly as they were, so that the next choice starts clean.
@@ -90,6 +92,8 @@ hi: |
       explore(i + 1, chosen)       # item ke bina explore
   ```
 
+  `items` function ke bahar bana hai. Function aise variable ko padh sakta hai.
+
   - **Choose:** item le lo.
   - **Explore:** uske baad jo bhi ho sakta hai, woh recursion par chhod do.
   - **Undo:** sab kuch waisa hi kar do jaisa pehle tha, taaki agli choice saaf shuru ho.
@@ -129,6 +133,7 @@ examples:
       explore(0, [])
     viz:
       items: {as: array, pointers: [i]}
+      chosen: {as: array, pointers: []}
   - title: Subsets that add up to a target
     note: "When `left` drops below 0, the call returns at once without exploring further. That is pruning."
     code: |
@@ -151,6 +156,8 @@ examples:
       print(result)
     viz:
       nums: {as: array, pointers: [i]}
+      chosen: {as: array, pointers: []}
+      result: {as: array, pointers: []}
 mistakes:
   - Forgetting to undo. The next path then starts with items that belong to the previous one.
   - "Saving `chosen` in place of `chosen[:]`. All the saved answers are then the same list, which ends up empty."

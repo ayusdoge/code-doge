@@ -120,7 +120,7 @@ examples:
               i = parent
           print("Added", val, "->", heap)
     viz:
-      heap: {as: heap}
+      heap: {as: heap, pointers: [i, parent]}
   - title: Remove the smallest and sift down
     note: The last item, 6, moves to the root and then sinks past the smaller child each time.
     code: |
@@ -146,7 +146,7 @@ examples:
       print("Removed", smallest)
       print("Heap is now", heap)
     viz:
-      heap: {as: heap}
+      heap: {as: heap, pointers: [i, child]}
 mistakes:
   - Thinking the list is sorted. Only index 0 is certain to be the smallest.
   - Swapping with any child that is smaller, not with the smallest child. The rule then breaks between the two children.
@@ -262,14 +262,15 @@ exercises:
     prompt: |
       Write `build_heap(items)` that rearranges any list in place into a min-heap, and then returns it.
 
-      `build_heap([5, 1, 4])` may return `[1, 5, 4]`. Often several arrangements are correct, so the helper `good_build` checks the heap rule and checks that no item was lost or added.
+      `build_heap([5, 1, 4])` may return `[1, 5, 4]`. Often several arrangements are correct, so the helper `good_build` checks the heap rule, checks that no item was lost or added, and checks that you returned the same list and not a new one.
 
       A sorted list is also a heap, but sorting costs O(n log n). Sift down from the last parent to the root to do it in O(n). Do not use `heapq`.
     support: |
       def good_build(items):
-          """True if build_heap returns a heap with the same items."""
-          result = build_heap(items[:])
-          if result is None or sorted(result) != sorted(items):
+          """True if build_heap turns the list itself into a heap and returns it."""
+          copy = items[:]
+          result = build_heap(copy)
+          if result is not copy or sorted(result) != sorted(items):
               return False
           return all(result[(i - 1) // 2] <= result[i] for i in range(1, len(result)))
     starter: |

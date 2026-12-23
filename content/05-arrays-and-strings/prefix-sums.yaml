@@ -112,6 +112,8 @@ examples:
           print("index", left, "to", right, "=", total)
     viz:
       sales: {as: array, pointers: [left, right]}
+      prefix: {as: array, pointers: []}
+      questions: {as: array, pointers: []}
   - title: Count stretches with an exact total
     note: "Watch `seen` fill up. Each time `running - k` is already there, a stretch has ended at `i`."
     code: |
@@ -176,7 +178,7 @@ exercises:
 
       `range_totals([5, 2, 7, 1], [(0, 1), (1, 3)])` returns `[7, 10]`. With no questions, return `[]`.
 
-      Add up the list only once.
+      Add up the list only once. One test has 100,000 numbers and 100,000 questions, so adding up each stretch again is too slow.
     starter: |
       def range_totals(nums, questions):
           pass
@@ -186,6 +188,7 @@ exercises:
       - {call: "range_totals([-3, 3, -3], [(0, 2), (1, 1), (0, 1)])", expect: "[-3, 3, 0]"}
       - {call: "range_totals([1, 2, 3], [])", expect: "[]"}
       - {call: "range_totals(list(range(1000)), [(0, 999)] * 3)", expect: "[499500, 499500, 499500]"}
+      - {call: "len(range_totals([1] * 100000, [(0, 99999)] * 100000))", expect: "100000"}
     hints:
       - Build `prefix` starting from `[0]`, adding one item at a time.
       - The answer to `(left, right)` is `prefix[right + 1] - prefix[left]`.
@@ -215,6 +218,7 @@ exercises:
       - {call: "balance_point([1, 7, 3, 6, 2])", expect: "2"}
       - {call: "balance_point([5, 1, -1])", expect: "0"}
       - {call: "balance_point([1, 2, 3])", expect: "-1"}
+      - {call: "balance_point([2, -2, 9])", expect: "2"}
       - {call: "balance_point([9])", expect: "0"}
       - {call: "balance_point([0, 0, 0])", expect: "0"}
       - {call: "balance_point([])", expect: "-1"}

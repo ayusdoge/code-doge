@@ -285,6 +285,8 @@ exercises:
       - {call: "quiet_town(3, [(0, 1, 2), (1, 2, 5)], 4)", expect: "2"}
       - {call: "quiet_town(3, [(0, 1, 1), (1, 2, 1)], 1)", expect: "0"}
       - {call: "quiet_town(1, [], 10)", expect: "0"}
+      - {call: "quiet_town(3, [(0, 1, 3)], 3)", expect: "2"}
+      - {call: "quiet_town(5, [(0, 1, 1), (1, 2, 1), (3, 4, 1)], 2)", expect: "3"}
       - {call: "quiet_town(4, [(0, 1, 1), (1, 2, 1), (2, 0, 1)], 5)", expect: "3"}
       - {call: "quiet_town(4, [(0, 1, 3), (1, 2, 1), (2, 3, 1), (0, 3, 9)], 4)", expect: "0"}
       - {call: "quiet_town(4, [(1, 0, 1), (1, 2, 1), (1, 3, 5)], 2)", expect: "3"}

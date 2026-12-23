@@ -171,6 +171,7 @@ examples:
     viz:
       nums: {as: bars, pointers: [i, j]}
       came_from: {as: array, pointers: [i]}
+      series: {as: array, pointers: []}
 mistakes:
   - "Returning `dp[-1]` in the O(n²) version. The longest series may end earlier, so the answer is `max(dp)`."
   - "Printing `tails` as if it were the subsequence. Its length is right, but its numbers may not appear in that order."
@@ -222,6 +223,7 @@ exercises:
       - {call: "lis_length([7, 7, 7])", expect: "1"}
       - {call: "lis_length([9, 6, 2])", expect: "1"}
       - {call: "lis_length([-3, 0, -1, 4, 2, 5])", expect: "4"}
+      - {call: "lis_length([1, 9, 2, 3, 4])", expect: "4"}
     hints:
       - "Start with `dp = [1] * len(nums)`, where `dp[i]` is for a series ending at `i`."
       - "For each `j` before `i` with `nums[j] < nums[i]`, try `dp[j] + 1`."
@@ -255,6 +257,7 @@ exercises:
       - {call: "longest_not_falling([7, 7, 7])", expect: "3"}
       - {call: "longest_not_falling([5, 4, 3])", expect: "1"}
       - {call: "longest_not_falling([1, 3, 2, 3, 3, 1])", expect: "4"}
+      - {call: "longest_not_falling([1, 9, 2, 3, 4])", expect: "4"}
       - {call: "longest_not_falling(list(range(20000)))", expect: "20000"}
     hints:
       - Use the tails method. The only question is what a new number should do when an equal one is already in `tails`.
@@ -292,6 +295,7 @@ exercises:
       - {call: "most_nested([(3, 1), (3, 2), (3, 3)])", expect: "1"}
       - {call: "most_nested([(4, 4), (1, 1), (3, 3), (2, 2)])", expect: "4"}
       - {call: "most_nested([(1, 9), (2, 8), (3, 7)])", expect: "1"}
+      - {call: "most_nested([(1, 1), (2, 9), (3, 2), (4, 3)])", expect: "3"}
     hints:
       - Sort by width. Then a chain of boxes is an increasing subsequence of the heights.
       - Boxes with the same width must not go inside each other. How can the sorting prevent that?

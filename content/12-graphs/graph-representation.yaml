@@ -98,8 +98,8 @@ examples:
       edges = [(0, 1), (0, 2), (1, 3), (3, 4)]
 
       graph = {}
-      for node in range(5):
-          graph[node] = []
+      for room in range(5):
+          graph[room] = []
 
       for a, b in edges:
           graph[a].append(b)
@@ -190,6 +190,7 @@ exercises:
       - {call: "build_graph(2, [])", expect: "{0: [], 1: []}"}
       - {call: "build_graph(4, [(2, 1), (3, 2)])", expect: "{0: [], 1: [2], 2: [1, 3], 3: [2]}"}
       - {call: "build_graph(1, [])", expect: "{0: []}"}
+      - {call: "build_graph(3, [(0, 2), (0, 1)])", expect: "{0: [2, 1], 1: [0], 2: [0]}"}
       - {call: "build_graph(0, [])", expect: "{}"}
     hints:
       - First give every node an empty list, then go through the edges.

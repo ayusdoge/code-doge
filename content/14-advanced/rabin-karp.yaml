@@ -29,7 +29,7 @@ en: |
   ```text
   window   73  39  95  58  82  26
   hash      8   0   4   6   4   0
-                ^                ^
+                ^               ^
              false hit       real match
   ```
 
@@ -75,7 +75,7 @@ hi: |
   ```text
   window   73  39  95  58  82  26
   hash      8   0   4   6   4   0
-                ^                ^
+                ^               ^
             jhootha hit      asli match
   ```
 
@@ -287,7 +287,7 @@ exercises:
     hints:
       - "Keep a dictionary from hash to a list of window starts that had this hash."
       - For each window, compare its letters with every earlier window in the same list.
-      - If none is equal, add this start to the list and roll on.
+      - "If none is equal, add this start to the list and roll on. `seen.setdefault(have, [])` gives the list for this hash, and makes an empty one first if the key is new."
     solution: |
       def first_repeat(text, k):
           if k > len(text):

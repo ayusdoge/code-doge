@@ -229,7 +229,7 @@ exercises:
               if len(heap) > k:
                   heapq.heappop(heap)
           return sorted(heap, reverse=True)
-    explanation: Only a number that is smaller than `k` others is ever thrown out. Time is O(n log k) and space is O(k).
+    explanation: A number is thrown out only when `k` others are at least as large. Time is O(n log k) and space is O(k).
   - id: merge-lists
     title: Merge sorted lists
     level: medium

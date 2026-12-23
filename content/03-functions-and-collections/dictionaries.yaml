@@ -151,7 +151,7 @@ examples:
 
       print(counts)
   - title: Group names by department
-    note: The values here are lists. An empty list is created the first time a department is seen.
+    note: The values here are lists. An empty list is created the first time a department is seen. `not in` is the opposite of `in`.
     code: |
       students = [("Asha", "CSE"), ("Ravi", "ECE"), ("Meena", "CSE")]
       groups = {}

@@ -104,7 +104,7 @@ hi: |
   - Sawaal mein levels, rows, ya ek side se dikhne wale view ki baat ho.
   - Root ke **sabse paas** wala leaf chahiye. Level order pehla leaf milte hi ruk sakta hai. Depth-first walk ho sakta hai pehle ek lambi branch mein ghoom aaye.
 
-  Sum, height aur "dono children se poochho" type ke sawaalon mein recursion chhoti padti hai. Queue wala yahi idea graph stage mein BFS naam se wapas aayega.
+  Sum, height aur "dono children se poochho" type ke sawaalon mein recursion wala code zyada chhota hota hai. Queue wala yahi idea graph stage mein BFS naam se wapas aayega.
 examples:
   - title: Visit nodes level by level
     note: Follow the queue. Children join at the back while the oldest node leaves from the front.

@@ -97,7 +97,7 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
           </div>
           {table ? <DryRunTable steps={steps} at={at} go={go} /> : (
             <>
-              <Picture step={step} prev={prev} viz={viz} />
+              <Picture step={step} prev={prev} code={code} viz={viz} />
               <div className="frames">
                 {[...step.frames].reverse().map((f, i) => (
                   <div key={step.frames.length - i} className={i === 0 ? 'frame top' : 'frame'}>

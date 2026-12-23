@@ -171,14 +171,14 @@ quiz:
     options: ["`True`", "`False`", "`5`", "An error"]
     answer: 1
     why: "`a > 3` is true, but `a < 5` is false because 5 is not less than 5. `and` needs both."
-  - q: Which condition is true when `n` is not between 1 and 10?
+  - q: Which condition is true exactly when `n` is outside the range 1 to 10?
     options:
       - "`n < 1 and n > 10`"
       - "`not n >= 1`"
       - "`1 <= n <= 10`"
       - "`n < 1 or n > 10`"
     answer: 3
-    why: Being too small or too big is enough. With `and`, `n` would have to be both at once, which is impossible.
+    why: Being too small or too big is enough. With `and`, `n` would have to be both at once, which is impossible. `not n >= 1` catches only the numbers that are too small.
   - q: What is `True or False and False`?
     options: ["`True`", "`False`", "An error"]
     answer: 0

@@ -35,6 +35,8 @@ en: |
 
   In this app, most exercises from now on ask you to write a function. The checker calls it and looks at what it **returns**. A function that prints the right answer but does not return it will fail.
 
+  The starting code has `pass` in the body. `pass` means "do nothing" and only holds the place. Replace it with your own lines.
+
   ## return stops the function
 
   As soon as Python reaches a `return`, it leaves the function. Lines after it do not run. This is useful: once you know the answer, return it and stop.
@@ -83,6 +85,8 @@ hi: |
   Agar function bina `return` ke khatam ho jaaye, toh Python ek special value `None` wapas bhejta hai, jiska matlab hai "yahan kuch nahi hai". Isliye agar `show_total` sirf print karta hai, toh `x = show_total()` ke baad `x` mein `None` hoga.
 
   Is app mein ab se zyadatar exercises mein tumhe function likhna hoga. Checker us function ko call karta hai aur dekhta hai ki usne kya **return** kiya. Agar function ne sahi answer sirf print kiya aur return nahi kiya, toh test fail hoga.
+
+  Shuruaati code mein body ki jagah `pass` likha hoga. `pass` ka matlab hai "kuch mat karo", woh sirf jagah bharta hai. Usko hatakar apni lines likho.
 
   ## return par function ruk jaata hai
 

@@ -249,7 +249,7 @@ exercises:
     prompt: |
       Write `to_number(text)` that returns `text` converted to a whole number. If it cannot be converted, return `None` and do not crash.
 
-      `to_number("42")` returns `42` and `to_number("abc")` returns `None`. A decimal such as `"3.5"` and an empty string also give `None`, because `int` does not accept them.
+      `to_number("42")` returns `42` and `to_number("abc")` returns `None`. A decimal such as `"3.5"` and an empty string also give `None`, because `int` does not accept them. A minus sign and spaces at the ends are fine, as they are for `int`, so `to_number(" 8 ")` returns `8`.
     starter: |
       def to_number(text):
           pass

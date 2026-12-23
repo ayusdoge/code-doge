@@ -128,6 +128,8 @@ examples:
       print("Best value:", dp[n][capacity])
     viz:
       dp: {as: grid, row: i, col: w}
+      weights: {as: array, pointers: []}
+      values: {as: array, pointers: []}
   - title: One row, filled backwards
     note: "`w` moves from right to left, so the box it reads on the left still belongs to the previous item."
     code: |
@@ -283,6 +285,7 @@ exercises:
       - {call: "can_split([])", expect: "True"}
       - {call: "can_split([4])", expect: "False"}
       - {call: "can_split([6, 6])", expect: "True"}
+      - {call: "can_split([3, 3, 2, 2, 2])", expect: "True"}
       - {call: "can_split([1, 2, 5])", expect: "False"}
     hints:
       - If the total is odd, the answer is `False` at once. Otherwise one friend must get exactly half.
