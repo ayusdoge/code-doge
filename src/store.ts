@@ -39,7 +39,7 @@ export function parseProgress(text: string): Progress | null {
       && isMap(p.quiz, (c) => Number.isInteger(c?.box) && isText(c?.due))
       && Array.isArray(p.days) && p.days.every(isText)
       && isText(p.startAt) && isMap(p.daily, (x) => typeof x === 'boolean')
-      && Array.isArray(p.exams) && p.exams.every((e) => isText(e?.date) && isMap(e.topics, (t) => Number.isInteger(t?.right) && Number.isInteger(t?.total)))
+      && Array.isArray(p.exams) && p.exams.every((e: any) => isText(e?.date) && isMap(e.topics, (t) => Number.isInteger(t?.right) && Number.isInteger(t?.total)))
     return ok ? p : null
   } catch {
     return null
