@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Lang } from './types'
 
 export type Card = { box: number; due: string }
+export type Exam = { date: string; topics: Record<string, { right: number; total: number }> }
 export type Progress = {
   lang: Lang
   theme: 'light' | 'dark'
@@ -11,12 +12,18 @@ export type Progress = {
   code: Record<string, string>
   quiz: Record<string, Card>
   days: string[]
+  /** Lesson the start quiz suggested. Earlier lessons stay open but are not pushed. */
+  startAt: string
+  /** Daily challenge results by date: was the answer right? */
+  daily: Record<string, boolean>
+  exams: Exam[]
 }
 
 const KEY = 'dryrun:v1'
 const empty = (): Progress => ({
   lang: 'en', theme: 'light',
   last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
+  startAt: '', daily: {}, exams: [],
 })
 
 const isMap = (v: unknown, ok: (x: any) => boolean) =>
@@ -31,6 +38,8 @@ export function parseProgress(text: string): Progress | null {
       && isMap(p.lessons, isText) && isMap(p.solved, isText) && isMap(p.code, isText)
       && isMap(p.quiz, (c) => Number.isInteger(c?.box) && isText(c?.due))
       && Array.isArray(p.days) && p.days.every(isText)
+      && isText(p.startAt) && isMap(p.daily, (x) => typeof x === 'boolean')
+      && Array.isArray(p.exams) && p.exams.every((e) => isText(e?.date) && isMap(e.topics, (t) => Number.isInteger(t?.right) && Number.isInteger(t?.total)))
     return ok ? p : null
   } catch {
     return null
@@ -81,6 +90,9 @@ export function clearCode(key: string) {
 }
 export const markSolved = (key: string) => update({ solved: { ...state.solved, [key]: state.solved[key] ?? day() }, days: studied() })
 export const finishLesson = (id: string) => update({ lessons: { ...state.lessons, [id]: state.lessons[id] ?? day() }, days: studied() })
+
+export const saveDaily = (date: string, right: boolean) => update({ daily: { ...state.daily, [date]: state.daily[date] ?? right }, days: studied() })
+export const saveExam = (exam: Exam) => update({ exams: [...state.exams, exam].slice(-50), days: studied() })
 
 const GAPS = [1, 3, 7, 16, 35]
 /** Leitner boxes: a right answer waits longer each time, a wrong one comes back tomorrow. */

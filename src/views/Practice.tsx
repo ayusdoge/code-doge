@@ -11,6 +11,12 @@ const nameOf = (p: PracticeItem) => {
 }
 const SIZES: Record<string, string> = { short: 'Short solution', medium: 'Medium solution', long: 'Long solution' }
 const PAGE = 40
+const PLAY = [
+  ['daily', 'Daily challenge', 'One 5-minute puzzle a day'],
+  ['bugs', 'Fix the bug', 'Repair code that is broken'],
+  ['race', 'Race', 'Watch two algorithms compete'],
+  ['exam', 'Exam mode', 'Timed questions by topic'],
+]
 
 export function Practice({ id }: { id?: string }) {
   const { data, failed } = useLoad(loadPractice, 'practice')
@@ -43,6 +49,10 @@ export function Practice({ id }: { id?: string }) {
   return (
     <main className="page">
       <h1>Practice</h1>
+      <ul className="play-tiles">
+        {PLAY.map(([to, title, text], i) => <li key={to}><a href={`#/${to}`} style={{ background: stageColour(i) }}><b>{title}</b><span>{text}</span></a></li>)}
+      </ul>
+      <h2>All problems</h2>
       <p>{data.length} small problems to play with. Pick any one. {done > 0 && `You have solved ${done}.`}</p>
       <div className="filters">
         <label>Search <input type="search" value={text} onChange={(e) => setText(e.target.value)} /></label>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Lesson, PracticeItem, Stage } from './types'
+import type { Bug, DailyPuzzle, Lesson, PlacementQuestion, PracticeItem, Stage } from './types'
 
 const cache = new Map<string, Promise<unknown>>()
 function load<T>(path: string): Promise<T> {
@@ -21,6 +21,9 @@ export const stageColour = (i: number) => `var(${COLOURS[i % COLOURS.length]})`
 export const loadStages = () => load<Stage[]>('index.json')
 export const loadLesson = (id: string) => load<Lesson>(`lessons/${id}.json`)
 export const loadPractice = () => load<PracticeItem[]>('practice.json')
+export const loadBugs = () => load<Bug[]>('bugs.json')
+export const loadDaily = () => load<DailyPuzzle[]>('daily.json')
+export const loadPlacement = () => load<PlacementQuestion[]>('placement.json')
 
 export function useLoad<T>(get: () => Promise<T>, key: string) {
   const [s, set] = useState<{ key: string; data?: T; failed?: boolean }>({ key })

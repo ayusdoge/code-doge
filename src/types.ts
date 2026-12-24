@@ -17,6 +17,13 @@ export type LessonInfo = Pick<Lesson, 'id' | 'title' | 'summary' | 'minutes'> & 
 export type Stage = { id: string; title: string; goal: string; lessons: LessonInfo[] }
 export type PracticeItem = Omit<Problem, 'title'> & { topic: string; size: string }
 
+/** Broken code to repair. `starter` holds the bug, `solution` the fix, `symptom` what goes wrong. */
+export type Bug = Problem & { level: 'easy' | 'medium' | 'hard'; topic: string; symptom: string }
+/** One small question a day. `code` is always shown. The answer is checked against real Python by the tests. */
+export type DailyPuzzle = { id: string; title: string; question: string; code: string; options: string[]; answer: number; why: string }
+/** A start quiz question. `stage` is the stage it proves you know. */
+export type PlacementQuestion = Quiz & { stage: string }
+
 export type PyError = { type: string; message: string; line: number | null; trace: string }
 export type RunResult = { output: string; error: PyError | null }
 export type TestResult = { ok: boolean; got: string; want: string; output: string; error: PyError | null }

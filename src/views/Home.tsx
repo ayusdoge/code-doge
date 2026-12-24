@@ -7,7 +7,8 @@ import { Loading } from './Loading'
 
 function nextLesson(stages: Stage[], p: Progress) {
   const all = stages.flatMap((s) => s.lessons)
-  return all.find((l) => l.id === p.last && !p.lessons[l.id]) ?? all.find((l) => !p.lessons[l.id])
+  const from = Math.max(0, all.findIndex((l) => l.id === p.startAt))
+  return all.find((l) => l.id === p.last && !p.lessons[l.id]) ?? all.slice(from).find((l) => !p.lessons[l.id]) ?? all.find((l) => !p.lessons[l.id])
 }
 
 function Week({ days }: { days: string[] }) {
@@ -42,6 +43,7 @@ export function Home() {
           <h1>{done ? (next ? `Next up: ${next.title}` : 'You finished every lesson') : 'Learn to code by watching code move'}</h1>
           <p>{done ? `Lambu is ${lambuLength(done)} blocks long now. Finish this lesson and he grows again.` : 'This is Lambu. Finish a lesson and he grows one block. Never coded before? Perfect, we start from zero.'}</p>
           {next && <a className="button primary big" href={`#/lesson/${next.id}`}>{done || p.last ? 'Keep going' : 'Start my first lesson'}</a>}
+          {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
         </div>
         <div className="hero-snake"><Lambu blocks={lambuLength(done)} perRow={Math.min(12, Math.max(6, Math.ceil(done / 4)))} /></div>
       </section>
@@ -52,6 +54,9 @@ export function Home() {
           <p><b>{points(p)}</b> points</p>
           <p><b>{done}</b> of {all.length} lessons</p>
         </section>
+      )}
+      {p.days.length > 0 && p.daily[day()] === undefined && (
+        <a className="today-card" href="#/daily"><b>Today's 5-minute challenge</b><span>One small puzzle, new every day</span></a>
       )}
       <h2 className="path-title">Your path</h2>
       <ol className="path">
