@@ -61,13 +61,16 @@ function DryRunTable({ steps, at, go }: { steps: Step[]; at: number; go: (i: num
   )
 }
 
+/** Guess first stays on for the next run, until the page is reloaded. */
+let guessAgain = false
+
 export function Visualizer({ result, code, viz, onClose }: { result: TraceResult; code: string; viz?: Viz; onClose: () => void }) {
   const { steps, output, error } = result
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('Normal')
   const [table, setTable] = useState(false)
-  const [guessing, setGuessing] = useState(false)
+  const [guessing, setGuessing] = useState(guessAgain)
   const [settled, setSettled] = useState<ReadonlySet<number>>(new Set())
   const [score, setScore] = useState({ right: 0, asked: 0 })
   const [reply, setReply] = useState<{ at: number; right?: boolean; text: string } | null>(null)
@@ -100,7 +103,7 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
     setPlaying(false); setAt(to)
   }
   const toggleGuessing = () => {
-    setPlaying(false); setReply(null); setGuessing(!guessing)
+    setPlaying(false); setReply(null); setGuessing(guessAgain = !guessing)
     if (!guessing && ![...questions.keys()].some((k) => k >= at && !settled.has(k))) { setAt(0); setSettled(new Set()) }
   }
   const settle = (picked?: number) => {
