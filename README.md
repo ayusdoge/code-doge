@@ -6,12 +6,21 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 
 ![Watching a two pointers program one line at a time](docs/visualizer.jpg)
 
+![Guess first asks what a variable will be before showing it](docs/guess.jpg)
+
 ## What it does
 
 - **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise
 - **Lambu the snake:** his body is a list and grows one block for every lesson you finish. Points and a week tracker help you keep going
 - **Python runner:** edit and run code in the page, stop endless loops, get plain-language help for errors
 - **Visualizer:** step through any code, not only the examples. It draws lists, pointers, grids, linked lists, trees, tries, graphs and the call stack, and fills in a dry-run table
+- **Guess first:** the visualizer stops and asks what happens next before it shows you
+- **Share:** turn any code into a link that opens in the visualizer. The code travels inside the link, so no server is needed
+- **Daily challenge:** one small puzzle a day, with a result card to post
+- **Fix the bug:** 30 broken programs to repair
+- **Where do I start?** a short quiz for people who already know some Python
+- **Race:** two algorithms on the same data, with every compare and write counted
+- **Exam mode:** timed questions by topic, with your weak spots at the end
 - **Exercises:** checked by tests that show what was expected, with hints and solutions
 - **Practice:** 424 extra problems with search and filters
 - **Revise:** quiz questions come back after 1, 3, 7, 16 and 35 days
