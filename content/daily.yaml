@@ -1,1 +1,1084 @@
-[]
+# One puzzle a day, in this order. scripts/daily.test.mjs proves every answer with real Python.
+- id: quotes-and-sums
+  title: Quotes and sums
+  question: What does this program print?
+  code: |
+    a = 3
+    b = 4
+    print("a + b =", a + b)
+  options:
+    - 3 + 4 = 7
+    - a + b = a + b
+    - a + b = 7
+    - "7"
+  answer: 2
+  why: Text inside quotes is printed exactly as written. The second `a + b` has no quotes, so Python works it out.
+
+- id: a-list-and-its-friend
+  title: A list and its friend
+  question: What does this program print?
+  code: |
+    a = [1, 2]
+    b = a
+    b.append(3)
+    print(a)
+  options:
+    - "[1, 2, 3]"
+    - "[1, 2]"
+    - "[3]"
+    - "[1, 2, [3]]"
+  answer: 0
+  why: "`b = a` does not copy the list. Both names point to the same list, so a change through `b` shows up in `a`."
+
+- id: sharing-sweets
+  title: Sharing sweets
+  question: What does this program print?
+  code: |
+    sweets = 17
+    friends = 5
+    print(sweets // friends, sweets % friends)
+  options:
+    - 3.4 2
+    - 4 2
+    - 2 3
+    - 3 2
+  answer: 3
+  why: "`//` gives how many sweets each friend gets, as a whole number. `%` gives how many are left over: 17 - 15 is 2."
+
+- id: meeting-in-the-middle
+  title: Meeting in the middle
+  question: What does this program print?
+  code: |
+    letters = list("stop")
+    left = 0
+    right = len(letters) - 1
+    while left < right:
+        a, b = letters[left], letters[right]
+        letters[left], letters[right] = b, a
+        left += 1
+        right -= 1
+    print("".join(letters))
+  options:
+    - stop
+    - pots
+    - ptos
+    - psto
+  answer: 1
+  why: The two pointers start at the ends and swap letters as they walk towards each other. First s and p swap, then t and o, which reverses the word.
+
+- id: adding-in-a-function
+  title: Adding in a function
+  question: What does this program print?
+  code: |
+    def add(a, b):
+        print(a + b)
+
+    x = add(2, 3)
+    print(x)
+  options:
+    - |-
+      5
+      5
+    - |-
+      5
+      None
+    - "5"
+    - None
+  answer: 1
+  why: The function prints 5 but does not return anything. A function with no `return` gives back `None`, and that is what `x` holds.
+
+- id: copy-of-a-number
+  title: Copy of a number
+  question: What does this program print?
+  code: |
+    a = 5
+    b = a
+    a = 9
+    print(a, b)
+  options:
+    - 9 9
+    - 5 5
+    - 5 9
+    - 9 5
+  answer: 3
+  why: "`b = a` gives `b` the value that `a` has at that moment, which is 5. Changing `a` later does not touch `b`."
+
+- id: counting-letters
+  title: Counting letters
+  question: What does this program print?
+  code: |
+    counts = {}
+    for ch in "banana":
+        counts[ch] = counts.get(ch, 0) + 1
+    print(counts["a"])
+  options:
+    - "3"
+    - "1"
+    - "2"
+    - "6"
+  answer: 0
+  why: "`get(ch, 0)` gives the count so far, or 0 the first time. The letter a appears three times."
+
+- id: counting-from-zero
+  title: Counting from zero
+  question: What does this program print?
+  code: |
+    word = "python"
+    letter = word[1]
+    print(letter)
+  options:
+    - p
+    - t
+    - y
+    - py
+  answer: 2
+  why: Positions start at 0, so `word[0]` is p and `word[1]` is y.
+
+- id: a-pile-of-plates
+  title: A pile of plates
+  question: What does this program print?
+  code: |
+    stack = []
+    for n in [1, 2, 3]:
+        stack.append(n)
+    stack.pop()
+    stack.append(4)
+    print(stack)
+  options:
+    - "[2, 3, 4]"
+    - "[1, 2, 3, 4]"
+    - "[4, 1, 2]"
+    - "[1, 2, 4]"
+  answer: 3
+  why: A stack works at one end only. `pop` takes off the last thing added, which is 3, and then 4 goes in its place.
+
+- id: stopping-early
+  title: Stopping early
+  question: What does this program print?
+  code: |
+    for n in [4, 7, 10, 13]:
+        if n % 5 == 0:
+            break
+        print(n)
+  options:
+    - |-
+      4
+      7
+      10
+    - |-
+      4
+      7
+      13
+    - |-
+      4
+      7
+    - "10"
+  answer: 2
+  why: 10 divides by 5 with nothing left over, so `break` ends the whole loop before 10 is printed. 13 is never reached.
+
+- id: where-range-stops
+  title: Where range stops
+  question: What does this program print?
+  code: |
+    for i in range(1, 4):
+        print(i)
+    print("done")
+  options:
+    - |-
+      1
+      2
+      3
+      4
+      done
+    - |-
+      1
+      2
+      3
+      done
+    - |-
+      0
+      1
+      2
+      3
+      done
+    - |-
+      1
+      done
+      2
+      done
+      3
+      done
+  answer: 1
+  why: "`range(1, 4)` starts at 1 and stops before 4. The last print is not indented, so it runs once, after the loop."
+
+- id: a-slice-of-everything
+  title: A slice of everything
+  question: What does this program print?
+  code: |
+    a = [1, 2, 3]
+    b = a[:]
+    b[0] = 9
+    print(a[0], b[0])
+  options:
+    - 1 9
+    - 9 9
+    - 1 1
+    - 9 1
+  answer: 0
+  why: "`a[:]` makes a new list with the same items. Changing `b` leaves `a` as it was."
+
+- id: numbers-in-quotes
+  title: Numbers in quotes
+  question: What does this program print?
+  code: |
+    a = "12"
+    b = "5"
+    print(a + b)
+  options:
+    - "17"
+    - 12 5
+    - "125"
+    - a + b
+  answer: 2
+  why: The quotes make these text, not numbers. Adding two pieces of text joins them with nothing in between.
+
+- id: waiting-to-print
+  title: Waiting to print
+  question: What does this program print?
+  code: |
+    def count(n):
+        if n == 0:
+            return
+        count(n - 1)
+        print(n)
+
+    count(3)
+  options:
+    - |-
+      1
+      2
+      3
+    - |-
+      3
+      2
+      1
+    - |-
+      0
+      1
+      2
+      3
+    - "3"
+  answer: 0
+  why: Each call first waits for the smaller call to finish, and only then prints. So `count(1)` prints first and `count(3)` prints last.
+
+- id: what-is-a-key
+  title: What is a key
+  question: What does this program print?
+  code: |
+    stock = {"pen": 0, "book": 4}
+    has_pen = "pen" in stock
+    print(has_pen, 4 in stock)
+  options:
+    - True True
+    - False True
+    - False False
+    - True False
+  answer: 3
+  why: '`in` looks only at the keys of a dictionary, not the values. "pen" is a key even though its value is 0, and 4 is only a value.'
+
+- id: pass-or-great
+  title: Pass or great
+  question: What does this program print?
+  code: |
+    marks = 85
+    if marks > 50:
+        print("pass")
+    elif marks > 80:
+        print("great")
+    else:
+        print("try again")
+  options:
+    - great
+    - pass
+    - |-
+      pass
+      great
+    - try again
+  answer: 1
+  why: Python checks from the top and runs only the first part that is true. 85 is more than 50, so it never looks at the `elif`.
+
+- id: inside-and-outside
+  title: Inside and outside
+  question: What does this program print?
+  code: |
+    x = 10
+
+    def change():
+        x = 5
+
+    change()
+    print(x)
+  options:
+    - "5"
+    - "10"
+    - "15"
+    - None
+  answer: 1
+  why: The `x` inside the function is a separate variable that disappears when the function ends. The outer `x` is still 10.
+
+- id: repeating-text
+  title: Repeating text
+  question: What does this program print?
+  code: |
+    word = "ha"
+    laugh = word * 3
+    print(laugh + "hi")
+  options:
+    - hahihahihahi
+    - ha3hi
+    - ha ha ha hi
+    - hahahahi
+  answer: 3
+  why: Multiplying text repeats it with no spaces. Only "ha" is repeated, and "hi" is joined on once at the end.
+
+- id: search-by-halves
+  title: Search by halves
+  question: What does this program print?
+  code: |
+    nums = [2, 5, 8, 12, 16, 23, 38]
+    low, high, steps = 0, 6, 0
+    while low <= high:
+        mid = (low + high) // 2
+        steps += 1
+        if nums[mid] == 23:
+            break
+        if nums[mid] < 23:
+            low = mid + 1
+        else:
+            high = mid - 1
+    print(steps)
+  options:
+    - "2"
+    - "6"
+    - "3"
+    - "1"
+  answer: 0
+  why: It looks at 12 in the middle first, which is too small, so the left half is dropped. The middle of what is left is 23, found on the second look.
+
+- id: loop-inside-a-loop
+  title: Loop inside a loop
+  question: What does this program print?
+  code: |
+    count = 0
+    for i in range(3):
+        for j in range(2):
+            count = count + 1
+    print(count)
+  options:
+    - "5"
+    - "9"
+    - "6"
+    - "2"
+  answer: 2
+  why: The inner loop runs 2 times for each of the 3 outer turns. That is 3 * 2 = 6 additions.
+
+- id: a-growing-list
+  title: A growing list
+  question: What does this program print?
+  code: |
+    fruits = ["apple", "mango"]
+    fruits.append("kiwi")
+    print(len(fruits), fruits[2])
+  options:
+    - 3 mango
+    - 2 kiwi
+    - 2 mango
+    - 3 kiwi
+  answer: 3
+  why: "`append` adds kiwi to the end, so there are 3 items. Position 2 is the third item because counting starts at 0."
+
+- id: what-sort-gives-back
+  title: What sort gives back
+  question: What does this program print?
+  code: |
+    nums = [3, 1, 2]
+    result = nums.sort()
+    print(result)
+  options:
+    - "[1, 2, 3]"
+    - "[3, 1, 2]"
+    - None
+    - "True"
+  answer: 2
+  why: "`sort` puts the list itself in order and gives back `None`. Print `nums` to see the sorted list."
+
+- id: adding-it-all-up
+  title: Adding it all up
+  question: What does this program print?
+  code: |
+    total = 0
+    for n in [2, 4, 6]:
+        total = total + n
+    print(total)
+  options:
+    - "6"
+    - "12"
+    - "10"
+    - "0"
+  answer: 1
+  why: The total goes from 0 to 2, then 6, then 12. The print is outside the loop, so you see only the final total.
+
+- id: standing-in-line
+  title: Standing in line
+  question: What does this program print?
+  code: |
+    from collections import deque
+    line = deque(["Asha", "Ravi"])
+    line.append("Meera")
+    first = line.popleft()
+    print(first, len(line))
+  options:
+    - Asha 2
+    - Meera 2
+    - Asha 3
+    - Ravi 2
+  answer: 0
+  why: "A queue is fair: the first to join is the first to leave. Meera joins at the back, Asha leaves from the front, and 2 people remain."
+
+- id: skipping-some
+  title: Skipping some
+  question: What does this program print?
+  code: |
+    for n in range(1, 6):
+        if n % 2 == 0:
+            continue
+        print(n, end=" ")
+  options:
+    - 2 4
+    - "1"
+    - 1 3 5
+    - 1 2 3 4 5
+  answer: 2
+  why: "`continue` skips the rest of that turn and moves to the next number. Even numbers are skipped, so only odd ones are printed."
+
+- id: two-kinds-of-divide
+  title: Two kinds of divide
+  question: What does this program print?
+  code: |
+    a = 8
+    b = 2
+    print(a / b, a // b)
+  options:
+    - 4.0 4
+    - 4 4
+    - 4.0 4.0
+    - 4 4.0
+  answer: 0
+  why: A single `/` always gives a decimal number, even when it divides evenly. With two whole numbers, `//` gives a whole number.
+
+- id: changing-a-list-in-a-function
+  title: Changing a list in a function
+  question: What does this program print?
+  code: |
+    def add_one(items):
+        items.append(1)
+
+    box = []
+    add_one(box)
+    add_one(box)
+    print(box)
+  options:
+    - "[]"
+    - "[1]"
+    - "[[1], [1]]"
+    - "[1, 1]"
+  answer: 3
+  why: The function gets the same list, not a copy. Each call adds a 1 to `box`.
+
+- id: a-birthday
+  title: A birthday
+  question: What does this program print?
+  code: |
+    ages = {"Asha": 12, "Ravi": 15}
+    ages["Asha"] = 13
+    print(ages["Asha"], len(ages))
+  options:
+    - 12 2
+    - 13 2
+    - 13 3
+    - 12 3
+  answer: 1
+  why: Asha is already a key, so her value is replaced. No new key is added, so the dictionary still has 2.
+
+- id: a-function-that-calls-itself
+  title: A function that calls itself
+  question: What does this program print?
+  code: |
+    def f(n):
+        if n <= 1:
+            return 1
+        return n * f(n - 1)
+
+    print(f(4))
+  options:
+    - "4"
+    - "24"
+    - "10"
+    - "12"
+  answer: 1
+  why: Each call multiplies `n` by the answer for the number below it. That makes 4 * 3 * 2 * 1 = 24.
+
+- id: swap-in-one-line
+  title: Swap in one line
+  question: What does this program print?
+  code: |
+    a = 1
+    b = 2
+    a, b = b, a
+    print(a, b)
+  options:
+    - 1 2
+    - 2 2
+    - 1 1
+    - 2 1
+  answer: 3
+  why: Python works out the whole right side first, giving 2 and 1. Then it stores both, so nothing is lost.
+
+- id: a-slice-of-a-word
+  title: A slice of a word
+  question: What does this program print?
+  code: |
+    word = "keyboard"
+    part = word[0:3]
+    print(part)
+  options:
+    - key
+    - keyb
+    - eyb
+    - ke
+  answer: 0
+  why: A slice includes the start and stops before the end. `word[0:3]` takes positions 0, 1 and 2.
+
+- id: looping-over-a-dictionary
+  title: Looping over a dictionary
+  question: What does this program print?
+  code: |
+    prices = {"tea": 10, "cake": 40}
+    for item in prices:
+        print(item)
+  options:
+    - |-
+      10
+      40
+    - |-
+      tea 10
+      cake 40
+    - |-
+      tea
+      cake
+    - |-
+      0
+      1
+  answer: 2
+  why: A loop over a dictionary gives you the keys. To get the value too, use `prices[item]`.
+
+- id: double-it-twice
+  title: Double it twice
+  question: What does this program print?
+  code: |
+    def double(n):
+        return n * 2
+
+    x = double(3)
+    print(double(x))
+  options:
+    - "6"
+    - "9"
+    - "24"
+    - "12"
+  answer: 3
+  why: "`double(3)` gives back 6, which is stored in `x`. Then `double(6)` gives back 12."
+
+- id: seen-it-before
+  title: Seen it before
+  question: What does this program print?
+  code: |
+    seen = set()
+    for n in [5, 3, 8, 3, 5]:
+        if n in seen:
+            print(n)
+            break
+        seen.add(n)
+  options:
+    - "5"
+    - "8"
+    - "3"
+    - |-
+      3
+      5
+  answer: 2
+  why: The set remembers every number so far. The second 3 arrives before the second 5, and `break` stops the loop there.
+
+- id: below-zero
+  title: Below zero
+  question: What does this program print?
+  code: |
+    a = 7 // 2
+    b = -7 // 2
+    print(a, b)
+  options:
+    - 3 -3
+    - 3 -4
+    - 4 -4
+    - 3.5 -3.5
+  answer: 1
+  why: "`//` always rounds down, towards the smaller number. Half of -7 is -3.5, and rounding down gives -4."
+
+- id: warm-or-hot
+  title: Warm or hot
+  question: What does this program print?
+  code: |
+    temp = 35
+    if temp > 20:
+        print("warm")
+    if temp > 30:
+        print("hot")
+  options:
+    - |-
+      warm
+      hot
+    - hot
+    - warm
+    - |-
+      hot
+      warm
+  answer: 0
+  why: These are two separate `if` checks, so Python tests both. 35 passes each one, in order from the top.
+
+- id: steps-and-backwards
+  title: Steps and backwards
+  question: What does this program print?
+  code: |
+    s = "abcdef"
+    a = s[1:5:2]
+    b = s[::-1]
+    print(a, b)
+  options:
+    - bdf fedcba
+    - ace fedcba
+    - bd fedcba
+    - bd abcdef
+  answer: 2
+  why: "`s[1:5:2]` takes positions 1 and 3, and stops before 5. A step of -1 walks through the text backwards."
+
+- id: counting-from-the-end
+  title: Counting from the end
+  question: What does this program print?
+  code: |
+    days = ["Mon", "Tue", "Wed", "Thu"]
+    last = days[-1]
+    print(last, days[1])
+  options:
+    - Thu Tue
+    - Mon Tue
+    - Thu Mon
+    - Wed Tue
+  answer: 0
+  why: Position -1 means the last item, Thu. Position 1 is the second item, because counting starts at 0.
+
+- id: closing-in-on-a-pair
+  title: Closing in on a pair
+  question: What does this program print?
+  code: |
+    nums = [1, 3, 4, 6, 9]
+    left, right = 0, 4
+    while nums[left] + nums[right] != 9:
+        if nums[left] + nums[right] < 9:
+            left += 1
+        else:
+            right -= 1
+    print(nums[left], nums[right])
+  options:
+    - 1 3
+    - 1 9
+    - 4 6
+    - 3 6
+  answer: 3
+  why: 1 + 9 is too big, so the right pointer moves to 6. 1 + 6 is too small, so the left pointer moves to 3, and 3 + 6 is 9.
+
+- id: a-grid-of-zeros
+  title: A grid of zeros
+  question: What does this program print?
+  code: |
+    row = [0, 0]
+    grid = [row, row]
+    grid[0][0] = 1
+    print(grid)
+  options:
+    - "[[1, 0], [0, 0]]"
+    - "[[1, 0], [1, 0]]"
+    - "[[1, 1], [0, 0]]"
+    - "[[1, 1], [1, 1]]"
+  answer: 1
+  why: Both rows of the grid are the same list, used twice. Changing one changes the other, because there is only one.
+
+- id: a-loop-that-shrinks
+  title: A loop that shrinks
+  question: What does this program print?
+  code: |
+    n = 10
+    while n > 3:
+        n = n - 3
+    print(n)
+  options:
+    - "4"
+    - "1"
+    - "3"
+    - "0"
+  answer: 1
+  why: "`n` goes 10, 7, 4, 1. When it is 4 the check is still true, so the loop takes away 3 once more."
+
+- id: uneven-pairs
+  title: Uneven pairs
+  question: What does this program print?
+  code: |
+    names = ["Asha", "Ravi", "Meera"]
+    marks = [9, 7]
+    for n, m in zip(names, marks):
+        print(n, m)
+  options:
+    - |-
+      Asha 9
+      Ravi 7
+      Meera None
+    - |-
+      Asha 9
+      Ravi 7
+      Meera 7
+    - Asha 9
+    - |-
+      Asha 9
+      Ravi 7
+  answer: 3
+  why: "`zip` pairs items up and stops when the shorter list runs out. Meera has no partner, so she is left out."
+
+- id: letters-and-words
+  title: Letters and words
+  question: What does this program print?
+  code: |
+    text = "hi there"
+    words = text.split()
+    print(len(text), len(words))
+  options:
+    - 8 2
+    - 7 2
+    - 8 1
+    - 2 8
+  answer: 0
+  why: The length of text counts every character, and the space is one of them. `split` cuts at the space and gives 2 words.
+
+- id: how-deep-are-the-brackets
+  title: How deep are the brackets
+  question: What does this program print?
+  code: |
+    depth = 0
+    most = 0
+    for ch in "(()())":
+        if ch == "(":
+            depth += 1
+            most = max(most, depth)
+        else:
+            depth -= 1
+    print(most, depth)
+  options:
+    - 3 0
+    - 3 3
+    - 2 0
+    - 2 2
+  answer: 2
+  why: An opening bracket goes one level deeper and a closing one comes back up. There are never more than 2 open at once, and all are closed at the end.
+
+- id: the-highest-of-the-lowest
+  title: The highest of the lowest
+  question: What does this program print?
+  code: |
+    best = 0
+    for n in [-4, -2, -9]:
+        if n > best:
+            best = n
+    print(best)
+  options:
+    - "-2"
+    - "-4"
+    - "-9"
+    - "0"
+  answer: 3
+  why: No number in the list is more than 0, so `best` never changes. Starting with the first item of the list would fix this.
+
+- id: and-or
+  title: And, or
+  question: What does this program print?
+  code: |
+    rain = True
+    cold = False
+    print(rain and cold, rain or cold)
+  options:
+    - True True
+    - True False
+    - False True
+    - False False
+  answer: 2
+  why: "`and` needs both sides to be true. `or` needs only one."
+
+- id: old-text-new-text
+  title: Old text, new text
+  question: What does this program print?
+  code: |
+    word = "banana"
+    new = word.replace("a", "o")
+    print(word, new)
+  options:
+    - bonono bonono
+    - banana bonono
+    - banana bonana
+    - banana banono
+  answer: 1
+  why: "`replace` changes every match, not just one. It makes new text, so the old `word` stays the same."
+
+- id: adding-as-you-go
+  title: Adding as you go
+  question: What does this program print?
+  code: |
+    total = 0
+    for n in [1, 2, 3]:
+        total = total + n
+        print(total)
+  options:
+    - |-
+      1
+      3
+      6
+    - "6"
+    - |-
+      1
+      2
+      3
+    - |-
+      0
+      1
+      3
+  answer: 0
+  why: "The print is inside the loop, so it shows the total after every addition: 1, then 3, then 6."
+
+- id: half-and-half-again
+  title: Half and half again
+  question: What does this program print?
+  code: |
+    n = 40
+    steps = 0
+    while n > 1:
+        n = n // 2
+        steps += 1
+    print(steps)
+  options:
+    - "20"
+    - "6"
+    - "5"
+    - "39"
+  answer: 2
+  why: "`n` goes 40, 20, 10, 5, 2, 1. That is only 5 halvings, which is why methods that halve the work are so fast."
+
+- id: no-repeats-allowed
+  title: No repeats allowed
+  question: What does this program print?
+  code: |
+    nums = [1, 2, 2, 3, 3, 3]
+    unique = set(nums)
+    print(len(nums), len(unique))
+  options:
+    - 6 3
+    - 3 3
+    - 6 1
+    - 6 6
+  answer: 0
+  why: "A set keeps one of each value: 1, 2 and 3. The list is not changed and still has 6 items."
+
+- id: text-into-numbers
+  title: Text into numbers
+  question: What does this program print?
+  code: |
+    a = int("7")
+    b = float("2")
+    print(a + b)
+  options:
+    - "9"
+    - "72"
+    - 7 2.0
+    - "9.0"
+  answer: 3
+  why: "`int` and `float` turn the text into numbers, so they add up. A whole number plus a decimal number gives a decimal number."
+
+- id: looking-for-an-even-number
+  title: Looking for an even number
+  question: What does this program print?
+  code: |
+    def first_even(nums):
+        for n in nums:
+            if n % 2 == 0:
+                return n
+        return -1
+
+    print(first_even([3, 8, 5, 6]))
+  options:
+    - "6"
+    - "8"
+    - "-1"
+    - "1"
+  answer: 1
+  why: "`return` ends the function right away. 8 is the first even number, so 5 and 6 are never checked."
+
+- id: the-little-f
+  title: The little f
+  question: What does this program print?
+  code: |
+    n = 3
+    print(f"{n} cats")
+    print("{n} dogs")
+  options:
+    - |-
+      3 cats
+      3 dogs
+    - |-
+      3 cats
+      {n} dogs
+    - |-
+      {n} cats
+      {n} dogs
+    - |-
+      n cats
+      n dogs
+  answer: 1
+  why: Only text with an `f` in front fills in the curly brackets. Without the `f`, the brackets are printed as they are.
+
+- id: one-walk-of-swaps
+  title: One walk of swaps
+  question: What does this program print?
+  code: |
+    nums = [4, 3, 2, 1]
+    for i in range(3):
+        if nums[i] > nums[i + 1]:
+            nums[i], nums[i + 1] = nums[i + 1], nums[i]
+    print(nums)
+  options:
+    - "[1, 2, 3, 4]"
+    - "[3, 4, 2, 1]"
+    - "[1, 3, 2, 4]"
+    - "[3, 2, 1, 4]"
+  answer: 3
+  why: One walk through the list carries the biggest number, 4, all the way to the end. The rest need more walks to be sorted.
+
+- id: trading-places
+  title: Trading places
+  question: What does this program print?
+  code: |
+    a = 1
+    b = 2
+    a = b
+    b = a
+    print(a, b)
+  options:
+    - 2 2
+    - 2 1
+    - 1 1
+    - 1 2
+  answer: 0
+  why: After `a = b` the 1 is gone, and both hold 2. The next line copies that 2 back into `b`.
+
+- id: shouting-a-name
+  title: Shouting a name
+  question: What does this program print?
+  code: |
+    name = "asha"
+    name.upper()
+    print(name)
+  options:
+    - ASHA
+    - Asha
+    - asha
+    - asha ASHA
+  answer: 2
+  why: "`upper` makes a new piece of text and leaves the old one alone. Nobody stored the new one, so `name` is still asha."
+
+- id: a-word-by-default
+  title: A word by default
+  question: What does this program print?
+  code: |
+    def greet(name, word="Hello"):
+        return word + " " + name
+
+    print(greet("Ravi"))
+    print(greet("Asha", "Hi"))
+  options:
+    - |-
+      Hello Ravi
+      Hello Asha
+    - |-
+      Ravi
+      Hi Asha
+    - |-
+      Hello Ravi
+      Asha Hi
+    - |-
+      Hello Ravi
+      Hi Asha
+  answer: 3
+  why: "`word` is Hello only when you do not give one. The second call gives Hi, so that is used instead."
+
+- id: which-goes-first
+  title: Which goes first
+  question: What does this program print?
+  code: |
+    a = 2 + 3 * 4
+    b = (2 + 3) * 4
+    print(a, b)
+  options:
+    - 20 20
+    - 14 14
+    - 14 20
+    - 20 14
+  answer: 2
+  why: Multiplying happens before adding, so `a` is 2 + 12. Brackets go first, so `b` is 5 * 4.
+
+- id: a-sliding-window
+  title: A sliding window
+  question: What does this program print?
+  code: |
+    nums = [2, 1, 5, 1, 3]
+    window = nums[0] + nums[1]
+    best = window
+    for i in range(2, 5):
+        window += nums[i] - nums[i - 2]
+        best = max(best, window)
+    print(best)
+  options:
+    - "4"
+    - "6"
+    - "8"
+    - "12"
+  answer: 1
+  why: "The window always covers two neighbours: it adds the new number and drops the old one. The sums are 3, 6, 6 and 4, so the best is 6."
+
+- id: one-seat-changes
+  title: One seat changes
+  question: What does this program print?
+  code: |
+    row = [0] * 3
+    row[1] = 5
+    print(row)
+  options:
+    - "[0, 5, 0]"
+    - "[5, 0, 0]"
+    - "[5, 5, 5]"
+    - "[0, 0, 5]"
+  answer: 0
+  why: "`[0] * 3` makes a list of three zeros. Position 1 is the middle one, and only that place gets the 5."

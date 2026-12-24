@@ -1,0 +1,10 @@
+.daily-options { margin: 1.25rem 0 0; padding: 0; }
+.daily-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.daily-new { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; background: var(--candy); color: var(--on); }
+.daily-new button { background: #fff; color: var(--on); }
+.daily-new button:hover:not(:disabled) { background: var(--sun); }
+.daily-missed > span:first-child { background: var(--sky) !important; border-color: var(--sky) !important; color: var(--on); }
+.week .daily-missed.today > span:first-child { border-color: var(--ink) !important; }
+.daily-card { display: block; width: min(100%, 24rem); height: auto; border-radius: 20px; }
+/* Long lines wrap here, so no part of the puzzle is hidden on a phone. */
+.daily-code .cm-content { white-space: break-spaces !important; overflow-wrap: anywhere; flex-shrink: 1 !important; min-width: 0; }
