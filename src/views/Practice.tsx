@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Exercise } from '../components/Exercise'
-import { loadPractice, useLoad } from '../content'
+import { loadPractice, stageColour, useLoad } from '../content'
 import { useProgress } from '../store'
 import type { PracticeItem } from '../types'
 import { Loading } from './Loading'
@@ -35,6 +35,7 @@ export function Practice({ id }: { id?: string }) {
     )
   }
 
+  const topics = [...new Set(data.map((p) => p.topic))].sort()
   const words = text.toLowerCase().trim()
   const found = data.filter((p) => (!topic || p.topic === topic) && (!size || p.size === size) && (!unsolved || !solved[p.id])
     && (!words || p.prompt.toLowerCase().includes(words) || nameOf(p).toLowerCase().includes(words)))
@@ -42,10 +43,10 @@ export function Practice({ id }: { id?: string }) {
   return (
     <main className="page">
       <h1>Practice</h1>
-      <p>{data.length} short Python problems for building speed. {done > 0 && `You have solved ${done}.`}</p>
+      <p>{data.length} small problems to play with. Pick any one. {done > 0 && `You have solved ${done}.`}</p>
       <div className="filters">
         <label>Search <input type="search" value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <label>Topic <select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">All topics</option>{[...new Set(data.map((p) => p.topic))].sort().map((t) => <option key={t}>{t}</option>)}</select></label>
+        <label>Topic <select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">All topics</option>{topics.map((t) => <option key={t}>{t}</option>)}</select></label>
         <label>Length <select value={size} onChange={(e) => setSize(e.target.value)}><option value="">Any length</option>{Object.entries(SIZES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="tick"><input type="checkbox" checked={unsolved} onChange={(e) => setUnsolved(e.target.checked)} /> Hide solved</label>
       </div>
@@ -54,7 +55,7 @@ export function Practice({ id }: { id?: string }) {
         {found.slice(0, limit).map((p) => (
           <li key={p.id}><a href={`#/practice/${p.id}`}>
             <span className={solved[p.id] ? 'box ticked' : 'box'}>{solved[p.id] && <><span aria-hidden>✓</span><span className="sr">Solved</span></>}</span>
-            <span><b>{nameOf(p)}</b><br />{p.prompt}</span><small>{p.topic}</small>
+            <span><b>{nameOf(p)}</b><br />{p.prompt}</span><small style={{ background: stageColour(topics.indexOf(p.topic)) }}>{p.topic}</small>
           </a></li>
         ))}
       </ul>

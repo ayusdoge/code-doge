@@ -3,6 +3,7 @@ import { check, pythonReady, stop, trace } from '../python/client'
 import { clearCode, markSolved, setCode, useProgress } from '../store'
 import type { Problem, Test, TestResult, TraceResult } from '../types'
 import { ErrorBox } from './CodeRunner'
+import { Confetti } from './Lambu'
 import { Editor } from './Editor'
 import { Inline, Markdown } from './Markdown'
 import { Visualizer } from './Visualizer'
@@ -22,7 +23,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
 
   async function work(job: () => Promise<void>) {
     setBusy(true); busyRef.current = true
-    setTraced(null); setNotice(pythonReady() ? '' : 'Starting Python. The first time takes a few seconds.')
+    setTraced(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time takes a few seconds.')
     try { await job(); setNotice('') } catch (e) { setNotice((e as Error).message) }
     setBusy(false); busyRef.current = false
   }
@@ -42,7 +43,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
   const passed = results?.filter((r) => r.ok).length ?? 0
   const broken = results?.length && results.every((r) => r.error && r.error.trace === results[0].error?.trace) ? results[0].error : null
   return (
-    <article className="exercise">
+    <article className="card exercise">
       <header>
         <h3>{p.title}</h3>
         {p.level && <span className={`level ${p.level}`}>{p.level}</span>}
@@ -52,16 +53,17 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
       {p.support && <details><summary>Code already provided for you</summary><pre className="output">{p.support}</pre></details>}
       <Editor value={code} onChange={(v) => { setCode(storeKey, v); setResults(null) }} label={`Your answer for ${p.title}`} errorLine={broken?.line} minHeight="9rem" />
       <div className="controls">
-        {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : <button className="primary" onClick={checkAll}>Check my answer</button>}
-        {!!p.hints?.length && hints < p.hints.length && <button onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'Show a hint'}</button>}
+        {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : <button className="primary" onClick={checkAll}>Check my code</button>}
+        {!!p.hints?.length && hints < p.hints.length && <button onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'I need a hint'}</button>}
         {code !== p.starter && !busy && <button className="plain" onClick={() => { clearCode(storeKey); setResults(null); setTraced(null) }}>Start over</button>}
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
       {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
       {results && (
         <div className="results">
+          {passed === results.length && <Confetti />}
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
-            {passed === results.length ? `All ${passed} tests passed.` : broken ? 'Your code stopped with the same error in every test.' : `${passed} of ${results.length} tests passed.`}
+            {passed === results.length ? `You did it. All ${passed} tests passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
           </p>
           {broken && <ErrorBox error={broken} />}
           <ul>

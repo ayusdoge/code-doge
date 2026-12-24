@@ -56,7 +56,7 @@ export function Revise() {
     <main className="page">
       <h1>Revise</h1>
       {keys ? <Review keys={keys} onEnd={() => setKeys(null)} /> : (
-        <section>
+        <section className="card due">
           {!cards.length ? <p>Answer quiz questions in any lesson and they will come back here just before you forget them. <a href="#/">Choose a lesson</a>.</p>
             : due.length ? <><p>{due.length} {due.length === 1 ? 'question is' : 'questions are'} ready to revise today.</p><button className="primary" onClick={() => setKeys(due.slice(0, 20))}>Start revising</button></>
             : <><p>Nothing is due today. The next question is due on {new Date(cards[0][1].due + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.</p><button onClick={() => setKeys(cards.slice(0, 10).map(([k]) => k))}>Revise early</button></>}
@@ -69,7 +69,7 @@ export function Revise() {
           <tbody>{COSTS.map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
         </table></div>
       </section>
-      <section>
+      <section className="card">
         <h2>Your progress file</h2>
         <p>Progress is saved only in this browser. Download a backup before you clear your browser or change computers.</p>
         <div className="controls">

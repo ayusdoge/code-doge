@@ -2,15 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Step, TraceResult, Viz } from '../types'
 import { describeChange, Picture, show } from './drawings'
 import { Editor } from './Editor'
+import { Lambu } from './Lambu'
 
 const SPEEDS = { Slow: 1600, Normal: 800, Fast: 300 }
 const top = (s: Step) => s.frames[s.frames.length - 1]
 
 function narrate(step: Step, prev?: Step): string {
-  if (step.event === 'end') return 'The program has finished.'
-  if (step.event === 'error') return 'The program stopped here with an error.'
+  if (step.event === 'end') return 'All done. The program has finished.'
+  if (step.event === 'error') return 'Oops. The program hit an error here.'
   if (step.event === 'return') return `${top(step).name} returns ${show(step.ret, step.heap)}.`
-  const next = `Next, line ${step.line} runs.`
+  const next = `Line ${step.line} is next.`
   if (!prev) return next
   if (step.frames.length > prev.frames.length) return `${top(step).name} was called. ${next}`
   if (step.frames.length < prev.frames.length) return `Back in ${top(step).name}. ${next}`
@@ -80,14 +81,17 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
     <section className="visualizer" aria-label="Step-by-step view">
       <div className="controls">
         <button onClick={() => go(at - 1)} disabled={at === 0}>Back</button>
-        <button className="primary" onClick={() => go(at + 1)} disabled={at === last}>Next step</button>
+        <button className="primary" onClick={() => go(at + 1)} disabled={at === last}>Next line</button>
         <button onClick={() => { if (at === last) setAt(0); setPlaying(!playing) }}>{playing ? 'Pause' : at === last ? 'Play again' : 'Play'}</button>
         <input type="range" min={0} max={last} value={at} onChange={(e) => go(Number(e.target.value))} aria-label="Step" aria-valuetext={`Step ${at + 1} of ${steps.length}`} />
         <span className="count">{at + 1} of {steps.length}</span>
         <label>Speed <select value={speed} onChange={(e) => setSpeed(e.target.value as keyof typeof SPEEDS)}>{Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}</select></label>
         <button className="plain" onClick={onClose}>Close</button>
       </div>
-      <p className="narration" aria-live={playing ? 'off' : 'polite'}>{narrate(step, prev)}</p>
+      <div className="says">
+        <Lambu blocks={2} mood={step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
+        <p className="narration" aria-live={playing ? 'off' : 'polite'}>{narrate(step, prev)}</p>
+      </div>
       <div className="stage">
         <Editor value={code} label="Code being traced" activeLine={step.line} maxHeight="34rem" />
         <div className="state">

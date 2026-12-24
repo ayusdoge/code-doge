@@ -11,7 +11,7 @@ export function QuizCard({ quiz, storeKey, onAnswered }: { quiz: Quiz; storeKey:
     onAnswered?.()
   }
   return (
-    <fieldset className="quiz">
+    <fieldset className="card quiz">
       <legend><Markdown text={quiz.q} /></legend>
       {quiz.code && <pre className="output">{quiz.code.trimEnd()}</pre>}
       {quiz.options.map((o, i) => (
@@ -22,7 +22,7 @@ export function QuizCard({ quiz, storeKey, onAnswered }: { quiz: Quiz; storeKey:
           {picked === i && i !== quiz.answer && <span className="note">You chose this</span>}
         </button>
       ))}
-      {picked !== null && <p role="status" className="why"><b>{picked === quiz.answer ? 'Right.' : 'Not quite.'}</b> <Inline text={quiz.why} /></p>}
+      {picked !== null && <p role="status" className="why"><b>{picked === quiz.answer ? 'Yes, that is it.' : 'Not this time.'}</b> <Inline text={quiz.why} /></p>}
     </fieldset>
   )
 }

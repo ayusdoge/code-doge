@@ -15,7 +15,7 @@ export type Progress = {
 
 const KEY = 'dryrun:v1'
 const empty = (): Progress => ({
-  lang: 'en', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  lang: 'en', theme: 'light',
   last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
 })
 
@@ -70,6 +70,9 @@ export function streak(days: string[]) {
   for (let i = seen.has(day()) ? 0 : -1; seen.has(day(i)); i--) n++
   return n
 }
+
+export const LESSON_POINTS = 20, SOLVE_POINTS = 10
+export const points = (p: Progress) => Object.keys(p.lessons).length * LESSON_POINTS + Object.keys(p.solved).length * SOLVE_POINTS
 
 export const setCode = (key: string, code: string) => update({ code: { ...state.code, [key]: code } })
 export function clearCode(key: string) {

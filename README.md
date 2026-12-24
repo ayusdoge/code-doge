@@ -2,11 +2,14 @@
 
 Learn Python and data structures from your first `print` to max flow, and watch your own code run one line at a time. It is free, needs no login, and runs Python inside the browser.
 
-![A graph search being traced step by step in DryRun](docs/screenshot.jpg)
+![The DryRun home page, with Lambu the snake and the learning path](docs/screenshot.jpg)
+
+![Watching a two pointers program one line at a time](docs/visualizer.jpg)
 
 ## What it does
 
-- **Roadmap:** 96 lessons in 14 stages, each in English and Hinglish
+- **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise
+- **Lambu the snake:** his body is a list and grows one block for every lesson you finish. Points and a week tracker help you keep going
 - **Python runner:** edit and run code in the page, stop endless loops, get plain-language help for errors
 - **Visualizer:** step through any code, not only the examples. It draws lists, pointers, grids, linked lists, trees, tries, graphs and the call stack, and fills in a dry-run table
 - **Exercises:** checked by tests that show what was expected, with hints and solutions

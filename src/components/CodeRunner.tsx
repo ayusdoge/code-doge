@@ -11,8 +11,9 @@ export function ErrorBox({ error }: { error: PyError }) {
   const help = explain(error, lang)
   return (
     <div className="problem" role="alert">
-      <pre>{error.trace}</pre>
+      <b className="oops-title">{error.type === 'Stopped' ? 'Stopped' : `Oops${error.line ? `, something is off on line ${error.line}` : ', something is off'}`}</b>
       {help && <p>{help}</p>}
+      <details open={!help}><summary>What Python said</summary><pre>{error.trace}</pre></details>
     </div>
   )
 }
@@ -34,7 +35,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
 
   async function start(kind: 'run' | 'trace') {
     setBusy(kind); busyRef.current = true
-    setError(null); setNotice(pythonReady() ? '' : 'Starting Python. The first time takes a few seconds.'); setTraced(null)
+    setError(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time takes a few seconds.'); setTraced(null)
     setOutput(kind === 'run' ? '' : null)
     try {
       if (kind === 'run') {
@@ -69,13 +70,13 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
         {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : (
           <>
             <button className="primary" onClick={() => start('run')}>Run</button>
-            <button onClick={() => start('trace')}>Watch step by step</button>
+            <button onClick={() => start('trace')}>Watch it move</button>
           </>
         )}
-        {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { clearCode(id); setError(null); setTraced(null) }}>Restore original code</button>}
+        {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { clearCode(id); setError(null); setTraced(null) }}>Undo my changes</button>}
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
-      {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'Finished. Nothing was printed.')}</pre>}
+      {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'It ran fine, but nothing was printed. Try adding a print().')}</pre>}
       {error && <ErrorBox error={error} />}
       {traced && <Visualizer key={traced.result.steps.length + traced.code} {...traced} viz={viz} onClose={() => setTraced(null)} />}
     </div>

@@ -18,6 +18,7 @@
     "@codemirror/view": "^6.44.4",
     "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/baloo-2": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
     "@uiw/codemirror-themes": "^4.25.15",
     "@uiw/react-codemirror": "^4.25.15",
