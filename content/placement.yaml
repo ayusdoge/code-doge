@@ -1,1 +1,456 @@
-[]
+# Questions for "Where do I start?". Three for each of the first ten stages, asked in this order.
+# prints: true   the right option must be exactly what the code prints
+# gives: text    the code has a gap (____). Only the right option, put in the gap, may print this text
+# scripts/placement.test.mjs checks both with real Python.
+
+- stage: 01-first-steps
+  q: What does this print?
+  prints: true
+  code: |
+    price = 5
+    count = 3
+    price = price + 1
+    print(price * count)
+  options: ["`15`", "`18`", "`8`", "`price * count`"]
+  answer: 1
+  why: Line 3 changes `price` from 5 to 6. Then 6 times 3 is 18.
+- stage: 01-first-steps
+  q: Which line goes in the gap so that this prints 8?
+  gives: "8"
+  code: |
+    age = "7"
+    ____
+    print(age + 1)
+  options: ["`age = str(age)`", "`int = age`", "`age = age + 0`", "`age = int(age)`"]
+  answer: 3
+  why: The quotes make `"7"` text, and you cannot add 1 to text. `int(age)` turns it into the number 7.
+- stage: 01-first-steps
+  q: What does this print?
+  prints: true
+  code: |
+    word = "python"
+    print(word[1] + word[-1])
+  options: ["`yn`", "`pn`", "`po`", "`yo`"]
+  answer: 0
+  why: Counting starts at 0, so `word[1]` is `y`. An index of -1 means the last letter, which is `n`.
+
+- stage: 02-decisions-and-loops
+  q: What does this print?
+  prints: true
+  code: |
+    total = 0
+    for n in range(1, 5):
+        if n % 2 == 1:
+            total = total + n
+    print(total)
+  options: ["`9`", "`10`", "`4`", "`2`"]
+  answer: 2
+  why: "`range(1, 5)` gives 1, 2, 3, 4 and leaves out 5. Only the odd numbers 1 and 3 are added, which makes 4."
+- stage: 02-decisions-and-loops
+  q: What does this print?
+  prints: true
+  code: |
+    n = 20
+    while n > 0:
+        n = n - 6
+        if n < 10:
+            break
+    print(n)
+  options: ["`8`", "`14`", "`2`", "`-4`"]
+  answer: 0
+  why: "`n` goes from 20 to 14 to 8. Since 8 is below 10, `break` ends the loop there."
+- stage: 02-decisions-and-loops
+  q: A ride is open to ages 10 to 60, and both 10 and 60 are allowed. What goes in the gap so that this prints `10 60`?
+  gives: "10 60"
+  code: |
+    for age in [9, 10, 60, 61]:
+        if ____:
+            print(age, end=" ")
+  options: ["`age >= 10 or age <= 60`", "`age >= 10 and age <= 60`", "`age > 10 and age < 60`", "`not age < 10`"]
+  answer: 1
+  why: Both sides must be true, so we need `and`. The `=` signs let 10 and 60 in.
+
+- stage: 03-functions-and-collections
+  q: What does this print?
+  prints: true
+  code: |
+    def double(n):
+        n = n * 2
+        return n
+
+    n = 5
+    double(n)
+    print(n, double(n))
+  options: ["`10 20`", "`10 10`", "`5 5`", "`5 10`"]
+  answer: 3
+  why: The `n` inside the function is separate, so the outer `n` stays 5. The value returned on line 6 is not stored anywhere.
+- stage: 03-functions-and-collections
+  q: What does this print?
+  prints: true
+  code: |
+    stock = {"pen": 3, "book": 1}
+    for item in ["pen", "cup", "pen"]:
+        stock[item] = stock.get(item, 0) + 1
+    print(stock["pen"], stock["cup"])
+  options: ["`2 1`", "`5 0`", "`5 1`", "It stops with an error, because there is no cup"]
+  answer: 2
+  why: "`get(item, 0)` gives 0 when the key is missing, so `cup` starts from 0 and becomes 1. `pen` goes from 3 to 5."
+- stage: 03-functions-and-collections
+  q: What does this print?
+  prints: true
+  code: |
+    class Lamp:
+        def __init__(self):
+            self.on = False
+
+        def press(self):
+            self.on = not self.on
+
+    a = Lamp()
+    b = Lamp()
+    a.press()
+    b.press()
+    b.press()
+    print(a.on, b.on)
+  options: ["`True False`", "`True True`", "`False False`", "`False True`"]
+  answer: 0
+  why: Each lamp keeps its own `on`. One press turns `a` on. Two presses turn `b` on and then off again.
+
+- stage: 04-measuring-code
+  q: What does this print?
+  prints: true
+  code: |
+    def steps(n):
+        count = 0
+        while n > 1:
+            n = n // 2
+            count += 1
+        return count
+
+    print(steps(16), steps(32))
+  options: ["`8 16`", "`4 5`", "`15 31`", "`4 8`"]
+  answer: 1
+  why: Each step halves `n`. When `n` doubles, that is only one more step. This is what O(log n) means.
+- stage: 04-measuring-code
+  q: The list `nums` grows from 100 items to 200 items. About how much more work does this do?
+  code: |
+    same = 0
+    for a in nums:
+        for b in nums:
+            if a == b:
+                same += 1
+  options: ["The same amount", "2 times as much", "100 times as much", "4 times as much"]
+  answer: 3
+  why: The inner loop runs fully for every item of the outer loop. 100 × 100 is 10,000 and 200 × 200 is 40,000, which is 4 times as much.
+- stage: 04-measuring-code
+  q: Both functions return the same list. Why is `quick` much faster when both lists are long?
+  code: |
+    def slow(names, wanted):
+        return [w for w in wanted if w in names]
+
+    def quick(names, wanted):
+        known = set(names)
+        return [w for w in wanted if w in known]
+  options:
+    - A set keeps its items in sorted order
+    - Making a set takes no time at all
+    - Looking in a set does not walk through every item
+    - It has more lines, so each line does less work
+  answer: 2
+  why: "`w in names` may read the whole list each time. A set jumps almost straight to the item, so building it once pays off."
+
+- stage: 05-arrays-and-strings
+  q: What does this print?
+  prints: true
+  code: |
+    nums = [1, 3, 4, 8, 11]
+    left, right = 0, 4
+    while nums[left] + nums[right] != 11:
+        if nums[left] + nums[right] < 11:
+            left += 1
+        else:
+            right -= 1
+    print(left, right)
+  options: ["`1 3`", "`0 4`", "`3 8`", "`2 3`"]
+  answer: 0
+  why: 1 + 11 is too big, so `right` moves to 3. 1 + 8 is too small, so `left` moves to 1. Then 3 + 8 is 11. The code prints the positions, not the numbers.
+- stage: 05-arrays-and-strings
+  q: This finds the largest total of 3 neighbours. What goes in the gap so that it prints 12?
+  gives: "12"
+  code: |
+    nums = [2, 5, 1, 6, 3]
+    total = sum(nums[:3])
+    best = total
+    for i in range(3, len(nums)):
+        total = ____
+        best = max(best, total)
+    print(best)
+  options: ["`total + nums[i]`", "`total + nums[i] - nums[i - 2]`", "`total + nums[i] - nums[i - 3]`", "`nums[i] - nums[i - 3]`"]
+  answer: 2
+  why: The window slides by one. The new item `nums[i]` comes in, and the item 3 places back drops out.
+- stage: 05-arrays-and-strings
+  q: What does this print?
+  prints: true
+  code: |
+    nums = [4, -6, 3, 2, -1, 4]
+    here = best = nums[0]
+    for x in nums[1:]:
+        here = max(x, here + x)
+        best = max(best, here)
+    print(best)
+  options: ["`6`", "`8`", "`13`", "`4`"]
+  answer: 1
+  why: This finds the best total of a run of neighbours. The run 3, 2, -1, 4 adds up to 8.
+
+- stage: 06-recursion-and-backtracking
+  q: What does this print?
+  prints: true
+  code: |
+    def f(n):
+        if n == 0:
+            return 0
+        return n + f(n - 2)
+
+    print(f(6))
+  options: ["`6`", "`21`", "Nothing, it never stops", "`12`"]
+  answer: 3
+  why: Each call adds its own `n` and passes on a number 2 smaller. That gives 6 + 4 + 2 + 0, which is 12.
+- stage: 06-recursion-and-backtracking
+  q: What does this print?
+  prints: true
+  code: |
+    def count(n):
+        if n == 0:
+            return
+        count(n - 1)
+        print(n, end=" ")
+
+    count(3)
+  options: ["`3 2 1`", "`1 2 3`", "`0 1 2 3`", "`3`"]
+  answer: 1
+  why: Each call waits for the smaller call to finish before it prints. So the smallest number comes out first.
+- stage: 06-recursion-and-backtracking
+  q: This lists every way to pick some of the three items. The last way it finds should hold all 3 items. What goes in the gap so that it prints `8 3`?
+  gives: "8 3"
+  code: |
+    def build(i, picked):
+        if i == len(items):
+            found.append(picked[:])
+            return
+        build(i + 1, picked)
+        picked.append(items[i])
+        build(i + 1, picked)
+        ____
+
+    items = ["a", "b", "c"]
+    found = []
+    build(0, [])
+    print(len(found), len(found[-1]))
+  options: ["`picked.pop()`", "`picked.clear()`", "`found.pop()`", "`return picked`"]
+  answer: 0
+  why: All calls share one list. `picked.pop()` takes back the item this call added, so the next choice starts clean.
+
+- stage: 07-searching-and-sorting
+  q: What does this print?
+  prints: true
+  code: |
+    nums = [2, 5, 8, 12, 16, 23, 38]
+    lo, hi, looks = 0, 6, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        looks += 1
+        if nums[mid] == 23:
+            break
+        if nums[mid] < 23:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    print(mid, looks)
+  options: ["`5 6`", "`23 2`", "`5 2`", "`5 3`"]
+  answer: 2
+  why: It looks at position 3 first and finds 12, which is too small. The middle of what is left is position 5, and that holds 23.
+- stage: 07-searching-and-sorting
+  q: What does this print?
+  prints: true
+  code: |
+    words = ["fig", "apple", "kiwi", "date"]
+    words.sort(key=len)
+    print(words)
+  options:
+    - "`['apple', 'date', 'fig', 'kiwi']`"
+    - "`['fig', 'kiwi', 'date', 'apple']`"
+    - "`['fig', 'date', 'kiwi', 'apple']`"
+    - "`['apple', 'kiwi', 'date', 'fig']`"
+  answer: 1
+  why: The words are sorted by length only. `kiwi` and `date` have the same length, so they keep the order they had before.
+- stage: 07-searching-and-sorting
+  q: This joins two sorted lists into one sorted list. Which line goes in the gap so that no number is lost or repeated?
+  gives: "[1, 2, 3, 4, 9, 10]"
+  code: |
+    a, b, out = [1, 4, 9], [2, 3, 10], []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i])
+            i += 1
+        else:
+            out.append(b[j])
+            j += 1
+    ____
+    print(out)
+  options: ["`out += a + b`", "`out += [a[i], b[j]]`", "`out.sort()`", "`out += a[i:] + b[j:]`"]
+  answer: 3
+  why: The loop stops when one list runs out. The other list may still have items, and they are already in order, so we add what is left.
+
+- stage: 08-linked-lists-stacks-queues
+  q: What does this print?
+  prints: true
+  code: |
+    class Node:
+        def __init__(self, value, next=None):
+            self.value = value
+            self.next = next
+
+    head = Node(1, Node(2, Node(3)))
+    head.next = head.next.next
+    while head:
+        print(head.value, end=" ")
+        head = head.next
+  options: ["`1 3`", "`2 3`", "`1 2 3`", "`1 2`"]
+  answer: 0
+  why: Node 1 now points straight to node 3. Nothing points to node 2 any more, so the walk skips it.
+- stage: 08-linked-lists-stacks-queues
+  q: What does this print?
+  prints: true
+  code: |
+    from collections import deque
+
+    stack, queue = [], deque()
+    for x in [1, 2, 3]:
+        stack.append(x)
+        queue.append(x)
+    print(stack.pop(), queue.popleft(), stack.pop())
+  options: ["`1 3 2`", "`3 3 2`", "`3 1 1`", "`3 1 2`"]
+  answer: 3
+  why: A stack gives back the newest item first, so it gives 3 and then 2. A queue gives back the oldest item first, so it gives 1.
+- stage: 08-linked-lists-stacks-queues
+  q: What does this print?
+  prints: true
+  code: |
+    waiting = []
+    for x in [9, 2, 4, 7, 3]:
+        while waiting and waiting[-1] < x:
+            waiting.pop()
+        waiting.append(x)
+    print(waiting)
+  options: ["`[3]`", "`[9, 4, 7, 3]`", "`[9, 7, 3]`", "`[9, 7, 4, 3, 2]`"]
+  answer: 2
+  why: Each new number first removes the smaller numbers on top. So 4 removes 2, and 7 removes 4. Nothing removes 9, 7 or 3.
+
+- stage: 09-hashing
+  q: This checks if two numbers in the list add up to `target`. What goes in the gap so that it prints `True False`?
+  gives: "True False"
+  code: |
+    def has_pair(nums, target):
+        seen = set()
+        for x in nums:
+            if ____:
+                return True
+            seen.add(x)
+        return False
+
+    print(has_pair([4, 1, 7], 8), has_pair([4, 1, 5], 8))
+  options: ["`x in seen`", "`target - x in seen`", "`target - x in nums`", "`x + target in seen`"]
+  answer: 1
+  why: The partner of `x` is `target - x`, and it must be an earlier number. Looking in `nums` would let 4 pair up with itself.
+- stage: 09-hashing
+  q: What does this print?
+  prints: true
+  code: |
+    groups = {}
+    for word in ["tea", "eat", "tan", "ate"]:
+        key = "".join(sorted(word))
+        groups.setdefault(key, []).append(word)
+    print(len(groups), groups["aet"])
+  options: ["`2 ['tea', 'eat', 'ate']`", "`4 ['tea']`", "`2 ['ate', 'eat', 'tea']`", "`3 ['tea', 'eat']`"]
+  answer: 0
+  why: "`tea`, `eat` and `ate` have the same letters, so they share the key `aet` and keep the order they came in. `tan` has its own key."
+- stage: 09-hashing
+  q: What does this print?
+  prints: true
+  code: |
+    buckets = [[] for _ in range(5)]
+    for key in [7, 10, 12, 3]:
+        buckets[key % 5].append(key)
+    print(buckets[2], buckets[4])
+  options: ["`[12] []`", "`[10] [3]`", "`[7] [12]`", "`[7, 12] []`"]
+  answer: 3
+  why: 7 and 12 both leave 2 when divided by 5, so they share bucket 2. No key leaves 4, so bucket 4 stays empty.
+
+- stage: 10-trees
+  q: What does this print?
+  prints: true
+  code: |
+    class Node:
+        def __init__(self, value, left=None, right=None):
+            self.value = value
+            self.left = left
+            self.right = right
+
+    def walk(node):
+        if node:
+            print(node.value, end=" ")
+            walk(node.left)
+            walk(node.right)
+
+    small = Node(3, Node(1), Node(5))
+    root = Node(8, small, Node(9))
+    walk(root)
+  options: ["`1 3 5 8 9`", "`8 3 9 1 5`", "`8 3 1 5 9`", "`1 5 3 9 8`"]
+  answer: 2
+  why: Each node prints itself first, then everything on its left, then everything on its right.
+- stage: 10-trees
+  q: The height is the number of levels in the tree. What goes in the gap so that this prints 3?
+  gives: "3"
+  code: |
+    class Node:
+        def __init__(self, left=None, right=None):
+            self.left = left
+            self.right = right
+
+    def height(node):
+        if node is None:
+            return 0
+        a = height(node.left)
+        b = height(node.right)
+        return ____
+
+    print(height(Node(Node(Node(), Node()), Node())))
+  options: ["`a + b`", "`1 + max(a, b)`", "`1 + a + b`", "`max(a, b)`"]
+  answer: 1
+  why: A node adds one level on top of its taller side. `1 + a + b` would count all the nodes, which is 5 here.
+- stage: 10-trees
+  q: This is a binary search tree. What does the code print?
+  prints: true
+  code: |
+    class Node:
+        def __init__(self, value, left=None, right=None):
+            self.value = value
+            self.left = left
+            self.right = right
+
+    def looks(node, wanted):
+        count = 0
+        while node:
+            count += 1
+            if node.value == wanted:
+                break
+            node = node.left if wanted < node.value else node.right
+        return count
+
+    small = Node(3, Node(1), Node(5))
+    root = Node(8, small, Node(9))
+    print(looks(root, 5), looks(root, 10))
+  options: ["`3 2`", "`4 5`", "`3 5`", "`2 1`"]
+  answer: 0
+  why: For 5 it visits 8, 3 and 5. For 10 it visits 8 and 9, then there is nowhere left to go. Smaller goes left and bigger goes right.
