@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pythonReady, run, stop, trace } from '../python/client'
 import { explain } from '../python/errors'
+import { shareLink } from '../share'
 import { clearCode, setCode, useProgress } from '../store'
 import type { PyError, TraceResult, Viz } from '../types'
 import { Editor } from './Editor'
@@ -18,10 +19,45 @@ export function ErrorBox({ error }: { error: PyError }) {
   )
 }
 
+/** On a phone the share sheet reaches chat apps directly. */
+const canSend = !!navigator.share && matchMedia('(pointer: coarse)').matches
+const onlyHere = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/.test(location.hostname)
+
+function Share({ code, stdin, viz }: { code: string; stdin: string; viz?: Viz }) {
+  const [made, setMade] = useState<{ url: string | null; copied: boolean } | null>(null)
+  // The old link does not hold the new code.
+  useEffect(() => setMade(null), [code, stdin])
+
+  async function share() {
+    const url = await shareLink({ code, stdin, viz }, location.origin + location.pathname)
+    let copied = false
+    if (url) try { await navigator.clipboard.writeText(url); copied = true } catch { /* blocked, so the link is shown instead */ }
+    setMade({ url, copied })
+  }
+
+  return (
+    <div className="share">
+      <button onClick={share}>Share</button>
+      {made?.url && canSend && <button onClick={() => navigator.share({ title: 'My dry run', url: made.url! }).catch(() => {})}>Send to an app</button>}
+      <div role="status">
+        {made && (!made.url ? <p>This code is too long to fit in a link. Try sharing a smaller part of it.</p> : <>
+          <p>{made.copied ? 'Link copied.' : 'Your browser did not let us copy the link. Select it below and copy it yourself.'} Anyone who opens it can see this code{stdin && ' and the input you typed'}.</p>
+          {onlyHere && <p>DryRun is running on your own computer right now, so this link only works on this computer.</p>}
+        </>)}
+      </div>
+      {made?.url && !made.copied && <label>Link to share<input readOnly value={made.url} onFocus={(e) => e.target.select()} /></label>}
+    </div>
+  )
+}
+
 type Traced = { result: TraceResult; code: string }
 
-export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string }) {
-  const saved = useProgress().code[id]
+type Draft = [code: string | undefined, set: (code?: string) => void]
+
+/** Edits are saved under `id`, unless the page passes a `draft` to hold them itself. */
+export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight, draft }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string; draft?: Draft }) {
+  const stored = useProgress().code[id]
+  const [saved, save]: Draft = draft ?? [stored, (v) => (v === undefined ? clearCode(id) : setCode(id, v))]
   const code = saved ?? original
   const [stdin, setStdin] = useState(firstInput)
   const [busy, setBusy] = useState<'' | 'run' | 'trace'>('')
@@ -60,7 +96,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
   const wantsInput = /\binput\s*\(/.test(code)
   return (
     <div className="runner">
-      <Editor value={code} onChange={(v) => { setCode(id, v); setError(null) }} label={label} errorLine={error?.line} minHeight={minHeight} />
+      <Editor value={code} onChange={(v) => { save(v); setError(null) }} label={label} errorLine={error?.line} minHeight={minHeight} />
       {wantsInput && (
         <label className="stdin">What you would type, one line for each input()
           <textarea rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} />
@@ -73,8 +109,9 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
             <button onClick={() => start('trace')}>Watch it move</button>
           </>
         )}
-        {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { clearCode(id); setError(null); setTraced(null) }}>Undo my changes</button>}
+        {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { save(undefined); setError(null); setTraced(null) }}>Undo my changes</button>}
       </div>
+      <Share code={code} stdin={wantsInput ? stdin : ''} viz={viz} />
       {notice && <p className="notice" role="status">{notice}</p>}
       {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'It ran fine, but nothing was printed. Try adding a print().')}</pre>}
       {error && <ErrorBox error={error} />}

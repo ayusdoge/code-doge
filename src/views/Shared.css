@@ -1,0 +1,6 @@
+.shared-keep h2 { margin-bottom: 0; }
+/* The Share button in every code runner. */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0; }
+.share [role='status']:not(:empty), .share label { flex: 1 1 100%; }
+.share [role='status'] p { margin: 0.2rem 0; }
+.share input { display: block; width: 100%; font-family: var(--mono); }

@@ -25,7 +25,7 @@ const theme = createTheme({
 type Props = { value: string; onChange?: (v: string) => void; label: string; activeLine?: number | null; errorLine?: number | null; minHeight?: string; maxHeight?: string }
 
 export function Editor({ value, onChange, label, activeLine, errorLine, minHeight, maxHeight = '30rem' }: Props) {
-  const extensions = useMemo(() => [python(), indentUnit.of('    '), EditorView.contentAttributes.of({ 'aria-label': label })], [label])
+  const extensions = useMemo(() => [python(), indentUnit.of('    '), EditorView.contentAttributes.of({ 'aria-label': onChange ? `${label}. To leave the code box, press Escape, then Tab.` : label })], [label, !onChange])
   const marks = useMemo(() => EditorView.decorations.compute(['doc'], (state: EditorState) => {
     const b = new RangeSetBuilder<Decoration>()
     const line = activeLine ?? errorLine

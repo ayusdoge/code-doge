@@ -47,6 +47,9 @@ export function stop(reason = 'Stopped.') {
   spawn()
 }
 
+/** Shared code could tamper with the worker, so the next page gets a new one. */
+export const discard = () => kill('Stopped.')
+
 function send<T>(message: object, opts: Pick<Job, 'onOutput' | 'limit'> = {}): Promise<T> {
   stop('Stopped because you started something else.')
   warmUp()

@@ -1,1 +1,1122 @@
-[]
+# Broken programs to repair. Exercise fields follow FORMAT.md. Each starter has one mistake, and
+# symptom says what the learner sees without naming the cause. Proven by scripts/bugs.test.mjs.
+- id: ticket-total
+  title: Movie tickets
+  level: easy
+  topic: Printing and input
+  prompt: |
+    Each movie ticket costs 50 rupees. The program reads how many tickets you want and prints the total cost.
+
+    For the input `3` it should print `Total: 150`.
+  symptom: You ask for 3 tickets and the total is a huge number that no ticket could cost.
+  starter: |
+    tickets = input("How many tickets? ")
+    total = tickets * 50
+    print("Total:", total)
+  tests:
+    - {stdin: "3", stdout: "Total: 150"}
+    - {stdin: "1", stdout: "Total: 50"}
+    - {stdin: "0", stdout: "Total: 0"}
+    - {stdin: "12", stdout: "Total: 600"}
+  hints:
+    - Look at the very long total. Which digit is repeated, and how many times?
+    - "`input()` always gives you text, even when the person types a number."
+    - Wrap the input in `int(...)` so that Python gets a number.
+  solution: |
+    tickets = int(input("How many tickets? "))
+    total = tickets * 50
+    print("Total:", total)
+  explanation: The input was text, and text times 50 repeats the text 50 times. When a sum gives a strangely long answer, check that every `input()` that should be a number is inside `int()` or `float()`.
+
+- id: name-card
+  title: Name card
+  level: easy
+  topic: Printing and input
+  prompt: |
+    The program reads a name and then a city, and prints one line about that person.
+
+    For the inputs `Meera` and `Pune` it should print `Meera lives in Pune`.
+  symptom: Everyone gets the same card. It shows curly brackets where the name and city should be.
+  starter: |
+    name = input("Name: ")
+    city = input("City: ")
+    print("{name} lives in {city}")
+  tests:
+    - {stdin: "Meera\nPune", stdout: "Meera lives in Pune"}
+    - {stdin: "Kabir\nDelhi", stdout: "Kabir lives in Delhi"}
+    - {stdin: "Tara\nNavi Mumbai", stdout: "Tara lives in Navi Mumbai"}
+    - {stdin: "Jo\nGoa", stdout: "Jo lives in Goa"}
+  hints:
+    - The two inputs are read correctly. Look at the `print` line.
+    - Python fills in curly brackets only in a special kind of string.
+    - Put one letter just before the opening quote mark. The letter is `f`.
+  solution: |
+    name = input("Name: ")
+    city = input("City: ")
+    print(f"{name} lives in {city}")
+  explanation: Without the `f`, the brackets are ordinary characters and get printed as they are. If you ever see curly brackets in your output, look for a missing `f` first.
+
+- id: pass-mark
+  title: Did they pass?
+  level: easy
+  topic: Conditions
+  prompt: |
+    `result(marks)` returns `"Pass"` when a student has 40 marks or more, and `"Fail"` when they have fewer.
+
+    `result(72)` should return `"Pass"` and `result(39)` should return `"Fail"`.
+  symptom: Most students get the correct result, but one student who just made it is told that they failed.
+  starter: |
+    def result(marks):
+        if marks > 40:
+            return "Pass"
+        return "Fail"
+  tests:
+    - {call: "result(72)", expect: "'Pass'"}
+    - {call: "result(39)", expect: "'Fail'"}
+    - {call: "result(40)", expect: "'Pass'"}
+    - {call: "result(41)", expect: "'Pass'"}
+    - {call: "result(0)", expect: "'Fail'"}
+  hints:
+    - Find the test that fails. What is special about that number?
+    - Read the condition aloud with 40 in place of `marks`. Is it true?
+    - "\"40 or more\" is written `>= 40`."
+  solution: |
+    def result(marks):
+        if marks >= 40:
+            return "Pass"
+        return "Fail"
+  explanation: The sign `>` leaves out 40 itself. Whenever a rule says "or more" or "at least", use `>=`, and always test the exact number at the border.
+
+- id: even-or-odd
+  title: Even or odd
+  level: easy
+  topic: Conditions
+  prompt: |
+    `kind(n)` returns `"even"` when `n` can be divided by 2 with nothing left over, and `"odd"` when it cannot.
+
+    `kind(4)` should return `"even"` and `kind(7)` should return `"odd"`.
+  symptom: The program does not start at all. Python stops at the second line and says the syntax is wrong.
+  starter: |
+    def kind(n):
+        if n % 2 = 0:
+            return "even"
+        return "odd"
+  tests:
+    - {call: "kind(4)", expect: "'even'"}
+    - {call: "kind(7)", expect: "'odd'"}
+    - {call: "kind(0)", expect: "'even'"}
+    - {call: "kind(1)", expect: "'odd'"}
+    - {call: "kind(-3)", expect: "'odd'"}
+  hints:
+    - Read the line that Python points at. Is it asking a question or storing a value?
+    - One equals sign means "store this". You need the sign that means "are these equal?".
+  solution: |
+    def kind(n):
+        if n % 2 == 0:
+            return "even"
+        return "odd"
+  explanation: A single `=` stores a value, while `==` compares two values. A condition after `if` asks a question, so it needs `==`.
+
+- id: add-up-to
+  title: Add up to n
+  level: easy
+  topic: Loops
+  prompt: |
+    `add_up_to(n)` adds all the whole numbers from 1 to `n`, including `n`, and returns the sum.
+
+    `add_up_to(4)` should return `10`, because 1 + 2 + 3 + 4 = 10. When `n` is 0 the answer is 0.
+  symptom: The answer is always too small. For 4 it gives 6 when it should give 10.
+  starter: |
+    def add_up_to(n):
+        total = 0
+        for i in range(1, n):
+            total += i
+        return total
+  tests:
+    - {call: "add_up_to(4)", expect: "10"}
+    - {call: "add_up_to(1)", expect: "1"}
+    - {call: "add_up_to(0)", expect: "0"}
+    - {call: "add_up_to(10)", expect: "55"}
+    - {call: "add_up_to(100)", expect: "5050"}
+  hints:
+    - How far is each answer from the right one? Compare that gap with `n`.
+    - Use the watch button on a test and look at the last value that `i` gets.
+    - "`range(1, n)` stops just before `n`. Move the end by one."
+  solution: |
+    def add_up_to(n):
+        total = 0
+        for i in range(1, n + 1):
+            total += i
+        return total
+  explanation: The end of a `range` is never included, so the last number was skipped. When a loop should include `n`, write `n + 1` as the end, and check the first and last values of the loop.
+
+- id: shopping-bill
+  title: Shopping bill
+  level: easy
+  topic: Loops
+  prompt: |
+    `bill(prices)` adds all the prices in a list and returns the total.
+
+    `bill([20, 35, 10])` should return `65`. An empty list gives `0`.
+  symptom: However many things you buy, the bill has only the price of the last one. With an empty basket, it crashes.
+  starter: |
+    def bill(prices):
+        for price in prices:
+            total = 0
+            total += price
+        return total
+  tests:
+    - {call: "bill([20, 35, 10])", expect: "65"}
+    - {call: "bill([99])", expect: "99"}
+    - {call: "bill([5, 5, 5, 5])", expect: "20"}
+    - {call: "bill([])", expect: "0"}
+  hints:
+    - Watch a test step by step and keep your eyes on `total`.
+    - One line should run only once, but it runs again for every price.
+    - Move `total = 0` above the loop.
+  solution: |
+    def bill(prices):
+        total = 0
+        for price in prices:
+            total += price
+        return total
+  explanation: The total was set back to 0 at the start of every round, so earlier prices were lost. Set up counters and totals before the loop, and only update them inside it.
+
+- id: last-in-line
+  title: Last in line
+  level: easy
+  topic: Lists
+  prompt: |
+    `last_person(line)` returns the last name in a list. The list always has at least one name.
+
+    `last_person(["Asha", "Ravi", "Noor"])` should return `"Noor"`.
+  symptom: It never gives an answer. Every list ends in an error about an index being out of range.
+  starter: |
+    def last_person(line):
+        size = len(line)
+        return line[size]
+  tests:
+    - {call: "last_person(['Asha', 'Ravi', 'Noor'])", expect: "'Noor'"}
+    - {call: "last_person(['Asha'])", expect: "'Asha'"}
+    - {call: "last_person(['Dev', 'Isha'])", expect: "'Isha'"}
+    - {call: "last_person(['A', 'B', 'C', 'D', 'E'])", expect: "'E'"}
+  hints:
+    - Take a list of 3 names and write the index under each one. Start from 0.
+    - With 3 names, the indexes are 0, 1 and 2. Which one does the code ask for?
+    - The last index is always one less than the size.
+  solution: |
+    def last_person(line):
+        size = len(line)
+        return line[size - 1]
+  explanation: Counting starts at 0, so a list of 3 items has no index 3. The last index is `len(line) - 1`, and `line[-1]` is a short way to write it.
+
+- id: tidy-name
+  title: Tidy the name
+  level: easy
+  topic: Strings
+  prompt: |
+    People often type extra spaces around their name. `tidy(name)` removes the spaces at both ends and makes every letter a capital.
+
+    `tidy("  asha ")` should return `"ASHA"`.
+  symptom: The letters become capitals, but the extra spaces are still there.
+  starter: |
+    def tidy(name):
+        name.strip()
+        return name.upper()
+  tests:
+    - {call: "tidy('  asha ')", expect: "'ASHA'"}
+    - {call: "tidy('ravi')", expect: "'RAVI'"}
+    - {call: "tidy('noor   ')", expect: "'NOOR'"}
+    - {call: "tidy('  mary ann ')", expect: "'MARY ANN'"}
+    - {call: "tidy('   ')", expect: "''"}
+  hints:
+    - "`strip()` is the right tool. What happens to the value it gives back?"
+    - A string can never be changed. Its methods hand you a new string.
+    - Store the new string with `name = ...`.
+  solution: |
+    def tidy(name):
+        name = name.strip()
+        return name.upper()
+  explanation: "`strip()` made a clean copy, but nobody kept it. String methods never change the original, so a line with only `name.strip()` does nothing useful. Store the result or return it."
+
+- id: garden-area
+  title: Area of a garden
+  level: easy
+  topic: Functions
+  prompt: |
+    `area(width, length)` returns the area of a garden, which is the width times the length.
+
+    `area(3, 4)` should return `12`.
+  symptom: The right number appears on the screen, but anyone who calls the function gets `None` back.
+  starter: |
+    def area(width, length):
+        answer = width * length
+        print(answer)
+  tests:
+    - {call: "area(3, 4)", expect: "12"}
+    - {call: "area(5, 5)", expect: "25"}
+    - {call: "area(7, 0)", expect: "0"}
+    - {call: "area(2, 3) + area(1, 4)", expect: "10"}
+  hints:
+    - The multiplication is fine. Look at what the function does with the answer.
+    - Showing a value on the screen and handing it back to the caller are different things.
+    - Use `return` in the last line.
+  solution: |
+    def area(width, length):
+        answer = width * length
+        return answer
+  explanation: "`print` only shows a value to a person. `return` gives it to the code that called the function. If you get `None` where you expected a value, look for a missing `return`."
+
+- id: count-vowels
+  title: Count the vowels
+  level: easy
+  topic: Strings
+  prompt: |
+    `count_vowels(word)` returns how many letters of a small-letter word are vowels: a, e, i, o or u.
+
+    `count_vowels("banana")` should return `3`. An empty word gives `0`.
+  symptom: The answer is never more than 1, even for a word full of vowels. An empty word gives `None`.
+  starter: |
+    def count_vowels(word):
+        count = 0
+        for letter in word:
+            if letter in "aeiou":
+                count += 1
+            return count
+  tests:
+    - {call: "count_vowels('banana')", expect: "3"}
+    - {call: "count_vowels('sky')", expect: "0"}
+    - {call: "count_vowels('aeiou')", expect: "5"}
+    - {call: "count_vowels('')", expect: "0"}
+    - {call: "count_vowels('mango')", expect: "2"}
+  hints:
+    - Watch the test with `banana`. How many letters does the loop look at?
+    - A function ends as soon as it reaches `return`.
+    - Check how far each line is pushed to the right. One line should not be part of the loop.
+  solution: |
+    def count_vowels(word):
+        count = 0
+        for letter in word:
+            if letter in "aeiou":
+                count += 1
+        return count
+  explanation: The `return` was inside the loop, so the function ended after the first letter. If a loop seems to run only once, check the indentation of the `return` below it.
+
+- id: average-marks
+  title: Average marks
+  level: easy
+  topic: Functions
+  prompt: |
+    `average(marks)` returns the average of a list of marks. The answer can have a decimal part. The list is never empty.
+
+    `average([7, 8])` should return `7.5`.
+  symptom: Some averages are right, but the part after the decimal point always goes missing.
+  starter: |
+    def average(marks):
+        total = sum(marks)
+        return total // len(marks)
+  tests:
+    - {call: "average([7, 8])", expect: "7.5"}
+    - {call: "average([10, 20, 30])", expect: "20"}
+    - {call: "average([1, 2])", expect: "1.5"}
+    - {call: "average([9])", expect: "9"}
+    - {call: "average([5, 6, 6, 6])", expect: "5.75"}
+  hints:
+    - The total is correct. Look closely at the division.
+    - Python has two division signs. One of them throws away the decimal part.
+    - Use a single `/`.
+  solution: |
+    def average(marks):
+        total = sum(marks)
+        return total / len(marks)
+  explanation: "`//` rounds down to a whole number, while `/` keeps the decimal part. Use `//` only when you really want whole groups, such as full boxes or full hours."
+
+- id: canteen-price
+  title: Canteen prices
+  level: easy
+  topic: Dictionaries
+  prompt: |
+    `price_of(menu, item)` looks up the price of an item in a dictionary. If the item is not on the menu, it returns `0`.
+
+    With the menu `{"tea": 10, "samosa": 15}`, the price of `"tea"` is `10` and the price of `"pizza"` is `0`.
+  symptom: It works for things the canteen sells. Ask for anything else and the program crashes.
+  starter: |
+    def price_of(menu, item):
+        price = menu[item]
+        return price
+  tests:
+    - {call: "price_of({'tea': 10, 'samosa': 15}, 'tea')", expect: "10"}
+    - {call: "price_of({'tea': 10, 'samosa': 15}, 'samosa')", expect: "15"}
+    - {call: "price_of({'tea': 10, 'samosa': 15}, 'pizza')", expect: "0"}
+    - {call: "price_of({}, 'tea')", expect: "0"}
+  hints:
+    - Read the name of the error. Which word does it complain about?
+    - Square brackets work only when the key is really in the dictionary.
+    - "`menu.get(item, 0)` gives 0 when the key is missing."
+  solution: |
+    def price_of(menu, item):
+        price = menu.get(item, 0)
+        return price
+  explanation: "`menu[item]` raises a `KeyError` when the key is missing. Use `get` with a default value, or check with `in` first, whenever a key might not be there."
+
+- id: letter-grade
+  title: Letter grades
+  level: medium
+  topic: Conditions
+  prompt: |
+    `grade(marks)` returns a letter:
+
+    - `"A"` for 80 or more
+    - `"B"` for 60 to 79
+    - `"C"` for 40 to 59
+    - `"F"` for anything below 40
+
+    `grade(85)` should return `"A"`.
+  symptom: The best students are upset. Nobody ever gets an A or a B, but the weaker grades are correct.
+  starter: |
+    def grade(marks):
+        letter = "F"
+        if marks >= 80:
+            letter = "A"
+        if marks >= 60:
+            letter = "B"
+        if marks >= 40:
+            letter = "C"
+        return letter
+  tests:
+    - {call: "grade(85)", expect: "'A'"}
+    - {call: "grade(80)", expect: "'A'"}
+    - {call: "grade(79)", expect: "'B'"}
+    - {call: "grade(60)", expect: "'B'"}
+    - {call: "grade(45)", expect: "'C'"}
+    - {call: "grade(12)", expect: "'F'"}
+  hints:
+    - Watch the test for 85 and see how many times `letter` changes.
+    - 85 is more than 80, but it is also more than 60 and more than 40.
+    - After one condition matches, the others should be skipped. Python has a word for that, `elif`.
+  solution: |
+    def grade(marks):
+        letter = "F"
+        if marks >= 80:
+            letter = "A"
+        elif marks >= 60:
+            letter = "B"
+        elif marks >= 40:
+            letter = "C"
+        return letter
+  explanation: Separate `if` lines are all checked, so a later match replaced the correct letter. Use `elif` when only one of several choices should win.
+
+- id: no-negatives
+  title: Remove the negatives
+  level: medium
+  topic: Lists
+  prompt: |
+    `remove_negatives(nums)` returns the list without its negative numbers. The other numbers stay in the same order.
+
+    `remove_negatives([4, -1, -2, 7])` should return `[4, 7]`.
+  symptom: It works when the negative numbers are far apart. When two of them sit side by side, one is left behind.
+  starter: |
+    def remove_negatives(nums):
+        for n in nums:
+            if n < 0:
+                nums.remove(n)
+        return nums
+  tests:
+    - {call: "remove_negatives([4, -1, -2, 7])", expect: "[4, 7]"}
+    - {call: "remove_negatives([3, -5, 6])", expect: "[3, 6]"}
+    - {call: "remove_negatives([-1, -2, -3])", expect: "[]"}
+    - {call: "remove_negatives([1, 2])", expect: "[1, 2]"}
+    - {call: "remove_negatives([])", expect: "[]"}
+    - {call: "remove_negatives([0, -9, -9, 0])", expect: "[0, 0]"}
+  hints:
+    - Watch the first test. Which number does `n` never become?
+    - After a removal, everything to the right moves one place left, but the loop still steps forward.
+    - Loop over a copy of the list, such as `nums[:]`, and remove from the real one.
+  solution: |
+    def remove_negatives(nums):
+        for n in nums[:]:
+            if n < 0:
+                nums.remove(n)
+        return nums
+  explanation: Removing an item during the loop shifted the next one into its place, and the loop stepped over it. Never add to or remove from a list while looping over it. Loop over a copy or build a new list.
+
+- id: task-list
+  title: New task list
+  level: medium
+  topic: Functions
+  prompt: |
+    `add_task(task, tasks)` adds a task to a list and returns that list. If no list is given, it starts a new empty one.
+
+    `add_task("read")` should return `["read"]`, no matter how many times the function was called before. `add_task("cook", ["read"])` should return `["read", "cook"]`.
+  symptom: The first call is perfect. The next time you start a new list, old tasks are already in it.
+  starter: |
+    def add_task(task, tasks=[]):
+        tasks.append(task)
+        return tasks
+  tests:
+    - {call: "add_task('read')", expect: "['read']"}
+    - {call: "add_task('cook', ['read'])", expect: "['read', 'cook']"}
+    - {call: "[add_task('read'), add_task('cook')]", expect: "[['read'], ['cook']]"}
+    - {call: "[len(add_task(name)) for name in ['a', 'b', 'c']]", expect: "[1, 1, 1]"}
+    - {call: "add_task('nap', [])", expect: "['nap']"}
+  hints:
+    - The body of the function is fine. Look at the first line.
+    - Python makes a default value only once, when it reads the `def` line. Every call shares it.
+    - Use `tasks=None` as the default, and make a new list inside the function when `tasks is None`.
+  solution: |
+    def add_task(task, tasks=None):
+        if tasks is None:
+            tasks = []
+        tasks.append(task)
+        return tasks
+  explanation: All calls without a list were sharing the same default list. Never use a list or a dictionary as a default value. Use `None` and make a fresh one inside.
+
+- id: group-names
+  title: Group names by letter
+  level: medium
+  topic: Dictionaries
+  prompt: |
+    `group_names(names)` puts names into a dictionary by their first letter. Each letter has a list of names, in the order they came.
+
+    `group_names(["Asha", "Ravi", "Amit"])` should return `{"A": ["Asha", "Amit"], "R": ["Ravi"]}`.
+  symptom: Every letter has exactly one name in its list, even when several names start with that letter.
+  starter: |
+    def group_names(names):
+        groups = {}
+        for name in names:
+            first = name[0]
+            groups[first] = []
+            groups[first].append(name)
+        return groups
+  tests:
+    - {call: "group_names(['Asha', 'Ravi', 'Amit'])", expect: "{'A': ['Asha', 'Amit'], 'R': ['Ravi']}"}
+    - {call: "group_names(['Noor'])", expect: "{'N': ['Noor']}"}
+    - {call: "group_names([])", expect: "{}"}
+    - {call: "group_names(['Dev', 'Diya', 'Dia'])", expect: "{'D': ['Dev', 'Diya', 'Dia']}"}
+    - {call: "group_names(['Sam', 'Tara'])", expect: "{'S': ['Sam'], 'T': ['Tara']}"}
+  hints:
+    - Watch what happens to the list for `A` when the second name with A arrives.
+    - An empty list should be made only the first time a letter is seen.
+    - Put `if first not in groups:` before the line that makes the empty list.
+  solution: |
+    def group_names(names):
+        groups = {}
+        for name in names:
+            first = name[0]
+            if first not in groups:
+                groups[first] = []
+            groups[first].append(name)
+        return groups
+  explanation: A new empty list replaced the old one each time, so earlier names were lost. When you collect things under a key, first check whether the key is already there.
+
+- id: warmest-day
+  title: The warmest day
+  level: medium
+  topic: Lists
+  prompt: |
+    `warmest(temps)` returns the highest temperature in a list. The list has at least one number, and temperatures can be below zero.
+
+    `warmest([21, 30, 25])` should return `30`.
+  symptom: It works all summer. In a freezing week in Ladakh it reports a temperature that never happened.
+  starter: |
+    def warmest(temps):
+        best = 0
+        for t in temps:
+            if t > best:
+                best = t
+        return best
+  tests:
+    - {call: "warmest([21, 30, 25])", expect: "30"}
+    - {call: "warmest([-8, -3, -12])", expect: "-3"}
+    - {call: "warmest([-5])", expect: "-5"}
+    - {call: "warmest([-2, 4, 1])", expect: "4"}
+    - {call: "warmest([7, 7])", expect: "7"}
+  hints:
+    - The failing tests have something in common. Look at the signs.
+    - What is `best` before the loop starts? Is that number in the list?
+    - Start with a real value from the list, such as the first one.
+  solution: |
+    def warmest(temps):
+        best = temps[0]
+        for t in temps:
+            if t > best:
+                best = t
+        return best
+  explanation: Starting from 0 meant that no negative number could ever win. When you search for the largest or smallest value, start with the first item, not with a guess.
+
+- id: mirror-words
+  title: Mirror words
+  level: medium
+  topic: Strings
+  prompt: |
+    `is_mirror(text)` returns `True` when the text reads the same forwards and backwards. Spaces do not matter, and neither do capital letters.
+
+    `is_mirror("Never odd or even")` should return `True`.
+  symptom: Simple words such as "level" work. A phrase with spaces or capital letters is rejected, even when it should pass.
+  starter: |
+    def is_mirror(text):
+        letters = text.replace(" ", "").lower()
+        backwards = text[::-1]
+        return letters == backwards
+  tests:
+    - {call: "is_mirror('level')", expect: "True"}
+    - {call: "is_mirror('Never odd or even')", expect: "True"}
+    - {call: "is_mirror('Madam')", expect: "True"}
+    - {call: "is_mirror('hello')", expect: "False"}
+    - {call: "is_mirror('')", expect: "True"}
+    - {call: "is_mirror('my gym')", expect: "True"}
+  hints:
+    - Watch the test for `Madam` and compare the two strings just before the last line.
+    - One string was cleaned and the other was not.
+    - Reverse `letters`, not `text`.
+  solution: |
+    def is_mirror(text):
+        letters = text.replace(" ", "").lower()
+        backwards = letters[::-1]
+        return letters == backwards
+  explanation: The code cleaned the text but then reversed the original. After you make a cleaned version of something, check that every later line uses the clean one.
+
+- id: total-by-recursion
+  title: Total by recursion
+  level: medium
+  topic: Recursion
+  prompt: |
+    `total(nums)` adds the numbers in a list by calling itself. It takes the first number and adds the total of the rest.
+
+    `total([2, 5, 1])` should return `8`. The total of an empty list is `0`.
+  symptom: Every list ends in an error, even a list with only one number in it.
+  starter: |
+    def total(nums):
+        first = nums[0]
+        rest = nums[1:]
+        return first + total(rest)
+  tests:
+    - {call: "total([2, 5, 1])", expect: "8"}
+    - {call: "total([9])", expect: "9"}
+    - {call: "total([])", expect: "0"}
+    - {call: "total([-1, 1])", expect: "0"}
+    - {call: "total([1, 2, 3, 4, 5])", expect: "15"}
+  hints:
+    - Write down the list in each call. What does the list look like in the last call?
+    - Every recursive function needs a case where it stops calling itself.
+    - "At the top, add a check: when the list is empty, return 0."
+  solution: |
+    def total(nums):
+        if not nums:
+            return 0
+        first = nums[0]
+        rest = nums[1:]
+        return first + total(rest)
+  explanation: There was no base case, so the function went on to an empty list and asked for its first item. Write the base case first, before you write the recursive call.
+
+- id: find-the-seat
+  title: Find the seat
+  level: medium
+  topic: Searching
+  prompt: |
+    `find_seat(names, wanted)` returns the position of a name in a list, counting from 0. If the name is not there, it returns `-1`.
+
+    `find_seat(["Asha", "Ravi", "Noor"], "Noor")` should return `2`.
+  symptom: It finds the person in the first seat. It says that everybody else is missing.
+  starter: |
+    def find_seat(names, wanted):
+        for i in range(len(names)):
+            if names[i] == wanted:
+                return i
+            else:
+                return -1
+  tests:
+    - {call: "find_seat(['Asha', 'Ravi', 'Noor'], 'Noor')", expect: "2"}
+    - {call: "find_seat(['Asha', 'Ravi', 'Noor'], 'Asha')", expect: "0"}
+    - {call: "find_seat(['Asha', 'Ravi', 'Noor'], 'Ravi')", expect: "1"}
+    - {call: "find_seat(['Asha', 'Ravi', 'Noor'], 'Dev')", expect: "-1"}
+    - {call: "find_seat([], 'Asha')", expect: "-1"}
+  hints:
+    - How many seats does the loop check before the function ends?
+    - One wrong seat does not prove that the person is missing. When can you be sure?
+    - Remove the `else`, and return `-1` only after the loop has finished.
+  solution: |
+    def find_seat(names, wanted):
+        for i in range(len(names)):
+            if names[i] == wanted:
+                return i
+        return -1
+  explanation: The function gave up after looking at one item. In a search you can answer "found" inside the loop, but you can answer "not found" only after the whole loop.
+
+- id: sort-heights
+  title: Sort by height
+  level: medium
+  topic: Sorting
+  prompt: |
+    `sort_heights(heights)` sorts a list from smallest to largest with bubble sort. It compares neighbours and swaps them when they are in the wrong order. It returns the list.
+
+    `sort_heights([150, 120, 140])` should return `[120, 140, 150]`.
+  symptom: The list that comes back is in order, but some heights are gone and others appear twice.
+  starter: |
+    def sort_heights(heights):
+        n = len(heights)
+        for done in range(n):
+            for i in range(n - 1 - done):
+                if heights[i] > heights[i + 1]:
+                    heights[i] = heights[i + 1]
+                    heights[i + 1] = heights[i]
+        return heights
+  tests:
+    - {call: "sort_heights([150, 120, 140])", expect: "[120, 140, 150]"}
+    - {call: "sort_heights([1, 2, 3])", expect: "[1, 2, 3]"}
+    - {call: "sort_heights([2, 1])", expect: "[1, 2]"}
+    - {call: "sort_heights([])", expect: "[]"}
+    - {call: "sort_heights([5, 4, 3, 2, 1])", expect: "[1, 2, 3, 4, 5]"}
+    - {call: "sort_heights([7, 3, 7, 3])", expect: "[3, 3, 7, 7]"}
+  hints:
+    - The loops and the comparison are fine. Watch the test for `[2, 1]` very slowly.
+    - After the first line of the swap, where is the bigger number kept?
+    - "Python can swap in one line: `a, b = b, a`."
+  solution: |
+    def sort_heights(heights):
+        n = len(heights)
+        for done in range(n):
+            for i in range(n - 1 - done):
+                if heights[i] > heights[i + 1]:
+                    heights[i], heights[i + 1] = heights[i + 1], heights[i]
+        return heights
+  explanation: The first line of the swap wrote over a value before it was saved, so both places got the same number. Swap both in one line, or keep one value in a spare variable. If items vanish during a sort, look at the swap.
+
+- id: ticket-counter
+  title: Ticket counter
+  level: medium
+  topic: Stacks and queues
+  prompt: |
+    People stand in a queue at a ticket counter. `serve(people, count)` serves that many people and returns their names in the order they were served. The person who came first is served first. If the queue becomes empty, it stops.
+
+    `serve(["Asha", "Ravi", "Noor"], 2)` should return `["Asha", "Ravi"]`.
+  symptom: People are shouting at the counter. The person who came last gets a ticket before everyone else.
+  starter: |
+    def serve(people, count):
+        queue = list(people)
+        served = []
+        while queue and len(served) < count:
+            person = queue.pop()
+            served.append(person)
+        return served
+  tests:
+    - {call: "serve(['Asha', 'Ravi', 'Noor'], 2)", expect: "['Asha', 'Ravi']"}
+    - {call: "serve(['Asha', 'Ravi', 'Noor'], 3)", expect: "['Asha', 'Ravi', 'Noor']"}
+    - {call: "serve(['Asha'], 5)", expect: "['Asha']"}
+    - {call: "serve([], 2)", expect: "[]"}
+    - {call: "serve(['Dev', 'Isha'], 0)", expect: "[]"}
+  hints:
+    - Which end of the list has the person who came first?
+    - Find the line that takes a person out of the queue. Which end does it take from?
+    - "`pop()` takes the last item. `pop(0)` takes the first."
+  solution: |
+    def serve(people, count):
+        queue = list(people)
+        served = []
+        while queue and len(served) < count:
+            person = queue.pop(0)
+            served.append(person)
+        return served
+  explanation: "`pop()` takes from the end, which makes the list behave like a stack. A queue must take from the front. For long queues, use a `deque` and its `popleft()`, because `pop(0)` has to move every other item."
+
+- id: matching-brackets
+  title: Matching brackets
+  level: medium
+  topic: Stacks and queues
+  prompt: |
+    `balanced(text)` returns `True` when every round bracket that opens is also closed, in the right order. The text can have other characters, and they are ignored.
+
+    `balanced("(a + b) * (c)")` should return `True` and `balanced(")(")` should return `False`.
+  symptom: It catches a closing bracket that has no partner. But it is happy with `((`, which nobody ever closed.
+  starter: |
+    def balanced(text):
+        stack = []
+        for ch in text:
+            if ch == "(":
+                stack.append(ch)
+            elif ch == ")":
+                if not stack:
+                    return False
+                stack.pop()
+        return True
+  tests:
+    - {call: "balanced('(a + b) * (c)')", expect: "True"}
+    - {call: "balanced(')(')", expect: "False"}
+    - {call: "balanced('((')", expect: "False"}
+    - {call: "balanced('(()')", expect: "False"}
+    - {call: "balanced('')", expect: "True"}
+    - {call: "balanced('(())')", expect: "True"}
+  hints:
+    - Watch the test for `((`. What is in the stack when the loop ends?
+    - Anything still in the stack is a bracket that was never closed.
+    - The last line should return `True` only when the stack is empty.
+  solution: |
+    def balanced(text):
+        stack = []
+        for ch in text:
+            if ch == "(":
+                stack.append(ch)
+            elif ch == ")":
+                if not stack:
+                    return False
+                stack.pop()
+        return not stack
+  explanation: The code never looked at what was left over after the loop. When you use a stack, always ask what it means if the stack still has something in it at the end.
+
+- id: count-coaches
+  title: Count the coaches
+  level: medium
+  topic: Linked lists
+  prompt: |
+    A train is a linked list, and each coach points to the next one. `count_coaches(head)` returns how many coaches there are.
+
+    A train with coaches `5 -> 8 -> 2` has `3` coaches. When `head` is `None` there is no train, and the answer is `0`.
+
+    The helper `from_list` builds a train for the tests.
+  symptom: The count is always one too small, and asking about a train with no coaches crashes the program.
+  support: &links |
+    class Node:
+        def __init__(self, val, next=None):
+            self.val = val
+            self.next = next
+
+    def from_list(values):
+        """Make a linked list and return its head."""
+        head = None
+        for val in reversed(values):
+            head = Node(val, head)
+        return head
+
+    def to_list(head):
+        """Return the values of a linked list as a normal list."""
+        values = []
+        while head is not None:
+            values.append(head.val)
+            head = head.next
+        return values
+  starter: |
+    def count_coaches(head):
+        count = 0
+        coach = head
+        while coach.next is not None:
+            count += 1
+            coach = coach.next
+        return count
+  tests:
+    - {call: "count_coaches(from_list([5, 8, 2]))", expect: "3"}
+    - {call: "count_coaches(from_list([7]))", expect: "1"}
+    - {call: "count_coaches(None)", expect: "0"}
+    - {call: "count_coaches(from_list([1, 2, 3, 4, 5, 6]))", expect: "6"}
+  hints:
+    - Watch the train with one coach. Does the loop run at all?
+    - The loop stops when it reaches the last coach, before counting it.
+    - Ask whether `coach` itself is `None`, not whether the next one is.
+  solution: |
+    def count_coaches(head):
+        count = 0
+        coach = head
+        while coach is not None:
+            count += 1
+            coach = coach.next
+        return count
+  explanation: Checking `coach.next` stops at the last node without counting it, and it crashes when there is no node at all. To visit every node, loop while the node itself is not `None`. Test with zero nodes and with one node.
+
+- id: page-search
+  title: Search the sorted pages
+  level: hard
+  topic: Searching
+  prompt: |
+    `find_page(pages, target)` uses binary search on a sorted list of different numbers. It returns the index of `target`, or `-1` when it is not there.
+
+    `find_page([3, 8, 12, 20], 12)` should return `2`.
+  symptom: Many searches work. Some numbers that are clearly in the list are reported as missing, and a list with one number never finds it.
+  starter: |
+    def find_page(pages, target):
+        low = 0
+        high = len(pages) - 1
+        while low < high:
+            mid = (low + high) // 2
+            if pages[mid] == target:
+                return mid
+            if pages[mid] < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+        return -1
+  tests:
+    - {call: "find_page([3, 8, 12, 20], 12)", expect: "2"}
+    - {call: "find_page([3, 8, 12, 20], 8)", expect: "1"}
+    - {call: "find_page([3, 8, 12, 20], 3)", expect: "0"}
+    - {call: "find_page([3, 8, 12, 20], 20)", expect: "3"}
+    - {call: "find_page([5], 5)", expect: "0"}
+    - {call: "find_page([], 5)", expect: "-1"}
+    - {call: "find_page([3, 8, 12, 20], 9)", expect: "-1"}
+  hints:
+    - Watch the list with one number. What are `low` and `high` before the loop?
+    - When `low` and `high` are equal, there is still one item left to check.
+    - The loop should also run when `low` equals `high`.
+  solution: |
+    def find_page(pages, target):
+        low = 0
+        high = len(pages) - 1
+        while low <= high:
+            mid = (low + high) // 2
+            if pages[mid] == target:
+                return mid
+            if pages[mid] < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+        return -1
+  explanation: The loop ended while one item was still unchecked. When `high` is the last real index, the condition must be `low <= high`. Always test binary search with one item, and with the first and last items.
+
+- id: merge-queues
+  title: Merge two sorted lists
+  level: hard
+  topic: Sorting
+  prompt: |
+    `merge(a, b)` joins two sorted lists into one sorted list. It is the main step of merge sort.
+
+    `merge([1, 4], [2, 9])` should return `[1, 2, 4, 9]`. Either list can be empty.
+  symptom: Sometimes the answer is perfect. At other times the largest numbers are missing from the end.
+  starter: |
+    def merge(a, b):
+        result = []
+        i = 0
+        j = 0
+        while i < len(a) and j < len(b):
+            if a[i] <= b[j]:
+                result.append(a[i])
+                i += 1
+            else:
+                result.append(b[j])
+                j += 1
+        result.extend(a[i:])
+        return result
+  tests:
+    - {call: "merge([1, 4], [2, 9])", expect: "[1, 2, 4, 9]"}
+    - {call: "merge([5, 8], [1, 2])", expect: "[1, 2, 5, 8]"}
+    - {call: "merge([], [3, 6])", expect: "[3, 6]"}
+    - {call: "merge([3, 6], [])", expect: "[3, 6]"}
+    - {call: "merge([], [])", expect: "[]"}
+    - {call: "merge([1, 1], [1, 2, 7])", expect: "[1, 1, 1, 2, 7]"}
+  hints:
+    - Compare a test that passes with one that fails. Which list has the largest number?
+    - The loop stops as soon as one list is finished. What happens to the rest of the other list?
+    - The code adds what is left of `a`. Do the same for `b`.
+  solution: |
+    def merge(a, b):
+        result = []
+        i = 0
+        j = 0
+        while i < len(a) and j < len(b):
+            if a[i] <= b[j]:
+                result.append(a[i])
+                i += 1
+            else:
+                result.append(b[j])
+                j += 1
+        result.extend(a[i:])
+        result.extend(b[j:])
+        return result
+  explanation: The leftovers of `b` were never added. After a loop that walks through two lists together, handle the rest of both lists. The one that is already finished adds nothing, so it does no harm.
+
+- id: turn-the-train
+  title: Turn the train around
+  level: hard
+  topic: Linked lists
+  prompt: |
+    `reverse(head)` reverses a linked list by changing the links, and returns the new head.
+
+    `1 -> 2 -> 3` should become `3 -> 2 -> 1`. When `head` is `None`, the answer is `None`.
+
+    The helpers `from_list` and `to_list` change a normal list into a linked list and back for the tests.
+  symptom: After the turn, only the first coach is left. The rest of the train has disappeared.
+  support: *links
+  starter: |
+    def reverse(head):
+        before = None
+        node = head
+        while node is not None:
+            node.next = before
+            after = node.next
+            before = node
+            node = after
+        return before
+  tests:
+    - {call: "to_list(reverse(from_list([1, 2, 3])))", expect: "[3, 2, 1]"}
+    - {call: "to_list(reverse(from_list([4, 9])))", expect: "[9, 4]"}
+    - {call: "to_list(reverse(from_list([5])))", expect: "[5]"}
+    - {call: "to_list(reverse(None))", expect: "[]"}
+    - {call: "to_list(reverse(from_list([6, 6, 1, 8])))", expect: "[8, 1, 6, 6]"}
+  hints:
+    - Watch the first round of the loop and look at the value of `after`.
+    - The link to the rest of the train is changed before anyone writes it down.
+    - Swap the first two lines inside the loop.
+  solution: |
+    def reverse(head):
+        before = None
+        node = head
+        while node is not None:
+            after = node.next
+            node.next = before
+            before = node
+            node = after
+        return before
+  explanation: The link was replaced before it was saved, so the rest of the list was lost. Before you change a `next` link, store the old one. Drawing the arrows on paper for two nodes makes this easy to see.
+
+- id: grow-the-tree
+  title: Grow a search tree
+  level: hard
+  topic: Trees
+  prompt: |
+    In a binary search tree, smaller values go to the left and larger values go to the right. `insert(node, val)` puts a new value in its place and returns the root of the tree. A value that is already there is not added again.
+
+    The helper `build(values)` starts with no tree and calls your `insert` once for each value. The helper `in_order(node)` lists the values from left to right. `in_order(build([5, 2, 8]))` should give `[2, 5, 8]`.
+  symptom: The first value is stored. Every value after that seems to be accepted, but it never shows up in the tree.
+  support: |
+    class Node:
+        def __init__(self, val):
+            self.val = val
+            self.left = None
+            self.right = None
+
+    def build(values):
+        """Insert the values one by one and return the root."""
+        root = None
+        for val in values:
+            root = insert(root, val)
+        return root
+
+    def in_order(node):
+        """Return the values from left to right."""
+        if node is None:
+            return []
+        return in_order(node.left) + [node.val] + in_order(node.right)
+  starter: |
+    def insert(node, val):
+        if node is None:
+            return Node(val)
+        if val < node.val:
+            insert(node.left, val)
+        elif val > node.val:
+            insert(node.right, val)
+        return node
+  tests:
+    - {call: "in_order(build([5, 2, 8]))", expect: "[2, 5, 8]"}
+    - {call: "in_order(build([5]))", expect: "[5]"}
+    - {call: "in_order(build([4, 4]))", expect: "[4]"}
+    - {call: "in_order(build([5, 2, 8, 1, 3, 9]))", expect: "[1, 2, 3, 5, 8, 9]"}
+    - {call: "build([5, 2, 8]).val", expect: "5"}
+    - {call: "in_order(build([1, 2, 3, 4]))", expect: "[1, 2, 3, 4]"}
+  hints:
+    - A new node really is made. Who keeps it after the inner call ends?
+    - The inner call returns a node, and that node must be joined to its parent.
+    - Store the results in `node.left` and `node.right`.
+  solution: |
+    def insert(node, val):
+        if node is None:
+            return Node(val)
+        if val < node.val:
+            node.left = insert(node.left, val)
+        elif val > node.val:
+            node.right = insert(node.right, val)
+        return node
+  explanation: The new node was returned, but no parent pointed to it, so it was lost. When a recursive function returns a part of the tree, the caller must store it. A recursive call alone on a line is worth a second look.
+
+- id: nearest-leaf
+  title: The nearest leaf
+  level: hard
+  topic: Trees
+  prompt: |
+    A leaf is a node with no children. `nearest_leaf(root)` returns how many nodes are on the shortest path from the root down to a leaf, counting both ends. An empty tree gives `0`.
+
+    In the first test, the root `1` has the children `2` and `3`, and `2` has the child `4`. The nearest leaf is `3`, so the answer is `2`.
+  symptom: Full trees give the right answer. In a tree where a node has only one child, the answer is too small.
+  support: |
+    class Node:
+        def __init__(self, val, left=None, right=None):
+            self.val = val
+            self.left = left
+            self.right = right
+  starter: |
+    def nearest_leaf(root):
+        if root is None:
+            return 0
+        left = nearest_leaf(root.left)
+        right = nearest_leaf(root.right)
+        return 1 + min(left, right)
+  tests:
+    - {call: "nearest_leaf(Node(1, Node(2, Node(4)), Node(3)))", expect: "2"}
+    - {call: "nearest_leaf(Node(1, Node(2)))", expect: "2"}
+    - {call: "nearest_leaf(Node(1, None, Node(2, None, Node(3))))", expect: "3"}
+    - {call: "nearest_leaf(Node(1))", expect: "1"}
+    - {call: "nearest_leaf(None)", expect: "0"}
+    - {call: "nearest_leaf(Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7))))", expect: "3"}
+  hints:
+    - Draw the tree of the second test. Is the root a leaf?
+    - A missing child gives 0, and `min` picks that 0, although there is no leaf on that side.
+    - When one side is missing, use the other side. `1 + max(left, right)` does that, because the missing side is 0.
+  solution: |
+    def nearest_leaf(root):
+        if root is None:
+            return 0
+        left = nearest_leaf(root.left)
+        right = nearest_leaf(root.right)
+        if root.left is None or root.right is None:
+            return 1 + max(left, right)
+        return 1 + min(left, right)
+  explanation: An empty side was treated as a path to a leaf. In tree problems, always test a node with exactly one child, because that is where most mistakes hide.
+
+- id: pack-the-bag
+  title: Every way to pack a bag
+  level: hard
+  topic: Recursion
+  prompt: |
+    `all_bags(items)` returns every way to choose things for a bag, from an empty bag to a bag with everything. For each item it first tries leaving it out and then taking it.
+
+    `all_bags(["pen", "cup"])` should return `[[], ["cup"], ["pen"], ["pen", "cup"]]`.
+  symptom: The number of bags is right, but every single bag in the answer is empty.
+  starter: |
+    def all_bags(items):
+        result = []
+        bag = []
+
+        def choose(i):
+            if i == len(items):
+                result.append(bag)
+                return
+            choose(i + 1)
+            bag.append(items[i])
+            choose(i + 1)
+            bag.pop()
+
+        choose(0)
+        return result
+  tests:
+    - {call: "all_bags(['pen', 'cup'])", expect: "[[], ['cup'], ['pen'], ['pen', 'cup']]"}
+    - {call: "all_bags(['pen'])", expect: "[[], ['pen']]"}
+    - {call: "all_bags([])", expect: "[[]]"}
+    - {call: "all_bags([1, 2, 3])", expect: "[[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]"}
+    - {call: "len(all_bags([1, 2, 3, 4]))", expect: "16"}
+  hints:
+    - Watch the test with one item. How many different lists are really made?
+    - Every entry in `result` is the same list, and that list is emptied again at the end.
+    - Save a copy of the bag, such as `bag[:]`, at the moment it is complete.
+  solution: |
+    def all_bags(items):
+        result = []
+        bag = []
+
+        def choose(i):
+            if i == len(items):
+                result.append(bag[:])
+                return
+            choose(i + 1)
+            bag.append(items[i])
+            choose(i + 1)
+            bag.pop()
+
+        choose(0)
+        return result
+  explanation: Adding a list to another list does not copy it. All the entries were the same bag, so later changes showed up everywhere. In backtracking, save a copy of the current choice.

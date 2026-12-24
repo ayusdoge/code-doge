@@ -1,0 +1,4 @@
+.bugs-count { font-size: 2rem; margin-bottom: 1rem; }
+.bugs-says h2 { font-size: 1.15rem; }
+.bugs-says p { margin: 0.2rem 0 0; }
+.card.due .bugs-go { color: var(--ink); }

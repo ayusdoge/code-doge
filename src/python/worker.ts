@@ -5,6 +5,9 @@ const ready = (async () => {
   const py = await loadPyodide({ indexURL: new URL('/pyodide/', self.location.origin).href })
   const mod = py.runPython('import types, sys; m = types.ModuleType("harness"); sys.modules["harness"] = m; m')
   py.runPython(harness, { globals: mod.__dict__ })
+  // Python can reach JavaScript through `import js`. Shared code comes from strangers, so take the network and storage away.
+  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebTransport', 'EventSource', 'Worker', 'BroadcastChannel', 'importScripts', 'indexedDB', 'caches'])
+    for (let o = self; o; o = Object.getPrototypeOf(o)) if (o === self || Object.hasOwn(o, name)) Object.defineProperty(o, name, { value: undefined, writable: false, configurable: false })
   return mod
 })()
 
