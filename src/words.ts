@@ -4,6 +4,7 @@ const WRONG = ['Bonk.', 'Much oops.', 'Such trick question.', 'So close. Very al
 export const FINISHED = 'Wow. Much finish. Such treats.'
 /** Every line has a recording in public/sounds. */
 export const LINES = [...RIGHT, ...WRONG, FINISHED]
+/** "Bonk." becomes bonk, "Such logic." becomes such-logic. */
 export const soundFile = (line: string) => line.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')
 
 const from = (list: string[], key: string) => list[[...key].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % list.length]

@@ -43,15 +43,16 @@ async function recording(name: string, volume: number, wait = 0) {
 /** Right or not yet: the sound, then Doge says the words that `praise` or `bonk` show for the same key. */
 export async function answer(right: boolean, key: string) {
   const line = recording(soundFile(right ? praise(key) : bonk(key)), 0.8, 0.35)
-  if (right || !await recording('bonk', 0.5)) play(right ? 'right' : 'notYet')
+  if (right || !await recording('bonk-effect', 0.5)) play(right ? 'right' : 'notYet')
   await line
 }
 
-/** The end of a lesson: the tune, a bark, then Doge's line. */
+/** The end of a lesson: a tune, a bark, a crunch while the treats count up, then Doge's line. */
 export function finish() {
   play('finish')
-  recording('bark', 0.5, 0.5)
-  recording(soundFile(FINISHED), 0.8, 1.1)
+  recording('bark', 0.5, 0.4)
+  recording('crunch', 0.35, 0.8)
+  recording(soundFile(FINISHED), 0.8, 2)
 }
 
 export function play(name: keyof typeof TUNES) {
