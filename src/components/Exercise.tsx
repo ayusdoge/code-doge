@@ -3,7 +3,7 @@ import { check, pythonReady, stop, trace } from '../python/client'
 import { clearCode, markSolved, setCode, useProgress } from '../store'
 import type { Problem, Test, TestResult, TraceResult } from '../types'
 import { ErrorBox } from './CodeRunner'
-import { Confetti } from './Lambu'
+import { Lambu } from './Lambu'
 import { Editor } from './Editor'
 import { Inline, Markdown } from './Markdown'
 import { Visualizer } from './Visualizer'
@@ -61,7 +61,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
       {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
       {results && (
         <div className="results">
-          {passed === results.length && <Confetti />}
+          {passed === results.length && <Lambu mood="wow" />}
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
             {passed === results.length ? `You did it. All ${passed} tests passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
           </p>

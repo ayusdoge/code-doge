@@ -1,4 +1,4 @@
-import '@fontsource-variable/baloo-2'
+import '@fontsource-variable/anek-latin/wdth.css'
 import '@fontsource-variable/atkinson-hyperlegible-mono'
 import '@fontsource-variable/atkinson-hyperlegible-next'
 import { StrictMode, useEffect, useSyncExternalStore } from 'react'
@@ -40,7 +40,7 @@ function App() {
   return (
     <>
       <header className="bar">
-        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="36" height="36" />DryRun</a>
+        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="30" height="30" />DryRun</a>
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
         <button className="plain" onClick={() => update({ theme: theme === 'dark' ? 'light' : 'dark' })}>{theme === 'dark' ? 'Light' : 'Dark'} mode</button>
       </header>

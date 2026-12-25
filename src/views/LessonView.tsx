@@ -1,10 +1,10 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect } from 'react'
+import { Board } from '../components/Board'
 import { CodeRunner } from '../components/CodeRunner'
 import { Exercise } from '../components/Exercise'
-import { Confetti, Lambu, lambuLength } from '../components/Lambu'
 import { Inline, Markdown } from '../components/Markdown'
 import { QuizCard } from '../components/QuizCard'
-import { loadLesson, loadStages, stageColour, useLoad } from '../content'
+import { loadLesson, loadStages, useLoad } from '../content'
 import { finishLesson, LESSON_POINTS, update, useProgress } from '../store'
 import { Loading } from './Loading'
 
@@ -19,28 +19,36 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
   const all = stages.flatMap((s) => s.lessons)
   const after = all[all.findIndex((x) => x.id === id) + 1]
   const n = stages.findIndex((s) => s.id === l.stage)
-  const colour = { '--c': stageColour(n) } as CSSProperties
 
   if (step === 'done') return (
-    <main className="page finished" style={colour}>
-      <Confetti />
-      <Lambu blocks={lambuLength(Object.keys(p.lessons).length)} mood="wow" />
-      <h1>{l.title} is done</h1>
-      <p>You earned {LESSON_POINTS} points and Lambu grew one block. He is {lambuLength(Object.keys(p.lessons).length)} blocks long now.</p>
+    <main className="home"><section className="hero finished">
+      <div>
+      <h1>You finished {l.title}</h1>
+      <p>You earned {LESSON_POINTS} points{after && ' and Lambu moved up one square'}.</p>
+      <div className="controls">
       {after ? <a className="button primary big" href={`#/lesson/${after.id}`}>Next: {after.title}</a> : <p>That was the last lesson of the whole path.</p>}
-      <a className="button" href="#/">See my path</a>
-    </main>
+      <a className="button" href="#/">Back to my path</a>
+      </div>
+      </div>
+      <Board stages={stages} here={after?.id} arrive />
+    </section></main>
   )
 
   const at = Math.max(0, STEPS.findIndex(([key]) => key === step))
   const [now] = STEPS[at], next = STEPS[at + 1]
   return (
-    <main className="lesson" style={colour}>
+    <main className="lesson">
       <header className="lesson-head">
         <div>
           <a href="#/">Stage {n + 1}: {stages[n].title}</a>
           <h1>{l.title}</h1>
           <p>{l.summary}</p>
+          <ol className="strip" aria-label="Lessons in this stage">
+            {stages[n].lessons.map((x) => (
+              <li key={x.id}><a className={`square${p.lessons[x.id] ? ' done' : ''}${x.id === id ? ' here' : ''}`} href={`#/lesson/${x.id}`} title={x.title}
+                aria-label={x.title} aria-current={x.id === id ? 'page' : undefined}>{all.indexOf(x) + 1}</a></li>
+            ))}
+          </ol>
         </div>
       </header>
       <nav className="steps" aria-label="Lesson steps"><ol>

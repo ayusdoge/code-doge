@@ -15,9 +15,6 @@ function load<T>(path: string): Promise<T> {
   return p as Promise<T>
 }
 
-const COLOURS = ['--sun', '--tomato', '--sky', '--leaf', '--mango', '--candy']
-export const stageColour = (i: number) => `var(${COLOURS[i % COLOURS.length]})`
-
 export const loadStages = () => load<Stage[]>('index.json')
 export const loadLesson = (id: string) => load<Lesson>(`lessons/${id}.json`)
 export const loadPractice = () => load<PracticeItem[]>('practice.json')

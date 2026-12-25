@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Lambu } from '../components/Lambu'
 import { Inline, Markdown } from '../components/Markdown'
-import { loadPlacement, loadStages, stageColour, useLoad } from '../content'
+import { loadPlacement, loadStages, useLoad } from '../content'
 import { nextStep, pickLesson } from '../placement'
 import { update, useProgress } from '../store'
 import type { PlacementQuestion, Stage } from '../types'
@@ -57,8 +57,8 @@ function Result({ stages, known, total, onRetry }: { stages: Stage[]; known: num
   return (
     <>
       <h1 ref={top} tabIndex={-1} className="start-title">{best.lesson === stages[0].lessons[0] ? 'Start from the beginning' : 'Here is a good place to start'}</h1>
-      <section className="card start-result" style={{ '--c': stageColour(stages.indexOf(best.stage)) } as CSSProperties}>
-        <div className="start-snake"><Lambu mood={known ? 'wow' : 'happy'} /></div>
+      <section className="card start-result">
+        <Lambu mood={known ? 'wow' : 'happy'} />
         <p>Stage {stages.indexOf(best.stage) + 1}: {best.stage.title}</p>
         <h2>{best.lesson.title}</h2>
         <p>{why}</p>

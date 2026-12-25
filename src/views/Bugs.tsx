@@ -1,7 +1,7 @@
 import { Exercise } from '../components/Exercise'
 import { Lambu } from '../components/Lambu'
 import { Inline } from '../components/Markdown'
-import { loadBugs, stageColour, useLoad } from '../content'
+import { loadBugs, useLoad } from '../content'
 import { useProgress } from '../store'
 import type { Bug } from '../types'
 import './Bugs.css'
@@ -25,7 +25,7 @@ export function Bugs({ id }: { id?: string }) {
         <h1 className="bugs-count">Bug {i + 1} of {data.length}</h1>
         <section className="card" aria-labelledby="bugs-symptom">
           <div className="says bugs-says">
-            <Lambu blocks={1} mood="oops" />
+            <Lambu mood="oops" />
             <div className="narration"><h2 id="bugs-symptom">What goes wrong</h2><p><Inline text={bug.symptom} /></p></div>
           </div>
           <p>The code below has one mistake. Check it as it is to see what happens, then change only what you need to.</p>
@@ -42,7 +42,6 @@ export function Bugs({ id }: { id?: string }) {
 
   const count = (bugs: Bug[]) => bugs.filter((b) => solved[keyOf(b)]).length
   const next = data.find((b) => !solved[keyOf(b)])
-  const topics = [...new Set(data.map((b) => b.topic))]
   return (
     <main className="page">
       <h1>Fix the bug</h1>
@@ -51,7 +50,7 @@ export function Bugs({ id }: { id?: string }) {
         {next ? <>
           <h2>{count(data) ? 'Your next bug' : 'Start with this one'}</h2>
           <p><b>{next.title}</b>. <Inline text={next.symptom} /></p>
-          <a className="button bugs-go" href={`#/bugs/${next.id}`}>Fix this bug</a>
+          <a className="button primary" href={`#/bugs/${next.id}`}>Fix this bug</a>
         </> : <><h2>You fixed every bug</h2><p>All {data.length} programs work now. Open any of them again to practise.</p></>}
       </section>
       {LEVELS.map(([level, name]) => {
@@ -65,7 +64,7 @@ export function Bugs({ id }: { id?: string }) {
                 <li key={b.id}><a href={`#/bugs/${b.id}`}>
                   <span className="box">{solved[keyOf(b)] && <><span aria-hidden>✓</span><span className="sr">Solved</span></>}</span>
                   <span><b>{b.title}</b><br /><Inline text={b.symptom} /></span>
-                  <small style={{ background: stageColour(topics.indexOf(b.topic)) }}>{b.topic}</small>
+                  <small>{b.topic}</small>
                 </a></li>
               ))}
             </ul>

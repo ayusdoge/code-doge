@@ -134,7 +134,7 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
           : score.asked ? <b>{score.right} of {score.asked} guessed</b> : 'Lambu will stop and ask you now and then.'}</p>
       </div>
       <div className="says" ref={says}>
-        <Lambu blocks={2} mood={heard?.right ? 'wow' : heard?.right === false || step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
+        <Lambu mood={heard?.right ? 'wow' : heard?.right === false || step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
         <p className="narration" aria-live={playing ? 'off' : 'polite'}>{heard && <Inline text={heard.text} />} {(!heard || step.event === 'end') && narrate(step, prev)}</p>
       </div>
       <div className="stage">

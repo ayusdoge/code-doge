@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Exercise } from '../components/Exercise'
-import { loadPractice, stageColour, useLoad } from '../content'
+import { loadPractice, useLoad } from '../content'
 import { useProgress } from '../store'
 import type { PracticeItem } from '../types'
 import { Loading } from './Loading'
@@ -17,6 +17,14 @@ const PLAY = [
   ['race', 'Race', 'Watch two algorithms compete'],
   ['exam', 'Exam mode', 'Timed questions by topic'],
 ]
+
+/** Small drawings of what happens in each game. */
+const PICTURES: Record<string, ReactNode> = {
+  daily: <svg viewBox="0 0 120 60" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={3 + i * 23} y="20" width="21" height="21" className={i === 3 ? 'p-now' : 'p-cell'} />)}<text x="82.5" y="36">?</text></svg>,
+  bugs: <svg viewBox="0 0 120 60" aria-hidden><path className="p-line" d="M4 10h62M16 24h78M16 52h44" /><path className="p-wrong" d="M16 38h54m10 -6 12 12m0 -12-12 12" /></svg>,
+  race: <svg viewBox="0 0 120 60" aria-hidden>{[34, 18, 46, 26].map((h, i) => <rect key={i} x={3 + i * 13} y={56 - h} width="11" height={h} className={i === 2 ? 'p-now' : 'p-cell'} />)}{[14, 24, 36, 48].map((h, i) => <rect key={i} x={65 + i * 13} y={56 - h} width="11" height={h} className="p-done" />)}</svg>,
+  exam: <svg viewBox="0 0 120 60" aria-hidden><circle className="p-ring" cx="30" cy="30" r="24" /><path className="p-hand" d="M30 14v16l11 8" />{[0, 1, 2].map((i) => <rect key={i} x="68" y={8 + i * 16} width={[44, 30, 38][i]} height="11" className={i ? 'p-cell' : 'p-done'} />)}</svg>,
+}
 
 export function Practice({ id }: { id?: string }) {
   const { data, failed } = useLoad(loadPractice, 'practice')
@@ -47,10 +55,10 @@ export function Practice({ id }: { id?: string }) {
     && (!words || p.prompt.toLowerCase().includes(words) || nameOf(p).toLowerCase().includes(words)))
   const done = data.filter((p) => solved[p.id]).length
   return (
-    <main className="page">
+    <main className="page wide">
       <h1>Practice</h1>
       <ul className="play-tiles">
-        {PLAY.map(([to, title, text], i) => <li key={to}><a href={`#/${to}`} style={{ background: stageColour(i) }}><b>{title}</b><span>{text}</span></a></li>)}
+        {PLAY.map(([to, title, text]) => <li key={to}><a href={`#/${to}`}>{PICTURES[to]}<b>{title}</b><span>{text}</span></a></li>)}
       </ul>
       <h2>All problems</h2>
       <p>{data.length} small problems to play with. Pick any one. {done > 0 && `You have solved ${done}.`}</p>
@@ -65,7 +73,7 @@ export function Practice({ id }: { id?: string }) {
         {found.slice(0, limit).map((p) => (
           <li key={p.id}><a href={`#/practice/${p.id}`}>
             <span className={solved[p.id] ? 'box ticked' : 'box'}>{solved[p.id] && <><span aria-hidden>✓</span><span className="sr">Solved</span></>}</span>
-            <span><b>{nameOf(p)}</b><br />{p.prompt}</span><small style={{ background: stageColour(topics.indexOf(p.topic)) }}>{p.topic}</small>
+            <span><b>{nameOf(p)}</b><br />{p.prompt}</span><small>{p.topic}</small>
           </a></li>
         ))}
       </ul>

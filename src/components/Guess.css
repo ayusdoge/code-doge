@@ -1,8 +1,7 @@
 .guess-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin: 0.8rem 0; }
 .guess-bar p { margin: 0; flex: 1 1 12rem; }
-.guess-on { background: var(--sun); color: var(--on); }
-.guess { background: var(--soft); border: 3px solid var(--sun); border-radius: 20px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
-.guess-ask { font: 650 1.2rem/1.35 var(--round); margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.guess { background: var(--soft); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem; }
+.guess-ask { font: 650 1.2rem/1.35 var(--display); margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .guess-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
 .guess-options .option { margin: 0; }
 .guess-options code { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; background: none; padding: 0; }

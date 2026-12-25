@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Editor } from '../components/Editor'
-import { Confetti } from '../components/Lambu'
+import { SHAPES } from '../components/Lambu'
 import { Inline } from '../components/Markdown'
 import { Visualizer } from '../components/Visualizer'
 import { loadDaily, useLoad } from '../content'
@@ -75,7 +75,6 @@ function Challenge({ date, puzzle }: { date: string; puzzle: DailyPuzzle }) {
         {answered && <Watch code={puzzle.code} />}
         {answered && <p className="quiet">Your answer is saved. There is a new puzzle every day.</p>}
       </section>
-      {picked !== null && right && <Confetti />}
       {answered && <ResultCard date={date} right={right} streak={dailyStreak(daily, date)} />}
     </>
   )
@@ -109,53 +108,45 @@ function Watch({ code }: { code: string }) {
   )
 }
 
-const FONT = "'Baloo 2 Variable'"
+const FONT = "'Anek Latin Variable'"
 
 function drawCard(c: CanvasRenderingContext2D, date: string, right: boolean, streak: number) {
   const css = getComputedStyle(document.documentElement)
   const colour = (name: string) => css.getPropertyValue(name).trim()
-  const on = colour('--on')
-  const box = (x: number, y: number, w: number, h: number, r: number, fill: string) => {
-    c.fillStyle = fill
-    c.beginPath(); c.roundRect(x, y, w, h, r); c.fill()
-  }
-  const text = (s: string, y: number, size: number, weight = 700) => {
-    c.fillStyle = on
+  const ink = '#171b3c', green = colour('--leaf')
+  const text = (s: string, y: number, size: number, weight: number) => {
+    c.fillStyle = ink
     c.font = `${weight} ${size}px ${FONT}, system-ui, sans-serif`
-    c.fillText(s, 540, y, 860)
+    c.fillText(s, 90, y, 900)
   }
-  const line = (path: string, width: number, stroke: string) => {
-    c.strokeStyle = stroke; c.lineWidth = width
+  const line = (path: string, width: number, stroke: string, dash: number[] = []) => {
+    c.strokeStyle = stroke; c.lineWidth = width; c.setLineDash(dash)
     c.stroke(new Path2D(path))
   }
   c.setTransform(1, 0, 0, 1, 0, 0)
-  c.textAlign = 'center'
-  c.lineCap = c.lineJoin = 'round'
-  box(0, 0, 1080, 1080, 0, colour('--sun'))
-  box(60, 60, 960, 960, 64, '#fff')
-  text('DryRun', 190, 110, 800)
-  text('Daily challenge', 262, 54, 600)
-  text(showDate(date), 326, 46, 500)
+  c.fillStyle = '#ffc52b'
+  c.fillRect(0, 0, 1080, 1080)
+  text('DryRun daily challenge', 150, 56, 700)
+  text(showDate(date), 220, 48, 500)
+  text(right ? 'I got it right' : 'I missed this one', 470, 128, 800)
+  text(streakText(streak), 560, 56, 500)
 
-  c.fillStyle = colour(right ? '--leaf' : '--sky')
-  c.beginPath(); c.arc(540, 460, 88, 0, 7); c.fill()
-  // A tick for right, a curved arrow for "try the next one".
-  line(right ? 'M500 462l28 30 54 -62' : 'M578 436a44 44 0 1 0 6 40M582 404v36h-36', 18, on)
-  text(right ? 'I got it right' : 'I missed this one', 642, 84)
-  box(290, 684, 500, 92, 46, colour('--mango'))
-  text(streakText(streak), 748, 54)
-
-  // Lambu, in the same shapes as components/Lambu.tsx, 3.4 times bigger.
-  c.translate(540 - 95 * 3.4, 890); c.scale(3.4, 3.4)
-  ;['--sun', '--tomato', '--sky', '--mango', '--candy'].forEach((name, i) => box(i * 30, -13, 26, 28, 6, colour(name)))
-  c.translate(169, 0)
-  line('M17 6h9m0 0 5-4m-5 4 5 4', 3, colour('--tomato'))
-  box(-19, -21, 40, 38, 13, colour('--leaf'))
-  for (const [x, r, fill] of [[-3, 7, '#fff'], [13, 7, '#fff'], [-1, 3.4, on], [15, 3.4, on]] as const) {
-    c.fillStyle = fill
-    c.beginPath(); c.arc(x, r === 7 ? -6 : -5, r, 0, 7); c.fill()
+  // Lambu on a row of squares, as on the home page.
+  for (let i = 0; i < 6; i++) {
+    c.fillStyle = i === 5 ? colour('--rani') : i % 2 ? '#ffe9a8' : '#fffaf0'
+    c.fillRect(i * 180 + 3, 723, 174, 174)
   }
-  line('M-1 6q7 7 14 0', 2.6, on)
+  c.translate(972, 810); c.scale(1.8, 1.8)
+  c.lineJoin = 'round'
+  line('M-600 0H-30', 44, green)
+  line('M-600 0H-30', 44, '#0b5f34', [12, 38])
+  line(SHAPES.tongue, 6, ink)
+  c.fillStyle = green
+  c.fill(new Path2D(SHAPES.skull))
+  for (const y of [-18, 18]) for (const [x, r, fill] of [[10, 11, '#fff'], [14, 5.5, ink]] as const) {
+    c.fillStyle = fill
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill()
+  }
 }
 
 function ResultCard({ date, right, streak }: { date: string; right: boolean; streak: number }) {
