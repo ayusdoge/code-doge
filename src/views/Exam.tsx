@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type Ref } from 'react'
-import { Lambu } from '../components/Lambu'
+import { Doge } from '../components/Doge'
 import { Inline, Markdown } from '../components/Markdown'
 import { loadLesson, loadStages, useLoad } from '../content'
 import { buildExam, chooseLessons, clock, inWords, isRight, lastScore, score, SIZES, sizesFor, sum, warnAt, weakSpots, type Answer, type Question } from '../exam'
@@ -220,7 +220,7 @@ function Results({ questions, answers, plan, late, before, stages, onStart, onSe
     : 'Thank you for trying this. Now you know exactly what to practise next, and that is what an exam is for.'
   return (
     <main className="page exam">
-      <Lambu mood={share === 1 ? 'wow' : 'happy'} />
+      <Doge mood={share === 1 ? 'wow' : 'happy'} />
       <h1 ref={title} tabIndex={-1}>You got {right} of {total} right</h1>
       {late && <p role="status">Time ran out, so your exam was handed in with the answers you had.</p>}
       <p className="tip">{words}</p>

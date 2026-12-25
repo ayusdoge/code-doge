@@ -1,5 +1,5 @@
-import { Board } from '../components/Board'
-import { Path } from '../components/Path'
+import { Doge } from '../components/Doge'
+import { Trail } from '../components/Trail'
 import { loadStages, useLoad } from '../content'
 import { day, points, streak, useProgress, type Progress } from '../store'
 import type { Stage } from '../types'
@@ -38,29 +38,27 @@ export function Home() {
   const done = all.filter((l) => p.lessons[l.id]).length
   const next = nextLesson(stages, p)
   const days = streak(p.days)
-  const square = all.findIndex((l) => l.id === next?.id) + 1
+  const number = all.findIndex((l) => l.id === next?.id) + 1
   return (
     <main className="home">
-      <section className="hero">
-        <div>
-          <h1>{next ? `Next: ${next.title}` : 'You finished every lesson'}</h1>
-          <p>{next ? `Lambu is on square ${square} of ${all.length}. Finish this lesson and he moves up one.`
-            : `All ${all.length} squares are yours. Open any of them to go over it again.`}</p>
-          {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
-          {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
+      <div className="my-path">
+        <div className="my-side">
+          <section className="next-up">
+            <Doge mood={next ? 'happy' : 'wow'} />
+            <h1>{next ? next.title : 'You finished every lesson'}</h1>
+            <p>{next ? `Lesson ${number} of ${all.length}. ${next.summary}` : 'Open any lesson on the trail to go over it again.'}</p>
+            {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
+            {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
+          </section>
+          <section className="stats" aria-label="Your progress">
+            <p><b>{days}</b> {days === 1 ? 'day' : 'days'} in a row</p>
+            <p><b>{points(p)}</b> treats</p>
+            <Week days={p.days} />
+          </section>
+          {p.daily[day()] === undefined && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
         </div>
-        <Board stages={stages} here={next?.id} />
-      </section>
-      {p.days.length > 0 && (
-        <section className="stats" aria-label="Your progress">
-          <Week days={p.days} />
-          <p><b>{days}</b> {days === 1 ? 'day' : 'days'} in a row</p>
-          <p><b>{points(p)}</b> points</p>
-          {p.daily[day()] === undefined && <a href="#/daily">Do today's 5-minute puzzle</a>}
-        </section>
-      )}
-      <h2 className="path-title">All lessons</h2>
-      <Path stages={stages} here={next?.id} />
+        <Trail stages={stages} here={next?.id} />
+      </div>
     </main>
   )
 }

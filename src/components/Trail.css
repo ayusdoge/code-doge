@@ -1,0 +1,38 @@
+.trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.trail details { margin: 0; }
+.trail summary { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.25rem; border-radius: 18px; background: var(--band); color: var(--on-band); list-style: none; box-shadow: 0 5px 0 var(--band-low); transition: transform 0.08s, box-shadow 0.08s; }
+.trail summary::-webkit-details-marker { display: none; }
+.trail summary:active { transform: translateY(5px); box-shadow: none; }
+.band-0 { --band: #ffb3c1; --band-low: #e58499; } .band-1 { --band: #a9dcff; --band-low: #6db3e2; }
+.band-2 { --band: #cdf04a; --band-low: #9dbd26; } .band-3 { --band: #ffc164; --band-low: #dd942c; }
+.trail { --on-band: #172a45; }
+.band-number { font: 800 2rem/1 var(--display); font-variant-numeric: tabular-nums; text-align: center; }
+.band-name { display: grid; }
+.band-name b { font: 700 1.375rem/1.2 var(--display); }
+.band-count { font-weight: 650; white-space: nowrap; }
+
+.stones { position: relative; list-style: none; margin: 1rem 0 1.5rem; padding: 0; }
+.stones-back { position: absolute; left: 50%; top: 0; margin-left: -180px; overflow: visible; }
+.stones-track { fill: none; stroke: var(--track); stroke-width: 54; stroke-linecap: round; }
+.stones > li { position: absolute; width: 0; height: 0; }
+.stone { position: absolute; left: -2.25rem; top: -2.25rem; width: 4.5rem; height: 4.5rem; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 1.6rem; background: var(--todo); color: var(--muted); font: 700 1.5rem/1 var(--display); box-shadow: 0 6px 0 var(--todo-low), inset 0 0 0 2px var(--todo-low); }
+.stone:hover:not(:disabled) { background: var(--soft); }
+.stone:active:not(:disabled) { transform: translateY(6px); box-shadow: inset 0 0 0 2px var(--todo-low); }
+.stone .paw { width: 2.4rem; height: 2.4rem; }
+.ticked .stone, .ticked .stone:hover:not(:disabled) { background: var(--done); color: var(--ink); box-shadow: 0 5px 0 var(--leaf); }
+.now .stone, .now .stone:hover:not(:disabled) { left: -3.25rem; top: -3.25rem; width: 6.5rem; height: 6.5rem; background: none; box-shadow: none; border-radius: 50%; }
+.now .stone svg { animation: look 5s 1s infinite; }
+.stones-walked { fill: none; stroke: var(--walked); stroke-width: 54; stroke-linecap: round; }
+@keyframes look { 0%, 82%, 100% { transform: none; } 86%, 90% { transform: rotate(-9deg); } 94%, 97% { transform: rotate(9deg); } }
+.stone-name { position: absolute; left: 3.1rem; top: 0; transform: translateY(-50%); width: 8.75rem; font-weight: 550; line-height: 1.25; text-wrap: balance; pointer-events: none; }
+.right .stone-name { left: auto; right: 3.1rem; text-align: right; }
+.now .stone-name { font-weight: 750; font-size: 1.125rem; left: 3.6rem; }
+.now.right .stone-name { left: auto; right: 3.6rem; }
+.stone-card { position: absolute; z-index: 4; top: 3.4rem; left: calc(-9.5rem + var(--shift)); width: 19rem; padding: 1.1rem 1.25rem 1.25rem; border-radius: 18px; background: var(--ink); color: var(--ground); animation: pop 0.18s cubic-bezier(0.2, 1.4, 0.5, 1); transform-origin: calc(50% - var(--shift)) 0; }
+.stone-card::before { content: ''; position: absolute; top: -0.6rem; left: calc(50% - var(--shift) - 0.7rem); width: 1.4rem; height: 1.4rem; background: inherit; transform: rotate(45deg); border-radius: 4px; }
+.stone-card p { margin: 0.35rem 0 0.9rem; }
+.stone-card .button { margin-right: 0.6rem; }
+.stones > li:has(.stone-card) { z-index: 3; }
+@keyframes pop { from { transform: scale(0.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .now .stone svg, .stone-card { animation: none; } }
+@media (max-width: 30rem) { .trail summary { grid-template-columns: 1.75rem 1fr; gap: 0 0.75rem; padding: 0.9rem 1rem; } .band-count { grid-column: 2; } .stone-name { width: 7.5rem; } }

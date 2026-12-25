@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../components/Editor'
-import { Lambu } from '../components/Lambu'
+import { Doge } from '../components/Doge'
 import { pythonReady, run, stop } from '../python/client'
 import { describe, frameAt, frames, growth, outcome, searchData, sortData, touched, winner, type Data, type Frame, type Recording, type SearchKind, type SortKind } from '../race'
 import { ALGOS, PRESETS, program, shownCode, SORTS } from '../races'
@@ -206,7 +206,7 @@ export function Race() {
       {over && (
         <section className="card" aria-label="Result">
           <div className="says">
-            <Lambu mood="wow" />
+            <Doge mood="wow" />
             <p className="narration">{best === null ? 'A tie. Well run, both of you.' : `Well run, ${names[best].toLowerCase()}.`}{' '}
               {guess === 'unsure' ? 'Not being sure is fine. Now you have seen it.' : best === null ? 'Nobody could have guessed that.' : guess === best ? 'You guessed right.' : `You guessed ${names[guess!].toLowerCase()}. Good try. The reasons are below.`}</p>
           </div>

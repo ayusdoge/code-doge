@@ -1,0 +1,16 @@
+.finish { display: grid; justify-items: center; align-content: center; gap: 1.75rem; min-height: 78vh; padding: 3rem var(--edge); background: var(--field); color: var(--on-field); text-align: center; overflow: hidden; }
+.finish-row { width: 100%; overflow: visible; }
+.finish .stones-track { stroke: color-mix(in srgb, #fff 45%, var(--field)); }
+.finish-done { fill: var(--done); } .finish-todo { fill: #fff; }
+.finish-paw { fill: #172a45; }
+[data-theme='dark'] .finish-paw { fill: #fff; }
+.finish-doge { animation: onward 0.9s 0.4s cubic-bezier(0.4, 0, 0.3, 1) backwards; }
+.finish-hop { animation: over 0.9s 0.4s; }
+@keyframes over { 45% { transform: translateY(-45px); } }
+@keyframes onward { from { transform: var(--from); } }
+.finish-numbers { display: flex; gap: 3rem; }
+.finish-numbers p { margin: 0; font-size: 1.1875rem; }
+.finish-numbers b { display: block; font: 800 3.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.finish .controls { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .finish-doge, .finish-hop { animation: none; } }
+.finish-says { margin: 0; font: 700 1.5rem/1.2 var(--display); }

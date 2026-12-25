@@ -1,0 +1,11 @@
+.build-program, .build-tiles { list-style: none; margin: 0; padding: 0; }
+.build-program { background: var(--soft); border-radius: var(--radius); padding: 0.75rem 0.75rem calc(0.75rem + 4px); display: grid; gap: 0.5rem; justify-items: start; counter-reset: line; }
+.build-program li { counter-increment: line; display: flex; align-items: center; gap: 0.6rem; max-width: 100%; }
+.build-program li:not(.build-gap)::before { content: counter(line); width: 1rem; text-align: right; color: var(--muted); font-family: var(--mono); }
+.build-gap { width: 11rem; height: 2.9rem; margin-left: 1.6rem; border: 2px dashed var(--low); border-radius: 10px; }
+.build-tiles { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 1.25rem 0 0.5rem; }
+.tile { min-width: 0; max-width: 100%; border-radius: 10px; padding: 0.4rem 0.8rem; animation: land 0.16s; text-align: left; }
+.tile code { background: none; padding: 0; white-space: pre-wrap; font-weight: 500; }
+@keyframes land { from { transform: scale(0.9); } }
+.build .verdict-bar { position: static; margin: 1rem 0; border-radius: var(--radius); padding: 1rem 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }

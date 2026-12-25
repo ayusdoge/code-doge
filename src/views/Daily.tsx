@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Editor } from '../components/Editor'
-import { SHAPES } from '../components/Lambu'
+import { dogeOf } from '../components/dogeDrawing'
 import { Inline } from '../components/Markdown'
 import { Visualizer } from '../components/Visualizer'
 import { loadDaily, useLoad } from '../content'
 import { appLink, dailyStreak, lastWeek, puzzleIndex, shareText, showDate, streakText } from '../daily'
 import { pythonReady, stop, trace } from '../python/client'
 import { day, saveDaily, useProgress } from '../store'
+import { answer } from '../sound'
+import { bonk, praise } from '../words'
 import type { DailyPuzzle, TraceResult } from '../types'
 import { Loading } from './Loading'
 import './Daily.css'
@@ -58,7 +60,7 @@ function Challenge({ date, puzzle }: { date: string; puzzle: DailyPuzzle }) {
         <fieldset className="quiz daily-options">
           <legend>{puzzle.question}</legend>
           {puzzle.options.map((o, i) => (
-            <button key={i} disabled={answered} onClick={() => { setPicked(i); saveDaily(date, i === puzzle.answer) }}
+            <button key={i} disabled={answered} onClick={() => { setPicked(i); saveDaily(date, i === puzzle.answer); answer(i === puzzle.answer, date) }}
               className={!answered ? 'option' : i === puzzle.answer ? 'option right' : i === picked ? 'option wrong' : 'option'}>
               <span className="mono daily-text">{o}</span>
               {answered && i === puzzle.answer && <span className="note">Correct answer</span>}
@@ -68,7 +70,7 @@ function Challenge({ date, puzzle }: { date: string; puzzle: DailyPuzzle }) {
         </fieldset>
         <div role="status">
           {answered && <>
-            <p className="verdict">{right ? 'Yes, you got it right.' : 'Not this time, and that is fine. Here is how it works.'}</p>
+            <p className="verdict">{right ? `${praise(date)} You got it right.` : `${bonk(date)} Not this time, and that is fine. Here is how it works.`}</p>
             <p><Inline text={puzzle.why} /></p>
           </>}
         </div>
@@ -110,43 +112,22 @@ function Watch({ code }: { code: string }) {
 
 const FONT = "'Anek Latin Variable'"
 
-function drawCard(c: CanvasRenderingContext2D, date: string, right: boolean, streak: number) {
-  const css = getComputedStyle(document.documentElement)
-  const colour = (name: string) => css.getPropertyValue(name).trim()
-  const ink = '#171b3c', green = colour('--leaf')
+function drawCard(c: CanvasRenderingContext2D, date: string, right: boolean, streak: number, doge: HTMLImageElement) {
+  const ink = '#172a45'
   const text = (s: string, y: number, size: number, weight: number) => {
     c.fillStyle = ink
     c.font = `${weight} ${size}px ${FONT}, system-ui, sans-serif`
     c.fillText(s, 90, y, 900)
   }
-  const line = (path: string, width: number, stroke: string, dash: number[] = []) => {
-    c.strokeStyle = stroke; c.lineWidth = width; c.setLineDash(dash)
-    c.stroke(new Path2D(path))
-  }
   c.setTransform(1, 0, 0, 1, 0, 0)
-  c.fillStyle = '#ffc52b'
+  c.fillStyle = '#7fd3ff'
   c.fillRect(0, 0, 1080, 1080)
-  text('DryRun daily challenge', 150, 56, 700)
+  text('Code Doge daily challenge', 150, 56, 700)
   text(showDate(date), 220, 48, 500)
   text(right ? 'I got it right' : 'I missed this one', 470, 128, 800)
   text(streakText(streak), 560, 56, 500)
 
-  // Lambu on a row of squares, as on the home page.
-  for (let i = 0; i < 6; i++) {
-    c.fillStyle = i === 5 ? colour('--rani') : i % 2 ? '#ffe9a8' : '#fffaf0'
-    c.fillRect(i * 180 + 3, 723, 174, 174)
-  }
-  c.translate(972, 810); c.scale(1.8, 1.8)
-  c.lineJoin = 'round'
-  line('M-600 0H-30', 44, green)
-  line('M-600 0H-30', 44, '#0b5f34', [12, 38])
-  line(SHAPES.tongue, 6, ink)
-  c.fillStyle = green
-  c.fill(new Path2D(SHAPES.skull))
-  for (const y of [-18, 18]) for (const [x, r, fill] of [[10, 11, '#fff'], [14, 5.5, ink]] as const) {
-    c.fillStyle = fill
-    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill()
-  }
+  c.drawImage(doge, 560, 520, 480, 550)
 }
 
 function ResultCard({ date, right, streak }: { date: string; right: boolean; streak: number }) {
@@ -158,15 +139,18 @@ function ResultCard({ date, right, streak }: { date: string; right: boolean; str
   useEffect(() => {
     let live = true, url = ''
     // If the font cannot load, the card is still drawn with the system font.
-    Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 54px ${FONT}`))).catch(() => {}).then(() => {
+    const fonts = Promise.all([500, 700, 800].map((w) => document.fonts.load(`${w} 54px ${FONT}`))).catch(() => {})
+    const doge = new Image()
+    doge.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 206 236" width="480" height="550">${dogeOf(right ? 'wow' : 'oops')}</svg>`)}`
+    Promise.all([doge.decode(), fonts]).then(() => {
       if (!live || !canvas.current) return
-      drawCard(canvas.current.getContext('2d')!, date, right, streak)
+      drawCard(canvas.current.getContext('2d')!, date, right, streak, doge)
       // Made ahead of time: some browsers only allow sharing straight after a tap.
       canvas.current.toBlob((blob) => {
         if (!live) return
         if (!blob) return setNotice('The picture could not be made. You can still share the text on WhatsApp.')
         url = URL.createObjectURL(blob)
-        setImage({ file: new File([blob], `dryrun-${date}.png`, { type: 'image/png' }), url })
+        setImage({ file: new File([blob], `code-doge-${date}.png`, { type: 'image/png' }), url })
       }, 'image/png')
     })
     return () => { live = false; URL.revokeObjectURL(url) }
@@ -186,7 +170,7 @@ function ResultCard({ date, right, streak }: { date: string; right: boolean; str
       <h2>Your result card</h2>
       <p>Post it for your friends. It does not give the answer away.</p>
       <canvas ref={canvas} className="daily-card" width={1080} height={1080} role="img"
-        aria-label={`DryRun daily challenge, ${showDate(date)}. ${right ? 'I got it right' : 'I missed this one'}. ${streakText(streak)}.`} />
+        aria-label={`Code Doge daily challenge, ${showDate(date)}. ${right ? 'I got it right' : 'I missed this one'}. ${streakText(streak)}.`} />
       <div className="controls">
         {image && navigator.canShare?.({ files: [image.file] }) && <button className="primary" onClick={() => share(image.file)}>Share the picture</button>}
         {image && <a className="button" href={image.url} download={image.file.name}>Download the picture</a>}

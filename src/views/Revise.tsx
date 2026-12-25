@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { QuizCard } from '../components/QuizCard'
+import { Ask } from '../components/Ask'
 import { loadLesson, useLoad } from '../content'
 import { day, get, parseProgress, update, useProgress } from '../store'
 import { Loading } from './Loading'
@@ -16,17 +16,16 @@ const COSTS: [string, string, string][] = [
 
 function Review({ keys, onEnd }: { keys: string[]; onEnd: () => void }) {
   const [i, setI] = useState(0)
-  const [answered, setAnswered] = useState(false)
   const [id, n] = keys[i].split('#')
   const { data, failed } = useLoad(() => loadLesson(id), id)
   if (!data) return <Loading failed={failed} />
   const quiz = data.quiz[Number(n)]
-  const next = () => { setAnswered(false); if (i + 1 < keys.length) setI(i + 1); else onEnd() }
+  const next = () => { if (i + 1 < keys.length) setI(i + 1); else onEnd() }
   return (
     <section>
       <p className="quiet">Question {i + 1} of {keys.length}, from <a href={`#/lesson/${id}`}>{data.title}</a></p>
-      {quiz ? <QuizCard key={keys[i]} quiz={quiz} storeKey={keys[i]} onAnswered={() => setAnswered(true)} /> : <p>This question was removed from the lesson.</p>}
-      {(answered || !quiz) && <button className="primary" onClick={next}>{i + 1 < keys.length ? 'Next question' : 'Finish revision'}</button>}
+      {quiz ? <Ask key={keys[i]} quiz={quiz} storeKey={keys[i]} onNext={next} next={i + 1 < keys.length ? 'Next question' : 'Finish revision'} />
+        : <><p>This question was removed from the lesson.</p><button className="primary" onClick={next}>Continue</button></>}
     </section>
   )
 }
@@ -42,14 +41,14 @@ export function Revise() {
   const save = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify(get())], { type: 'application/json' }))
-    a.download = `dryrun-progress-${day()}.json`
+    a.download = `code-doge-progress-${day()}.json`
     a.click()
     URL.revokeObjectURL(a.href)
   }
   const restore = async (f?: File) => {
     if (!f) return
     const next = parseProgress(await f.text())
-    if (!next) return setMessage('That file is not a DryRun backup, so nothing was changed.')
+    if (!next) return setMessage('That file is not a Code Doge backup, so nothing was changed.')
     if (confirm('Replace the progress in this browser with the backup?')) { update(next); setMessage('Backup restored.') }
   }
   return (

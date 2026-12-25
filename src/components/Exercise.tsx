@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { check, pythonReady, stop, trace } from '../python/client'
 import { clearCode, markSolved, setCode, useProgress } from '../store'
 import type { Problem, Test, TestResult, TraceResult } from '../types'
+import { answer, play } from '../sound'
+import { praise } from '../words'
+import { tilesFor } from '../tiles'
+import { Build } from './Build'
 import { ErrorBox } from './CodeRunner'
-import { Lambu } from './Lambu'
+import { Doge } from './Doge'
 import { Editor } from './Editor'
 import { Inline, Markdown } from './Markdown'
 import { Visualizer } from './Visualizer'
 
 const describeTest = (t: Test) => t.call ?? (t.stdin ? `Input: ${t.stdin.trim().split('\n').join(', ')}` : 'Run the program')
 
-export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey: string }) {
+/** `tiles` offers to build the answer from tiles before typing it. */
+export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; storeKey: string; tiles?: boolean }) {
   const progress = useProgress()
   const code = progress.code[storeKey] ?? p.starter
+  const lines = tiles ? tilesFor(p) : null
+  const [building, setBuilding] = useState(!!lines && progress.code[storeKey] === undefined)
   const [results, setResults] = useState<TestResult[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -32,6 +39,8 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
     const r = await check(code, p.support, p.tests)
     setResults(r)
     if (r.every((x) => x.ok)) markSolved(storeKey)
+    if (r.every((x) => x.ok)) answer(true, storeKey)
+    else play('notYet')
   })
   const watch = (t: Test) => work(async () => {
     const full = t.call ? `${code.trimEnd()}\n\nresult = ${t.call}\n` : code
@@ -51,19 +60,21 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
       </header>
       {p.plain ? <p>{p.prompt}</p> : <Markdown text={p.prompt} />}
       {p.support && <details><summary>Code already provided for you</summary><pre className="output">{p.support}</pre></details>}
+      {lines && building ? <Build problem={p} lines={lines} storeKey={storeKey} onType={() => setBuilding(false)} /> : <>
       <Editor value={code} onChange={(v) => { setCode(storeKey, v); setResults(null) }} label={`Your answer for ${p.title}`} errorLine={broken?.line} minHeight="9rem" />
       <div className="controls">
         {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : <button className="primary" onClick={checkAll}>Check my code</button>}
         {!!p.hints?.length && hints < p.hints.length && <button onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'I need a hint'}</button>}
         {code !== p.starter && !busy && <button className="plain" onClick={() => { clearCode(storeKey); setResults(null); setTraced(null) }}>Start over</button>}
+        {lines && !busy && <button className="plain" onClick={() => setBuilding(true)}>Build it with tiles</button>}
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
       {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
       {results && (
         <div className="results">
-          {passed === results.length && <Lambu mood="wow" />}
+          {passed === results.length && <Doge mood="wow" />}
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
-            {passed === results.length ? `You did it. ${passed === 1 ? 'The test' : `All ${passed} tests`} passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
+            {passed === results.length ? `${praise(storeKey)} ${passed === 1 ? 'The test' : `All ${passed} tests`} passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
           </p>
           {broken && <ErrorBox error={broken} />}
           <ul>
@@ -89,6 +100,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
         <Editor value={p.solution.trimEnd()} label={`Solution for ${p.title}`} />
         {p.explanation && <p><Inline text={p.explanation} /></p>}
       </details>
+      </>}
     </article>
   )
 }

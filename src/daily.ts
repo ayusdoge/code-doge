@@ -28,4 +28,4 @@ export function appLink({ protocol, hostname, origin }: { protocol: string; host
 }
 
 export const shareText = (date: string, right: boolean, streak: number, link: string) =>
-  [`DryRun daily challenge, ${showDate(date)}`, `${right ? 'I got it right.' : 'I missed this one.'} ${streakText(streak)}.`, link && `Try it: ${link}`].filter(Boolean).join('\n')
+  [`Code Doge daily challenge, ${showDate(date)}`, `${right ? 'I got it right.' : 'I missed this one.'} ${streakText(streak)}.`, link && `Try it: ${link}`].filter(Boolean).join('\n')

@@ -1,9 +1,11 @@
-// Turns content/ into JSON the app can fetch, and copies Pyodide so it is served from our own site.
+// Turns content/ into JSON the app can fetch, draws the icon from Doge, and copies Pyodide so it is served from our own site.
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { headOf } from '../src/components/dogeDrawing.ts'
 import { curriculum, exists, read } from './content.mjs'
 
 mkdirSync('public/content/lessons', { recursive: true })
 mkdirSync('public/pyodide', { recursive: true })
+writeFileSync('public/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 -14 172 160">${headOf('happy')}</svg>\n`)
 
 const stages = curriculum.map((s) => ({
   ...s,

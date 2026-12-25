@@ -1,0 +1,74 @@
+import { get } from './store'
+import { bonk, FINISHED, praise, soundFile } from './words'
+
+let audio: AudioContext | undefined
+
+/** Short notes made in the browser. They also cover for a recording that has not loaded. [pitch, start, length] */
+const TUNES = {
+  tap: [[520, 0, 0.05]],
+  right: [[660, 0, 0.1], [990, 0.09, 0.18]],
+  notYet: [[300, 0, 0.12], [250, 0.1, 0.18]],
+  finish: [[523, 0, 0.12], [659, 0.11, 0.12], [784, 0.22, 0.12], [1047, 0.33, 0.35]],
+} as const
+
+const recordings = new Map<string, Promise<AudioBuffer | null>>()
+
+function load(name: string) {
+  let p = recordings.get(name)
+  if (!p) {
+    p = fetch(`/sounds/${name}.mp3`).then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => audio!.decodeAudioData(b)).catch(() => null)
+    recordings.set(name, p)
+  }
+  return p
+}
+
+/** Plays a recording. Gives false if there is none, or it came too late to still fit what is on the screen. */
+async function recording(name: string, volume: number, wait = 0) {
+  if (!get().sound) return true
+  try {
+    audio ??= new AudioContext()
+    audio.resume()
+    const asked = audio.currentTime, sound = await load(name)
+    if (!sound || audio.currentTime - asked > 1.5) return false
+    if (!get().sound) return true
+    const source = audio.createBufferSource(), gain = audio.createGain()
+    source.buffer = sound
+    gain.gain.value = volume
+    source.connect(gain).connect(audio.destination)
+    source.start(Math.max(audio.currentTime, asked + wait))
+    return true
+  } catch { return false }
+}
+
+/** Right or not yet: the sound, then Doge says the words that `praise` or `bonk` show for the same key. */
+export async function answer(right: boolean, key: string) {
+  const line = recording(soundFile(right ? praise(key) : bonk(key)), 0.8, 0.35)
+  if (right || !await recording('bonk', 0.5)) play(right ? 'right' : 'notYet')
+  await line
+}
+
+/** The end of a lesson: the tune, a bark, then Doge's line. */
+export function finish() {
+  play('finish')
+  recording('bark', 0.5, 0.5)
+  recording(soundFile(FINISHED), 0.8, 1.1)
+}
+
+export function play(name: keyof typeof TUNES) {
+  if (!get().sound) return
+  try {
+    audio ??= new AudioContext()
+    audio.resume()
+    for (const [pitch, start, length] of TUNES[name]) {
+      const at = audio.currentTime + start, tone = audio.createOscillator(), volume = audio.createGain()
+      tone.type = 'triangle'
+      tone.frequency.value = pitch
+      volume.gain.setValueAtTime(0, at)
+      volume.gain.linearRampToValueAtTime(name === 'tap' ? 0.05 : 0.12, at + 0.01)
+      volume.gain.exponentialRampToValueAtTime(0.001, at + length)
+      tone.connect(volume).connect(audio.destination)
+      tone.start(at)
+      tone.stop(at + length)
+    }
+  } catch { /* No sound on this device, and nothing depends on it. */ }
+}

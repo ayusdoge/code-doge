@@ -1,5 +1,5 @@
 import { Exercise } from '../components/Exercise'
-import { Lambu } from '../components/Lambu'
+import { Doge } from '../components/Doge'
 import { Inline } from '../components/Markdown'
 import { loadBugs, useLoad } from '../content'
 import { useProgress } from '../store'
@@ -25,7 +25,7 @@ export function Bugs({ id }: { id?: string }) {
         <h1 className="bugs-count">Bug {i + 1} of {data.length}</h1>
         <section className="card" aria-labelledby="bugs-symptom">
           <div className="says bugs-says">
-            <Lambu mood="oops" />
+            <Doge mood="oops" />
             <div className="narration"><h2 id="bugs-symptom">What goes wrong</h2><p><Inline text={bug.symptom} /></p></div>
           </div>
           <p>The code below has one mistake. Check it as it is to see what happens, then change only what you need to.</p>

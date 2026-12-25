@@ -6,6 +6,7 @@ export type Exam = { date: string; topics: Record<string, { right: number; total
 export type Progress = {
   lang: Lang
   theme: 'light' | 'dark'
+  sound: boolean
   last: string
   lessons: Record<string, string>
   solved: Record<string, string>
@@ -19,9 +20,10 @@ export type Progress = {
   exams: Exam[]
 }
 
+/** The app's first name. Changing it would lose everyone's progress. */
 const KEY = 'dryrun:v1'
 const empty = (): Progress => ({
-  lang: 'en', theme: 'light',
+  lang: 'en', theme: 'light', sound: true,
   last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
   startAt: '', daily: {}, exams: [],
 })
@@ -34,7 +36,7 @@ const isText = (x: unknown) => typeof x === 'string'
 export function parseProgress(text: string): Progress | null {
   try {
     const p = { ...empty(), ...JSON.parse(text) }
-    const ok = ['en', 'hi'].includes(p.lang) && ['light', 'dark'].includes(p.theme) && isText(p.last)
+    const ok = ['en', 'hi'].includes(p.lang) && ['light', 'dark'].includes(p.theme) && typeof p.sound === 'boolean' && isText(p.last)
       && isMap(p.lessons, isText) && isMap(p.solved, isText) && isMap(p.code, isText)
       && isMap(p.quiz, (c) => Number.isInteger(c?.box) && isText(c?.due))
       && Array.isArray(p.days) && p.days.every(isText)

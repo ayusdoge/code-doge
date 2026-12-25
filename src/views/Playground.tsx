@@ -12,7 +12,7 @@ print(bubble_sort([5, 2, 4, 1]))`
 export const Playground = () => (
   <main className="page wide">
     <h1>Playground</h1>
-    <p className="tip">Write any Python you like and press Run. Press Watch it move, and Lambu walks you through it line by line.</p>
+    <p className="tip">Write any Python you like and press Run. Press Watch it move, and Doge walks you through it line by line.</p>
     <CodeRunner id="playground" code={FIRST} label="Playground code" minHeight="18rem" viz={{ nums: { as: 'bars', pointers: ['i', 'end'] } }} />
   </main>
 )

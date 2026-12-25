@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { demoCode, demoSteps, newMarks } from '../demo'
-import { Head } from './Lambu'
+import { DogeHead, Paw } from './Doge'
 import './Demo.css'
 
 const PACE = 1500
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
-const waves = Array.from({ length: 12 }, (_, k) => `Q${-1175 + k * 100} ${k % 2 ? 66 : 34} ${-1125 + k * 100} 50`).join('')
 
 const Line = ({ text }: { text: string }) => <>{text.split(/(\bfor\b|\bin\b|\bif\b)/).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))}</>
 
@@ -35,13 +34,10 @@ export function Demo() {
         <div className="demo-marks">
           <p>marks</p>
           <ul>{marks.map((m, i) => <li key={i} className={i === step.at ? 'here' : ''}>{m}</li>)}</ul>
-          <svg viewBox="0 0 500 100" aria-hidden>
-            <g className="demo-snake" style={{ transform: `translateX(${step.at < 0 ? 5 : step.at * 100 + 45}px)` }}>
-              <path className="lambu-body" d={`M-1225 50${waves}L0 50`} strokeWidth="42" />
-              <path className="lambu-bands" d={`M-1225 50${waves}L0 50`} strokeWidth="42" strokeDasharray="10 34" />
-              <g transform="translate(0 50)"><Head mood={step.line === 6 ? 'wow' : 'happy'} /></g>
-            </g>
-          </svg>
+          <div className="demo-walk" aria-hidden>
+            {marks.map((_, i) => <span key={i}>{i < step.at && <Paw />}</span>)}
+            <div className="demo-doge" style={{ transform: `translateX(${Math.max(step.at, 0) * 100}%)` }}><div key={step.at}><DogeHead mood={step.line === 5 || step.line === 6 ? 'wow' : 'happy'} /></div></div>
+          </div>
         </div>
         <div className="demo-top"><p>top</p><span className={step.top === undefined ? 'empty' : step.line === 2 || step.line === 5 || step.line === 6 ? 'changed' : ''}>{step.top ?? ''}</span></div>
       </div>

@@ -9,7 +9,7 @@ export class Broken extends Component<{ children: ReactNode }, { broken: boolean
     return (
       <main className="page">
         <h1>This page stopped working</h1>
-        <p className="tip">The problem is in DryRun, not in your code. Your saved progress is still in this browser.</p>
+        <p className="tip">The problem is in Code Doge, not in your code. Your saved progress is still in this browser.</p>
         <a className="button primary big" href="#/" onClick={() => setTimeout(() => location.reload())}>Go back to my path</a>
       </main>
     )

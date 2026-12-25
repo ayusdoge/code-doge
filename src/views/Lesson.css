@@ -1,0 +1,18 @@
+.steps { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.5rem; background: var(--ground); border-bottom: 2px solid var(--rule); padding: 0.75rem var(--edge) 0.9rem; }
+.steps-out { font-size: 1.5rem; line-height: 1; padding: 0.6rem; margin-left: -0.6rem; color: var(--muted); text-decoration: none; }
+.steps ol { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.steps ol a { display: grid; gap: 0.35rem; color: var(--muted); font-weight: 550; text-decoration: none; }
+.steps ol a:hover { color: var(--ink); }
+.steps ol a[aria-current] { color: var(--ink); font-weight: 750; }
+.steps-bar { display: block; height: 0.9rem; border-radius: 0.45rem; background: var(--track); overflow: hidden; }
+.steps-bar i { display: block; height: 100%; background: var(--leaf); border-radius: inherit; transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+/* One column in the middle, so the eye stays on one thing. */
+.lesson > .page { --edge: max(clamp(1rem, 4vw, 2.5rem), calc(50vw - 26rem)); padding-top: 2rem; }
+.lesson-title { margin-bottom: 1.75rem; }
+.lesson-title h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
+.lesson-title p { font-size: 1.1875rem; }
+.quiz-turn { font-size: 1.1875rem; color: var(--muted); margin-bottom: 0.75rem; outline: none; }
+.quiz-over { text-align: center; padding: 2rem 0; }
+.quiz-over .doge { margin: 0 auto 1.25rem; width: 13rem; height: auto; }
+.quiz-over h2 { font-size: 2.25rem; outline: none; }
+@media (max-width: 50rem) { .steps { gap: 0.75rem; } .steps ol { gap: 0.35rem; } .steps ol a { font-size: 0.94rem; } }

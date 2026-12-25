@@ -42,7 +42,7 @@ function Share({ code, stdin, viz }: { code: string; stdin: string; viz?: Viz })
       <div role="status">
         {made && (!made.url ? <p>This code is too long to fit in a link. Try sharing a smaller part of it.</p> : <>
           <p>{made.copied ? 'Link copied.' : 'Your browser did not let us copy the link. Select it below and copy it yourself.'} Anyone who opens it can see this code{stdin && ' and the input you typed'}.</p>
-          {onlyHere && <p>DryRun is running on your own computer right now, so this link only works on this computer.</p>}
+          {onlyHere && <p>Code Doge is running on your own computer right now, so this link only works on this computer.</p>}
         </>)}
       </div>
       {made?.url && !made.copied && <label>Link to share<input readOnly value={made.url} onFocus={(e) => e.target.select()} /></label>}

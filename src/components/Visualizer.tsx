@@ -4,7 +4,7 @@ import type { Step, TraceResult, Viz } from '../types'
 import { describeChange, Picture, show } from './drawings'
 import { Editor } from './Editor'
 import { Guess } from './Guess'
-import { Lambu } from './Lambu'
+import { Doge } from './Doge'
 import { Inline } from './Markdown'
 
 const SPEEDS = { Slow: 1600, Normal: 800, Fast: 300 }
@@ -131,10 +131,10 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
         <button className={guessing ? '' : 'guess-on'} onClick={toggleGuessing}>{guessing ? 'Stop guessing' : 'Guess first'}</button>
         <p>{!guessing ? 'Say what happens next before you see it.'
           : !questions.size ? 'Nothing to guess in this code, so just watch it run.'
-          : score.asked ? <b>{score.right} of {score.asked} guessed</b> : 'Lambu will stop and ask you now and then.'}</p>
+          : score.asked ? <b>{score.right} of {score.asked} guessed</b> : 'Doge will stop and ask you now and then.'}</p>
       </div>
       <div className="says" ref={says}>
-        <Lambu mood={heard?.right ? 'wow' : heard?.right === false || step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
+        <Doge mood={heard?.right ? 'wow' : heard?.right === false || step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
         <p className="narration" aria-live={playing ? 'off' : 'polite'}>{heard && <Inline text={heard.text} />} {(!heard || step.event === 'end') && narrate(step, prev)}</p>
       </div>
       <div className="stage">

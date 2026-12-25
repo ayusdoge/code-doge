@@ -2,7 +2,7 @@
 .race-setup .filters { margin: 0; }
 .race-setup label { min-width: 0; }
 .race-setup select { max-width: 100%; }
-.race-picked, .race-picked:hover:not(:disabled) { background: var(--haldi); border-color: var(--ink); color: var(--on); }
+.race-picked, .race-picked:hover:not(:disabled) { background: var(--lime); border-color: var(--ink); color: var(--on); }
 .race-picked:disabled { opacity: 1; }
 .race-rule { background: var(--soft); border-radius: var(--radius); padding: 0.7rem 1rem; }
 .race-status { min-height: 1.7rem; }
@@ -20,11 +20,11 @@
 .race-spare .race-bars { height: 6rem; margin-top: 0; }
 .race-slot { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .race-slot small { font: 600 0.8rem/1.2 var(--mono); }
-.race-slot i { width: 100%; flex: none; min-height: 3px; border: 2px solid transparent; border-radius: 3px 3px 0 0; background: var(--firozi); }
+.race-slot i { width: 100%; flex: none; min-height: 3px; border: 2px solid transparent; border-radius: 3px 3px 0 0; background: var(--sky); }
 .race-slot b { flex: none; height: 1.1rem; font-size: 0.85rem; line-height: 1.1rem; margin-top: 4px; }
 .race-slot.final i, .race-legend .final i { background: var(--leaf); box-shadow: inset 0 -4px 0 var(--ink); }
-.race-slot.compared i, .race-legend .compared i { background: var(--haldi); border-color: var(--ink); }
-.race-slot.written i, .race-legend .written i { background: var(--coral); border-color: var(--ink); }
+.race-slot.compared i, .race-legend .compared i { background: var(--lime); border-color: var(--ink); }
+.race-slot.written i, .race-legend .written i { background: var(--mango); border-color: var(--ink); }
 .race-slot.out:not(.compared) i, .race-legend .out i { background: none; border-color: var(--muted); border-style: dashed; }
 .race-slot.out small { color: var(--muted); }
 .race-n32 { gap: 1px; }

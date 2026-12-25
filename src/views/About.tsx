@@ -1,6 +1,5 @@
-import { Board } from '../components/Board'
 import { Demo } from '../components/Demo'
-import { Path } from '../components/Path'
+import { Trail } from '../components/Trail'
 import { loadStages, useLoad } from '../content'
 import { useProgress } from '../store'
 import { Loading } from './Loading'
@@ -9,8 +8,8 @@ import './About.css'
 const STEPS = [
   ['Learn', 'Read one small idea at a time. When there is code, run it right there.'],
   ['Try it', 'Change a working program, run it, and watch each line do its job.'],
-  ['Quiz', 'Answer a few quick questions. A wrong answer costs nothing.'],
-  ['Practise', 'Write the code yourself. Open a hint whenever you are stuck.'],
+  ['Quiz', 'Answer quick questions, one at a time. A wrong answer costs nothing.'],
+  ['Practise', 'Tap lines of code into order, then write your own, with hints.'],
 ]
 const EXTRAS = [
   ['#/play', 'Playground', 'Paste any Python code and watch it run one line at a time.'],
@@ -57,13 +56,13 @@ export function About() {
       </section>
       <section className="hero about-board">
         <div>
-          <h2>{all.length} lessons on one board</h2>
-          <p>Every square is a lesson, and Lambu the snake moves up one each time you finish. Square 1 is your first program. By square {all.length} you will have met sorting, trees, graphs and dynamic programming.</p>
+          <h2>{all.length} lessons on one trail</h2>
+          <p>Every stone is a lesson, and Doge moves up one each time you finish. The first stone is your first program. By stone {all.length} you will have met sorting, trees, graphs and dynamic programming.</p>
         </div>
-        <Board stages={stages} here={first.id} />
+        <Trail stages={stages.slice(0, 1)} here={first.id} />
       </section>
       <section>
-        <details className="about-all"><summary>See all {all.length} lessons</summary><Path stages={stages} /></details>
+        <details className="about-all"><summary>See all {all.length} lessons</summary><Trail stages={stages} /></details>
         <h2>More ways to play</h2>
         <ul className="about-extras">{EXTRAS.map(([to, name, text]) => <li key={to}><a href={to}>{name}</a><p>{text}</p></li>)}</ul>
       </section>

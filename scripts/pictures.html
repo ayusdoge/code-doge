@@ -1,32 +1,35 @@
 <!doctype html>
-<!-- The sharing preview and the app icons are screenshots of this page. Serve the repository root and open it to change them:
+<!-- The sharing preview and the app icons are screenshots of this page. Run `npm run dev` and open /scripts/pictures.html to change them:
      #preview is 1200 x 630 (public/preview.png), #icon is 512 x 512 (public/icon-512.png, and the smaller sizes). -->
 <meta charset="utf-8" />
 <style>
   @font-face { font-family: Anek; src: url(../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wdth-normal.woff2); font-weight: 100 800; font-stretch: 75% 125%; }
   @font-face { font-family: Mono; src: url(../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2); font-weight: 200 800; }
-  body { margin: 0; color: #171b3c; }
-  #preview { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #ffc52b; font-family: Anek; }
+  body { margin: 0; color: #172a45; }
+  #preview { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #7fd3ff; font-family: Anek; }
   h1 { position: absolute; left: 64px; top: 128px; margin: 0; font: 700 84px/1 Anek; font-stretch: 115%; }
   p { position: absolute; left: 64px; bottom: 52px; margin: 0; font: 500 34px/1.2 Anek; }
   .brand { position: absolute; left: 64px; top: 44px; display: flex; gap: 14px; align-items: center; font: 800 42px/1 Anek; font-stretch: 115%; }
   .code { position: absolute; left: 700px; right: 0; top: 0; bottom: 0; background: #fff; padding-top: 58px; font: 27px/1.75 Mono; white-space: pre; }
   .code div { padding-left: 40px; border-left: 9px solid transparent; }
-  .code .now { background: #ffe07a; border-color: #cf1259; }
-  .code b { color: #1f2f8f; font-weight: 600; }
-  .cells { position: absolute; left: 749px; top: 400px; display: flex; gap: 3px; }
-  .cells span { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 5px; background: #a9e0e4; font: 32px Mono; }
-  .cells .here { background: #cf1259; color: #fff; }
-  .snake { position: absolute; left: 700px; top: 492px; width: 500px; height: 110px; overflow: hidden; }
-  #icon { width: 512px; height: 512px; background: #ffc52b; display: grid; place-items: center; }
+  .code .now { background: #e6f8a0; border-color: #d42a58; }
+  .code b { color: #1a5a9e; font-weight: 600; }
+  .cells { position: absolute; left: 812px; top: 440px; display: flex; gap: 3px; }
+  .cells span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 5px; background: #cbe5ff; font: 28px Mono; }
+  .cells .here { background: #d42a58; color: #fff; }
+  .doge { position: absolute; left: 520px; top: 340px; width: 270px; }
+  #icon { width: 512px; height: 512px; background: #7fd3ff; display: grid; place-items: center; }
 </style>
 <div id="preview">
-  <div class="brand"><img src="../public/icon.svg" width="56" height="56" alt="" />DryRun</div>
+  <div class="brand"><img src="../public/icon.svg" width="56" height="56" alt="" />Code Doge</div>
   <h1>Learn to code<br />by watching<br />code move</h1>
   <p>Free Python and DSA lessons,<br />in English and Hinglish</p>
   <div class="code"><div>top = marks[0]</div><div><b>for</b> m <b>in</b> marks:</div><div class="now">    <b>if</b> m &gt; top:</div><div>        top = m</div><div>print(top)</div></div>
   <div class="cells"><span>62</span><span>78</span><span>55</span><span class="here">91</span><span>70</span></div>
-  <svg class="snake" viewBox="0 0 500 110"><g fill="none"><path id="b" d="M-40 60Q15 40 70 60T180 60T290 60L345 58" stroke="#12874b" stroke-width="46" /><path d="M-40 60Q15 40 70 60T180 60T290 60L345 58" stroke="#0b5f34" stroke-width="46" stroke-dasharray="11 37" /></g>
-    <g transform="translate(356 58) scale(1.08)"><path d="M44 0h16m0 0 11-8m-11 8 11 8" fill="none" stroke="#171b3c" stroke-width="6" /><path d="M-40-21C-16-40 42-34 46 0 42 34-16 40-40 21Z" fill="#12874b" /><g fill="#fff"><circle cx="10" cy="-18" r="11" /><circle cx="10" cy="18" r="11" /></g><g fill="#171b3c"><circle cx="14" cy="-18" r="5.5" /><circle cx="14" cy="18" r="5.5" /></g></g></svg>
+  <svg class="doge" viewBox="0 -14 206 236"></svg>
 </div>
 <div id="icon"><img src="../public/icon.svg" width="330" height="330" alt="" /></div>
+<script type="module">
+  import { dogeOf } from '/src/components/dogeDrawing.ts'
+  document.querySelector('.doge').innerHTML = dogeOf('wow')
+</script>

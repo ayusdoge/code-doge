@@ -47,7 +47,7 @@ export async function shareLink({ code, stdin, viz }: Shared, page: string): Pro
 
 /** Links come from strangers, so every size and type is checked. Throws if anything is off. */
 export async function decode(payload: string): Promise<Shared> {
-  if (payload.length > MAX_URL || payload[0] !== VERSION || !/^[\w-]+$/.test(payload)) throw new Error('Not a DryRun link')
+  if (payload.length > MAX_URL || payload[0] !== VERSION || !/^[\w-]+$/.test(payload)) throw new Error('Not a Code Doge link')
   const bytes = Uint8Array.from(atob(payload.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
   const text = await readAll(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')))
   const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(text))

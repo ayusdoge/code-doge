@@ -31,20 +31,21 @@ const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', 
 
 function App() {
   const [view, id, step] = useRoute().split('/')
-  const { theme } = useProgress()
+  const { theme, sound } = useProgress()
   const saveFailed = useSaveFailed()
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => {
     scrollTo(0, 0)
-    if (view !== 'lesson') document.title = view ? 'DryRun' : 'DryRun: learn Python and DSA by watching code run'
+    if (view !== 'lesson') document.title = view ? 'Code Doge' : 'Code Doge: learn Python and DSA by watching code run'
     if (view && view !== 'about' && view !== 'privacy') warmUp()
   }, [view, id, step])
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
     <>
       <header className="bar">
-        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="30" height="30" />DryRun</a>
+        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="38" height="36" />Code Doge</a>
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
+        <button className="plain" onClick={() => update({ sound: !sound })}>{sound ? 'Mute' : 'Unmute'}</button>
         <button className="plain" onClick={() => update({ theme: theme === 'dark' ? 'light' : 'dark' })}>{theme === 'dark' ? 'Light' : 'Dark'} mode</button>
       </header>
       {saveFailed && <p className="problem" role="alert">Your progress is not being saved, because this browser's storage is full or blocked. Download a backup from the Revise page.</p>}
@@ -52,8 +53,8 @@ function App() {
         : view === 'shared' ? <Shared key={id} id={id} /> : view === 'daily' ? <Daily /> : view === 'bugs' ? <Bugs id={id} />
         : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : <Home />}
       <footer>
-        <nav aria-label="About this site"><a href="#/about">What is DryRun?</a><a href="#/privacy">Privacy</a></nav>
-        <p>DryRun is free. Practice problems: <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>, Google Research, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reformatted. Python by <a href="https://pyodide.org">Pyodide</a>.</p>
+        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a></nav>
+        <p>Code Doge is free. Practice problems: <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>, Google Research, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reformatted. Python by <a href="https://pyodide.org">Pyodide</a>. Doge's voice and sounds: <a href="https://elevenlabs.io">elevenlabs.io</a>.</p>
       </footer>
     </>
   )

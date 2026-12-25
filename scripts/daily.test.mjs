@@ -91,6 +91,6 @@ test('shared text has a link only on a real host', () => {
   const link = (url) => appLink(new URL(url))
   for (const u of ['http://localhost:5317', 'http://127.0.0.1:4173', 'http://[::1]:5317', 'http://192.168.1.4:5317', 'http://my-mac.local:5317', 'http://app.localhost', 'http://my-mac:80']) assert.equal(link(u), '', u)
   assert.equal(link('https://dryrun.example.com/x#/play'), 'https://dryrun.example.com/#/daily')
-  assert.equal(shareText('2026-12-24', true, 1, ''), 'DryRun daily challenge, 24 December 2026\nI got it right. 1 day in a row.')
-  assert.equal(shareText('2026-12-24', false, 4, 'https://a.app/#/daily'), 'DryRun daily challenge, 24 December 2026\nI missed this one. 4 days in a row.\nTry it: https://a.app/#/daily')
+  assert.equal(shareText('2026-12-24', true, 1, ''), 'Code Doge daily challenge, 24 December 2026\nI got it right. 1 day in a row.')
+  assert.equal(shareText('2026-12-24', false, 4, 'https://a.app/#/daily'), 'Code Doge daily challenge, 24 December 2026\nI missed this one. 4 days in a row.\nTry it: https://a.app/#/daily')
 })

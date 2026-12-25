@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Lambu } from '../components/Lambu'
+import { Doge } from '../components/Doge'
 import { Inline, Markdown } from '../components/Markdown'
 import { loadPlacement, loadStages, useLoad } from '../content'
 import { nextStep, pickLesson } from '../placement'
@@ -58,7 +58,7 @@ function Result({ stages, known, total, onRetry }: { stages: Stage[]; known: num
     <>
       <h1 ref={top} tabIndex={-1} className="start-title">{best.lesson === stages[0].lessons[0] ? 'Start from the beginning' : 'Here is a good place to start'}</h1>
       <section className="card start-result">
-        <Lambu mood={known ? 'wow' : 'happy'} />
+        <Doge mood={known ? 'wow' : 'happy'} />
         <p>Stage {stages.indexOf(best.stage) + 1}: {best.stage.title}</p>
         <h2>{best.lesson.title}</h2>
         <p>{why}</p>
@@ -85,7 +85,7 @@ export function Start() {
         <>
           <h1>Where do I start?</h1>
           <section className="card start-intro">
-            <p className="tip">Already know some Python? Answer a few short questions and Lambu will suggest a lesson, so you can skip what you know.</p>
+            <p className="tip">Already know some Python? Answer a few short questions and Doge will suggest a lesson, so you can skip what you know.</p>
             <ul>
               <li>It takes about 5 minutes, and there is no timer.</li>
               <li>Press "I don't know yet" whenever you like. It is more useful than a guess.</li>
