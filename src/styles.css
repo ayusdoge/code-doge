@@ -139,6 +139,9 @@ progress::-moz-progress-bar { background: var(--leaf); }
 .steps .past span { color: var(--tick); }
 .card { margin: 0 0 3rem; }
 .card > h2 { margin-bottom: 0.5rem; }
+.idea { scroll-margin-top: 5rem; outline: none; }
+.idea .runner { max-width: 42rem; margin: 1rem 0; }
+.reading-next { gap: 1rem; margin-bottom: 2rem; }
 .card .prose > :first-child { margin-top: 0; }
 .card .prose > :last-child { margin-bottom: 0; }
 .card.due { background: var(--soft); border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; font-size: 1.125rem; }

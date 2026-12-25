@@ -3,15 +3,18 @@ import '@fontsource-variable/atkinson-hyperlegible-mono'
 import '@fontsource-variable/atkinson-hyperlegible-next'
 import { StrictMode, useEffect, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Broken } from './components/Broken'
 import { warmUp } from './python/client'
 import { update, useProgress, useSaveFailed } from './store'
 import './styles.css'
+import { About } from './views/About'
 import { Bugs } from './views/Bugs'
 import { Daily } from './views/Daily'
 import { Exam } from './views/Exam'
 import { Home } from './views/Home'
 import { LessonView } from './views/LessonView'
 import { Playground } from './views/Playground'
+import { Privacy } from './views/Privacy'
 import { Practice } from './views/Practice'
 import { Race } from './views/Race'
 import { Revise } from './views/Revise'
@@ -33,8 +36,8 @@ function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => {
     scrollTo(0, 0)
-    if (view !== 'lesson') document.title = 'DryRun'
-    if (view) warmUp()
+    if (view !== 'lesson') document.title = view ? 'DryRun' : 'DryRun: learn Python and DSA by watching code run'
+    if (view && view !== 'about' && view !== 'privacy') warmUp()
   }, [view, id, step])
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
@@ -47,10 +50,13 @@ function App() {
       {saveFailed && <p className="problem" role="alert">Your progress is not being saved, because this browser's storage is full or blocked. Download a backup from the Revise page.</p>}
       {view === 'lesson' && id ? <LessonView key={id} id={id} step={step} /> : view === 'play' ? <Playground /> : view === 'practice' ? <Practice id={id} /> : view === 'revise' ? <Revise />
         : view === 'shared' ? <Shared key={id} id={id} /> : view === 'daily' ? <Daily /> : view === 'bugs' ? <Bugs id={id} />
-        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : <Home />}
-      <footer>DryRun is free. Practice problems: <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>, Google Research, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reformatted. Python by <a href="https://pyodide.org">Pyodide</a>.</footer>
+        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : <Home />}
+      <footer>
+        <nav aria-label="About this site"><a href="#/about">What is DryRun?</a><a href="#/privacy">Privacy</a></nav>
+        <p>DryRun is free. Practice problems: <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>, Google Research, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reformatted. Python by <a href="https://pyodide.org">Pyodide</a>.</p>
+      </footer>
     </>
   )
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><Broken><App /></Broken></StrictMode>)

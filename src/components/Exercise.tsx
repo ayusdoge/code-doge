@@ -23,7 +23,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
 
   async function work(job: () => Promise<void>) {
     setBusy(true); busyRef.current = true
-    setTraced(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time takes a few seconds.')
+    setTraced(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time can take up to a minute on slow internet.')
     try { await job(); setNotice('') } catch (e) { setNotice((e as Error).message) }
     setBusy(false); busyRef.current = false
   }
@@ -63,7 +63,7 @@ export function Exercise({ problem: p, storeKey }: { problem: Problem; storeKey:
         <div className="results">
           {passed === results.length && <Lambu mood="wow" />}
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
-            {passed === results.length ? `You did it. All ${passed} tests passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
+            {passed === results.length ? `You did it. ${passed === 1 ? 'The test' : `All ${passed} tests`} passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
           </p>
           {broken && <ErrorBox error={broken} />}
           <ul>

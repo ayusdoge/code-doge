@@ -1,0 +1,77 @@
+import { Board } from '../components/Board'
+import { Demo } from '../components/Demo'
+import { Path } from '../components/Path'
+import { loadStages, useLoad } from '../content'
+import { useProgress } from '../store'
+import { Loading } from './Loading'
+import './About.css'
+
+const STEPS = [
+  ['Learn', 'Read one small idea at a time. When there is code, run it right there.'],
+  ['Try it', 'Change a working program, run it, and watch each line do its job.'],
+  ['Quiz', 'Answer a few quick questions. A wrong answer costs nothing.'],
+  ['Practise', 'Write the code yourself. Open a hint whenever you are stuck.'],
+]
+const EXTRAS = [
+  ['#/play', 'Playground', 'Paste any Python code and watch it run one line at a time.'],
+  ['#/daily', 'Daily challenge', 'One small puzzle a day. It takes about five minutes.'],
+  ['#/race', 'Race', 'Put two algorithms on the same numbers and see which needs less work.'],
+  ['#/bugs', 'Fix the bug', 'Thirty short programs, each with one thing wrong.'],
+]
+const QUESTIONS = [
+  ['I have never written code. Is this for me?', 'Yes. The first lesson explains what a program is, and every new word is explained when it first appears.'],
+  ['What is DSA?', 'Data structures and algorithms: ways to store information and steps for solving problems with it. Colleges teach it, and coding interviews often ask about it. You start with plain Python and reach DSA at stage 4.'],
+  ['Is it really free?', 'Yes. There is nothing to buy, and no account to make.'],
+  ['Do I need to install Python?', 'No. Python runs inside this page. It downloads about 13 MB the first time you open a lesson, so use Wi-Fi if your data is limited.'],
+  ['Can I use my phone?', 'Yes. Writing longer code is easier on a laptop, but reading, quizzes and small programs fit on a phone.'],
+  ['Can I learn in Hinglish?', 'Yes. Every lesson has a button to switch its explanation between English and Hinglish. Buttons, quizzes and exercises are in English.'],
+  ['Where is my progress saved?', 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
+]
+
+/** The front page for people who have not started yet. Everyone else can reach it from the footer. */
+export function About() {
+  const { data: stages, failed } = useLoad(loadStages, 'stages')
+  const p = useProgress()
+  if (!stages) return <Loading failed={failed} />
+  const all = stages.flatMap((s) => s.lessons), first = all[0]
+  const started = !!p.last || Object.keys(p.lessons).length > 0
+  const start = started ? <a className="button primary big" href="#/">Go to my path</a> : <a className="button primary big" href={`#/lesson/${first.id}`}>Start my first lesson</a>
+  const minutes = all.map((l) => l.minutes)
+  return (
+    <main className="home about">
+      <section className="hero">
+        <div>
+          <h1>Learn to code by watching code move</h1>
+          <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up, and nothing to install.</p>
+          {start}
+          {!started && <p><a href="#/start">I already know some Python</a></p>}
+        </div>
+        <Demo />
+      </section>
+      <section>
+        <h2>What happens in a lesson</h2>
+        <ol className="about-steps">
+          {STEPS.map(([name, text], i) => <li key={name}><span className="square" aria-hidden>{i + 1}</span><h3>{name}</h3><p>{text}</p></li>)}
+        </ol>
+        <p>A lesson takes {Math.min(...minutes)} to {Math.max(...minutes)} minutes. You can stop anywhere and come back later.</p>
+      </section>
+      <section className="hero about-board">
+        <div>
+          <h2>{all.length} lessons on one board</h2>
+          <p>Every square is a lesson, and Lambu the snake moves up one each time you finish. Square 1 is your first program. By square {all.length} you will have met sorting, trees, graphs and dynamic programming.</p>
+        </div>
+        <Board stages={stages} here={first.id} />
+      </section>
+      <section>
+        <details className="about-all"><summary>See all {all.length} lessons</summary><Path stages={stages} /></details>
+        <h2>More ways to play</h2>
+        <ul className="about-extras">{EXTRAS.map(([to, name, text]) => <li key={to}><a href={to}>{name}</a><p>{text}</p></li>)}</ul>
+      </section>
+      <section className="about-questions">
+        <h2>Questions</h2>
+        {QUESTIONS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        {start}
+      </section>
+    </main>
+  )
+}

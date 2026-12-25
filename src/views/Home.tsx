@@ -1,7 +1,9 @@
 import { Board } from '../components/Board'
+import { Path } from '../components/Path'
 import { loadStages, useLoad } from '../content'
 import { day, points, streak, useProgress, type Progress } from '../store'
 import type { Stage } from '../types'
+import { About } from './About'
 import { Loading } from './Loading'
 
 function nextLesson(stages: Stage[], p: Progress) {
@@ -30,22 +32,21 @@ export function Home() {
   const p = useProgress()
   const { data: stages, failed } = useLoad(loadStages, 'stages')
   if (!stages) return <Loading failed={failed} />
+  // Someone new gets the front page. Opening any lesson makes this their path.
+  if (!p.last && !p.days.length && !Object.keys(p.lessons).length) return <About />
   const all = stages.flatMap((s) => s.lessons)
   const done = all.filter((l) => p.lessons[l.id]).length
   const next = nextLesson(stages, p)
-  const nextStage = stages.find((s) => s.lessons.some((l) => l.id === next?.id))
   const days = streak(p.days)
   const square = all.findIndex((l) => l.id === next?.id) + 1
-  const firsts = stages.map((_, i) => 1 + stages.slice(0, i).reduce((n, s) => n + s.lessons.length, 0))
   return (
     <main className="home">
       <section className="hero">
         <div>
-          <h1>{done ? (next ? `Next: ${next.title}` : 'You finished every lesson') : 'Learn to code by watching code move'}</h1>
-          <p>{!next ? `All ${all.length} squares are yours. Open any of them to go over it again.`
-            : done ? `Lambu is on square ${square} of ${all.length}. Finish this lesson and he moves up one.`
-            : `${all.length} short lessons, from your first print to graph algorithms. Lambu the snake moves up one square each time you finish one. You can start knowing nothing.`}</p>
-          {next && <a className="button primary big" href={`#/lesson/${next.id}`}>{done || p.last ? 'Keep going' : 'Start my first lesson'}</a>}
+          <h1>{next ? `Next: ${next.title}` : 'You finished every lesson'}</h1>
+          <p>{next ? `Lambu is on square ${square} of ${all.length}. Finish this lesson and he moves up one.`
+            : `All ${all.length} squares are yours. Open any of them to go over it again.`}</p>
+          {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
           {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
         </div>
         <Board stages={stages} here={next?.id} />
@@ -59,35 +60,7 @@ export function Home() {
         </section>
       )}
       <h2 className="path-title">All lessons</h2>
-      <ol className="path">
-        {stages.map((s, i) => {
-          const finished = s.lessons.filter((l) => p.lessons[l.id]).length
-          return (
-            <li key={s.id}>
-              <details open={s === nextStage}>
-                <summary>
-                  <span className="stage-number" aria-hidden>{i + 1}</span>
-                  <span className="stage-name"><b>{s.title}</b><span>{s.goal}</span></span>
-                  <span className="stage-count">{finished === s.lessons.length ? 'Done' : finished ? `${finished} of ${s.lessons.length} done` : `${s.lessons.length} lessons`}</span>
-                </summary>
-                <ol className="trail">
-                  {s.lessons.map((l) => {
-                    const ticked = !!p.lessons[l.id], now = l.id === next?.id, number = firsts[i] + s.lessons.indexOf(l)
-                    return (
-                      <li key={l.id} className={now ? 'now' : ticked ? 'ticked' : ''}>
-                        <a href={`#/lesson/${l.id}`}>
-                          <span className="stone" aria-hidden>{number}</span>
-                          <b>{l.title}</b><small>{ticked ? 'Done' : now ? 'You are here' : `${l.minutes} min`}</small>
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </details>
-            </li>
-          )
-        })}
-      </ol>
+      <Path stages={stages} here={next?.id} />
     </main>
   )
 }

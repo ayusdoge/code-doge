@@ -28,7 +28,7 @@ en: |
 
   There is no `items[2]` here. To reach the third node, start at the head and follow `next` twice. The usual loop is:
 
-  ```python
+  ```python part
   current = head
   while current is not None:
       print(current.val)
@@ -82,7 +82,7 @@ hi: |
 
   Yahan `items[2]` jaisa kuch nahi hota. Teesre node tak jaana hai toh head se shuru karo aur do baar `next` follow karo. Loop aam taur par aisa dikhta hai:
 
-  ```python
+  ```python part
   current = head
   while current is not None:
       print(current.val)

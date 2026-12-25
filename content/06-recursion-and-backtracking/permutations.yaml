@@ -16,7 +16,7 @@ en: |
 
   Keep a list `used` that marks who is already standing.
 
-  ```python
+  ```python part
   def explore(order):
       if len(order) == len(items):
           print(order)
@@ -65,7 +65,7 @@ hi: |
 
   Ek `used` list rakho jo batati hai ki kaun pehle se khada hai.
 
-  ```python
+  ```python part
   def explore(order):
       if len(order) == len(items):
           print(order)

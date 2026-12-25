@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Board } from '../components/Board'
 import { CodeRunner } from '../components/CodeRunner'
 import { Exercise } from '../components/Exercise'
-import { Inline, Markdown } from '../components/Markdown'
+import { Inline } from '../components/Markdown'
+import { Reading } from '../components/Reading'
 import { QuizCard } from '../components/QuizCard'
 import { loadLesson, loadStages, useLoad } from '../content'
 import { finishLesson, LESSON_POINTS, update, useProgress } from '../store'
@@ -14,6 +15,7 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
   const p = useProgress()
   const { data: l, failed } = useLoad(() => loadLesson(id), id)
   const { data: stages, failed: noStages } = useLoad(loadStages, 'stages')
+  const [readAll, setReadAll] = useState(false)
   useEffect(() => { if (l) { if (!p.lessons[id]) update({ last: id }); document.title = `${l.title} | DryRun` } }, [l, id])
   if (!l || !stages) return <Loading failed={failed || noStages} />
   const all = stages.flatMap((s) => s.lessons)
@@ -23,7 +25,7 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
   if (step === 'done') return (
     <main className="home"><section className="hero finished">
       <div>
-      <h1>You finished {l.title}</h1>
+      <h1>Done: {l.title}</h1>
       <p>You earned {LESSON_POINTS} points{after && ' and Lambu moved up one square'}.</p>
       <div className="controls">
       {after ? <a className="button primary big" href={`#/lesson/${after.id}`}>Next: {after.title}</a> : <p>That was the last lesson of the whole path.</p>}
@@ -63,8 +65,8 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
               <button aria-pressed={p.lang === 'en'} onClick={() => update({ lang: 'en' })}>English</button>
               <button aria-pressed={p.lang === 'hi'} onClick={() => update({ lang: 'hi' })}>Hinglish</button>
             </div>
-            {l[p.lang].split(/\n(?=## )/).map((part) => <section className="card" key={part}><Markdown text={part} /></section>)}
-            {l.complexity && (
+            <Reading id={id} text={l[p.lang]} whole={!!p.lessons[id]} onAll={() => setReadAll(true)} />
+            {readAll && l.complexity && (
               <section className="card">
                 <h2>What it costs</h2>
                 <div className="scroll"><table className="costs">
@@ -103,11 +105,11 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
             {l.exercises.map((e) => <Exercise key={`${id}-${e.id}`} problem={e} storeKey={`${id}/${e.id}`} />)}
           </>
         )}
-        <nav className="next" aria-label="Move through the lesson">
+        {(now !== 'learn' || readAll) && <nav className="next" aria-label="Move through the lesson">
           {at > 0 && <a className="button" href={`#/lesson/${id}/${STEPS[at - 1][0]}`}>Back</a>}
           {next ? <a className="button primary big" href={`#/lesson/${id}/${next[0]}`}>Next: {next[1]}</a>
             : <a className="button primary big" href={`#/lesson/${id}/done`} onClick={() => finishLesson(id)}>Finish lesson</a>}
-        </nav>
+        </nav>}
       </div>
     </main>
   )

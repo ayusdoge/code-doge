@@ -24,7 +24,7 @@ en: |
 
   We keep a single list called `chosen` and use it for the whole tree.
 
-  ```python
+  ```python part
   def explore(i, chosen):
       if i == len(items):
           print(chosen)
@@ -81,7 +81,7 @@ hi: |
 
   Hum `chosen` naam ki ek hi list rakhte hain aur poore tree mein usi ko use karte hain.
 
-  ```python
+  ```python part
   def explore(i, chosen):
       if i == len(items):
           print(chosen)

@@ -173,6 +173,27 @@ quiz:
     answer: 2
     why: Without quotes, `Hello` is treated as a name, and nothing with that name has been made. Python does not guess that you meant text.
 exercises:
+  - id: say-hello
+    title: Say hello
+    level: easy
+    prompt: |
+      Write one line of code that shows this on the screen:
+
+      ```text
+      Hello, world
+      ```
+
+      Programmers have used this as their first program for about 50 years. Now it is your turn.
+    starter: |
+      # Write your line below
+    tests:
+      - {stdout: "Hello, world"}
+    hints:
+      - Use `print`, then round brackets.
+      - 'It is text, so it needs quotes inside the brackets: `print("...")`.'
+    solution: |
+      print("Hello, world")
+    explanation: The quotes mark where the text begins and ends, and `print` shows it.
   - id: greet-by-name
     title: Greet a visitor
     level: easy

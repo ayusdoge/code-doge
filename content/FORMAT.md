@@ -6,7 +6,7 @@ One YAML file per lesson: `content/<stage id>/<lesson id>.yaml`. Look at `05-arr
 title: Two pointers
 minutes: 15                  # honest reading + doing time
 summary: One plain sentence saying what the learner will be able to do.
-en: |                        # Markdown, 250-600 words. Start headings at ##.
+en: |                        # Markdown, 250-600 words. Start headings at ##. Each heading is shown as its own step.
 hi: |                        # The same lesson in Hinglish
 examples:                    # 2-3, each runs on its own as shown
   - title: Find a pair in a sorted list
@@ -24,14 +24,14 @@ quiz:                        # 3-5
     options: [a, b, c, d]    # 3-4
     answer: 2                # position, counting from 0
     why: Why it is right, and why the tempting wrong one is wrong.
-exercises:                   # 2-3, going from easy to harder
+exercises:                   # 2-4, going from easy to harder
   - id: pair-with-sum        # unique inside the lesson
     title: Pair with sum
     level: easy              # easy, medium or hard
     prompt: |                # Markdown. Name the function, inputs, return value, one worked example, edge cases
     support: |               # optional code given to the learner, such as a Node class and helpers
     starter: |               # function header and `pass`, must not already pass
-    tests:                   # at least 4, with edge cases
+    tests:                   # at least 4, with edge cases. One is enough for a program without input
       - {call: "pair_sum([1, 3, 5], 8)", expect: "[1, 2]"}
       - {stdin: "Asha", stdout: "Hello Asha"}      # for programs that use print/input
     hints: [two or three, each giving a little more]
@@ -66,7 +66,7 @@ Node classes should use `val` (or `key`), `next`, `prev`, `left`, `right`, `chil
 - Spread the correct quiz option across positions. Wrong options should be mistakes people really make.
 - Every claim about output or cost must be true. Run it.
 - YAML: use `|` blocks for code and Markdown. Quote any string that has `: `, `#`, `[`, `{` or starts with a special character.
-- ```` ```python ```` blocks inside the text must be valid Python. Use ```` ```text ```` for diagrams and output.
+- ```` ```python ```` blocks inside the text must be valid Python. If a block calls `print`, learners get a Run button for it, so it must work on its own. Mark it ```` ```python part ```` when it is only a piece of a program. Use ```` ```text ```` for diagrams and output.
 
 ## Checking
 

@@ -54,8 +54,8 @@ type Traced = { result: TraceResult; code: string }
 
 type Draft = [code: string | undefined, set: (code?: string) => void]
 
-/** Edits are saved under `id`, unless the page passes a `draft` to hold them itself. */
-export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight, draft }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string; draft?: Draft }) {
+/** Edits are saved under `id`, unless the page passes a `draft` to hold them itself. `simple` offers only Run. */
+export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight, draft, simple }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string; draft?: Draft; simple?: boolean }) {
   const stored = useProgress().code[id]
   const [saved, save]: Draft = draft ?? [stored, (v) => (v === undefined ? clearCode(id) : setCode(id, v))]
   const code = saved ?? original
@@ -71,7 +71,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
 
   async function start(kind: 'run' | 'trace') {
     setBusy(kind); busyRef.current = true
-    setError(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time takes a few seconds.'); setTraced(null)
+    setError(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time can take up to a minute on slow internet.'); setTraced(null)
     setOutput(kind === 'run' ? '' : null)
     try {
       if (kind === 'run') {
@@ -106,16 +106,16 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
         {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : (
           <>
             <button className="primary" onClick={() => start('run')}>Run</button>
-            <button onClick={() => start('trace')}>Watch it move</button>
+            {!simple && <button onClick={() => start('trace')}>Watch it move</button>}
           </>
         )}
         {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { save(undefined); setError(null); setTraced(null) }}>Undo my changes</button>}
       </div>
-      <Share code={code} stdin={wantsInput ? stdin : ''} viz={viz} />
       {notice && <p className="notice" role="status">{notice}</p>}
       {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'It ran fine, but nothing was printed. Try adding a print().')}</pre>}
       {error && <ErrorBox error={error} />}
       {traced && <Visualizer key={traced.result.steps.length + traced.code} {...traced} viz={viz} onClose={() => setTraced(null)} />}
+      {!simple && (output !== null || traced) && !busy && <Share code={code} stdin={wantsInput ? stdin : ''} viz={viz} />}
     </div>
   )
 }

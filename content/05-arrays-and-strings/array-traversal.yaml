@@ -14,14 +14,14 @@ en: |
 
   When you only need the values:
 
-  ```python
+  ```python part
   for mark in marks:
       print(mark)
   ```
 
   When you also need the position, or want to change items:
 
-  ```python
+  ```python part
   for i in range(len(marks)):
       print(i, marks[i])
   ```
@@ -65,14 +65,14 @@ hi: |
 
   Jab sirf values chahiye:
 
-  ```python
+  ```python part
   for mark in marks:
       print(mark)
   ```
 
   Jab position bhi chahiye, ya items ko badalna hai:
 
-  ```python
+  ```python part
   for i in range(len(marks)):
       print(i, marks[i])
   ```

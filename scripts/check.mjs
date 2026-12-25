@@ -19,7 +19,7 @@ function checkLesson(h, path, show) {
   need(words(L.hi) >= words(L.en) * 0.7, 'hi is much shorter than en')
   need(!/[\u0900-\u097F]/.test(JSON.stringify(L)), 'Devanagari found, use Roman letters')
   for (const lang of ['en', 'hi'])
-    for (const [, code] of String(L[lang]).matchAll(/```python\n([\s\S]*?)```/g)) {
+    for (const [, code] of String(L[lang]).matchAll(/```python(?: part)?\n([\s\S]*?)```/g)) {
       const e = h.run(`import ast\nast.parse(${JSON.stringify(code)})`).error
       need(!e, `${lang}: python block does not parse: ${e?.message}`)
     }
@@ -52,14 +52,16 @@ function checkLesson(h, path, show) {
   })
   need(new Set(quiz.map((q) => q.answer)).size > 1, 'quiz: every answer is in the same position')
 
-  const exercises = list(L.exercises, 2, 3, 'exercises')
+  const exercises = list(L.exercises, 2, 4, 'exercises')
   need(new Set(exercises.map((e) => e.id)).size === exercises.length, 'exercise ids repeat')
   exercises.forEach((e) => {
     const at = `exercise ${e.id}`
     text(e, ['id', 'title', 'prompt', 'starter', 'solution', 'explanation'], at)
     need(['easy', 'medium', 'hard'].includes(e.level), `${at}: bad level`)
     list(e.hints, 2, 3, `${at} hints`).forEach((x) => need(typeof x === 'string', `${at}: quote the hints`))
-    const tests = list(e.tests, 4, 12, `${at} tests`)
+    // A program with no input and no function gives the same output every time, so one test is enough.
+    const fixed = e.tests?.length === 1 && !e.tests[0].call && !e.tests[0].stdin
+    const tests = list(e.tests, fixed ? 1 : 4, 12, `${at} tests`)
     if (!tests.every((t) => typeof (t.call ? t.expect : t.stdout) === 'string')) return bad.push(`${at}: test values must be quoted strings`)
     h.check(e.solution, e.support, tests).forEach((r, i) =>
       need(r.ok, `${at}: solution fails ${JSON.stringify(tests[i])}: got ${r.error?.trace ?? r.got}, want ${r.want}`))

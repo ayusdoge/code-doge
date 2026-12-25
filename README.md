@@ -2,7 +2,9 @@
 
 Learn Python and data structures from your first `print` to max flow, and watch your own code run one line at a time. It is free, needs no login, and runs Python inside the browser.
 
-![The DryRun home page, where 96 lessons are squares on a board and Lambu the snake covers the finished ones](docs/screenshot.jpg)
+![The front page, where a small program plays one line at a time](docs/front-page.jpg)
+
+![The path page, where 96 lessons are squares on a board and Lambu the snake covers the finished ones](docs/screenshot.jpg)
 
 ![Watching a two pointers program one line at a time](docs/visualizer.jpg)
 
@@ -10,7 +12,8 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 
 ## What it does
 
-- **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise
+- **Front page:** new visitors watch a small program run, then start the first lesson. No account is needed
+- **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise. The text shows one idea at a time, with code you can run in place
 - **Lambu the snake:** every lesson is a square on a board, and he moves up one each time you finish a lesson. Points and a week tracker help you keep going
 - **Python runner:** edit and run code in the page, stop endless loops, get plain-language help for errors
 - **Visualizer:** step through any code, not only the examples. It draws lists, pointers, grids, linked lists, trees, tries, graphs and the call stack, and fills in a dry-run table
@@ -54,9 +57,16 @@ Then open the address it prints.
 | Drawings | `src/components/drawings.tsx` |
 | Lesson board | `src/components/Board.tsx` |
 | Colours and type, with what each colour means | the top of `src/styles.css` |
-| Pages | `src/views/` |
+| Pages | `src/views/`, with the front page in `About.tsx` |
+| Front page program | `src/demo.ts`, tested against real Python |
+| Sharing preview and app icons | made from `scripts/pictures.html` |
+| Text and pictures for listing sites | `docs/listing/` |
 
 Python runs in a web worker. Pressing Stop ends that worker and starts a new one, which is why an endless loop cannot freeze the page. The lesson checker loads the same `harness.py`, so lessons are tested with the Python that learners use.
+
+## Put it online
+
+`npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
 
 ## Limits
 
