@@ -2,6 +2,8 @@
 
 Learn Python and data structures from your first `print` to max flow, and watch your own code run one line at a time. It is free, runs Python inside the browser, and works without an account. Signing in with Google saves your progress across devices.
 
+**Try it: [code-doge.vercel.app](https://code-doge.vercel.app)**
+
 ![The front page, where a small program plays one line at a time](docs/front-page.jpg)
 
 ![The path page, where 96 lessons are stones on a winding trail and Doge sits on the next one](docs/screenshot.jpg)
@@ -114,7 +116,7 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 
 ## Put it online
 
-`npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel. `npm run dev` has no offline mode, so test that with `npm run build && npm run preview`. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
+`npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel, which rebuilds the live site after every push to `main`. `npm run dev` has no offline mode, so test that with `npm run build && npm run preview`. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
 
 ## Limits
 
