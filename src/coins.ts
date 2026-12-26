@@ -1,3 +1,4 @@
+import { ALL_COINS, QUEST_COINS, questChests } from './quests.ts'
 import type { Progress } from './store'
 
 /** Doge coins, chests, the shop and streak freezes. Nothing here touches the browser, so the tests can run it.
@@ -28,6 +29,8 @@ export const FREEZE = 'freeze', FREEZE_PRICE = 100, MAX_FREEZES = 2
 export function coinsIn(key: string) {
   if (key.startsWith('stage:')) return 100
   if (key.startsWith('daily:')) return 10
+  if (key.startsWith('quest:')) return QUEST_COINS
+  if (key.startsWith('quests:')) return ALL_COINS
   let n = 2166136261
   for (const c of key) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0
   n = (n ^ (n >>> 15)) >>> 0
@@ -35,12 +38,14 @@ export function coinsIn(key: string) {
 }
 
 type Stages = { id: string; lessons: { id: string }[] }[]
-/** Chests that were earned and not opened yet. Lessons finished before chests existed count too. */
-export function unopened(p: Progress, stages: Stages) {
+/** Chests that were earned and not opened yet. Lessons finished before chests existed count too.
+    With `today`, finished quests are looked at as well. */
+export function unopened(p: Progress, stages: Stages, today?: string) {
   const earned = [
     ...stages.flatMap((s) => s.lessons).filter((l) => p.lessons[l.id]).map((l) => `lesson:${l.id}`),
     ...stages.filter((s) => s.lessons.length && s.lessons.every((l) => p.lessons[l.id])).map((s) => `stage:${s.id}`),
     ...Object.keys(p.daily).map((d) => `daily:${d}`),
+    ...(today ? questChests(p, today, stages) : []),
   ]
   return earned.filter((k) => !(k in p.chests))
 }

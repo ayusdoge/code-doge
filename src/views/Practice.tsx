@@ -16,6 +16,7 @@ const PLAY = [
   ['bugs', 'Fix the bug', 'Repair code that is broken'],
   ['race', 'Race', 'Watch two algorithms compete'],
   ['exam', 'Exam mode', 'Timed questions by topic'],
+  ['challenge', 'Challenge a friend', 'Five questions, one winner'],
 ]
 
 /** Small drawings of what happens in each game. */
@@ -23,6 +24,7 @@ const PICTURES: Record<string, ReactNode> = {
   daily: <svg viewBox="0 0 120 60" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={3 + i * 23} y="20" width="21" height="21" className={i === 3 ? 'p-now' : 'p-cell'} />)}<text x="82.5" y="36">?</text></svg>,
   bugs: <svg viewBox="0 0 120 60" aria-hidden><path className="p-line" d="M4 10h62M16 24h78M16 52h44" /><path className="p-wrong" d="M16 38h54m10 -6 12 12m0 -12-12 12" /></svg>,
   race: <svg viewBox="0 0 120 60" aria-hidden>{[34, 18, 46, 26].map((h, i) => <rect key={i} x={3 + i * 13} y={56 - h} width="11" height={h} className={i === 2 ? 'p-now' : 'p-cell'} />)}{[14, 24, 36, 48].map((h, i) => <rect key={i} x={65 + i * 13} y={56 - h} width="11" height={h} className="p-done" />)}</svg>,
+  challenge: <svg viewBox="0 0 120 60" aria-hidden><path className="p-line" d="M60 6v14m0 22v14" />{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={6 + (i % 2) * 22} y={4 + Math.floor(i / 2) * 19} width="19" height="16" className={i < 4 ? 'p-done' : 'p-cell'} />)}{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={74 + (i % 2) * 22} y={4 + Math.floor(i / 2) * 19} width="19" height="16" className={i < 3 ? 'p-now' : 'p-cell'} />)}</svg>,
   exam: <svg viewBox="0 0 120 60" aria-hidden><circle className="p-ring" cx="30" cy="30" r="24" /><path className="p-hand" d="M30 14v16l11 8" />{[0, 1, 2].map((i) => <rect key={i} x="68" y={8 + i * 16} width={[44, 30, 38][i]} height="11" className={i ? 'p-cell' : 'p-done'} />)}</svg>,
 }
 

@@ -253,8 +253,8 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .filters label { display: grid; gap: 0.25rem; }
 .filters .tick { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
 .tick input { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--pen); }
-.play-tiles { list-style: none; margin: 1.5rem 0 3.5rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.play-tiles a { display: grid; align-content: start; height: 100%; padding: 1.5rem; border-radius: var(--radius); background: var(--field); color: var(--on-field); text-decoration: none; }
+.play-tiles { list-style: none; margin: 1.5rem 0 3.5rem; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.play-tiles a { display: grid; align-content: start; height: 100%; padding: 1.25rem; border-radius: var(--radius); background: var(--field); color: var(--on-field); text-decoration: none; }
 .play-tiles a:hover { background: var(--field-hover); }
 .play-tiles svg { width: 100%; max-width: 11rem; margin-bottom: 1.25rem; }
 .play-tiles b { font: 700 1.375rem/1.2 var(--display); }
@@ -283,6 +283,7 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
   .says { gap: 1rem; }
   .says .doge { width: 4.25rem; height: auto; }
   .play-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .play-tiles a { padding: 1rem; }
   .problems a { grid-template-columns: 1.25rem 1fr; }
   .problems small { grid-column: 2; justify-self: start; }
@@ -310,6 +311,8 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .puzzle { display: grid; padding: 1rem 1.25rem; border-radius: 18px; background: var(--lime); color: var(--on); text-decoration: none; box-shadow: 0 5px 0 #9dbd26; }
 .puzzle:active { transform: translateY(5px); box-shadow: none; }
 .puzzle b { font: 700 1.375rem/1.2 var(--display); }
+/* Taller than a small screen: then it scrolls with the page, or its end could not be reached. */
+@media (max-height: 68rem) { .my-side { position: static; } }
 @media (max-width: 62rem) { .my-path { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.25rem; } .my-side { position: static; } }
 /* On a phone these two live in the settings on the Profile page. */
 @media (max-width: 30rem) { .bar .plain { display: none; } }

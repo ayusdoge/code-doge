@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { coins, coinsIn, coverMissedDays, FREEZE, FREEZE_PRICE, freezes, ITEMS, MAX_FREEZES, owns, streakOf, tidyName, type Slot } from './coins.ts'
+import { afterAnswer, withCounts } from './quests.ts'
 import type { Lang } from './types'
 
 export type Card = { box: number; due: string }
@@ -29,6 +30,8 @@ export type Progress = {
   buys: Record<string, { item: string; price: number; date: string }>
   /** Missed days that a streak freeze covered. */
   frozen: Record<string, boolean>
+  /** How often something was done, for quests and collar tags: `DATE:run`, `ever:duels`. */
+  counts: Record<string, number>
 }
 
 /** The app's first name. Changing it would lose everyone's progress. */
@@ -37,7 +40,7 @@ export const empty = (): Progress => ({
   lang: 'en', theme: 'light', sound: true,
   last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
   startAt: '', daily: {}, exams: [],
-  name: '', wear: {}, chests: {}, buys: {}, frozen: {},
+  name: '', wear: {}, chests: {}, buys: {}, frozen: {}, counts: {},
 })
 
 const isMap = (v: unknown, ok: (x: any) => boolean) =>
@@ -56,7 +59,7 @@ export function parseProgress(text: string): Progress | null {
       && Array.isArray(p.days) && p.days.every(isText)
       && isText(p.startAt) && isMap(p.daily, (x) => typeof x === 'boolean')
       && Array.isArray(p.exams) && p.exams.every((e: any) => isText(e?.date) && isMap(e.topics, (t) => Number.isInteger(t?.right) && Number.isInteger(t?.total)))
-      && isText(p.name) && isMap(p.wear, isText) && isMap(p.chests, isCount) && isMap(p.frozen, (x) => typeof x === 'boolean')
+      && isText(p.name) && isMap(p.wear, isText) && isMap(p.chests, isCount) && isMap(p.counts, isCount) && isMap(p.frozen, (x) => typeof x === 'boolean')
       && isMap(p.buys, (b) => isText(b?.item) && isCount(b?.price) && isText(b?.date))
     return ok ? p : null
   } catch {
@@ -136,6 +139,14 @@ export function putOn(slot: Slot, id: string) {
   update({ wear: id ? { ...rest, [slot]: id } : rest })
 }
 export const setName = (name: string) => update({ name: tidyName(name) })
+
+/** Something done today that a quest may ask for. */
+export function count(kind: 'run' | 'watch') {
+  const key = `${day()}:${kind}`
+  update({ counts: withCounts(state.counts, day(), { [key]: (state.counts[key] ?? 0) + 1 }) })
+}
+export const countAnswer = (right: boolean) => update({ counts: afterAnswer(state.counts, day(), right) })
+export const winDuel = () => update({ counts: { ...state.counts, 'ever:duels': (state.counts['ever:duels'] ?? 0) + 1 } })
 
 export const setCode = (key: string, code: string) => update({ code: { ...state.code, [key]: code } })
 export function clearCode(key: string) {

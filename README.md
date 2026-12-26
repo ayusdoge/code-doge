@@ -6,6 +6,8 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 
 ![The path page, where 96 lessons are stones on a winding trail and Doge sits on the next one](docs/screenshot.jpg)
 
+![The code editor, suggesting what a list can do](docs/editor.jpg)
+
 ![Watching bubble sort one line at a time](docs/visualizer.jpg)
 
 ![A profile, with Doge in the clothes he got from the shop](docs/profile.jpg)
@@ -19,11 +21,14 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Doge:** our own drawing, inspired by the doge meme. He walks the trail with you, cheers when you are right and gets bonked when you are not. XP and a week tracker help you keep going
 - **Quiz:** one question at a time, with an answer at once. A missed question comes back at the end, and again tomorrow
 - **Code tiles:** in the first three stages, build a program by tapping its lines into order. Python runs the result against the same tests
-- **Python runner:** edit and run code in the page, stop endless loops, get plain-language help for errors
+- **Code editor:** works like VS Code. It suggests names, methods and whole blocks as you type, Tab writes the suggestion, and the usual shortcuts work. The suggestions are made in the browser by simple rules, with no AI service, and never give away an exercise. The Playground holds several files
+- **Doge explains your error:** points at the line, says what went wrong in English or Hinglish, and shows how the line could look. Over 60 common mistakes are tested against real Python
+- **Python runner:** run code in the page and stop endless loops
 - **Visualizer:** step through any code, not only the examples. It draws lists, pointers, grids, linked lists, trees, tries, graphs and the call stack, and fills in a dry-run table
 - **Guess first:** the visualizer stops and asks what happens next before it shows you
 - **Share:** turn any code into a link that opens in the visualizer. The code travels inside the link, so no server is needed
 - **Daily challenge:** one small puzzle a day, with a result card to post
+- **Challenge a friend:** five questions in a link. Your friend gets the same ones, and their result comes back in another link. No server and no account needed
 - **Fix the bug:** 30 broken programs to repair
 - **Where do I start?** a short quiz for people who already know some Python
 - **Race:** two algorithms on the same data, with every compare and write counted
@@ -33,6 +38,10 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Revise:** quiz questions come back after 1, 3, 7, 16 and 35 days
 - **Progress:** saved in your browser, with a backup file you can download
 - **Doge coins:** every lesson, stage and daily puzzle earns a chest to open. Spend the coins on streak freezes and on clothes for Doge, who then wears them on every page. Coins are earned only by learning and are never sold
+- **Daily quests:** three small ones a day, each worth 10 coins, and 20 more for all three
+- **Collar tags:** 16 badges for Doge's collar
+- **Pictures to share:** a streak card, and a certificate for every finished stage
+- **Offline:** install it on a phone, press Save for offline on the profile page, and every lesson and Python itself work without internet
 - **Profile:** your name, streak, XP, the last seven days, your next goals and your settings
 - **Friends (needs an account):** swap a friend code, accept each other, and compare streaks and XP for the week. Friends never see your email or your code
 - **Accounts (optional):** sign in with Google and your progress follows you to other devices. What you did before signing in comes along
@@ -74,6 +83,10 @@ Then open the address it prints.
 | Google sign-in and saving to an account | `src/account.ts` decides when to save, `src/cloud.ts` talks to Firebase, `src/merge.ts` joins two devices' progress |
 | Coins, chests, shop prices, streaks and freezes | `src/coins.ts`. A balance is never stored: it is opened chests minus purchases, so two devices can join their progress |
 | Friends | `src/friends.ts` |
+| Editor | `src/components/CodeBox.tsx`, with suggestions in `codeHelp.ts` and what they know about Python in `src/python/words.ts` |
+| Error help | `src/python/errors.ts` |
+| Quests, collar tags, challenges | `src/quests.ts`, `src/badges.ts`, `src/challenge.ts` |
+| Working offline | `src/sw.js`, filled in by `vite.config.ts` during a build, and `src/offline.ts` |
 | Loading screen | `index.html`, with Doge added by `vite.config.ts` |
 | Who may read what in the database | `firestore.rules` |
 | Text and pictures for listing sites | `docs/listing/` |
@@ -101,7 +114,7 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 
 ## Put it online
 
-`npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
+`npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel. `npm run dev` has no offline mode, so test that with `npm run build && npm run preview`. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
 
 ## Limits
 

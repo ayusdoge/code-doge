@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Editor } from '../components/Editor'
-import { dogeOf } from '../components/dogeDrawing'
 import { Inline } from '../components/Markdown'
+import { Picture, SKY, write } from '../components/Picture'
 import { Visualizer } from '../components/Visualizer'
 import { loadDaily, useLoad } from '../content'
 import { appLink, dailyStreak, lastWeek, puzzleIndex, shareText, showDate, streakText } from '../daily'
 import { pythonReady, stop, trace } from '../python/client'
-import { day, saveDaily, useProgress } from '../store'
+import { count, day, saveDaily, useProgress } from '../store'
 import { answer } from '../sound'
 import { bonk, praise } from '../words'
 import type { DailyPuzzle, TraceResult } from '../types'
@@ -91,6 +91,7 @@ function Watch({ code }: { code: string }) {
 
   async function watch() {
     setBusy(true); busyRef.current = true
+    count('watch')
     setNotice(pythonReady() ? '' : 'Waking up Python. The first time takes a few seconds.')
     try {
       setResult(await trace(code))
@@ -110,73 +111,23 @@ function Watch({ code }: { code: string }) {
   )
 }
 
-const FONT = "'Anek Latin Variable'"
-
-function drawCard(c: CanvasRenderingContext2D, date: string, right: boolean, streak: number, doge: HTMLImageElement) {
-  const ink = '#172a45'
-  const text = (s: string, y: number, size: number, weight: number) => {
-    c.fillStyle = ink
-    c.font = `${weight} ${size}px ${FONT}, system-ui, sans-serif`
-    c.fillText(s, 90, y, 900)
-  }
-  c.setTransform(1, 0, 0, 1, 0, 0)
-  c.fillStyle = '#7fd3ff'
-  c.fillRect(0, 0, 1080, 1080)
-  text('Code Doge daily challenge', 150, 56, 700)
-  text(showDate(date), 220, 48, 500)
-  text(right ? 'I got it right' : 'I missed this one', 470, 128, 800)
-  text(streakText(streak), 560, 56, 500)
-
-  c.drawImage(doge, 560, 520, 480, 550)
-}
-
 function ResultCard({ date, right, streak }: { date: string; right: boolean; streak: number }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const [image, setImage] = useState<{ file: File; url: string } | null>(null)
-  const [notice, setNotice] = useState('')
-  const text = shareText(date, right, streak, appLink(location))
-
-  useEffect(() => {
-    let live = true, url = ''
-    // If the font cannot load, the card is still drawn with the system font.
-    const fonts = Promise.all([500, 700, 800].map((w) => document.fonts.load(`${w} 54px ${FONT}`))).catch(() => {})
-    const doge = new Image()
-    doge.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 206 236" width="480" height="550">${dogeOf(right ? 'wow' : 'oops')}</svg>`)}`
-    Promise.all([doge.decode(), fonts]).then(() => {
-      if (!live || !canvas.current) return
-      drawCard(canvas.current.getContext('2d')!, date, right, streak, doge)
-      // Made ahead of time: some browsers only allow sharing straight after a tap.
-      canvas.current.toBlob((blob) => {
-        if (!live) return
-        if (!blob) return setNotice('The picture could not be made. You can still share the text on WhatsApp.')
-        url = URL.createObjectURL(blob)
-        setImage({ file: new File([blob], `code-doge-${date}.png`, { type: 'image/png' }), url })
-      }, 'image/png')
-    })
-    return () => { live = false; URL.revokeObjectURL(url) }
-  }, [date, right, streak])
-
-  async function share(file: File) {
-    setNotice('')
-    try {
-      await navigator.share({ files: [file], text })
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setNotice('Sharing did not work here. Download the picture and post it yourself.')
-    }
-  }
-
   return (
     <section className="card">
       <h2>Your result card</h2>
       <p>Post it for your friends. It does not give the answer away.</p>
-      <canvas ref={canvas} className="daily-card" width={1080} height={1080} role="img"
-        aria-label={`Code Doge daily challenge, ${showDate(date)}. ${right ? 'I got it right' : 'I missed this one'}. ${streakText(streak)}.`} />
-      <div className="controls">
-        {image && navigator.canShare?.({ files: [image.file] }) && <button className="primary" onClick={() => share(image.file)}>Share the picture</button>}
-        {image && <a className="button" href={image.url} download={image.file.name}>Download the picture</a>}
-        <a className="button" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Send the text on WhatsApp</a>
-      </div>
-      <p className="notice" role="status">{notice}</p>
+      <Picture id={`${date} ${right} ${streak}`} mood={right ? 'wow' : 'oops'} file={`code-doge-${date}.png`}
+        label={`Code Doge daily challenge, ${showDate(date)}. ${right ? 'I got it right' : 'I missed this one'}. ${streakText(streak)}.`}
+        text={shareText(date, right, streak, appLink(location))}
+        draw={(c, doge) => {
+          c.fillStyle = SKY
+          c.fillRect(0, 0, 1080, 1080)
+          write(c, 'Code Doge daily challenge', 90, 150, 56, 700)
+          write(c, showDate(date), 90, 220, 48, 500)
+          write(c, right ? 'I got it right' : 'I missed this one', 90, 470, 128, 800)
+          write(c, streakText(streak), 90, 560, 56, 500)
+          c.drawImage(doge, 560, 440)
+        }} />
     </section>
   )
 }

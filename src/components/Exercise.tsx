@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { check, pythonReady, stop, trace } from '../python/client'
-import { clearCode, markSolved, setCode, useProgress } from '../store'
+import { clearCode, count, markSolved, setCode, useProgress } from '../store'
 import type { Problem, Test, TestResult, TraceResult } from '../types'
 import { answer, play } from '../sound'
 import { actOf, praise } from '../words'
@@ -36,6 +36,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
   }
   const checkAll = () => work(async () => {
     setResults(null)
+    count('run')
     const r = await check(code, p.support, p.tests)
     setResults(r)
     if (r.every((x) => x.ok)) markSolved(storeKey)
@@ -43,6 +44,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
     else play('notYet')
   })
   const watch = (t: Test) => work(async () => {
+    count('watch')
     const full = t.call ? `${code.trimEnd()}\n\nresult = ${t.call}\n` : code
     const r = await trace(full, t.stdin, p.support)
     if (r.steps.length) setTraced({ result: r, code: full })

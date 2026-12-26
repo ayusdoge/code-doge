@@ -21,6 +21,7 @@ export const Privacy = () => (
       <p>Python runs inside your browser. {accountsOn ? 'Running code does not send it anywhere.' : 'The code you write is not sent anywhere.'}</p>
       <h2>Share links</h2>
       <p>A share link holds your code, and any input you typed, inside the link itself. Anyone who has the link can read them, so leave out passwords and private details.</p>
+      <p>A challenge link holds the name you typed, your score and your time. Your friend's answer comes back the same way, in a link they choose to send.</p>
       <h2>The company that hosts this site</h2>
       <p>Like any website, the server that sends you these pages sees your IP address and which files your browser asked for. Code Doge does not add any tracking on top of that.</p>
     </section>

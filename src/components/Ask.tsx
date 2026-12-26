@@ -8,12 +8,13 @@ import { Verdict } from './Verdict'
 import './Ask.css'
 
 /** One question. Pick a tile, check it, and hear about it at once. `again` questions do not change the revision plan. */
-export function Ask({ quiz, storeKey, again, onNext, next }: { quiz: Quiz; storeKey: string; again?: boolean; onNext: (right: boolean) => void; next?: string }) {
+export function Ask({ quiz, storeKey, again, onNext, onCheck, next }: { quiz: Quiz; storeKey: string; again?: boolean; onNext: (right: boolean) => void; onCheck?: () => void; next?: string }) {
   const [picked, setPicked] = useState<number | null>(null)
   const [checked, setChecked] = useState(false)
   const right = picked === quiz.answer
   const check = () => {
     setChecked(true)
+    onCheck?.()
     answer(right, storeKey)
     if (!again) answerQuiz(storeKey, right)
   }

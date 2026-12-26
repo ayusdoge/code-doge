@@ -1,5 +1,6 @@
 import { Doge } from '../components/Doge'
 import { Chest, Flake } from '../components/Coins'
+import { Quests } from '../components/Quests'
 import { Trail } from '../components/Trail'
 import { Week } from '../components/Week'
 import { addDays, freezes, points, unopened } from '../coins'
@@ -25,7 +26,7 @@ export function Home() {
   const done = all.filter((l) => p.lessons[l.id]).length
   const next = nextLesson(stages, p)
   const days = streak(p)
-  const keys = unopened(p, stages)
+  const keys = unopened(p, stages, day())
   const yesterday = addDays(day(), -1), saved = p.frozen[yesterday] && !p.days.includes(yesterday)
   const number = all.findIndex((l) => l.id === next?.id) + 1
   return (
@@ -47,6 +48,7 @@ export function Home() {
             {!saved && days >= 3 && !freezes(p) && <p className="saved-streak"><Flake /> <a href="#/shop">Get a streak freeze</a>, so one missed day does not end it.</p>}
           </section>
           <Chest keys={keys} title={keys.length === 1 ? 'Open your chest' : `Open ${keys.length} chests`} />
+          <Quests stages={stages} />
           {p.daily[day()] === undefined && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
         </div>
         <Trail stages={stages} here={next?.id} />

@@ -2,7 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { accountsOn, shownName, useAccount, useSignedIn } from '../account'
 import { cardOf, coins, freezes, MAX_FREEZES, NAME_MAX, unopened } from '../coins'
 import { Chest, Coin, Flake } from '../components/Coins'
+import { KeepOffline } from '../components/KeepOffline'
 import { MeNav, Who } from '../components/Me'
+import { StreakCard } from '../components/StreakCard'
+import { Tags } from '../components/Tags'
 import { loadStages, useLoad } from '../content'
 import { day, setName, streak, update, useProgress, type Progress } from '../store'
 import type { Stage } from '../types'
@@ -43,7 +46,8 @@ export function Profile() {
   const signedIn = useSignedIn()
   const { data: stages, failed } = useLoad(loadStages, 'stages')
   if (!stages) return <Loading failed={failed} />
-  const keys = unopened(p, stages), held = freezes(p)
+  const keys = unopened(p, stages, day()), held = freezes(p)
+  const whole = stages.filter((s) => s.lessons.every((l) => p.lessons[l.id]))
   return (
     <main className="page">
       <MeNav at="profile" />
@@ -56,9 +60,17 @@ export function Profile() {
           <p><Flake /><b>{held}</b> of {MAX_FREEZES} streak freezes</p>
           <a className="button" href="#/shop">Open the shop</a>
         </div>
-        {keys.length === 0 && <p className="quiet">Finish a lesson or try the daily puzzle to earn a chest.</p>}
+        {keys.length === 0 && <p className="quiet">Finish a lesson, a quest or the daily puzzle to earn a chest.</p>}
         <Chest keys={keys} title={keys.length === 1 ? 'Open your chest' : `Open ${keys.length} chests`} />
       </section>
+      <Tags stages={stages} />
+      <StreakCard />
+      {whole.length > 0 && (
+        <section>
+          <h2>Certificates</h2>
+          <ul className="papers">{whole.map((s) => <li key={s.id}><a href={`#/certificate/${s.id}`}>{s.title}</a></li>)}</ul>
+        </section>
+      )}
       <section>
         <h2>Next goals</h2>
         <ul className="goals">
@@ -73,6 +85,7 @@ export function Profile() {
           <label>Colours<select value={p.theme} onChange={(e) => update({ theme: e.target.value as Progress['theme'] })}><option value="light">Light</option><option value="dark">Dark</option></select></label>
         </div>
       </section>
+      <KeepOffline />
     </main>
   )
 }

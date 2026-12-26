@@ -13,10 +13,11 @@ const STEPS = [
   ['Practise', 'Tap lines of code into order, then write your own, with hints.'],
 ]
 const EXTRAS = [
-  ['#/play', 'Playground', 'Paste any Python code and watch it run one line at a time.'],
+  ['#/play', 'Playground', 'A real code editor that suggests as you type. Run any Python and watch it move, one line at a time.'],
   ['#/daily', 'Daily challenge', 'One small puzzle a day. It takes about five minutes.'],
   ['#/race', 'Race', 'Put two algorithms on the same numbers and see which needs less work.'],
   ['#/bugs', 'Fix the bug', 'Thirty short programs, each with one thing wrong.'],
+  ['#/challenge', 'Challenge a friend', 'Send five questions in a link and see who gets more right.'],
 ]
 const QUESTIONS = [
   ['I have never written code. Is this for me?', 'Yes. The first lesson explains what a program is, and every new word is explained when it first appears.'],
@@ -24,6 +25,7 @@ const QUESTIONS = [
   ['Is it really free?', 'Yes. There is nothing to buy, and you do not need an account.'],
   ['Do I need to install Python?', 'No. Python runs inside this page. It downloads about 13 MB the first time you open a lesson, so use Wi-Fi if your data is limited.'],
   ['Can I use my phone?', 'Yes. Writing longer code is easier on a laptop, but reading, quizzes and small programs fit on a phone.'],
+  ['Can I learn without internet?', 'Yes. Open your profile once while you are online and press Save for offline. It keeps every lesson and Python itself on your device.'],
   ['Can I learn in Hinglish?', 'Yes. Every lesson has a button to switch its explanation between English and Hinglish. Buttons, quizzes and exercises are in English.'],
   ['Where is my progress saved?', accountsOn ? 'In this browser, on this device. Sign in with Google if you want it on your other devices too, or to add friends.' : 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
 ]

@@ -43,6 +43,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
       </div>
       <div className="controls">
         {after ? <a className="button primary big" href={`#/lesson/${after.id}`}>Next: {after.title}</a> : <p>That was the last lesson of the whole trail.</p>}
+        {whole && <a className="button big" href={`#/certificate/${stage.id}`}>Get your certificate</a>}
         <a className="button big" href="#/">Back to my path</a>
       </div>
       {accountsOn && !signedIn && <p><a href="#/account">Sign in to keep your XP and coins on every device</a></p>}

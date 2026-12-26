@@ -1,0 +1,15 @@
+.quests { padding: 0; }
+.quests h2 { font-size: 1.375rem; }
+.quests ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.quests li { display: grid; grid-template-columns: 2.25rem 1fr auto; gap: 0.75rem; align-items: center; padding: 0.6rem 0; border-top: 1px solid var(--rule); }
+.quests li > svg { width: 2.25rem; }
+.quests li > svg circle { fill: var(--track); }
+.quests .ready > svg circle { fill: var(--leaf); }
+.quests .ready > svg path { fill: #fff; }
+.quests li a, .quests li b { font-weight: 600; font-size: 1.0625rem; }
+.quests li div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 0.75rem; }
+.quests li :is(a, b) { grid-column: 1 / -1; }
+.quests progress { width: 100%; height: 0.6rem; border-radius: 6px; }
+.quests small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.quests .price { display: flex; align-items: center; gap: 0.3rem; font-weight: 600; }
+.quests > p { color: var(--muted); }

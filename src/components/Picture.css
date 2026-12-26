@@ -1,0 +1,2 @@
+.picture { display: block; width: min(100%, 24rem); height: auto; border-radius: 4px; }
+.picture[width='1600'] { width: min(100%, 46rem); border: 1.5px solid var(--rule); }

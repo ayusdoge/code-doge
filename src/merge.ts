@@ -49,6 +49,7 @@ export function mergeProgress(base: Progress, here: Progress, there: Progress): 
     daily: mergeMap(base.daily, here.daily, there.daily, (_, t) => t),
     name: one('name'), wear: one('wear'),
     chests: mergeMap(base.chests, here.chests, there.chests, (h, t) => Math.max(h, t)),
+    counts: mergeMap(base.counts, here.counts, there.counts, (h, t) => Math.max(h, t)),
     // The same thing bought on both devices is paid for once.
     buys: mergeMap(base.buys, here.buys, there.buys, (_, t) => t),
     frozen: mergeMap(base.frozen, here.frozen, there.frozen, (h) => h),

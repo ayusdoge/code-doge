@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { pythonReady, run, stop, trace } from '../python/client'
 import { diagnose } from '../python/errors'
 import { shareLink } from '../share'
-import { clearCode, setCode, useProgress } from '../store'
+import { clearCode, count, setCode, useProgress } from '../store'
 import type { PyError, TraceResult, Viz } from '../types'
 import { DogeHead } from './Doge'
 import { Editor } from './Editor'
@@ -82,6 +82,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
     setBusy(kind); setRan(code); busyRef.current = true
     setError(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time can take up to a minute on slow internet.'); setTraced(null)
     setOutput(kind === 'run' ? '' : null)
+    count(kind === 'run' ? 'run' : 'watch')
     try {
       if (kind === 'run') {
         let text = '', queued = false

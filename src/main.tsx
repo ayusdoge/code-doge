@@ -5,6 +5,7 @@ import { StrictMode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } 
 import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
 import { coins } from './coins'
+import { Cheer } from './components/Cheer'
 import { Broken } from './components/Broken'
 import { Coin } from './components/Coins'
 import { loadStages } from './content'
@@ -24,6 +25,8 @@ import { FriendPage, Friends } from './views/Friends'
 import { Home } from './views/Home'
 import { LessonView } from './views/LessonView'
 import { Playground } from './views/Playground'
+import { Certificate } from './views/Certificate'
+import { Challenge } from './views/Challenge'
 import { Credits } from './views/Credits'
 import { Privacy } from './views/Privacy'
 import { Practice } from './views/Practice'
@@ -40,7 +43,7 @@ const useRoute = () => useSyncExternalStore(
 )
 
 /** Views that are not tabs light up the tab they belong to. */
-const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', daily: 'practice', bugs: 'practice', race: 'practice', exam: 'practice', account: 'profile', shop: 'profile', friends: 'profile', friend: 'profile', add: 'profile' }
+const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', daily: 'practice', bugs: 'practice', race: 'practice', exam: 'practice', challenge: 'practice', certificate: 'profile', account: 'profile', shop: 'profile', friends: 'profile', friend: 'profile', add: 'profile' }
 
 function App() {
   const [view, id, step] = useRoute().split('/')
@@ -63,7 +66,7 @@ function App() {
   useEffect(() => {
     scrollTo(0, 0)
     if (view !== 'lesson') document.title = view ? 'Code Doge' : 'Code Doge: learn Python and DSA by watching code run'
-    if (view && !['about', 'privacy', 'credits', 'account', 'profile', 'shop', 'friends', 'friend', 'add'].includes(view)) warmUp()
+    if (view && !['about', 'privacy', 'credits', 'account', 'profile', 'shop', 'friends', 'friend', 'add', 'challenge', 'certificate'].includes(view)) warmUp()
   }, [view, id, step])
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
@@ -79,8 +82,9 @@ function App() {
       {saveFailed && <p className="problem" role="alert">Your progress is not being saved, because this browser's storage is full or blocked. Download a backup from the Revise page.</p>}
       {view === 'lesson' && id ? <LessonView key={id} id={id} step={step} /> : view === 'play' ? <Playground /> : view === 'practice' ? <Practice id={id} /> : view === 'revise' ? <Revise />
         : view === 'shared' ? <Shared key={id} id={id} /> : view === 'daily' ? <Daily /> : view === 'bugs' ? <Bugs id={id} />
-        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'credits' ? <Credits /> : view === 'account' ? <Account /> : view === 'profile' ? <Profile /> : view === 'shop' ? <Shop />
+        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'challenge' ? <Challenge key={id} payload={id} /> : view === 'certificate' && id ? <Certificate key={id} id={id} /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'credits' ? <Credits /> : view === 'account' ? <Account /> : view === 'profile' ? <Profile /> : view === 'shop' ? <Shop />
         : view === 'friends' ? <Friends /> : view === 'add' ? <Friends key={id} code={id} /> : view === 'friend' ? <FriendPage key={id} id={id} /> : <Home />}
+      <Cheer />
       <footer>
         <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a></nav>
         <p>Code Doge is free and open source with MIT licence.</p>

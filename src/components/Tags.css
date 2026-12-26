@@ -1,0 +1,20 @@
+.tags { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1rem; }
+.tags li { display: grid; justify-items: center; align-content: start; text-align: center; gap: 0.15rem; }
+.tags small { color: var(--muted); font-size: 0.94rem; line-height: 1.35; }
+.tag { width: 5.5rem; }
+.tag-ring { fill: none; stroke: var(--low); stroke-width: 3.5; }
+.tag-body { fill: var(--soft); stroke: var(--low); stroke-width: 2.5; stroke-dasharray: 4 3.5; }
+.tag text { fill: var(--muted); font-family: var(--display); font-weight: 800; text-anchor: middle; }
+.won .tag-ring { stroke: #b9791c; }
+.won .tag-body { fill: #ffcf5c; stroke: #b9791c; stroke-dasharray: none; }
+.won text { fill: #5b3604; }
+.cheer { position: fixed; z-index: 20; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); }
+.cheer > a { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1.25rem 0.6rem 0.75rem; border-radius: 16px; background: var(--ink); color: var(--ground); text-decoration: none; }
+.cheer svg { width: 3rem; flex: none; }
+.cheer .tag { width: 2.75rem; }
+.cheer b, .cheer span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .cheer > a { animation: enter 0.45s var(--spring) backwards; }
+  .cheer .tag { transform-origin: 50% 8%; animation: swing-tag 0.9s 0.2s ease-in-out; }
+}
+@keyframes swing-tag { 20% { transform: rotate(22deg); } 45% { transform: rotate(-16deg); } 70% { transform: rotate(8deg); } }

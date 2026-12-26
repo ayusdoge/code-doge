@@ -1,4 +1,4 @@
-import { get } from './store'
+import { countAnswer, get } from './store'
 import { bonk, finished, praise, soundFile } from './words'
 
 let audio: AudioContext | undefined
@@ -69,8 +69,9 @@ async function recording(name: string, volume: number, wait = 0, voice = false) 
   } catch { return false }
 }
 
-/** Right or not yet: the sound, then Doge says the words that `praise` or `bonk` show for the same key. */
+/** Every answer in the app comes through here, so this is where they are counted for the quests. Right or not yet: the sound, then Doge says the words that `praise` or `bonk` show for the same key. */
 export async function answer(right: boolean, key: string) {
+  countAnswer(right)
   const line = recording(soundFile(right ? praise(key) : bonk(key)), 0.8, 0.35, true)
   if (right || !await recording('bonk-effect', 0.5)) play(right ? 'right' : 'notYet')
   await line
