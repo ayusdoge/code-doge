@@ -18,6 +18,7 @@ import { fetchEditor } from './components/Editor'
 import { warmUp } from './python/client'
 import { applyFreezes, update, useProgress, useSaveFailed } from './store'
 import { countOnline } from './online'
+import { stayFresh } from './fresh'
 import { countVisits } from './visits'
 import './styles.css'
 import './motion.css'
@@ -106,6 +107,7 @@ applyFreezes()
 document.addEventListener('visibilitychange', () => { if (!document.hidden) applyFreezes() })
 keepInSync()
 countVisits()
+stayFresh()
 createRoot(document.getElementById('root')!).render(<StrictMode><Broken><App /></Broken></StrictMode>)
 
 /** The loading screen goes when the lessons have arrived, but always stays long enough to be seen. */
