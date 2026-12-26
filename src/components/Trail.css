@@ -35,4 +35,4 @@
 .stones > li:has(.stone-card) { z-index: 3; }
 @keyframes pop { from { transform: scale(0.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .now .stone svg, .stone-card { animation: none; } }
-@media (max-width: 30rem) { .trail summary { grid-template-columns: 1.75rem 1fr; gap: 0 0.75rem; padding: 0.9rem 1rem; } .band-count { grid-column: 2; } .stone-name { width: 7.5rem; } }
+@media (max-width: 30rem) { .trail summary { grid-template-columns: 2rem 1fr; gap: 0 0.75rem; padding: 0.9rem 1rem; } .band-number { font-size: 1.625rem; } .band-count { grid-column: 2; } .stone-name { width: 7.5rem; } }
