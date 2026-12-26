@@ -12,6 +12,30 @@ const TUNES = {
   finish: [[523, 0, 0.12], [659, 0.11, 0.12], [784, 0.22, 0.12], [1047, 0.33, 0.35]],
 } as const
 
+/** Hears how loud Doge is, from 0 to 1, about 60 times a second while he talks, then null. His mouth follows it. */
+type Listener = (loud: number | null) => void
+const listeners = new Set<Listener>()
+export const onVoice = (f: Listener) => { listeners.add(f); return () => { listeners.delete(f) } }
+let talking = 0
+function follow(source: AudioBufferSourceNode, starts: number) {
+  const meter = audio!.createAnalyser(), wave = new Uint8Array(512), turn = ++talking
+  meter.fftSize = 512
+  source.connect(meter)
+  let done = false
+  source.onended = () => { done = true }
+  const look = () => {
+    if (turn !== talking) return
+    if (done) return listeners.forEach((f) => f(null))
+    if (audio!.currentTime >= starts) {
+      meter.getByteTimeDomainData(wave)
+      const loud = Math.min(1, Math.sqrt(wave.reduce((n, v) => n + ((v - 128) / 128) ** 2, 0) / wave.length) * 5)
+      listeners.forEach((f) => f(loud))
+    }
+    requestAnimationFrame(look)
+  }
+  look()
+}
+
 const recordings = new Map<string, Promise<AudioBuffer | null>>()
 
 function load(name: string) {
@@ -24,7 +48,7 @@ function load(name: string) {
 }
 
 /** Plays a recording. Gives false if there is none, or it came too late to still fit what is on the screen. */
-async function recording(name: string, volume: number, wait = 0) {
+async function recording(name: string, volume: number, wait = 0, voice = false) {
   if (!get().sound) return true
   try {
     audio ??= new AudioContext()
@@ -36,14 +60,16 @@ async function recording(name: string, volume: number, wait = 0) {
     source.buffer = sound
     gain.gain.value = volume
     source.connect(gain).connect(audio.destination)
-    source.start(Math.max(audio.currentTime, asked + wait))
+    const starts = Math.max(audio.currentTime, asked + wait)
+    source.start(starts)
+    if (voice) follow(source, starts)
     return true
   } catch { return false }
 }
 
 /** Right or not yet: the sound, then Doge says the words that `praise` or `bonk` show for the same key. */
 export async function answer(right: boolean, key: string) {
-  const line = recording(soundFile(right ? praise(key) : bonk(key)), 0.8, 0.35)
+  const line = recording(soundFile(right ? praise(key) : bonk(key)), 0.8, 0.35, true)
   if (right || !await recording('bonk-effect', 0.5)) play(right ? 'right' : 'notYet')
   await line
 }
@@ -53,7 +79,7 @@ export function finish() {
   play('finish')
   recording('bark', 0.5, 0.4)
   recording('crunch', 0.35, 0.8)
-  recording(soundFile(FINISHED), 0.8, 2)
+  recording(soundFile(FINISHED), 0.8, 2, true)
 }
 
 export function play(name: keyof typeof TUNES) {

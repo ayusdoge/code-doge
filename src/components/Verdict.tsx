@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { actOf } from '../words'
 import { Doge } from './Doge'
 import './Verdict.css'
 
@@ -9,7 +10,7 @@ export function Verdict({ good, title, children, onNext, next = 'Continue' }: { 
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
   return (
     <div className={`verdict-bar ${good ? 'good-bar' : 'not-yet'}`}>
-      <Doge mood={good ? 'wow' : 'oops'} />
+      <Doge mood={good ? 'wow' : 'oops'} act={actOf(title) ?? (good ? 'leap' : 'shake')} talks />
       <div role="status"><b>{title}</b>{children && <div>{children}</div>}</div>
       {onNext && <button ref={button} className="primary big" onClick={onNext}>{next}</button>}
     </div>

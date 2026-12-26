@@ -1,13 +1,71 @@
 .doge { display: block; max-width: 100%; flex: none; overflow: visible; }
 .doge-face { display: block; width: 100%; overflow: visible; }
 .page > .doge { margin: 1.5rem 0; }
-.doge-tail { transform-origin: 150px 196px; animation: wag 4s infinite; }
-.doge.wow .doge-tail { animation: wag 0.5s 4; }
-.doge.wow { animation: hop 0.5s 0.1s; }
-.doge.oops .doge-head { transform-origin: 100px 140px; animation: bonk 0.45s; }
-.doge.oops .doge-tail { animation: none; }
 .paw { width: 1.6rem; height: 1.6rem; fill: currentColor; }
+
+/* Joints, in the numbers of the drawing. */
+.doge-acts { transform-origin: 100px 216px; }
+.doge-head { transform-origin: 100px 140px; }
+.doge-tail { transform-origin: 150px 196px; }
+.doge-ear-l { transform-origin: 60px 42px; } .doge-ear-r { transform-origin: 140px 42px; }
+.doge-eyes { transform-origin: 100px 80px; }
+.doge-jaw { transform-origin: 100px 107px; }
+.doge-arm-l { transform-origin: 60px 152px; } .doge-arm-r { transform-origin: 140px 152px; }
+
+/* Waiting: he breathes, blinks, twitches an ear and wags now and then. */
+.doge-tail { animation: wag 4s infinite; }
+.doge.happy .doge-head { animation: breathe 3.6s ease-in-out infinite; }
+.doge.happy .doge-eyes, .doge.wow .doge-eyes { animation: blink 4.7s 1s infinite; }
+.doge.happy .doge-ear-r { animation: twitch 7s 2s infinite; }
+.doge.wow .doge-tail { animation: wag 0.5s 4, wag 4s 2s infinite; }
+.doge.wow .doge-acts:not([class*='act-']) { animation: hop 0.5s 0.1s; }
+.doge.oops .doge-acts:not([class*='act-']) .doge-head { animation: bonk 0.45s; }
+.doge.oops .doge-tail { animation: none; }
+
+/* Talking: --loud comes from the recording, so the mouth fits the words. */
+.talking .doge-mouth { opacity: 0; }
+.talking .doge-jaw { opacity: 1; transform: scale(calc(0.75 + var(--loud, 0) * 0.2), calc(0.2 + var(--loud, 0) * 0.85)); }
+
+/* Acting. Each one plays once and ends in the drawing as it is. */
+.act-leap { animation: leap 0.9s 0.1s; }
+.act-leap .doge-ear-l { animation: flop-l 0.9s 0.1s; } .act-leap .doge-ear-r { animation: flop-r 0.9s 0.1s; }
+.act-leap .doge-arm-l { animation: up-l 0.9s 0.1s; } .act-leap .doge-arm-r { animation: up-r 0.9s 0.1s; }
+.act-bow .doge-head { animation: bow 1.5s 0.1s; }
+.act-bow .doge-arm-r { animation: to-chest 1.5s 0.1s; } .act-bow .doge-arm-l { animation: out-l 1.5s 0.1s; }
+.act-conduct .doge-head { animation: sway 1.6s 0.1s; }
+.act-conduct .doge-arm-l { animation: beat-l 1.6s 0.1s; } .act-conduct .doge-arm-r { animation: beat-r 1.6s 0.1s; }
+.act-tear .doge-head { animation: melt 1.7s 0.1s; }
+.act-tear .doge-arm-r { animation: wipe 1.7s 0.1s; }
+.act-bonk .doge-head { animation: bonk 0.45s; }
+.act-bonk .doge-ear-l { animation: flop-l 0.6s; } .act-bonk .doge-ear-r { animation: flop-r 0.6s; }
+.act-shake .doge-head { animation: shake 0.9s 0.1s; }
+.act-shake .doge-ear-l, .act-shake .doge-ear-r { animation: trail 0.9s 0.16s; }
+.act-faint { animation: faint 2s 0.1s; }
+.act-faint .doge-arm-l { animation: limp 2s 0.1s; }
+/* At the end of a lesson he lands on his stone first. */
+.act-conduct.late :is(.doge-head, .doge-arm-l, .doge-arm-r) { animation-delay: 1.5s; }
+
 @keyframes wag { 0%, 80%, 100% { transform: none; } 85%, 95% { transform: rotate(9deg); } 90% { transform: rotate(-4deg); } }
+@keyframes breathe { 50% { transform: translateY(2.5px); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+@keyframes twitch { 0%, 93%, 100% { transform: none; } 95%, 98% { transform: rotate(9deg); } 96.5% { transform: rotate(-3deg); } }
 @keyframes hop { 40% { transform: translateY(-14px) scale(0.97, 1.04); } 75% { transform: translateY(0) scale(1.05, 0.95); } }
 @keyframes bonk { 30% { transform: translateY(12px) scale(1.06, 0.88); } 65% { transform: translateY(-3px) rotate(-4deg); } }
-@media (prefers-reduced-motion: reduce) { .doge, .doge * { animation: none !important; } }
+@keyframes leap { 15% { transform: scale(1.08, 0.88); } 42% { transform: translateY(-34px) scale(0.96, 1.06) rotate(-3deg); } 70% { transform: scale(1.07, 0.9); } 85% { transform: translateY(-5px); } }
+@keyframes flop-l { 15% { transform: rotate(-8deg); } 42% { transform: rotate(-26deg); } 70% { transform: rotate(10deg); } }
+@keyframes flop-r { 15% { transform: rotate(8deg); } 42% { transform: rotate(26deg); } 70% { transform: rotate(-10deg); } }
+@keyframes up-l { 0%, 100% { opacity: 0; transform: rotate(20deg); } 15%, 75% { opacity: 1; transform: rotate(40deg); } 42% { opacity: 1; transform: rotate(140deg); } }
+@keyframes up-r { 0%, 100% { opacity: 0; transform: rotate(-20deg); } 15%, 75% { opacity: 1; transform: rotate(-40deg); } 42% { opacity: 1; transform: rotate(-140deg); } }
+@keyframes bow { 12% { transform: translateY(-5px); } 38%, 65% { transform: translateY(26px) rotate(9deg) scale(1, 0.95); } }
+@keyframes to-chest { 0%, 100% { opacity: 0; transform: none; } 14%, 86% { opacity: 1; transform: rotate(10deg); } 38%, 65% { opacity: 1; transform: rotate(62deg); } }
+@keyframes out-l { 0%, 100% { opacity: 0; transform: none; } 14%, 86% { opacity: 1; transform: rotate(20deg); } 38%, 65% { opacity: 1; transform: rotate(82deg); } }
+@keyframes sway { 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes beat-l { 0%, 100% { opacity: 0; transform: rotate(10deg); } 10%, 92% { opacity: 1; } 20%, 60% { transform: rotate(125deg); } 40%, 80% { transform: rotate(65deg); } }
+@keyframes beat-r { 0%, 100% { opacity: 0; transform: rotate(-10deg); } 10%, 92% { opacity: 1; } 20%, 60% { transform: rotate(-65deg); } 40%, 80% { transform: rotate(-125deg); } }
+@keyframes melt { 25%, 80% { transform: rotate(-9deg) translateY(3px); } 50% { transform: rotate(-11deg) translateY(5px); } }
+@keyframes wipe { 0%, 100% { opacity: 0; transform: none; } 12%, 90% { opacity: 1; transform: rotate(30deg); } 30%, 50%, 70% { opacity: 1; transform: rotate(163deg) scaleY(1.25); } 40%, 60% { opacity: 1; transform: rotate(174deg) scaleY(1.25); } }
+@keyframes shake { 15%, 50% { transform: rotate(-8deg) translateX(-5px); } 32%, 68% { transform: rotate(8deg) translateX(5px); } 85% { transform: rotate(-3deg); } }
+@keyframes trail { 15%, 50% { transform: rotate(14deg); } 32%, 68% { transform: rotate(-14deg); } }
+@keyframes faint { 12% { transform: rotate(5deg); } 34% { transform: translate(85px, -26px) rotate(-82deg); } 40% { transform: translate(85px, -32px) rotate(-76deg); } 46%, 72% { transform: translate(85px, -26px) rotate(-80deg); } 88% { transform: rotate(5deg); } }
+@keyframes limp { 0%, 95%, 100% { opacity: 0; transform: rotate(20deg); } 12% { opacity: 1; transform: rotate(140deg); } 40%, 75% { opacity: 1; transform: rotate(60deg); } }
+@media (prefers-reduced-motion: reduce) { .doge-acts, .doge *, .doge-acts * { animation: none !important; } }

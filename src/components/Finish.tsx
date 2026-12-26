@@ -1,9 +1,10 @@
 import { accountsOn, useSignedIn } from '../account'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LESSON_POINTS, unopened } from '../coins'
 import { streak, useProgress } from '../store'
 import type { Stage } from '../types'
 import { Chest } from './Coins'
+import { useVoice } from './Doge'
 import { dogeOf, PAW } from './dogeDrawing'
 import { FINISHED } from '../words'
 import './Finish.css'
@@ -15,6 +16,8 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
   const p = useProgress()
   const { lessons, wear } = p
   const signedIn = useSignedIn()
+  const doge = useRef<SVGGElement>(null)
+  useVoice(doge, true)
   const [shown, setShown] = useState(calm.matches ? LESSON_POINTS : 0)
   useEffect(() => {
     if (shown >= LESSON_POINTS) return
@@ -34,7 +37,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
         {stage.lessons.map((l, i) => <rect key={l.id} className={lessons[l.id] ? 'finish-done' : 'finish-todo'} x={i * 100 + 20} y="35" width="60" height="60" rx="21" />)}
         {stage.lessons.map((l, i) => lessons[l.id] && <path key={l.id} className="finish-paw" d={PAW} transform={`translate(${i * 100 + 50} 65)`} />)}
         <g className="finish-doge" style={{ '--from': `translateX(${at * 100 + 50 - stop}px)` } as React.CSSProperties}>
-          <g className="finish-hop"><g transform={`translate(${stop - 62} -62) scale(0.6)`} dangerouslySetInnerHTML={{ __html: dogeOf('wow', wear) }} /></g>
+          <g className="finish-hop"><g transform={`translate(${stop - 62} -62) scale(0.6)`}><g ref={doge} className="doge-acts act-conduct late" dangerouslySetInnerHTML={{ __html: dogeOf('wow', wear) }} /></g></g>
         </g>
       </svg>
       <div className="finish-earned">

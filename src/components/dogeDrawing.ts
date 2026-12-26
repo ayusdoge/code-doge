@@ -33,14 +33,17 @@ const known = (list: Record<string, string>, id: string | undefined) => (id !== 
 
 /** The head alone fits in 14 -14 172 160, or 0 -50 200 216 with any hat. */
 export const headOf = (mood: Mood, wear: Wear = {}) => `
-<path d="M37 62L35 9q1-10 10-5l42 28zM163 62l2-53q-1-10-10-5l-42 28z" fill="${FUR}"/>
-<path d="M46 46l-1-26 21 16zM154 46l1-26-21 16z" fill="${SHADE}"/>
+<g class="doge-ear-l"><path d="M37 62L35 9q1-10 10-5l42 28z" fill="${FUR}"/><path d="M46 46l-1-26 21 16z" fill="${SHADE}"/></g>
+<g class="doge-ear-r"><path d="M163 62l2-53q-1-10-10-5l-42 28z" fill="${FUR}"/><path d="M154 46l1-26-21 16z" fill="${SHADE}"/></g>
 <path d="M100 19c48 0 78 29 78 68 0 38-33 57-78 57s-78-19-78-57c0-39 30-68 78-68z" fill="${FUR}"/>
 <path d="M100 85c9-17 26-13 40-6 14 6 27 7 35 19-4 31-34 46-75 46s-71-15-75-46c8-12 21-13 35-19 14-7 31-11 40 6z" fill="${CREAM}"/>
 <ellipse cx="69" cy="54" rx="10" ry="6" fill="${CREAM}"/><ellipse cx="131" cy="54" rx="10" ry="6" fill="${CREAM}"/>
 <ellipse cx="45" cy="108" rx="11" ry="7" fill="#ffb7a8"/><ellipse cx="155" cy="108" rx="11" ry="7" fill="#ffb7a8"/>
-${eyes[mood]}<path d="M88 92q12-7 24 0q1 9-12 13q-13-4-12-13z" fill="${INK}"/>${mouth[mood]}
+<g class="doge-eyes">${eyes[mood]}</g><path d="M88 92q12-7 24 0q1 9-12 13q-13-4-12-13z" fill="${INK}"/><g class="doge-mouth">${mouth[mood]}</g><g class="doge-jaw" opacity="0">${mouth.wow}</g>
 ${mood === 'oops' ? `<ellipse cx="100" cy="17" rx="17" ry="13" fill="#ff8398"/><path d="M92 14q8-7 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` : ''}${known(CLOTHES, wear.face)}${known(CLOTHES, wear.head)}`
+
+/** A front leg that only shows while he acts something out. It hangs from the shoulder, and Doge.css turns it. */
+const arm = (side: 'l' | 'r', x: number) => `<g class="doge-arm-${side}" opacity="0"><path d="M${x} 152v44" fill="none" stroke="${SHADE}" stroke-width="27" stroke-linecap="round"/><path d="M${x} 152v44" fill="none" stroke="${FUR}" stroke-width="22" stroke-linecap="round"/><circle cx="${x}" cy="200" r="13" fill="${CREAM}"/></g>`
 
 /** All of him fits in 0 -14 206 236, or 0 -50 206 272 with any hat. */
 export const dogeOf = (mood: Mood, wear: Wear = {}) => `
@@ -51,6 +54,6 @@ export const dogeOf = (mood: Mood, wear: Wear = {}) => `
 <ellipse cx="74" cy="212" rx="21" ry="10" fill="${CREAM}"/><ellipse cx="126" cy="212" rx="21" ry="10" fill="${CREAM}"/>
 <path d="M68 208v7M78 208v7M122 208v7M132 208v7" stroke="${SHADE}" stroke-width="3" stroke-linecap="round"/>
 <path d="M52 134q48 28 96 0l-5 18q-15 8-28 10l-15 23-15-23q-13-2-28-10z" fill="${known(SCARVES, wear.scarf) || RED}"/>
-<g class="doge-head">${headOf(mood, wear)}</g>`
+<g class="doge-head">${headOf(mood, wear)}</g>${arm('l', 60)}${arm('r', 140)}`
 
 export const PAW = 'M0 3c7 0 13 6 12 12-1 5-7 4-12 4s-11 1-12-4c-1-6 5-12 12-12zM-14-6c4-1 7 3 7 7s-3 6-6 5-6-4-6-7 2-5 5-5zM14-6c-4-1-7 3-7 7s3 6 6 5 6-4 6-7-2-5-5-5zM-5-15c4 0 6 4 5 8s-3 6-6 5-5-4-4-8 2-5 5-5zM5-15c-4 0-6 4-5 8s3 6 6 5 5-4 4-8-2-5-5-5z'
