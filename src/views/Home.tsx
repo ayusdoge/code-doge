@@ -1,5 +1,6 @@
 import { Doge } from '../components/Doge'
 import { Chest, Flake } from '../components/Coins'
+import { OnlineNow } from '../components/OnlineNow'
 import { Quests } from '../components/Quests'
 import { Trail } from '../components/Trail'
 import { Week } from '../components/Week'
@@ -39,6 +40,7 @@ export function Home() {
             <p>{next ? `Lesson ${number} of ${all.length}. ${next.summary}` : 'Open any lesson on the trail to go over it again.'}</p>
             {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
             {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
+            <OnlineNow />
           </section>
           <section className="stats" aria-label="Your progress">
             <p><b>{days}</b> {days === 1 ? 'day' : 'days'} in a row</p>

@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "online": {
+      ".read": "query.limitToFirst <= 101",
+      "$visit": {
+        ".write": "!data.exists() || !newData.exists()",
+        ".validate": "$visit.length === 20 && newData.val() === now"
+      }
+    }
+  }
+}

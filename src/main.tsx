@@ -14,6 +14,7 @@ import { GITHUB, LINKEDIN } from './maker'
 import { fetchEditor } from './components/Editor'
 import { warmUp } from './python/client'
 import { applyFreezes, update, useProgress, useSaveFailed } from './store'
+import { countOnline } from './online'
 import { countVisits } from './visits'
 import './styles.css'
 import './motion.css'
@@ -108,5 +109,5 @@ const seen = new Promise((done) => setTimeout(done, Math.max(0, drawn + SPLASH -
 Promise.all([loadStages().catch(() => {}), seen]).then(() => {
   const splash = document.getElementById('splash')
   splash?.classList.add('gone')
-  setTimeout(() => { splash?.remove(); fetchEditor() }, 350)
+  setTimeout(() => { splash?.remove(); fetchEditor(); countOnline() }, 350)
 })

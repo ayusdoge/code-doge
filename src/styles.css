@@ -297,6 +297,9 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .next-up .doge { margin-bottom: 0.75rem; }
 .next-up h1 { font-size: 2.25rem; }
 .next-up a:not(.button) { color: inherit; }
+/* The green dot means someone is here, as in a chat app. */
+.online-now { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.online-now span { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--leaf); border: 2px solid currentColor; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .stats p { margin: 0; }
 .stats p b { display: block; font: 800 2.25rem/1 var(--display); font-variant-numeric: tabular-nums; }

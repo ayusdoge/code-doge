@@ -26,7 +26,8 @@ export const Privacy = () => (
       <p>Like any website, the server that sends you these pages sees your IP address and which files your browser asked for.</p>
       <h2>Counting visits</h2>
       <p>To learn how many people use Code Doge and which lessons they open, we count visits with <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a>. It uses no cookies. For each visit it records the page, the time, the site you came from, your country or region, and the kind of device and browser. It does not record your name, your email address, your code, your friend code or anything inside a share link. We see totals, not people.</p>
-      <p>If your browser sends a "Do Not Track" or "Global Privacy Control" signal, your visit is not counted.</p>
+      {accountsOn && <p>The "people online now" number comes from Firebase. While Code Doge is open and in view, this page keeps one mark there that holds only the time you arrived. It has no name or account in it, and it is removed within a few minutes of leaving. Firebase sees your IP address while you are connected.</p>}
+      <p>If your browser sends a "Do Not Track" or "Global Privacy Control" signal, your visit is not counted by Vercel.</p>
     </section>
   </main>
 )

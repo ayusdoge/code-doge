@@ -1,5 +1,6 @@
 import { accountsOn } from '../account'
 import { Demo } from '../components/Demo'
+import { OnlineNow } from '../components/OnlineNow'
 import { Trail } from '../components/Trail'
 import { loadStages, useLoad } from '../content'
 import { useProgress } from '../store'
@@ -47,6 +48,7 @@ export function About() {
           <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up needed, and nothing to install.</p>
           {start}
           {!started && <p><a href="#/start">I already know some Python</a></p>}
+          <OnlineNow />
         </div>
         <Demo />
       </section>
