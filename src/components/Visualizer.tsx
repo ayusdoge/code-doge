@@ -5,7 +5,7 @@ import { describeChange, Picture, show } from './drawings'
 import { Editor } from './Editor'
 import { Guess } from './Guess'
 import { Doge } from './Doge'
-import { Inline } from './Markdown'
+import { Said } from './Markdown'
 
 const SPEEDS = { Slow: 1600, Normal: 800, Fast: 300 }
 const top = (s: Step) => s.frames[s.frames.length - 1]
@@ -135,7 +135,7 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
       </div>
       <div className="says" ref={says}>
         <Doge mood={heard?.right ? 'wow' : heard?.right === false || step.event === 'error' ? 'oops' : step.event === 'end' ? 'wow' : 'happy'} />
-        <p className="narration" aria-live={playing ? 'off' : 'polite'}>{heard && <Inline text={heard.text} />} {(!heard || step.event === 'end') && narrate(step, prev)}</p>
+        <p className="narration" aria-live={playing ? 'off' : 'polite'}>{heard && <Said text={heard.text} />} {(!heard || step.event === 'end') && narrate(step, prev)}</p>
       </div>
       <div className="stage">
         <Editor value={code} label="Code being traced" activeLine={step.line} maxHeight="34rem" />

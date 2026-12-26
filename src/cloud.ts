@@ -2,7 +2,7 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
 import { connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore/lite'
-import type { Card } from './coins'
+import { readCard, tidyName, type Card } from './coins'
 
 export type { User }
 /** The same limit is in firestore.rules. Firestore itself stops at 1,048,576 bytes. */
@@ -80,12 +80,12 @@ export function connect(config: FirebaseOptions) {
     /** Whose code is this? Null if nobody uses it now. */
     whose: async (code: string) => {
       const snap = await getDoc(codePlace(code))
-      return snap.exists() ? (snap.data() as { uid: string; name: string }) : null
+      return snap.exists() ? { uid: String(snap.data().uid), name: tidyName(String(snap.data().name)) || 'A friend' } : null
     },
-    pairs: async (uid: string) => (await pairsOf(uid)).map((d) => d.data() as Pair),
+    pairs: async (uid: string) => (await pairsOf(uid)).map((d) => d.data() as Pair).map((p) => ({ ...p, fromName: tidyName(p.fromName) || 'A friend', toName: tidyName(p.toName) || 'A friend' })),
     card: async (uid: string) => {
       const snap = await getDoc(cardPlace(uid))
-      return snap.exists() ? (snap.data() as Card) : null
+      return snap.exists() ? readCard(snap.data()) : null
     },
     /** Asks to be friends. If they had already asked, this says yes. */
     ask: (uid: string, name: string, other: { uid: string; name: string }, code: string) => runTransaction(db, async (t) => {

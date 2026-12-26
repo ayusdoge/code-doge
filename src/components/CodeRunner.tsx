@@ -6,7 +6,7 @@ import { clearCode, count, setCode, useProgress } from '../store'
 import type { PyError, TraceResult, Viz } from '../types'
 import { DogeHead } from './Doge'
 import { Editor } from './Editor'
-import { Inline } from './Markdown'
+import { Said } from './Markdown'
 import { Visualizer } from './Visualizer'
 
 /** Doge reads the error. `code` is what ran, so he can point at the exact mistake. */
@@ -19,7 +19,7 @@ export function ErrorBox({ error, code }: { error: PyError; code: string }) {
       <DogeHead mood="oops" />
       <div>
         <b className="oops-title">{error.type === 'Stopped' ? 'Stopped' : error.line ? `Line ${error.line} needs a look` : 'Something needs a look'}</b>
-        {help && <p><Inline text={help.text} /></p>}
+        {help && <p><Said text={help.text} /></p>}
         {help?.fix && <dl className="fix"><div><dt>Now</dt><dd><code>{line}</code></dd></div><div><dt>Try</dt><dd><code>{help.fix}</code></dd></div></dl>}
         <details open={!help}><summary>What Python said</summary><pre>{error.trace}</pre></details>
       </div>

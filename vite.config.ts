@@ -39,7 +39,11 @@ const offline: Plugin = {
   },
 }
 
+/** `npm run preview` answers with the same safety headers as the live site, so a page that breaks one of them breaks here first. */
+const headers = Object.fromEntries((JSON.parse(readFileSync(resolve('vercel.json'), 'utf8')).headers[0].headers as { key: string; value: string }[]).map(({ key, value }) => [key, value]))
+
 export default defineConfig({
+  preview: { headers },
   plugins: [react(), fullPreviewAddress, dogeOnLoadingScreen, offline],
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['pyodide'] },

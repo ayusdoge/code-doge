@@ -111,5 +111,19 @@ export const streakNow = (c: Card, today: string) => (c.until && daysBetween(c.u
 export const weekXpNow = (c: Card, today: string) => (c.week === monday(today) ? c.weekXp : 0)
 
 export const NAME_MAX = 24
+/** Characters nobody can see, or that turn the text around them backwards. Someone could use them to pass for another person. */
+const HIDDEN = /[\0-\x08\x0e-\x1f\x7f-\x9f\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g
 /** Cut by whole characters, so an emoji is never left in halves. */
-export const tidyName = (name: string) => [...name.replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim()
+export const tidyName = (name: string) => [...name.replace(HIDDEN, '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim()
+
+/** A friend's card comes from their browser, so every part is checked again before it reaches the page. */
+export function readCard(data: Record<string, unknown>): Card {
+  const text = (v: unknown, most: number) => (typeof v === 'string' ? v.slice(0, most) : '')
+  const count = (v: unknown, most = 10_000_000) => (Number.isInteger(v) ? Math.min(most, Math.max(0, v as number)) : 0)
+  const wear = data.wear && typeof data.wear === 'object' ? Object.entries(data.wear).filter(([, v]) => typeof v === 'string') : []
+  return {
+    name: tidyName(text(data.name, 100)) || 'A friend', wear: Object.fromEntries(wear), xp: count(data.xp), streak: count(data.streak),
+    until: text(data.until, 10), freezes: count(data.freezes, MAX_FREEZES), lessons: count(data.lessons), last: text(data.last, 80), since: text(data.since, 10),
+    week: text(data.week, 10), weekXp: count(data.weekXp), days: Array.isArray(data.days) ? data.days.slice(0, 7).map((d) => text(d, 10)) : [],
+  }
+}

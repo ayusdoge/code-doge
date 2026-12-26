@@ -118,6 +118,15 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 
 `npm run build` makes a plain static site in `dist/`, which any host can serve. `vercel.json` has the settings for Vercel, which rebuilds the live site after every push to `main`. `npm run dev` has no offline mode, so test that with `npm run build && npm run preview`. On another host, set `SITE_URL` to the full address before building, so that chat apps can show the preview picture.
 
+## Safety
+
+- **Code from a link** is treated as code from a stranger. Python runs in a worker that has no network and no storage, and whatever the program says is shown as plain text, never as HTML (`Said` in `src/components/Markdown.tsx`).
+- **`vercel.json` sends a Content Security Policy**, so the browser refuses scripts and connections that are not on its list. `npm run preview` sends the same one. After changing the small script in `index.html`, `npm test` prints the hash to put there. A Firebase project with another name needs its own address under `frame-src`.
+- **The database** checks every write in `firestore.rules`: who you are, which fields, and how large. `scripts/rules.mjs` attacks it as a stranger, a friend and a third person.
+- **Too many requests:** Vercel blocks floods by itself. Someone with an account can still use up the free daily limit of Firebase. Saving then waits until the next day, and progress stays in the browser.
+
+Found a hole? Please report it privately, under **Security** on this repository's GitHub page, and not in a public issue.
+
 ## Limits
 
 - `input()` reads from a box you fill in before running.

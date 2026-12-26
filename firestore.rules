@@ -21,6 +21,12 @@ service cloud.firestore {
       function isFriend() {
         return get(/databases/$(database)/documents/friends/$(pairOf(me(), uid))).data.state == 'friends';
       }
+      // Rules have no loops. Joined together, seven dates and six commas are at most 76 letters, so nobody can hide a huge text here.
+      function shortDays(days) { return days.size() == 0 || days.join(',').size() <= 76; }
+      // Changing the code must throw the old one away, so nobody can fill the database with codes.
+      function dropsOldCode() {
+        return !existsAfter(/databases/$(database)/documents/codes/$(resource.data.code));
+      }
       function goodCard(c) {
         return c.keys().hasOnly(['name', 'wear', 'xp', 'streak', 'until', 'freezes', 'lessons', 'last', 'since', 'week', 'weekXp', 'days', 'code', 'updated'])
           && c.name is string && c.name.size() > 0 && c.name.size() <= 24
@@ -28,25 +34,29 @@ service cloud.firestore {
           && c.wear.get('head', '') is string && c.wear.get('head', '').size() <= 20
           && c.wear.get('face', '') is string && c.wear.get('face', '').size() <= 20
           && c.wear.get('scarf', '') is string && c.wear.get('scarf', '').size() <= 20
-          && c.xp is int && c.xp >= 0 && c.streak is int && c.streak >= 0
+          && c.xp is int && c.xp >= 0 && c.xp <= 10000000 && c.streak is int && c.streak >= 0 && c.streak <= 100000
           && c.freezes is int && c.freezes >= 0 && c.freezes <= 2
-          && c.lessons is int && c.lessons >= 0 && c.weekXp is int && c.weekXp >= 0
+          && c.lessons is int && c.lessons >= 0 && c.lessons <= 10000 && c.weekXp is int && c.weekXp >= 0 && c.weekXp <= 10000000
           && c.until is string && c.until.size() <= 10 && c.since is string && c.since.size() <= 10
           && c.week is string && c.week.size() <= 10 && c.last is string && c.last.size() <= 80
-          && c.days is list && c.days.size() <= 7
+          && c.days is list && c.days.size() <= 7 && shortDays(c.days)
           && c.code is string && getAfter(/databases/$(database)/documents/codes/$(c.code)).data.uid == me()
           && c.updated == request.time;
       }
       allow get: if signedIn() && (me() == uid || isFriend());
-      allow create, update: if signedIn() && me() == uid && goodCard(request.resource.data);
-      allow delete: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() == uid && goodCard(request.resource.data);
+      allow update: if signedIn() && me() == uid && goodCard(request.resource.data)
+        && (request.resource.data.code == resource.data.code || dropsOldCode());
+      allow delete: if signedIn() && me() == uid && dropsOldCode();
     }
 
     // A friend code leads to one person's name. Nobody can list the codes, so you need to be given one.
     match /codes/{code} {
       function goodCode(c) {
         return code.matches('^[A-Z2-9]{8}$') && c.keys().hasOnly(['uid', 'name']) && c.uid == me()
-          && c.name is string && c.name.size() > 0 && c.name.size() <= 24;
+          && c.name is string && c.name.size() > 0 && c.name.size() <= 24
+          // One code for each person: the one on their own card.
+          && getAfter(/databases/$(database)/documents/profiles/$(me())).data.code == code;
       }
       allow get: if signedIn();
       allow create: if signedIn() && goodCode(request.resource.data);
