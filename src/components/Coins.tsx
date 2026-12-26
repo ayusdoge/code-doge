@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { coins } from '../coins'
+import { useCountUp } from '../countUp'
 import { play } from '../sound'
 import { openChests, useProgress } from '../store'
 import { PAW } from './dogeDrawing'
 import './Coins.css'
-
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 /** The front of a Doge coin, to place inside another drawing. */
 const Face = () => <><circle r="19" className="coin-rim" /><circle r="15.5" className="coin-gold" /><path d={PAW} transform="scale(0.72)" className="coin-paw" /></>
@@ -21,17 +20,12 @@ const JUMPS = [[-58, -34], [-34, -62], [-8, -74], [20, -66], [44, -46], [64, -22
 export function Chest({ keys, title, many }: { keys: string[]; title: string; many?: string }) {
   const p = useProgress()
   const [found, setFound] = useState(0)
-  const [shown, setShown] = useState(0)
-  useEffect(() => {
-    if (shown >= found) return
-    const t = setTimeout(() => setShown(calm.matches ? found : Math.min(found, shown + Math.ceil(found / 30))), shown ? 30 : 250)
-    return () => clearTimeout(t)
-  }, [shown, found])
+  const shown = useCountUp(found, 250)
   if (!keys.length && !found) return null
   const open = found > 0 && !keys.length
   return (
     <div className={open ? 'chest open' : 'chest'}>
-      <button className="chest-tap" disabled={open} onClick={() => { setShown(0); setFound(openChests(keys)); play('coins') }}>
+      <button className="chest-tap" disabled={open} onClick={() => { setFound(openChests(keys)); play('coins') }}>
         <svg viewBox="0 -44 160 170" width="150" height="160" aria-hidden>
           <ellipse cx="80" cy="119" rx="66" ry="7" className="chest-ground" />
           <path d="M22 62h116v12H22z" className="chest-inside" />

@@ -123,6 +123,7 @@ h1 + p, h1 + .tip { margin-top: 0.75rem; }
 
 .editor { border: 1.5px solid var(--muted); border-radius: 4px; overflow: hidden; font-size: 0.97rem; }
 .editor .cm-editor { outline: none; }
+.editor-plain { background: var(--sheet); font-family: var(--mono); line-height: 1.65; padding: 4px 6px 4px 2.75rem; white-space: pre; overflow: hidden; }
 .editor:focus-within { border-color: var(--pen); box-shadow: 0 0 0 1.5px var(--pen); }
 .editor .cm-gutters { border-right-color: var(--rule) !important; }
 .editor .cm-scroller { line-height: 1.65; }

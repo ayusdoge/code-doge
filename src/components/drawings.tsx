@@ -1,5 +1,7 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { Entry, Heap, Step, Val, Viz, VizHint } from '../types'
 
+const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: true }
 type Seq = Extract<Entry, { items: Val[] }>
 const isSeq = (e?: Entry): e is Seq => !!e && 'items' in e
 const at = (heap: Heap, v?: Val) => (v?.[0] === 'r' ? heap[v[1]] : undefined)
@@ -70,8 +72,24 @@ function pointersFor(step: Step, names: string[], n: number) {
   return byIndex
 }
 
+/** Slides each pointer from the place it had before, so the eye can follow it from cell to cell. */
+function useSlide() {
+  const box = useRef<HTMLDivElement>(null), were = useRef(new Map<string, number>())
+  useLayoutEffect(() => {
+    const now = new Map<string, number>()
+    for (const el of box.current?.querySelectorAll<HTMLElement>('[data-slide]') ?? []) {
+      const name = el.dataset.slide!, x = el.offsetLeft, from = were.current.get(name)
+      now.set(name, x)
+      if (from !== undefined && from !== x && !calm.matches) el.animate([{ transform: `translateX(${from - x}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)' })
+    }
+    were.current = now
+  })
+  return box
+}
+
 function Cells({ e, prev, step, hint, auto }: { e: Seq; prev?: Entry; step: Step; hint?: VizHint; auto: string[] }) {
   const before = isSeq(prev) ? prev : undefined
+  const box = useSlide()
   const indexed = e.t !== 'set'
   const pointers = indexed ? pointersFor(step, hint?.pointers ?? auto, e.n) : {}
   const nums = e.items.map((v) => (v[0] === 'p' ? Number(v[1]) : NaN))
@@ -81,12 +99,12 @@ function Cells({ e, prev, step, hint, auto }: { e: Seq; prev?: Entry; step: Step
     <div className="slot" key={i}>
       {body}
       {indexed && <span className="index">{i >= 0 && i < e.n ? i : ''}</span>}
-      {pointers[i] && <span className="pointer">{pointers[i].map((p) => <b key={p}>{p}</b>)}</span>}
+      {pointers[i] && <span className="pointer">{pointers[i].map((p) => <b key={p} data-slide={p}>{p}</b>)}</span>}
     </div>
   )
   if (!e.n && !Object.keys(pointers).length) return <p className="quiet">empty</p>
   return (
-    <div className={bars ? 'cells bars' : 'cells'}>
+    <div className={bars ? 'cells bars' : 'cells'} ref={box}>
       {pointers[-1] && slot(-1, <span className="cell ghost" />)}
       {e.items.map((v, i) => {
         const text = show(v, step.heap, 1)

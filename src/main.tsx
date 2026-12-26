@@ -1,7 +1,7 @@
 import '@fontsource-variable/anek-latin/wdth.css'
 import '@fontsource-variable/atkinson-hyperlegible-mono'
 import '@fontsource-variable/atkinson-hyperlegible-next'
-import { StrictMode, useEffect, useSyncExternalStore } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
 import { coins } from './coins'
@@ -9,9 +9,11 @@ import { Broken } from './components/Broken'
 import { Coin } from './components/Coins'
 import { loadStages } from './content'
 import { loadFriends, useFriends } from './friends'
+import { fetchEditor } from './components/Editor'
 import { warmUp } from './python/client'
 import { applyFreezes, update, useProgress, useSaveFailed } from './store'
 import './styles.css'
+import './motion.css'
 import { About } from './views/About'
 import { Account } from './views/Account'
 import { Bugs } from './views/Bugs'
@@ -48,6 +50,14 @@ function App() {
   // One look when the app opens, so a friend request does not go unseen.
   useEffect(() => { if (accountsOn && signedIn) loadFriends() }, [signedIn])
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  // A new page moves in by itself (motion.css). When the next address keeps the same page, such as a lesson step, move its content in.
+  const shown = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    const main = document.querySelector('#root > main')
+    if (main && main === shown.current && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      (main.querySelector(':scope > .page') ?? main).animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+    shown.current = main
+  }, [view, id, step])
   useEffect(() => {
     scrollTo(0, 0)
     if (view !== 'lesson') document.title = view ? 'Code Doge' : 'Code Doge: learn Python and DSA by watching code run'
@@ -90,5 +100,5 @@ const seen = new Promise((done) => setTimeout(done, first ? Math.max(0, 1600 - p
 Promise.all([loadStages().catch(() => {}), seen]).then(() => {
   const splash = document.getElementById('splash')
   splash?.classList.add('gone')
-  setTimeout(() => splash?.remove(), 350)
+  setTimeout(() => { splash?.remove(); fetchEditor() }, 350)
 })

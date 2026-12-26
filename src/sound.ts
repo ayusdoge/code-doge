@@ -21,7 +21,7 @@ function follow(source: AudioBufferSourceNode, starts: number) {
   const meter = audio!.createAnalyser(), wave = new Uint8Array(512), turn = ++talking
   meter.fftSize = 512
   source.connect(meter)
-  let done = false
+  let done = false, open = 0
   source.onended = () => { done = true }
   const look = () => {
     if (turn !== talking) return
@@ -29,7 +29,9 @@ function follow(source: AudioBufferSourceNode, starts: number) {
     if (audio!.currentTime >= starts) {
       meter.getByteTimeDomainData(wave)
       const loud = Math.min(1, Math.sqrt(wave.reduce((n, v) => n + ((v - 128) / 128) ** 2, 0) / wave.length) * 5)
-      listeners.forEach((f) => f(loud))
+      // A mouth opens fast and closes slowly. The raw loudness jumps about too much to look like speech.
+      open += (loud - open) * (loud > open ? 0.45 : 0.2)
+      listeners.forEach((f) => f(open))
     }
     requestAnimationFrame(look)
   }

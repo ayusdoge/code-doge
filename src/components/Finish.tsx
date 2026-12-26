@@ -1,6 +1,7 @@
 import { accountsOn, useSignedIn } from '../account'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { LESSON_POINTS, unopened } from '../coins'
+import { useCountUp } from '../countUp'
 import { streak, useProgress } from '../store'
 import type { Stage } from '../types'
 import { Chest } from './Coins'
@@ -9,8 +10,6 @@ import { dogeOf, PAW } from './dogeDrawing'
 import { FINISHED } from '../words'
 import './Finish.css'
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
-
 /** The end of a lesson: Doge hops on to the next stone, and the XP counts up, and a chest waits to be opened. */
 export function Finish({ stage, id, title, after }: { stage: Stage; id: string; title: string; after?: { id: string; title: string } }) {
   const p = useProgress()
@@ -18,12 +17,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
   const signedIn = useSignedIn()
   const doge = useRef<SVGGElement>(null)
   useVoice(doge, true)
-  const [shown, setShown] = useState(calm.matches ? LESSON_POINTS : 0)
-  useEffect(() => {
-    if (shown >= LESSON_POINTS) return
-    const t = setTimeout(() => setShown(shown + 1), shown ? 45 : 700)
-    return () => clearTimeout(t)
-  }, [shown])
+  const shown = useCountUp(LESSON_POINTS, 700)
   const at = stage.lessons.findIndex((l) => l.id === id), size = stage.lessons.length, n = streak(p)
   const whole = stage.lessons.every((l) => lessons[l.id])
   const keys = unopened(p, [stage]).filter((k) => k === `lesson:${id}` || k === `stage:${stage.id}`)

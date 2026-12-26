@@ -38,7 +38,7 @@ function Stones({ stage, first, here }: { stage: Stage; first: number; here?: st
     <ol className="stones" ref={box} style={{ height: tall }}>
       <svg className="stones-back" viewBox={`0 0 ${WIDE} ${tall}`} width={WIDE} height={tall} aria-hidden>
         <path className="stones-track" d={curve(spots)} />
-        {walked.length > 1 && <path className="stones-walked" d={curve(walked)} />}
+        {walked.length > 1 && <path className="stones-walked" pathLength={1} d={curve(walked)} />}
       </svg>
       {lessons.map((l, i) => {
         const { x, y } = spots[i], ticked = !!done[l.id], now = l.id === here

@@ -1,0 +1,54 @@
+/* How the app moves. Nearly everything here changes only transform, scale and opacity, which the browser can do without laying out the page again.
+   People who ask their device for less motion get none of it. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --out: cubic-bezier(0.2, 0.8, 0.2, 1); --spring: linear(0, 0.26 8%, 0.74 20%, 1.03 32%, 1.1 40%, 1.07 50%, 0.99 66%, 0.985 74%, 1); }
+
+  /* Pages. What slides in from the side must not make the page wider for a moment. */
+  #root { overflow-x: clip; }
+  #root > main:not(:has(> .waiting)) { animation: enter 0.38s var(--out) backwards; }
+  .my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li { animation: enter 0.45s var(--out) backwards; }
+  :is(.my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li):nth-child(2) { animation-delay: 0.05s; }
+  :is(.my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li):nth-child(3) { animation-delay: 0.1s; }
+  :is(.my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li):nth-child(n + 4) { animation-delay: 0.15s; }
+  .rack > li:nth-child(n + 7) { animation-delay: 0.2s; }
+  .idea, .quiz-over, .results, .stone-card, .guess { animation: enter 0.35s var(--out) backwards; }
+
+  /* Buttons go down at once and spring back up. */
+  button:not(.plain), .button, .trail summary, .puzzle { transition: transform 0.4s var(--spring), box-shadow 0.2s, background-color 0.15s; }
+  :is(button:not(.plain), .button, .trail summary, .puzzle):active { transition-duration: 0.05s; }
+  .bar nav a { position: relative; border-bottom-color: transparent !important; }
+  .bar nav a::after { content: ''; position: absolute; inset: auto 0 -4px; height: 4px; background: currentColor; transform: scaleX(0); transition: transform 0.35s var(--out); }
+  .bar nav a:hover::after { transform: scaleX(0.4); }
+  .bar nav a[aria-current]::after { transform: none; }
+  @media (hover: hover) {
+    .play-tiles a, .puzzle { transition: transform 0.4s var(--spring), background-color 0.15s; }
+    .play-tiles a:hover, .puzzle:hover:not(:active) { transform: translateY(-5px); }
+    .play-tiles svg { transition: transform 0.5s var(--spring); }
+    .play-tiles a:hover svg { transform: scale(1.06) rotate(-2deg); }
+    .ticked .stone:hover:not(:active), .stones > li:not(.now, .ticked) .stone:hover:not(:active) { transform: scale(1.08); }
+  }
+
+  /* The trail: the path is drawn up to Doge, and each stone lands as it scrolls into view. */
+  .stones-walked { stroke-dasharray: 1; animation: draw 1s 0.15s var(--out) backwards; }
+  .trail details[open] > .stones { animation: enter 0.4s var(--out) backwards; }
+  @supports (animation-timeline: view()) {
+    /* On the stone and not its list item, which would trap the open card under the next stones. */
+    .stone { animation: land-stone linear both; animation-timeline: view(); animation-range: cover 0% cover 12%; }
+  }
+
+  /* Quiz: the choices come in one after another. */
+  .ask legend, .ask > .output { animation: enter 0.35s var(--out) backwards; }
+  .ask .option:not(.right, .wrong) { animation: enter 0.35s var(--out) backwards; }
+  .ask .option:nth-of-type(2) { animation-delay: 0.05s; } .ask .option:nth-of-type(3) { animation-delay: 0.1s; } .ask .option:nth-of-type(n + 4) { animation-delay: 0.15s; }
+  .ask .option.right, .ask .option.wrong { animation-delay: 0s; }
+
+  /* Watching code: a changed box jumps, and bars grow instead of blinking. */
+  .cell.changed, .grid td.changed { animation: jump-cell 0.4s var(--spring); }
+  .cells.bars .cell { transition: height 0.25s var(--out), background-color 0.2s; }
+  .cell { transition: background-color 0.2s; }
+  .week .done > span:first-child { animation: jump-cell 0.5s 0.25s var(--spring) backwards; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes land-stone { from { opacity: 0; scale: 0.5; } }
+@keyframes jump-cell { from { transform: scale(0.7); } }

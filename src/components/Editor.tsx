@@ -1,54 +1,36 @@
-import { python } from '@codemirror/lang-python'
-import { indentUnit } from '@codemirror/language'
-import { EditorState, RangeSetBuilder } from '@codemirror/state'
-import { Decoration, EditorView } from '@codemirror/view'
-import { tags as t } from '@lezer/highlight'
-import { createTheme } from '@uiw/codemirror-themes'
-import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
-import { useEffect, useMemo, useRef } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import type { Props } from './CodeBox'
 
-const theme = createTheme({
-  theme: 'light',
-  settings: {
-    background: 'var(--sheet)', foreground: 'var(--ink)', caret: 'var(--pen)', selection: 'var(--select)',
-    selectionMatch: 'var(--select)', lineHighlight: 'transparent', gutterBackground: 'var(--sheet)',
-    gutterForeground: 'var(--muted)', fontFamily: 'var(--mono)',
-  },
-  styles: [
-    { tag: [t.keyword, t.operatorKeyword, t.controlKeyword], color: 'var(--pen)', fontWeight: '600' },
-    { tag: t.comment, color: 'var(--muted)', fontStyle: 'italic' },
-    { tag: t.string, color: 'var(--tick)' },
-    { tag: [t.number, t.bool, t.null], color: 'var(--margin-text)' },
-  ],
-})
+const load = () => import('./CodeBox')
+// If the internet drops before it arrives, a plain text box does the job and the page keeps working.
+const CodeBox = lazy(() => load().catch(() => ({ default: PlainBox })))
+function PlainBox({ value, onChange, label, minHeight }: Props) {
+  return <textarea className="editor editor-plain" aria-label={label} value={value} readOnly={!onChange} spellCheck={false} rows={value.split('\n').length + 1} style={{ minHeight, width: '100%' }} onChange={(e) => onChange?.(e.target.value)} />
+}
 
-type Props = { value: string; onChange?: (v: string) => void; label: string; activeLine?: number | null; errorLine?: number | null; minHeight?: string; maxHeight?: string }
+/** Fetched soon after the app opens, so the first lesson does not wait for it. */
+export const fetchEditor = () => { load().catch(() => {}) }
 
-export function Editor({ value, onChange, label, activeLine, errorLine, minHeight, maxHeight = '30rem' }: Props) {
-  const extensions = useMemo(() => [python(), indentUnit.of('    '), EditorView.contentAttributes.of({ 'aria-label': onChange ? `${label}. To leave the code box, press Escape, then Tab.` : label })], [label, !onChange])
-  const marks = useMemo(() => EditorView.decorations.compute(['doc'], (state: EditorState) => {
-    const b = new RangeSetBuilder<Decoration>()
-    const line = activeLine ?? errorLine
-    if (line && line <= state.doc.lines) {
-      const at = state.doc.line(line).from
-      b.add(at, at, Decoration.line({ class: activeLine ? 'cm-now' : 'cm-wrong' }))
-    }
-    return b.finish()
-  }), [activeLine, errorLine])
-  const ref = useRef<ReactCodeMirrorRef>(null)
-  // Keep the running line visible by scrolling the code box only, never the page.
-  useEffect(() => {
-    const view = ref.current?.view
-    if (!view || !activeLine || activeLine > view.state.doc.lines) return
-    const box = view.scrollDOM, block = view.lineBlockAt(view.state.doc.line(activeLine).from)
-    if (block.top < box.scrollTop || block.bottom > box.scrollTop + box.clientHeight - 30) box.scrollTop = block.top - box.clientHeight / 2
-  }, [activeLine])
-  return (
-    <CodeMirror
-      ref={ref}
-      className="editor" value={value} onChange={onChange} readOnly={!onChange} editable={!!onChange} theme={theme}
-      extensions={[...extensions, marks]} minHeight={minHeight} maxHeight={maxHeight}
-      basicSetup={{ foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false, autocompletion: false, tabSize: 4 }}
-    />
-  )
+/** Boxes are built one at a time, with a frame between them, after the page has moved in. Built together they make it stutter. */
+const waiting: (() => void)[] = []
+let working = false
+function work() {
+  const next = waiting.shift()
+  if (!next) { working = false; return }
+  next()
+  setTimeout(work, 32)
+}
+function inTurn(build: () => void) {
+  waiting.push(build)
+  if (!working) { working = true; setTimeout(work, 300) }
+  return () => { const i = waiting.indexOf(build); if (i >= 0) waiting.splice(i, 1) }
+}
+
+/** Shows the code as plain text at the size the box will have, then swaps in the box. */
+export function Editor(props: Props) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => inTurn(() => setReady(true)), [])
+  const { value, minHeight, maxHeight = '30rem' } = props
+  const plain = <pre className="editor editor-plain" style={{ minHeight, maxHeight }} onPointerDown={() => setReady(true)}>{value + '\n'}</pre>
+  return ready ? <Suspense fallback={plain}><CodeBox {...props} /></Suspense> : plain
 }
