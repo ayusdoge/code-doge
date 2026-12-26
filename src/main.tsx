@@ -95,11 +95,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) appl
 keepInSync()
 createRoot(document.getElementById('root')!).render(<StrictMode><Broken><App /></Broken></StrictMode>)
 
-/** The loading screen goes when the lessons have arrived. The first time, it stays long enough to be seen. */
-const FIRST = 'code-doge-opened'
-let first = false
-try { first = !sessionStorage.getItem(FIRST); sessionStorage.setItem(FIRST, '1') } catch { /* Storage is blocked. */ }
-const seen = new Promise((done) => setTimeout(done, first ? Math.max(0, 1600 - performance.now()) : 0))
+/** The loading screen goes when the lessons have arrived, but always stays long enough to be seen. */
+const SPLASH = 2000
+const drawn = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? performance.now()
+const seen = new Promise((done) => setTimeout(done, Math.max(0, drawn + SPLASH - performance.now())))
 Promise.all([loadStages().catch(() => {}), seen]).then(() => {
   const splash = document.getElementById('splash')
   splash?.classList.add('gone')
