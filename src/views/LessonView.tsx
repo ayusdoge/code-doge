@@ -96,7 +96,7 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
         {(now === 'learn' ? readAll : now !== 'quiz' || quizOver) && <nav className="next" aria-label="Move through the lesson">
           {at > 0 && <a className="button" href={`#/lesson/${id}/${STEPS[at - 1][0]}`}>Back</a>}
           {next ? <a className="button primary big" href={`#/lesson/${id}/${next[0]}`}>Next: {next[1]}</a>
-            : <a className="button primary big" href={`#/lesson/${id}/done`} onClick={() => { finishLesson(id); finish() }}>Finish lesson</a>}
+            : <a className="button primary big" href={`#/lesson/${id}/done`} onClick={() => { finishLesson(id); finish(id) }}>Finish lesson</a>}
         </nav>}
       </div>
     </main>

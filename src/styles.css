@@ -12,6 +12,7 @@
   --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace; --display: 'Anek Latin Variable', system-ui, sans-serif;
   --edge: max(clamp(1rem, 4vw, 2.5rem), calc(50vw - 38rem));
   --radius: 14px;
+  --code-word: #0000ff; --code-flow: #af00db; --code-call: #795e26; --code-class: #267f99; --code-name: #001080; --code-note: #3a7a1c; --code-text: #a31515; --code-number: #08714f; --code-select: #add6ff; --code-match: #e1ecf7;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -20,6 +21,7 @@
   --ground: #101f36; --sheet: #101f36; --ink: #f1f6fd; --muted: #a9bad1; --rule: #2e4666; --soft: #182c49;
   --pen: #9bd0ff; --margin-text: #ff9db4; --marker: #4d5f14; --tick: #7fe0a5; --select: #234a5e; --wrong: #5a4013; --right: #1f5436;
   --button: #ff8398; --on-button: #2b0713; --button-hover: #ff9aab; --button-low: #b3485d; --low: #55749a;
+  --code-word: #7cc0f5; --code-flow: #dba0d6; --code-call: #dcdcaa; --code-class: #4ec9b0; --code-name: #b5e2ff; --code-note: #86bd75; --code-text: #e0a184; --code-number: #b5cea8; --code-select: #2f5f94; --code-match: #28456b;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -136,7 +138,13 @@ h1 + p, h1 + .tip { margin-top: 0.75rem; }
 .stdin { display: block; margin-top: 0.75rem; }
 .output { background: var(--soft); border-radius: 4px; padding: 0.75rem 1rem; max-height: 20rem; overflow: auto; margin: 0.5rem 0; }
 .notice { color: var(--muted); }
-.problem { background: var(--wrong); border-radius: 4px; padding: 0.75rem 1rem; margin: 0.5rem 0; }
+.problem { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0 1rem; background: var(--wrong); border-radius: 4px; padding: 0.75rem 1rem; margin: 0.5rem 0; }
+.problem > .doge-face { width: 3.5rem; }
+.problem .fix { margin: 0.5rem 0; }
+.problem .fix > div { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: 0.15rem 0; }
+.problem .fix dd { margin: 0; overflow-x: auto; }
+.problem .fix code { white-space: pre; background: none; padding: 0; }
+.problem .fix div:last-child dd { font-weight: 700; }
 
 .visualizer { background: var(--sheet); border-top: 4px solid var(--ink); padding: 0.5rem 0 1rem; margin: 1.5rem 0; }
 .visualizer input[type='range'] { flex: 1 1 9rem; }
@@ -306,3 +314,8 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 /* On a phone these two live in the settings on the Profile page. */
 @media (max-width: 30rem) { .bar .plain { display: none; } }
 @media (max-width: 26rem) { .brand { font-size: 1.125rem; gap: 0.3rem; } .brand img { width: 30px; height: auto; } }
+
+.new-file { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 0.75rem; margin: 0 0 1rem; }
+.new-file label { flex: 1 1 14rem; max-width: 22rem; }
+.new-file input { display: block; width: 100%; }
+.new-file p { flex-basis: 100%; margin: 0; color: var(--muted); }

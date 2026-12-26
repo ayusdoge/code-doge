@@ -1,5 +1,5 @@
 import { get } from './store'
-import { bonk, FINISHED, praise, soundFile } from './words'
+import { bonk, finished, praise, soundFile } from './words'
 
 let audio: AudioContext | undefined
 
@@ -77,11 +77,11 @@ export async function answer(right: boolean, key: string) {
 }
 
 /** The end of a lesson: a tune, a bark, a crunch while the XP counts up, then Doge's line. */
-export function finish() {
+export function finish(key: string) {
   play('finish')
   recording('bark', 0.5, 0.4)
   recording('crunch', 0.35, 0.8)
-  recording(soundFile(FINISHED), 0.8, 2, true)
+  recording(soundFile(finished(key)), 0.8, 2, true)
 }
 
 export function play(name: keyof typeof TUNES) {

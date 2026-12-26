@@ -61,7 +61,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
       {p.plain ? <p>{p.prompt}</p> : <Markdown text={p.prompt} />}
       {p.support && <details><summary>Code already provided for you</summary><pre className="output">{p.support}</pre></details>}
       {lines && building ? <Build problem={p} lines={lines} storeKey={storeKey} onType={() => setBuilding(false)} /> : <>
-      <Editor value={code} onChange={(v) => { setCode(storeKey, v); setResults(null) }} label={`Your answer for ${p.title}`} errorLine={broken?.line} minHeight="9rem" />
+      <Editor value={code} onChange={(v) => { setCode(storeKey, v); setResults(null) }} label={`Your answer for ${p.title}`} errorLine={broken?.line} minHeight="9rem" onRun={() => busy || checkAll()} />
       <div className="controls">
         {busy ? <button className="danger" onClick={() => stop()}>Stop</button> : <button className="primary" onClick={checkAll}>Check my code</button>}
         {!!p.hints?.length && hints < p.hints.length && <button onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'I need a hint'}</button>}
@@ -76,14 +76,14 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
             {passed === results.length ? `${praise(storeKey)} ${passed === 1 ? 'The test' : `All ${passed} tests`} passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}
           </p>
-          {broken && <ErrorBox error={broken} />}
+          {broken && <ErrorBox error={broken} code={code} />}
           <ul>
             {results.map((r, i) => (
               <li key={i} className={r.ok ? 'pass' : 'fail'}>
                 <span className="sign" aria-label={r.ok ? 'Passed' : 'Failed'}>{r.ok ? '✓' : '✗'}</span>
                 <div>
                   <code>{describeTest(p.tests[i])}</code>
-                  {!r.ok && !broken && (r.error ? <ErrorBox error={r.error} /> : (
+                  {!r.ok && !broken && (r.error ? <ErrorBox error={r.error} code={code} /> : (
                     <dl className="compare"><div><dt>Expected</dt><dd><pre>{r.want}</pre></dd></div><div><dt>Yours</dt><dd><pre>{r.got || '(nothing)'}</pre></dd></div></dl>
                   ))}
                   {!r.ok && p.tests[i].call && r.output && <p className="quiet">Your code also printed: <code>{r.output.slice(0, 200)}</code></p>}

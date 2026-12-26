@@ -7,7 +7,7 @@ import type { Stage } from '../types'
 import { Chest } from './Coins'
 import { useVoice } from './Doge'
 import { dogeOf, PAW } from './dogeDrawing'
-import { FINISHED } from '../words'
+import { finished } from '../words'
 import './Finish.css'
 
 /** The end of a lesson: Doge hops on to the next stone, and the XP counts up, and a chest waits to be opened. */
@@ -24,7 +24,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
   const stop = Math.min(at + 1, size - 1) * 100 + 50
   return (
     <main className="finish">
-      <p className="finish-says">{FINISHED}</p>
+      <p className="finish-says">{finished(id)}</p>
       <h1>{whole ? `You finished ${stage.title}` : `Done: ${title}`}</h1>
       <svg className="finish-row" viewBox={`0 -75 ${size * 100} 185`} style={{ maxWidth: `${size * 7}rem` }} aria-hidden>
         <path className="stones-track" d={`M50 65H${size * 100 - 50}`} />

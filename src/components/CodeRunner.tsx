@@ -1,20 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { pythonReady, run, stop, trace } from '../python/client'
-import { explain } from '../python/errors'
+import { diagnose } from '../python/errors'
 import { shareLink } from '../share'
 import { clearCode, setCode, useProgress } from '../store'
 import type { PyError, TraceResult, Viz } from '../types'
+import { DogeHead } from './Doge'
 import { Editor } from './Editor'
+import { Inline } from './Markdown'
 import { Visualizer } from './Visualizer'
 
-export function ErrorBox({ error }: { error: PyError }) {
+/** Doge reads the error. `code` is what ran, so he can point at the exact mistake. */
+export function ErrorBox({ error, code }: { error: PyError; code: string }) {
   const { lang } = useProgress()
-  const help = explain(error, lang)
+  const help = diagnose(error, code, lang)
+  const line = error.line ? code.split('\n')[error.line - 1]?.trim() : ''
   return (
     <div className="problem" role="alert">
-      <b className="oops-title">{error.type === 'Stopped' ? 'Stopped' : `Oops${error.line ? `, something is off on line ${error.line}` : ', something is off'}`}</b>
-      {help && <p>{help}</p>}
-      <details open={!help}><summary>What Python said</summary><pre>{error.trace}</pre></details>
+      <DogeHead mood="oops" />
+      <div>
+        <b className="oops-title">{error.type === 'Stopped' ? 'Stopped' : error.line ? `Line ${error.line} needs a look` : 'Something needs a look'}</b>
+        {help && <p><Inline text={help.text} /></p>}
+        {help?.fix && <dl className="fix"><div><dt>Now</dt><dd><code>{line}</code></dd></div><div><dt>Try</dt><dd><code>{help.fix}</code></dd></div></dl>}
+        <details open={!help}><summary>What Python said</summary><pre>{error.trace}</pre></details>
+      </div>
     </div>
   )
 }
@@ -55,7 +63,7 @@ type Traced = { result: TraceResult; code: string }
 type Draft = [code: string | undefined, set: (code?: string) => void]
 
 /** Edits are saved under `id`, unless the page passes a `draft` to hold them itself. `simple` offers only Run. */
-export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight, draft, simple }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string; draft?: Draft; simple?: boolean }) {
+export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, label, minHeight, draft, simple, tabs }: { id: string; code: string; stdin?: string; viz?: Viz; label: string; minHeight?: string; draft?: Draft; simple?: boolean; tabs?: ReactNode }) {
   const stored = useProgress().code[id]
   const [saved, save]: Draft = draft ?? [stored, (v) => (v === undefined ? clearCode(id) : setCode(id, v))]
   const code = saved ?? original
@@ -63,6 +71,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
   const [busy, setBusy] = useState<'' | 'run' | 'trace'>('')
   const [output, setOutput] = useState<string | null>(null)
   const [error, setError] = useState<PyError | null>(null)
+  const [ran, setRan] = useState('')
   const [notice, setNotice] = useState('')
   const [traced, setTraced] = useState<Traced | null>(null)
   const busyRef = useRef(false)
@@ -70,7 +79,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
   useEffect(() => () => { if (busyRef.current) stop() }, [])
 
   async function start(kind: 'run' | 'trace') {
-    setBusy(kind); busyRef.current = true
+    setBusy(kind); setRan(code); busyRef.current = true
     setError(null); setNotice(pythonReady() ? '' : 'Waking up Python. The first time can take up to a minute on slow internet.'); setTraced(null)
     setOutput(kind === 'run' ? '' : null)
     try {
@@ -96,7 +105,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
   const wantsInput = /\binput\s*\(/.test(code)
   return (
     <div className="runner">
-      <Editor value={code} onChange={(v) => { save(v); setError(null) }} label={label} errorLine={error?.line} minHeight={minHeight} />
+      <Editor value={code} onChange={(v) => { save(v); setError(null) }} label={label} errorLine={error?.line} minHeight={minHeight} onRun={() => busy || start('run')} tabs={tabs} />
       {wantsInput && (
         <label className="stdin">What you would type, one line for each input()
           <textarea rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} />
@@ -113,7 +122,7 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
       {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'It ran fine, but nothing was printed. Try adding a print().')}</pre>}
-      {error && <ErrorBox error={error} />}
+      {error && <ErrorBox error={error} code={ran} />}
       {traced && <Visualizer key={traced.result.steps.length + traced.code} {...traced} viz={viz} onClose={() => setTraced(null)} />}
       {!simple && (output !== null || traced) && !busy && <Share code={code} stdin={wantsInput ? stdin : ''} viz={viz} />}
     </div>
