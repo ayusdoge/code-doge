@@ -41,7 +41,7 @@ export function Home() {
             <Doge mood={next ? 'happy' : 'wow'} />
             <h1>{next ? next.title : 'You finished every lesson'}</h1>
             <p>{next ? `Lesson ${number} of ${all.length}. ${next.summary}` : 'Open any lesson on the trail to go over it again.'}</p>
-            {parts && <p className="next-part">Part {part} of {parts.length}, about {parts[part - 1].minutes} minutes</p>}
+            {parts && <p className="next-part">Part {part} of {parts.length}, about {parts[part - 1].minutes} {parts[part - 1].minutes === 1 ? 'minute' : 'minutes'}</p>}
             {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
             {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
             <OnlineNow />

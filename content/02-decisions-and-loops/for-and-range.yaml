@@ -1,6 +1,11 @@
 title: For loops and range
 minutes: 18
 summary: Repeat something a known number of times, or once for each character.
+parts:
+  - {title: Count with range, ideas: [0, 1], mistakes: [3]}
+  - {title: "Start, stop and step", ideas: [2], examples: [0], mistakes: [0, 1], quiz: [0, 1, 3], exercises: [times-table]}
+  - {title: Build an answer, ideas: [3, 4], examples: [1, 2], mistakes: [2], quiz: [2], exercises: [factorial]}
+  - {title: Find a letter, ideas: [5], exercises: [count-letter]}
 en: |
   A teacher calls out roll numbers from 1 to 40. The teacher knows the first number, the last number, and that each one is 1 more than the one before. With a `while` loop, you need three separate lines for this. A `for` loop needs one.
 

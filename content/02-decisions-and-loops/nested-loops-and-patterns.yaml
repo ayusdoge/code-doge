@@ -1,6 +1,11 @@
 title: Nested loops and patterns
 minutes: 20
 summary: Put one loop inside another to work with rows and columns.
+parts:
+  - {title: A loop inside a loop, ideas: [0, 1], examples: [0], mistakes: [1], quiz: [0]}
+  - {title: Draw a triangle, ideas: [2, 3], examples: [1], mistakes: [0, 2], quiz: [1], exercises: [number-triangle]}
+  - {title: Find the rule, ideas: [4], examples: [2], quiz: [2], exercises: [hollow-box]}
+  - {title: Pairs of dice, ideas: [5], mistakes: [3], quiz: [3], exercises: [count-pairs]}
 en: |
   Think of a clock. For every single step of the hour hand, the minute hand goes around all 60 minutes. Then the hour hand moves one step, and the minute hand goes around **again**, from the beginning.
 
@@ -64,7 +69,7 @@ en: |
   | 3 | 1 | 5 |
   | 4 | 0 | 7 |
 
-  Now look for the rule. Spaces are `n - row`, and stars are `2 * row - 1`. That is a pyramid, and you will see it in the third example.
+  Now look for the rule. Spaces are `n - row`, and stars are `2 * row - 1`. That is a pyramid, and you will see it in the next example.
 
   ## Two things to remember
 
@@ -135,7 +140,7 @@ hi: |
   | 3 | 1 | 5 |
   | 4 | 0 | 7 |
 
-  Ab rule dhoondho. Spaces hain `n - row`, aur stars hain `2 * row - 1`. Yeh pyramid hai, aur teesre example mein yahi banega.
+  Ab rule dhoondho. Spaces hain `n - row`, aur stars hain `2 * row - 1`. Yeh pyramid hai, aur agle example mein yahi banega.
 
   ## Do baatein yaad rakhna
 

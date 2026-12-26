@@ -39,7 +39,7 @@ en: |
 
   ## Joining and checking
 
-  `"ab" + "cd"` gives `"abcd"`, and `"-" * 5` gives `"-----"`. `"THO" in text` is `True`, because that piece is inside. Capitals matter, so `"tho" in text` is `False`.
+  `"ab" + "cd"` gives `"abcd"`, and `"-" * 5` gives `"-----"`. With `text = "PYTHON"`, `"THO" in text` is `True`, because that piece is inside. Capitals matter, so `"tho" in text` is `False`.
 
   ## Methods
 
@@ -103,7 +103,7 @@ hi: |
 
   ## Jodna aur check karna
 
-  `"ab" + "cd"` se `"abcd"` banta hai, aur `"-" * 5` se `"-----"`. `"THO" in text` ka answer `True` hai, kyunki yeh tukda andar maujood hai. Capital-small ka farak padta hai, isliye `"tho" in text` `False` hai.
+  `"ab" + "cd"` se `"abcd"` banta hai, aur `"-" * 5` se `"-----"`. `text = "PYTHON"` ho, toh `"THO" in text` ka answer `True` hai, kyunki yeh tukda andar maujood hai. Capital-small ka farak padta hai, isliye `"tho" in text` `False` hai.
 
   ## Methods
 

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { bring } from '../bring'
 import { CodeRunner } from '../components/CodeRunner'
 import { Exercise } from '../components/Exercise'
 import { Finish, PartDone } from '../components/Finish'
@@ -48,6 +49,14 @@ function PartView({ l, parts, n, phase, tiles }: { l: Lesson; parts: LessonPart[
   const solved = exercises.filter((e) => p.solved[`${id}/${e.id}`]).length
   const inside = now === 'practise' ? solved / exercises.length : now === 'try' ? 0.5 : moved
   const last = n === parts.length, unsolved = solved < exercises.length
+  // Solved just now: the way on is below the screen, so it comes up once the good news has been read.
+  const way = useRef<HTMLElement>(null), waited = useRef(unsolved)
+  useEffect(() => {
+    if (unsolved || !waited.current) { waited.current = unsolved; return }
+    waited.current = false
+    const t = setTimeout(() => bring(way.current), 1200)
+    return () => clearTimeout(t)
+  }, [unsolved])
   // A part with a problem in it counts once the problem is solved. Leaving it for later is always allowed.
   const over = () => {
     if (!unsolved) finishPart(id, n)
@@ -115,13 +124,13 @@ function PartView({ l, parts, n, phase, tiles }: { l: Lesson; parts: LessonPart[
         {now === 'quiz' && <QuizRun id={id} quiz={l.quiz} pick={part.quiz} onMove={setMoved} onDone={() => setQuizOver(true)} />}
         {now === 'practise' && (
           <>
-            <p className="tip">Your turn. Stuck? Open a hint, that is what they are for.</p>
+            {!tiles && <p className="tip">Your turn. Stuck? Open a hint, that is what they are for.</p>}
             {exercises.map((e) => <Exercise key={e.id} problem={e} storeKey={`${id}/${e.id}`} tiles={tiles} />)}
           </>
         )}
-        {(now === 'learn' ? readAll : now !== 'quiz' || quizOver) && <nav className="next" aria-label="Move through the lesson">
+        {(now === 'learn' ? readAll : now !== 'quiz' || quizOver) && <nav className="next" ref={way} aria-label="Move through the lesson">
           {at > 0 && <a className="button" href={`#/lesson/${id}/${n}/${phases[at - 1]}`}>Back</a>}
-          {next ? <a className="button primary big" href={`#/lesson/${id}/${n}/${next}`}>{NEXT[next]}</a>
+          {next ? <a className="button primary big" href={`#/lesson/${id}/${n}/${next}`}>{next === 'try' && !part.examples.length ? 'Next: Easy mistakes' : NEXT[next]}</a>
             : <a className={unsolved ? 'button big' : 'button primary big'} href={onward} onClick={over}>{unsolved ? (last ? 'Finish without solving it' : 'Leave it for later') : last ? 'Finish lesson' : `Finish part ${n}`}</a>}
         </nav>}
       </div>

@@ -17,7 +17,7 @@ export function QuizRun({ id, quiz, pick, onMove, onDone }: { id: string; quiz: 
   if (over) return (
     <section className="card quiz-over">
       <Doge mood="wow" />
-      <h2 ref={top} tabIndex={-1}>{missed.length ? `${pick.length - missed.length} of ${pick.length} right first time` : pick.length > 1 ? `All ${pick.length} right first time` : 'Right first time'}</h2>
+      <h2 ref={top} tabIndex={-1}>{missed.length ? `${pick.length - missed.length} of ${pick.length} right first time` : pick.length > 1 ? `${pick.length > 2 ? `All ${pick.length}` : 'Both'} right first time` : 'Right first time'}</h2>
       <p>{missed.length ? 'What you missed will come back tomorrow in Revise, so you do not have to remember it now.' : 'That idea is yours now.'}</p>
     </section>
   )

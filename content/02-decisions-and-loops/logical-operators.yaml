@@ -1,6 +1,11 @@
 title: Logical operators
 minutes: 15
 summary: Combine several conditions with and, or and not.
+parts:
+  - {title: "Say and, or, not", ideas: [0, 1], examples: [0], quiz: [0], exercises: [triangle-possible]}
+  - {title: Check a range, ideas: [2], examples: [1], mistakes: [1], quiz: [1]}
+  - {title: Ask the full question, ideas: [3, 4], examples: [2], mistakes: [0, 2], quiz: [2], exercises: [bus-pass]}
+  - {title: Stop at the first answer, ideas: [5], mistakes: [3], quiz: [3], exercises: [leap-year]}
 en: |
   To vote in India, you must be at least 18 **and** your name must be on the voter list. A bus pass is free if you are a student **or** a senior citizen. We join questions with "and" and "or" all day long. Python uses the same words.
 

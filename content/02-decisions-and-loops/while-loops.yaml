@@ -1,6 +1,12 @@
 title: While loops
 minutes: 18
 summary: Repeat lines of code for as long as a condition is true.
+parts:
+  - {title: Do it again, ideas: [0, 1], examples: [0], quiz: [0, 2]}
+  - {title: Make a loop that ends, ideas: [2, 3], mistakes: [0, 2, 3], quiz: [1]}
+  - {title: Collect an answer, ideas: [4], examples: [1], mistakes: [1], quiz: [3], exercises: [sum-to-n]}
+  - {title: Go on until it is done, ideas: [5], examples: [2], exercises: [digit-sum]}
+  - {title: Add prices until 0, exercises: [shopping-until-done]}
 en: |
   You put ₹1,000 in a piggy bank and add ₹500 every month. In which month will you have ₹3,000? You could write the same three lines again and again, but you do not know how many times. You need a way to say "keep going **until** I have enough".
 

@@ -1,6 +1,12 @@
 title: Break and continue
 minutes: 15
 summary: Leave a loop early, skip a round, and tell whether a search failed.
+parts:
+  - {title: Leave a loop early, ideas: [0, 1], examples: [0], mistakes: [2], quiz: [0]}
+  - {title: Skip one round, ideas: [2], mistakes: [1, 3], quiz: [1, 3]}
+  - {title: Stop in the middle, ideas: [3], examples: [1], exercises: [first-common-multiple]}
+  - {title: Did you find it?, ideas: [4, 5], examples: [2], mistakes: [0], quiz: [2], exercises: [pin-attempts]}
+  - {title: Prime or not, exercises: [smallest-divisor]}
 en: |
   You have lost your keys and are looking through ten drawers. You find them in the third one. Do you open the other seven? No, you stop. And if one drawer is stuck, you do not give up the whole search. You skip that drawer and go on to the next.
 

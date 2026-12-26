@@ -33,6 +33,7 @@ h3 { font-size: 1.25rem; font-weight: 700; }
 h4 { font-size: 1.0625rem; font-weight: 700; }
 p { margin: 0.5rem 0; }
 a { color: var(--pen); text-underline-offset: 0.18em; }
+code.short { white-space: nowrap; }
 code, pre, .mono { font-family: var(--mono); font-size: 0.94em; }
 pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; border-radius: 3px; }
@@ -275,7 +276,7 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
   /* An iPhone zooms the whole page in when it types into letters smaller than 16px. */
   .editor, .cm-search.cm-search .cm-textfield { font-size: max(1rem, 16px); }
   .editor-plain { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .in-lesson { display: none; }
+  .in-lesson, .lesson ~ footer { display: none; }
   .results, .ran { scroll-margin: 5rem 0 1rem; }
   .visualizer { scroll-margin-top: 4.5rem; margin-top: 1rem; }
   .hero, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
