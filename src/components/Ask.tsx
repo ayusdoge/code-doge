@@ -33,7 +33,7 @@ export function Ask({ quiz, storeKey, again, onNext, onCheck, next }: { quiz: Qu
         ))}
         {!checked && <button className="primary big" disabled={picked === null} onClick={check}>Check</button>}
       </fieldset>
-      {checked && <Verdict good={right} title={right ? praise(storeKey) : bonk(storeKey)} onNext={() => onNext(right)} next={next}><b className="verdict-plain">{right ? 'Right.' : 'Not this one.'}</b> <Inline text={quiz.why} /></Verdict>}
+      {checked && <Verdict good={right} title={right ? praise(storeKey) : bonk(storeKey)} onNext={() => onNext(right)} next={next}><b className="verdict-plain">{right ? 'Right.' : 'Not this one.'}</b> {!right && <>The answer is <Inline text={String(quiz.options[quiz.answer]).replace(/\.$/, '')} />. </>}<Inline text={quiz.why} /></Verdict>}
     </>
   )
 }

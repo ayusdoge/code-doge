@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { bring, onPhone } from '../bring'
 import { buildQuestions } from '../predict'
 import type { Step, TraceResult, Viz } from '../types'
 import { describeChange, Picture, show } from './drawings'
@@ -76,6 +77,9 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
   const [reply, setReply] = useState<{ at: number; right?: boolean; text: string } | null>(null)
   const forward = useRef<HTMLButtonElement>(null)
   const says = useRef<HTMLDivElement>(null)
+  const whole = useRef<HTMLElement>(null)
+  // On a phone it opens below the screen, where only its first buttons would show.
+  useEffect(() => { if (onPhone()) bring(whole.current, 'start') }, [])
   const last = steps.length - 1
   const questions = useMemo(() => buildQuestions(steps, code), [steps, code])
   const open = (i: number) => guessing && questions.has(i) && !settled.has(i)
@@ -117,7 +121,7 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
   const heard = reply?.at === at ? reply : null
   const shownOutput = output.slice(0, step.out)
   return (
-    <section className="visualizer" aria-label="Step-by-step view">
+    <section className="visualizer" ref={whole} aria-label="Step-by-step view">
       <div className="controls">
         <button onClick={() => go(at - 1)} disabled={at === 0}>Back</button>
         <button className="primary" onClick={() => go(at + 1)} disabled={at === last || !!question} ref={at === last ? undefined : forward}>Next line</button>

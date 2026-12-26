@@ -5,4 +5,5 @@
 .verdict-bar .button, .verdict-bar button { min-width: 9rem; }
 @keyframes rise { from { transform: translateY(40%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .verdict-bar { animation: none !important; } }
-@media (max-width: 50rem) { .page > .verdict-bar, .verdict-bar { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block: 1rem; } .verdict-bar .doge { width: 5rem; height: auto; } .verdict-bar button { width: 100%; } }
+/* Low on a phone, so the answers above it stay in sight. */
+@media (max-width: 50rem) { .page > .verdict-bar, .verdict-bar { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.75rem; padding-block: 0.9rem; } .verdict-bar .doge { width: 3.75rem; height: auto; } .verdict-bar > div > b { font-size: 1.3125rem; } .verdict-bar > button { grid-column: 1 / -1; width: 100%; } }

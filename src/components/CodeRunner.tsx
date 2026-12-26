@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { bring } from '../bring'
 import { pythonReady, run, stop, trace } from '../python/client'
 import { diagnose } from '../python/errors'
 import { shareLink } from '../share'
@@ -75,6 +76,8 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
   const [notice, setNotice] = useState('')
   const [traced, setTraced] = useState<Traced | null>(null)
   const busyRef = useRef(false)
+  const shown = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (!busy && ran && (output !== null || error)) bring(shown.current) }, [busy])
   // Leaving the page must not keep an endless loop running.
   useEffect(() => () => { if (busyRef.current) stop() }, [])
 
@@ -122,8 +125,10 @@ export function CodeRunner({ id, code: original, stdin: firstInput = '', viz, la
         {saved !== undefined && saved !== original && !busy && <button className="plain" onClick={() => { save(undefined); setError(null); setTraced(null) }}>Undo my changes</button>}
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
+      <div className="ran" ref={shown}>
       {output !== null && (output || !error) && <pre className="output" aria-label="Output">{output || (busy ? 'Running…' : 'It ran fine, but nothing was printed. Try adding a print().')}</pre>}
       {error && <ErrorBox error={error} code={ran} />}
+      </div>
       {traced && <Visualizer key={traced.result.steps.length + traced.code} {...traced} viz={viz} onClose={() => setTraced(null)} />}
       {!simple && (output !== null || traced) && !busy && <Share code={code} stdin={wantsInput ? stdin : ''} viz={viz} />}
     </div>

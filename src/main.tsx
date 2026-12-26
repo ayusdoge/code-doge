@@ -76,7 +76,7 @@ function App() {
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
     <>
-      <header className="bar">
+      <header className={view === 'lesson' && id ? 'bar in-lesson' : 'bar'}>
         <a className="brand" href="#/"><img src="/icon.svg" alt="" width="38" height="36" />Code Doge</a>
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
         {feedbackOn && <button className="plain" onClick={openFeedback}>Feedback</button>}

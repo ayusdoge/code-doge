@@ -16,3 +16,5 @@
 .quiz-over .doge { margin: 0 auto 1.25rem; width: 13rem; height: auto; }
 .quiz-over h2 { font-size: 2.25rem; outline: none; }
 @media (max-width: 50rem) { .steps { gap: 0.75rem; } .steps ol { gap: 0.35rem; } .steps ol a { font-size: 0.94rem; } }
+/* The name was read on the first step. After that a phone needs the room for the work. */
+@media (max-width: 50rem) { .lesson > .page { padding-top: 1.25rem; } .lesson-title.again { margin-bottom: 0.75rem; } .again h1 { font-size: 1.25rem; font-stretch: 100%; } }

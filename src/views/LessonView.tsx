@@ -48,7 +48,7 @@ export function LessonView({ id, step = 'learn' }: { id: string; step?: string }
         </ol>
       </nav>
       <div className="page">
-        <header className="lesson-title">
+        <header className={now === 'learn' ? 'lesson-title' : 'lesson-title again'}>
           <h1>{l.title}</h1>
           {now === 'learn' && <p>{l.summary}</p>}
         </header>

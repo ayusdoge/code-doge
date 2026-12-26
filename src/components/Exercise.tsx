@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { bring } from '../bring'
 import { check, pythonReady, stop, trace } from '../python/client'
 import { clearCode, count, markSolved, setCode, useProgress } from '../store'
 import type { Problem, Test, TestResult, TraceResult } from '../types'
@@ -26,6 +27,8 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
   const [hints, setHints] = useState(0)
   const [traced, setTraced] = useState<{ result: TraceResult; code: string } | null>(null)
   const busyRef = useRef(false)
+  const verdict = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (results) bring(verdict.current) }, [results])
   useEffect(() => () => { if (busyRef.current) stop() }, [])
 
   async function work(job: () => Promise<void>) {
@@ -73,7 +76,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
       {notice && <p className="notice" role="status">{notice}</p>}
       {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
       {results && (
-        <div className="results">
+        <div className="results" ref={verdict}>
           {passed === results.length && <Doge mood="wow" act={actOf(praise(storeKey))} talks />}
           <p role="status" className={passed === results.length ? 'verdict good' : 'verdict'}>
             {passed === results.length ? `${praise(storeKey)} ${passed === 1 ? 'The test' : `All ${passed} tests`} passed.` : broken ? 'Your code hit an error before it could finish. Fix this one thing first.' : passed ? `Getting there: ${passed} of ${results.length} tests passed.` : 'Not yet. Compare what was expected with what you got.'}

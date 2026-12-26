@@ -29,9 +29,12 @@ const theme = createTheme({
   ],
 })
 
+/** On a phone a long line goes on below, because its end would be out of sight. */
+const wraps = matchMedia('(max-width: 50rem)').matches
+
 const READ = { foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false, autocompletion: false, tabSize: 4 }
 
-const WRITE = { ...READ, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true }
+const WRITE = { ...READ, foldGutter: !wraps, highlightActiveLine: true, highlightActiveLineGutter: true }
 
 export type Place = { line: number; column: number; picked: number }
 /** What the frame around the box can ask of it. */
@@ -44,7 +47,7 @@ export default function CodeBox({ value, onChange, label, activeLine, errorLine,
   const latest = useRef({ onChange, onRun, onPlace })
   latest.current = { onChange, onRun, onPlace }
   const changed = useCallback((v: string) => latest.current.onChange?.(v), [])
-  const basics = useMemo(() => [python(), indentUnit.of('    '), ...(onChange ? [
+  const basics = useMemo(() => [wraps ? EditorView.lineWrapping : [], python(), indentUnit.of('    '), ...(onChange ? [
     codeHelp,
     Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { if (!latest.current.onRun) return false; latest.current.onRun(); return true } }])),
     EditorView.updateListener.of((u) => {

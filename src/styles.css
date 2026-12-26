@@ -41,7 +41,8 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; }
 
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font: 600 1.0625rem/1.2 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; padding: 0.5rem 1rem; min-height: 2.75rem; border: 2px solid var(--low); border-radius: var(--radius); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; box-shadow: 0 4px 0 var(--low); margin-bottom: 4px; transition: background-color 0.12s, transform 0.08s, box-shadow 0.08s; }
-button:hover:not(:disabled), .button:hover { background: var(--select); }
+/* Only for a real mouse: on a phone the last tap would leave a button looking chosen. */
+@media (hover: hover) { button:hover:not(:disabled), .button:hover { background: var(--select); } }
 /* A button goes down when it is pressed, like a key. */
 button:active:not(:disabled), .button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--low); }
 button:disabled { opacity: 0.5; cursor: default; }
@@ -270,6 +271,12 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .problems .box { color: var(--tick); font-weight: 700; }
 
 @media (max-width: 50rem) {
+  /* An iPhone zooms the whole page in when it types into letters smaller than 16px. */
+  .editor, .cm-search.cm-search .cm-textfield { font-size: max(1rem, 16px); }
+  .editor-plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .in-lesson { display: none; }
+  .results, .ran { scroll-margin: 5rem 0 1rem; }
+  .visualizer { scroll-margin-top: 4.5rem; margin-top: 1rem; }
   .hero, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .hero { padding-block: 1.5rem; }
   .stage > .editor .cm-editor, .stage > .editor .cm-scroller { max-height: 13rem !important; }
