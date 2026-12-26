@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
 import { coins } from './coins'
 import { Cheer } from './components/Cheer'
+import { Welcome } from './components/Welcome'
 import { Broken } from './components/Broken'
 import { Coin } from './components/Coins'
 import { loadStages } from './content'
@@ -87,6 +88,7 @@ function App() {
         : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'challenge' ? <Challenge key={id} payload={id} /> : view === 'certificate' && id ? <Certificate key={id} id={id} /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'credits' ? <Credits /> : view === 'account' ? <Account /> : view === 'profile' ? <Profile /> : view === 'shop' ? <Shop />
         : view === 'friends' ? <Friends /> : view === 'add' ? <Friends key={id} code={id} /> : view === 'friend' ? <FriendPage key={id} id={id} /> : <Home />}
       <Cheer />
+      <Welcome />
       <footer>
         <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a></nav>
         <p>Code Doge is free and open source with MIT licence.</p>
@@ -109,5 +111,5 @@ const seen = new Promise((done) => setTimeout(done, Math.max(0, drawn + SPLASH -
 Promise.all([loadStages().catch(() => {}), seen]).then(() => {
   const splash = document.getElementById('splash')
   splash?.classList.add('gone')
-  setTimeout(() => { splash?.remove(); fetchEditor(); countOnline() }, 350)
+  setTimeout(() => { splash?.remove(); fetchEditor(); countOnline(); dispatchEvent(new Event('splash-gone')) }, 350)
 })

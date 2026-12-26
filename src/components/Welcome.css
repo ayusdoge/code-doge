@@ -1,0 +1,11 @@
+/* Doge sits on the top edge, so the box itself needs no decoration. */
+.welcome { box-sizing: border-box; width: min(27rem, calc(100vw - 2rem)); max-height: calc(100dvh - 7rem); margin: auto; padding: 0 1.75rem 1.75rem; border: 0; border-radius: 22px; overflow: visible; background: var(--sheet); color: var(--ink); text-align: center; }
+.welcome::backdrop { background: rgb(23 42 69 / 0.6); }
+.welcome .doge { display: block; margin: -5.75rem auto 0.5rem; }
+.welcome h2 { margin: 0 0 0.5rem; font-size: 2rem; outline: none; }
+.welcome p { margin-block: 0 1rem; }
+.welcome button { width: 100%; justify-content: center; }
+.welcome button + button { margin-top: 0.75rem; }
+.welcome .google { margin-block: 0.25rem 1rem; border-color: #747775; }
+@media (max-width: 30rem) { .welcome { margin-top: max(6rem, calc(50dvh - 14rem)); padding-inline: 1.25rem; } .welcome h2 { font-size: 1.75rem; } }
+@media (max-height: 34rem) { .welcome { max-height: calc(100dvh - 1rem); margin-block: auto; overflow: auto; padding-top: 1.5rem; } .welcome .doge { display: none; } }

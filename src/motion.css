@@ -6,6 +6,7 @@
   /* Pages. What slides in from the side must not make the page wider for a moment. */
   #root { overflow-x: clip; }
   #root > main:not(:has(> .waiting)) { animation: enter 0.38s var(--out) backwards; }
+  .welcome { animation: enter 0.45s var(--out); }
   .online-now span { animation: enter 0.45s var(--out); } /* answers a change in the number */
   .my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li { animation: enter 0.45s var(--out) backwards; }
   :is(.my-side > *, .play-tiles > li, .rack > li, .who-numbers > p, .about-steps > li):nth-child(2) { animation-delay: 0.05s; }

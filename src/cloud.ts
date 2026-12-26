@@ -1,4 +1,4 @@
-/** Everything that talks to Firebase. It is loaded only for people who sign in, so nobody else downloads it. */
+/** Everything that talks to Firebase. It is loaded only when someone signs in or sees the button for it. */
 import { initializeApp, type FirebaseOptions } from 'firebase/app'
 import { connectAuthEmulator, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore/lite'

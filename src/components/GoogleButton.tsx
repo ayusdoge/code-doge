@@ -3,7 +3,7 @@ import { signIn, start, useAccount } from '../account'
 import './GoogleButton.css'
 
 /** Google does not allow signing in inside these apps' own browsers. */
-const insideApp = /Instagram|FBAN|FBAV|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent)
+export const insideApp = /Instagram|FBAN|FBAV|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent)
 
 /** Google's own mark, in the colours its branding rules ask for. */
 const GoogleMark = () => (

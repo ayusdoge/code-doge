@@ -93,6 +93,7 @@ Then open the address it prints.
 | Who may read what in the database | `firestore.rules`, and `database.rules.json` for the online count |
 | People online now | `src/online.ts` and `src/presence.ts` |
 | Counting visits | `src/visits.ts` |
+| The sign-in pop-up at the start | `src/components/Welcome.tsx`. After "Not now" it waits three days |
 | Text and pictures for listing sites | `docs/listing/` |
 
 Python runs in a web worker. Pressing Stop ends that worker and starts a new one, which is why an endless loop cannot freeze the page. The lesson checker loads the same `harness.py`, so lessons are tested with the Python that learners use.
