@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { readCard, tidyName } from '../src/coins.ts'
+import { pageName } from '../src/visits.ts'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const policy = JSON.parse(read('vercel.json')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value
@@ -31,4 +32,9 @@ test('a name cannot hide letters or turn text around, and emoji stay whole', () 
   assert.equal(tidyName('As\u200bha\u202e gnp\u0007'), 'Asha gnp')
   assert.equal(tidyName('👩‍💻 Asha'), '👩‍💻 Asha')
   assert.equal(tidyName('आशा'), 'आशा')
+})
+
+test('counting visits never sends what is inside a link', () => {
+  for (const [hash, sent] of [['', '/'], ['#/', '/'], ['#/play', '/play'], ['#/lesson/lists', '/lesson/lists'], ['#/lesson/lists/quiz', '/lesson/lists'],
+    ['#/shared/1q1ZKVrJSSl', '/shared'], ['#/add/TMYAAAAA', '/add'], ['#/friend/someone', '/friend'], ['#/challenge/1abc', '/challenge'], ['#/lesson/My Name', '/'], ['#/secret/x', '/']]) assert.equal(pageName(hash), sent)
 })

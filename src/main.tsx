@@ -14,6 +14,7 @@ import { GITHUB, LINKEDIN } from './maker'
 import { fetchEditor } from './components/Editor'
 import { warmUp } from './python/client'
 import { applyFreezes, update, useProgress, useSaveFailed } from './store'
+import { countVisits } from './visits'
 import './styles.css'
 import './motion.css'
 import { About } from './views/About'
@@ -97,6 +98,7 @@ function App() {
 applyFreezes()
 document.addEventListener('visibilitychange', () => { if (!document.hidden) applyFreezes() })
 keepInSync()
+countVisits()
 createRoot(document.getElementById('root')!).render(<StrictMode><Broken><App /></Broken></StrictMode>)
 
 /** The loading screen goes when the lessons have arrived, but always stays long enough to be seen. */

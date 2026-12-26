@@ -3,7 +3,7 @@ import { accountsOn } from '../account'
 export const Privacy = () => (
   <main className="page">
     <h1>Privacy</h1>
-    <p className="tip">Code Doge has no ads and no tracking. {accountsOn ? 'Your work stays in your browser unless you choose to sign in.' : 'Your work stays in your browser.'}</p>
+    <p className="tip">Code Doge has no ads and no cookies for tracking. {accountsOn ? 'Your work stays in your browser unless you choose to sign in.' : 'Your work stays in your browser.'}</p>
     <section className="prose">
       <h2>What is saved, and where</h2>
       <p>Your finished lessons, XP, coins, quiz answers and code are saved in this browser's storage, on this device. {accountsOn ? 'Unless you sign in, Code Doge does not receive a copy.' : 'Code Doge does not receive a copy.'} Clearing the browser's data for this site deletes them for good, so <a href="#/revise">download a backup</a> first if you want to keep them.</p>
@@ -23,7 +23,10 @@ export const Privacy = () => (
       <p>A share link holds your code, and any input you typed, inside the link itself. Anyone who has the link can read them, so leave out passwords and private details.</p>
       <p>A challenge link holds the name you typed, your score and your time. Your friend's answer comes back the same way, in a link they choose to send.</p>
       <h2>The company that hosts this site</h2>
-      <p>Like any website, the server that sends you these pages sees your IP address and which files your browser asked for. Code Doge does not add any tracking on top of that.</p>
+      <p>Like any website, the server that sends you these pages sees your IP address and which files your browser asked for.</p>
+      <h2>Counting visits</h2>
+      <p>To learn how many people use Code Doge and which lessons they open, we count visits with <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a>. It uses no cookies. For each visit it records the page, the time, the site you came from, your country or region, and the kind of device and browser. It does not record your name, your email address, your code, your friend code or anything inside a share link. We see totals, not people.</p>
+      <p>If your browser sends a "Do Not Track" or "Global Privacy Control" signal, your visit is not counted.</p>
     </section>
   </main>
 )
