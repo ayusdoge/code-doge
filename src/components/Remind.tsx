@@ -25,7 +25,7 @@ export function Remind({ once }: { once?: boolean }) {
       <p>Your calendar can remind you every day, starting tomorrow. Pick a time you are usually free. Google Calendar may alert you up to 30 minutes early.</p>
       <label>Remind me at<select value={time} onChange={(e) => { setTime(e.target.value); setAdded(false) }}>{TIMES.map((t) => <option key={t} value={t}>{words(t)}</option>)}</select></label>
       <div className="controls">{onApple ? [file, google] : [google, file]}</div>
-      <p role="status">{added ? 'Now save the event in your calendar, and it is set.' : had && `You chose ${words(had)}. For a new time, delete the old Code Doge event from your calendar first.`}</p>
+      <p role="status">{added ? 'Now save the event in your calendar, and it is set. If nothing opened, press the button again.' : had && `Last time you picked ${words(had)}. If that event is in your calendar, delete it before you add a new time.`}</p>
     </section>
   )
 }
