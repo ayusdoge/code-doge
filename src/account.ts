@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { Cloud, User } from './cloud'
+import { cardOf, tidyName, type Card } from './coins'
 import { mergeProgress, same } from './merge'
-import { empty, get, getLink, parseProgress, replace, subscribe } from './store'
+import { day, empty, get, getLink, parseProgress, replace, subscribe } from './store'
 
 const env = import.meta.env
 const config = {
@@ -22,6 +23,8 @@ let account: Account = { is: 'waiting', name: '', email: '', save: 'saving', mes
 const listeners = new Set<() => void>()
 const set = (change: Partial<Account>) => { account = { ...account, ...change }; listeners.forEach((f) => f()) }
 export const useAccount = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => account)
+/** The name others see: the one the learner chose, or their first name from Google. */
+export const shownName = (chosen: string, google = account.name) => chosen || tidyName(google.split(' ')[0] ?? '') || 'Learner'
 /** Known at once from this browser, before Firebase has loaded. */
 export const useSignedIn = () => useSyncExternalStore(subscribe, () => !!getLink())
 
@@ -63,6 +66,24 @@ function alone<T>(job: () => Promise<T>): Promise<T> {
   return next
 }
 
+/** The friend code, and the card that was last saved with it. */
+let shared: { uid: string; code: string; card: Card } | null = null
+/** One at a time, so a page and a save do not both write the same card. */
+let sharing: Promise<unknown> = Promise.resolve()
+/** Brings the card friends see up to date. Progress is safe without it, so a failure here never says "not saved". */
+export function shareCard(renew = false) {
+  const next = sharing.then(() => shareNow(renew))
+  sharing = next.catch(() => {})
+  return next
+}
+async function shareNow(renew: boolean) {
+  const c = await start(), user = c.user()
+  if (!user) throw new Error('Not signed in')
+  const card = cardOf(get(), shownName(get().name, user.displayName ?? ''), day())
+  if (renew || shared?.uid !== user.uid || !same(shared.card, card)) shared = { uid: user.uid, card, code: await c.publish(user.uid, card, renew) }
+  return shared.code
+}
+
 let lastSync = 0
 /** Brings this browser and the account to the same progress. `first` also joins progress made before signing in. */
 export const sync = (first = false) => alone(() => syncNow(first))
@@ -97,6 +118,7 @@ async function syncNow(first = false): Promise<boolean> {
     replace(link && !mine ? merged : mergeProgress(here, get(), merged), { uid: user.uid, base: merged })
     lastSync = Date.now()
     set({ save: 'saved', message: '' })
+    shareCard().catch((e) => console.warn('The profile card was not saved:', e))
     return true
   } catch (e) {
     console.warn('Progress was not saved to the account:', e)
@@ -130,6 +152,7 @@ export const deleteAccount = () => alone(async () => {
     const c = await start(), user = c.user()
     if (!user) return false
     await c.remove(user)
+    shared = null
     replace(get(), null)
     set({ message: 'Your account and its saved copy are deleted. Your progress is still in this browser.' })
     return true

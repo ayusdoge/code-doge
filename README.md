@@ -8,13 +8,15 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 
 ![Watching bubble sort one line at a time](docs/visualizer.jpg)
 
+![A profile, with Doge in the clothes he got from the shop](docs/profile.jpg)
+
 ![Guess first asks what a variable will be before showing it](docs/guess.jpg)
 
 ## What it does
 
 - **Front page:** new visitors watch a small program run, then start the first lesson. No account is needed
 - **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise. The text shows one idea at a time, with code you can run in place
-- **Doge:** our own drawing, inspired by the doge meme. He walks the trail with you, cheers when you are right and gets bonked when you are not. Treats and a week tracker help you keep going
+- **Doge:** our own drawing, inspired by the doge meme. He walks the trail with you, cheers when you are right and gets bonked when you are not. XP and a week tracker help you keep going
 - **Quiz:** one question at a time, with an answer at once. A missed question comes back at the end, and again tomorrow
 - **Code tiles:** in the first three stages, build a program by tapping its lines into order. Python runs the result against the same tests
 - **Python runner:** edit and run code in the page, stop endless loops, get plain-language help for errors
@@ -30,6 +32,9 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Practice:** 424 extra problems with search and filters
 - **Revise:** quiz questions come back after 1, 3, 7, 16 and 35 days
 - **Progress:** saved in your browser, with a backup file you can download
+- **Doge coins:** every lesson, stage and daily puzzle earns a chest to open. Spend the coins on streak freezes and on clothes for Doge, who then wears them on every page. Coins are earned only by learning and are never sold
+- **Profile:** your name, streak, XP, the last seven days, your next goals and your settings
+- **Friends (needs an account):** swap a friend code, accept each other, and compare streaks and XP for the week. Friends never see your email or your code
 - **Accounts (optional):** sign in with Google and your progress follows you to other devices. What you did before signing in comes along
 
 ## Run it on your computer
@@ -48,6 +53,7 @@ Then open the address it prints.
 | `npm run dev` | Starts the app for development. Restart it after editing lessons |
 | `npm run build` | Makes the finished site in `dist/` |
 | `npm run check` | Runs every lesson's examples and solutions. Add a stage, such as `-- 12-graphs`, to check one |
+| `npx firebase-tools emulators:exec --only auth,firestore --project demo-doge "node scripts/rules.mjs"` | Checks who can read and write what in the database. Needs Java 25 or newer |
 | `npm test` | Tests the Python runner and draws every step of every example |
 
 ## How it works
@@ -66,6 +72,9 @@ Then open the address it prints.
 | Front page program | `src/demo.ts`, tested against real Python |
 | Sharing preview and app icons | made from `scripts/pictures.html` |
 | Google sign-in and saving to an account | `src/account.ts` decides when to save, `src/cloud.ts` talks to Firebase, `src/merge.ts` joins two devices' progress |
+| Coins, chests, shop prices, streaks and freezes | `src/coins.ts`. A balance is never stored: it is opened chests minus purchases, so two devices can join their progress |
+| Friends | `src/friends.ts` |
+| Loading screen | `index.html`, with Doge added by `vite.config.ts` |
 | Who may read what in the database | `firestore.rules` |
 | Text and pictures for listing sites | `docs/listing/` |
 
@@ -78,7 +87,7 @@ Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, whi
 1. Open the [Firebase console](https://console.firebase.google.com), create a project named `code-doge`, and turn Google Analytics off when it asks.
 2. Open **Authentication**, press **Get started**, choose **Google**, switch it on, pick your support email and save.
 3. Open **Firestore Database**, press **Create database**, choose the location `asia-south1 (Mumbai)` and start in **production mode**. The location cannot be changed later.
-4. In Firestore's **Rules** tab, replace everything with the contents of `firestore.rules` and press **Publish**. These rules let each person reach only their own progress, so do not skip this.
+4. In Firestore's **Rules** tab, replace everything with the contents of `firestore.rules` and press **Publish**. These rules keep progress private and show a profile only to accepted friends, so do not skip this. **Publish them again whenever `firestore.rules` changes.**
 5. In **Project settings**, under **Your apps**, press the web icon `</>`, name it Code Doge and register it.
 6. Copy `.env.example` to `.env`, fill in the four values Firebase shows, and restart `npm run dev`.
 
@@ -88,7 +97,7 @@ These four values are not secrets: every visitor's browser receives them, and th
 
 The free plan allows [20,000 saves and 50,000 reads a day](https://firebase.google.com/pricing) (checked December 2026). The app saves about 20 seconds after a change to stay inside that. If the limit is reached, progress stays in the browser and goes to the account later.
 
-To try accounts without a real project, run `npx firebase-tools emulators:start --project demo-doge` (needs Java) and `VITE_FIREBASE_EMULATOR=1 npm run dev` with any four values in `.env`.
+To try accounts without a real project, run `npx firebase-tools emulators:start --project demo-doge` (needs Java 25 or newer) and `VITE_FIREBASE_EMULATOR=1 npm run dev` with any four values in `.env`.
 
 ## Put it online
 
@@ -100,6 +109,7 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 - The visualizer shows the first 1,200 steps, so use small inputs.
 - Only Python's standard library is included.
 - Tests check answers, not speed, apart from a 10-second limit.
+- XP, streaks and coins are counted in the learner's own browser, so someone who edits their saved data can cheat. Do not give prizes for them.
 - Without signing in, progress stays in one browser. Use the backup file to move it.
 
 ## Credits

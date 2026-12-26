@@ -38,7 +38,7 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .quiet { color: var(--muted); }
 .scroll { overflow-x: auto; }
 
-button, .button { display: inline-flex; align-items: center; justify-content: center; font: 600 1.0625rem/1.2 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; padding: 0.5rem 1rem; min-height: 2.75rem; border: 2px solid var(--low); border-radius: var(--radius); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; box-shadow: 0 4px 0 var(--low); margin-bottom: 4px; transition: background-color 0.12s, transform 0.08s, box-shadow 0.08s; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font: 600 1.0625rem/1.2 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; padding: 0.5rem 1rem; min-height: 2.75rem; border: 2px solid var(--low); border-radius: var(--radius); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; box-shadow: 0 4px 0 var(--low); margin-bottom: 4px; transition: background-color 0.12s, transform 0.08s, box-shadow 0.08s; }
 button:hover:not(:disabled), .button:hover { background: var(--select); }
 /* A button goes down when it is pressed, like a key. */
 button:active:not(:disabled), .button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--low); }
@@ -67,6 +67,9 @@ textarea { width: 100%; font-family: var(--mono); display: block; }
 .bar .plain, .bar .plain:hover:not(:disabled) { color: inherit; background: none; padding-inline: 0; font-weight: 500; }
 .bar .plain:hover { text-decoration: underline; }
 .to-account { color: inherit; font-weight: 700; padding: 0.6rem 0; }
+[aria-current].to-account { text-decoration-thickness: 3px; }
+.to-shop { display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; font-weight: 700; text-decoration: none; padding: 0.6rem 0; font-variant-numeric: tabular-nums; }
+.to-shop:hover { text-decoration: underline; }
 footer { padding: 2rem var(--edge); color: var(--muted); font-size: 0.94rem; }
 
 .page, .home > :not(.hero) { padding-inline: var(--edge); }
@@ -83,6 +86,7 @@ footer { padding: 2rem var(--edge); color: var(--muted); font-size: 0.94rem; }
 .week { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; text-align: center; }
 .week li > span:first-child { display: grid; place-items: center; width: 2.75rem; height: 2.25rem; border-radius: 3px; background: var(--soft); font-weight: 700; }
 .week .done > span:first-child { background: var(--done); color: var(--on); }
+.week .ice > span:first-child { background: var(--sky); color: #1a5a9e; }
 .week .today > span:first-child { box-shadow: inset 0 -4px 0 var(--red); }
 .week small { color: var(--muted); font-size: 0.875rem; }
 progress { display: block; appearance: none; width: 6.5rem; height: 0.5rem; border: 0; border-radius: 2px; overflow: hidden; background: var(--rule); }
@@ -283,11 +287,18 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .stats p { margin: 0; }
 .stats p b { display: block; font: 800 2.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.stats .week { grid-column: 1 / -1; }
+.stats .week, .stats .saved-streak { grid-column: 1 / -1; }
+.saved-streak .flake { color: var(--pen); }
+.waiting { display: grid; justify-items: center; gap: 0.5rem; padding: 4rem 0; animation: late 0.2s 0.3s both; }
+.waiting .doge-face { width: 6rem; animation: hop 0.9s infinite; }
+@keyframes late { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .waiting .doge-face { animation: none; } }
 .week li { flex: 1; }
 .week li > span:first-child { width: auto; border-radius: 10px; }
 .puzzle { display: grid; padding: 1rem 1.25rem; border-radius: 18px; background: var(--lime); color: var(--on); text-decoration: none; box-shadow: 0 5px 0 #9dbd26; }
 .puzzle:active { transform: translateY(5px); box-shadow: none; }
 .puzzle b { font: 700 1.375rem/1.2 var(--display); }
 @media (max-width: 62rem) { .my-path { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.25rem; } .my-side { position: static; } }
+/* On a phone these two live in the settings on the Profile page. */
+@media (max-width: 30rem) { .bar .plain { display: none; } }
 @media (max-width: 26rem) { .brand { font-size: 1.125rem; gap: 0.3rem; } .brand img { width: 30px; height: auto; } }

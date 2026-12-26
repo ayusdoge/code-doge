@@ -22,9 +22,9 @@ export function dailyStreak(daily: Results, today: string) {
 export const streakText = (n: number) => `${n} ${n === 1 ? 'day' : 'days'} in a row`
 
 /** The address to share, or nothing when the app runs on this computer or a home network. */
-export function appLink({ protocol, hostname, origin }: { protocol: string; hostname: string; origin: string }) {
+export function appLink({ protocol, hostname, origin }: { protocol: string; hostname: string; origin: string }, page = 'daily') {
   const real = /^https?:$/.test(protocol) && /\.[a-z][a-z0-9-]+$/i.test(hostname) && !/\.(local|localhost|test|internal|lan|home)$/i.test(hostname)
-  return real ? `${origin}/#/daily` : ''
+  return real ? `${origin}/#/${page}` : ''
 }
 
 export const shareText = (date: string, right: boolean, streak: number, link: string) =>

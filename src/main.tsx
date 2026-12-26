@@ -4,23 +4,30 @@ import '@fontsource-variable/atkinson-hyperlegible-next'
 import { StrictMode, useEffect, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
+import { coins } from './coins'
 import { Broken } from './components/Broken'
+import { Coin } from './components/Coins'
+import { loadStages } from './content'
+import { loadFriends, useFriends } from './friends'
 import { warmUp } from './python/client'
-import { update, useProgress, useSaveFailed } from './store'
+import { applyFreezes, update, useProgress, useSaveFailed } from './store'
 import './styles.css'
 import { About } from './views/About'
 import { Account } from './views/Account'
 import { Bugs } from './views/Bugs'
 import { Daily } from './views/Daily'
 import { Exam } from './views/Exam'
+import { FriendPage, Friends } from './views/Friends'
 import { Home } from './views/Home'
 import { LessonView } from './views/LessonView'
 import { Playground } from './views/Playground'
 import { Privacy } from './views/Privacy'
 import { Practice } from './views/Practice'
+import { Profile } from './views/Profile'
 import { Race } from './views/Race'
 import { Revise } from './views/Revise'
 import { Shared } from './views/Shared'
+import { Shop } from './views/Shop'
 import { Start } from './views/Start'
 
 const useRoute = () => useSyncExternalStore(
@@ -29,18 +36,22 @@ const useRoute = () => useSyncExternalStore(
 )
 
 /** Views that are not tabs light up the tab they belong to. */
-const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', daily: 'practice', bugs: 'practice', race: 'practice', exam: 'practice' }
+const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', daily: 'practice', bugs: 'practice', race: 'practice', exam: 'practice', account: 'profile', shop: 'profile', friends: 'profile', friend: 'profile', add: 'profile' }
 
 function App() {
   const [view, id, step] = useRoute().split('/')
-  const { theme, sound } = useProgress()
+  const p = useProgress()
+  const { theme, sound } = p
+  const { asking } = useFriends()
   const saveFailed = useSaveFailed()
   const signedIn = useSignedIn()
+  // One look when the app opens, so a friend request does not go unseen.
+  useEffect(() => { if (accountsOn && signedIn) loadFriends() }, [signedIn])
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => {
     scrollTo(0, 0)
     if (view !== 'lesson') document.title = view ? 'Code Doge' : 'Code Doge: learn Python and DSA by watching code run'
-    if (view && !['about', 'privacy', 'account'].includes(view)) warmUp()
+    if (view && !['about', 'privacy', 'account', 'profile', 'shop', 'friends', 'friend', 'add'].includes(view)) warmUp()
   }, [view, id, step])
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
@@ -50,12 +61,14 @@ function App() {
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
         <button className="plain" onClick={() => update({ sound: !sound })}>{sound ? 'Mute' : 'Unmute'}</button>
         <button className="plain" onClick={() => update({ theme: theme === 'dark' ? 'light' : 'dark' })}>{theme === 'dark' ? 'Light' : 'Dark'}<span className="roomy"> mode</span></button>
-        {accountsOn && <a className="to-account" href="#/account" aria-current={view === 'account' ? 'page' : undefined}>{signedIn ? 'Account' : 'Sign in'}</a>}
+        <a className="to-shop" href="#/shop" aria-label={`${coins(p)} Doge coins. Open the shop`}><Coin />{coins(p)}</a>
+        <a className="to-account" href="#/profile" aria-current={PARENT[view] === 'profile' || view === 'profile' ? 'page' : undefined}>Profile{asking.length > 0 && <span className="asks">{asking.length}<span className="sr"> friend {asking.length === 1 ? 'request' : 'requests'}</span></span>}</a>
       </header>
       {saveFailed && <p className="problem" role="alert">Your progress is not being saved, because this browser's storage is full or blocked. Download a backup from the Revise page.</p>}
       {view === 'lesson' && id ? <LessonView key={id} id={id} step={step} /> : view === 'play' ? <Playground /> : view === 'practice' ? <Practice id={id} /> : view === 'revise' ? <Revise />
         : view === 'shared' ? <Shared key={id} id={id} /> : view === 'daily' ? <Daily /> : view === 'bugs' ? <Bugs id={id} />
-        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'account' ? <Account /> : <Home />}
+        : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'account' ? <Account /> : view === 'profile' ? <Profile /> : view === 'shop' ? <Shop />
+        : view === 'friends' ? <Friends /> : view === 'add' ? <Friends key={id} code={id} /> : view === 'friend' ? <FriendPage key={id} id={id} /> : <Home />}
       <footer>
         <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a></nav>
         <p>Code Doge is free. Practice problems: <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>, Google Research, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reformatted. Python by <a href="https://pyodide.org">Pyodide</a>. Doge's voice and sounds: <a href="https://elevenlabs.io">elevenlabs.io</a>.</p>
@@ -64,5 +77,18 @@ function App() {
   )
 }
 
+applyFreezes()
+document.addEventListener('visibilitychange', () => { if (!document.hidden) applyFreezes() })
 keepInSync()
 createRoot(document.getElementById('root')!).render(<StrictMode><Broken><App /></Broken></StrictMode>)
+
+/** The loading screen goes when the lessons have arrived. The first time, it stays long enough to be seen. */
+const FIRST = 'code-doge-opened'
+let first = false
+try { first = !sessionStorage.getItem(FIRST); sessionStorage.setItem(FIRST, '1') } catch { /* Storage is blocked. */ }
+const seen = new Promise((done) => setTimeout(done, first ? Math.max(0, 1600 - performance.now()) : 0))
+Promise.all([loadStages().catch(() => {}), seen]).then(() => {
+  const splash = document.getElementById('splash')
+  splash?.classList.add('gone')
+  setTimeout(() => splash?.remove(), 350)
+})

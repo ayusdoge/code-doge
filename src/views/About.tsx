@@ -25,7 +25,7 @@ const QUESTIONS = [
   ['Do I need to install Python?', 'No. Python runs inside this page. It downloads about 13 MB the first time you open a lesson, so use Wi-Fi if your data is limited.'],
   ['Can I use my phone?', 'Yes. Writing longer code is easier on a laptop, but reading, quizzes and small programs fit on a phone.'],
   ['Can I learn in Hinglish?', 'Yes. Every lesson has a button to switch its explanation between English and Hinglish. Buttons, quizzes and exercises are in English.'],
-  ['Where is my progress saved?', accountsOn ? 'In this browser, on this device. Sign in with Google if you want it on your other devices too.' : 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
+  ['Where is my progress saved?', accountsOn ? 'In this browser, on this device. Sign in with Google if you want it on your other devices too, or to add friends.' : 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
 ]
 
 /** The front page for people who have not started yet. Everyone else can reach it from the footer. */

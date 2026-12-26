@@ -1,0 +1,27 @@
+.coin { width: 1.4em; height: 1.4em; vertical-align: -0.35em; flex: none; }
+.coin-rim { fill: #b97a10; } .coin-gold { fill: #f5b82e; } .coin-paw { fill: #7d4e05; }
+.flake { width: 1.4em; height: 1.4em; vertical-align: -0.35em; flex: none; }
+.flake path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.chest { display: grid; justify-items: center; text-align: center; }
+.chest-tap, .chest-tap:hover:not(:disabled) { display: grid; justify-items: center; gap: 0.25rem; padding: 0.25rem 1.25rem 0.5rem; margin: 0; border: 0; background: none; box-shadow: none; color: inherit; }
+.chest-tap b { font: 700 1.375rem/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.chest-tap:disabled { opacity: 1; }
+.chest-tap svg { overflow: visible; }
+.chest-tap:not(:disabled) svg { animation: rattle 3.2s 1.4s infinite; transform-origin: 50% 90%; }
+.chest-ground { fill: #172a45; opacity: 0.16; }
+.chest-wood { fill: #d42a58; } .chest-top { fill: #e64672; } .chest-band { fill: #f5b82e; } .chest-inside { fill: #4a0d20; }
+.chest-lid { transform-origin: 18px 64px; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.open .chest-lid { transform: translateY(-14px) rotate(-24deg); }
+.chest-heap, .chest-coin { visibility: hidden; }
+.open .chest-heap { visibility: visible; }
+.open .chest-coin { visibility: visible; animation: jump 0.75s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+.chest-found { margin: 0; font-size: 1.1875rem; }
+.chest-found:empty { display: none; }
+.chest-found b { font: 800 2.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.chest-found span { display: block; margin-top: 0.35rem; font-size: 1.0625rem; }
+.chest-found a { color: inherit; }
+.chest-many { margin: 0; }
+@keyframes rattle { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-4deg); } 90%, 96% { transform: rotate(4deg); } }
+@keyframes jump { 0% { transform: none; opacity: 1; } 55% { transform: translate(var(--x), var(--y)); opacity: 1; } 100% { transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 46px)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chest *, .chest-tap:not(:disabled) svg { animation: none !important; transition: none; } .open .chest-coin { visibility: hidden; } }

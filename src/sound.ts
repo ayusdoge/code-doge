@@ -8,6 +8,7 @@ const TUNES = {
   tap: [[520, 0, 0.05]],
   right: [[660, 0, 0.1], [990, 0.09, 0.18]],
   notYet: [[300, 0, 0.12], [250, 0.1, 0.18]],
+  coins: [[880, 0, 0.07], [1175, 0.07, 0.09], [1568, 0.16, 0.09], [1175, 0.25, 0.08], [1760, 0.33, 0.3]],
   finish: [[523, 0, 0.12], [659, 0.11, 0.12], [784, 0.22, 0.12], [1047, 0.33, 0.35]],
 } as const
 
@@ -47,7 +48,7 @@ export async function answer(right: boolean, key: string) {
   await line
 }
 
-/** The end of a lesson: a tune, a bark, a crunch while the treats count up, then Doge's line. */
+/** The end of a lesson: a tune, a bark, a crunch while the XP counts up, then Doge's line. */
 export function finish() {
   play('finish')
   recording('bark', 0.5, 0.4)

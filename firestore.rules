@@ -1,15 +1,78 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each person can open and change only their own progress. Everything else is closed.
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function pairOf(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // Each person can open and change only their own progress. Friends cannot see it.
     match /progress/{uid} {
-      function isOwner() { return request.auth != null && request.auth.uid == uid; }
+      function isOwner() { return signedIn() && me() == uid; }
       allow get, delete: if isOwner();
       allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(['data', 'updated'])
         && request.resource.data.data is string
         && request.resource.data.data.size() <= 1000000
         && request.resource.data.updated == request.time;
+    }
+
+    // The profile card friends see. Only these fields are accepted, so an email or saved code can never get in.
+    match /profiles/{uid} {
+      function isFriend() {
+        return get(/databases/$(database)/documents/friends/$(pairOf(me(), uid))).data.state == 'friends';
+      }
+      function goodCard(c) {
+        return c.keys().hasOnly(['name', 'wear', 'xp', 'streak', 'until', 'freezes', 'lessons', 'last', 'since', 'week', 'weekXp', 'days', 'code', 'updated'])
+          && c.name is string && c.name.size() > 0 && c.name.size() <= 24
+          && c.wear is map && c.wear.keys().hasOnly(['head', 'face', 'scarf'])
+          && c.wear.get('head', '') is string && c.wear.get('head', '').size() <= 20
+          && c.wear.get('face', '') is string && c.wear.get('face', '').size() <= 20
+          && c.wear.get('scarf', '') is string && c.wear.get('scarf', '').size() <= 20
+          && c.xp is int && c.xp >= 0 && c.streak is int && c.streak >= 0
+          && c.freezes is int && c.freezes >= 0 && c.freezes <= 2
+          && c.lessons is int && c.lessons >= 0 && c.weekXp is int && c.weekXp >= 0
+          && c.until is string && c.until.size() <= 10 && c.since is string && c.since.size() <= 10
+          && c.week is string && c.week.size() <= 10 && c.last is string && c.last.size() <= 80
+          && c.days is list && c.days.size() <= 7
+          && c.code is string && getAfter(/databases/$(database)/documents/codes/$(c.code)).data.uid == me()
+          && c.updated == request.time;
+      }
+      allow get: if signedIn() && (me() == uid || isFriend());
+      allow create, update: if signedIn() && me() == uid && goodCard(request.resource.data);
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // A friend code leads to one person's name. Nobody can list the codes, so you need to be given one.
+    match /codes/{code} {
+      function goodCode(c) {
+        return code.matches('^[A-Z2-9]{8}$') && c.keys().hasOnly(['uid', 'name']) && c.uid == me()
+          && c.name is string && c.name.size() > 0 && c.name.size() <= 24;
+      }
+      allow get: if signedIn();
+      allow create: if signedIn() && goodCode(request.resource.data);
+      allow update: if signedIn() && resource.data.uid == me() && goodCode(request.resource.data);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // One document for each two people. One asks, using the other's current code. Only the other can say yes. Both can end it.
+    match /friends/{pair} {
+      function other(users) { return users[0] == me() ? users[1] : users[0]; }
+      function goodAsk(d) {
+        return d.keys().hasOnly(['users', 'from', 'fromName', 'toName', 'state', 'code', 'asked'])
+          && d.users is list && d.users.size() == 2 && d.users[0] < d.users[1] && me() in d.users
+          && pair == d.users[0] + '_' + d.users[1]
+          && d.from == me() && d.state == 'asked' && d.asked == request.time
+          && d.fromName is string && d.fromName.size() > 0 && d.fromName.size() <= 24
+          && d.toName is string && d.toName.size() <= 24
+          && d.code is string && get(/databases/$(database)/documents/codes/$(d.code)).data.uid == other(d.users);
+      }
+      allow get: if signedIn() && me() in pair.split('_');
+      allow list: if signedIn() && me() in resource.data.users;
+      allow create: if signedIn() && goodAsk(request.resource.data);
+      allow update: if signedIn() && me() in resource.data.users && me() != resource.data.from
+        && resource.data.state == 'asked' && request.resource.data.state == 'friends'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']);
+      allow delete: if signedIn() && me() in resource.data.users;
     }
   }
 }

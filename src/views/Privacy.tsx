@@ -6,13 +6,16 @@ export const Privacy = () => (
     <p className="tip">Code Doge has no ads and no tracking. {accountsOn ? 'Your work stays in your browser unless you choose to sign in.' : 'Your work stays in your browser.'}</p>
     <section className="prose">
       <h2>What is saved, and where</h2>
-      <p>Your finished lessons, treats, quiz answers and code are saved in this browser's storage, on this device. {accountsOn ? 'Unless you sign in, Code Doge does not receive a copy.' : 'Code Doge does not receive a copy.'} Clearing the browser's data for this site deletes them for good, so <a href="#/revise">download a backup</a> first if you want to keep them.</p>
+      <p>Your finished lessons, XP, coins, quiz answers and code are saved in this browser's storage, on this device. {accountsOn ? 'Unless you sign in, Code Doge does not receive a copy.' : 'Code Doge does not receive a copy.'} Clearing the browser's data for this site deletes them for good, so <a href="#/revise">download a backup</a> first if you want to keep them.</p>
       {accountsOn && <>
         <h2>If you sign in</h2>
         <p>Signing in is optional. Google tells us your name, email address and profile picture address, never your password. We use them only to know which progress is yours. We do not send you emails, and we do not sell or share your details.</p>
-        <p>A copy of your progress is then saved in your account: finished lessons, quiz, puzzle and exam results, the days you learned, your settings, and the code you wrote in lessons, exercises and the playground. Leave passwords and private details out of your code. Other users cannot see any of it. The people who run Code Doge could, but only look if you ask for help with your account.</p>
+        <p>A copy of your progress is then saved in your account: finished lessons, quiz, puzzle and exam results, the days you learned, your profile name, coins and what you bought, your settings, and the code you wrote in lessons, exercises and the playground. Leave passwords and private details out of your code. Other users cannot see this copy. The people who run Code Doge could, but only look if you ask for help with your account.</p>
+        <h2>What friends see</h2>
+        <p>Only people you accept as friends can open your profile. They see your profile name, what your Doge is wearing, XP, days in a row, streak freezes, how many lessons you finished and the latest one, when you started, and which of the last seven days you learned on. They never see your email address, your code or your quiz answers.</p>
+        <p>Your friend code works like a phone number. Someone who has it can see your profile name and ask to be your friend. You can change the code on the <a href="#/friends">Friends page</a>, and the old one stops working. Removing a friend closes your profile to them at once.</p>
         <p>Accounts and progress are stored by <a href="https://firebase.google.com/support/privacy">Firebase</a>, a Google service, which also records sign-in times and IP addresses to keep accounts safe.</p>
-        <p>You can delete your account and its saved copy at any time on the <a href="#/account">Account page</a>.</p>
+        <p>You can delete your account, its saved copy, your profile and your friends list at any time on the <a href="#/account">Account page</a>.</p>
       </>}
       <h2>Running code</h2>
       <p>Python runs inside your browser. {accountsOn ? 'Running code does not send it anywhere.' : 'The code you write is not sent anywhere.'}</p>

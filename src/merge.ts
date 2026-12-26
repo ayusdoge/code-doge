@@ -29,7 +29,7 @@ const earlier = (a: string, b: string) => (a < b ? a : b)
     `base` is what both held the last time they matched. It shows which side changed something,
     so "Start over" on one device is not undone by the other. For a first sign-in, `base` is empty progress and nothing is removed. */
 export function mergeProgress(base: Progress, here: Progress, there: Progress): Progress {
-  const one = <K extends 'lang' | 'theme' | 'sound' | 'last' | 'startAt'>(k: K) => pick(base[k], here[k], there[k], (h) => h)
+  const one = <K extends 'lang' | 'theme' | 'sound' | 'last' | 'startAt' | 'name' | 'wear'>(k: K) => pick(base[k], here[k], there[k], (h) => h)
   const has = (list: Exam[], e: Exam) => list.some((x) => same(x, e))
   const exams = [
     ...there.exams.filter((e) => has(here.exams, e) || !has(base.exams, e)),
@@ -47,6 +47,11 @@ export function mergeProgress(base: Progress, here: Progress, there: Progress): 
     days: Object.keys(mergeMap(asMap(base.days), asMap(here.days), asMap(there.days), (h) => h)).sort(),
     // The first answer of the day is the one that counts.
     daily: mergeMap(base.daily, here.daily, there.daily, (_, t) => t),
+    name: one('name'), wear: one('wear'),
+    chests: mergeMap(base.chests, here.chests, there.chests, (h, t) => Math.max(h, t)),
+    // The same thing bought on both devices is paid for once.
+    buys: mergeMap(base.buys, here.buys, there.buys, (_, t) => t),
+    frozen: mergeMap(base.frozen, here.frozen, there.frozen, (h) => h),
     exams: exams.sort((a, b) => a.date.localeCompare(b.date)).slice(-50),
   }
 }

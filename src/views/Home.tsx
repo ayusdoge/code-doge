@@ -1,7 +1,10 @@
 import { Doge } from '../components/Doge'
+import { Chest, Flake } from '../components/Coins'
 import { Trail } from '../components/Trail'
+import { Week } from '../components/Week'
+import { addDays, freezes, points, unopened } from '../coins'
 import { loadStages, useLoad } from '../content'
-import { day, points, streak, useProgress, type Progress } from '../store'
+import { day, streak, useProgress, type Progress } from '../store'
 import type { Stage } from '../types'
 import { About } from './About'
 import { Loading } from './Loading'
@@ -10,22 +13,6 @@ function nextLesson(stages: Stage[], p: Progress) {
   const all = stages.flatMap((s) => s.lessons)
   const from = Math.max(0, all.findIndex((l) => l.id === p.startAt))
   return all.find((l) => l.id === p.last && !p.lessons[l.id]) ?? all.slice(from).find((l) => !p.lessons[l.id]) ?? all.find((l) => !p.lessons[l.id])
-}
-
-function Week({ days }: { days: string[] }) {
-  return (
-    <ul className="week" aria-label="Days you learned this week">
-      {[-6, -5, -4, -3, -2, -1, 0].map((n) => {
-        const date = new Date(`${day(n)}T00:00`), done = days.includes(day(n))
-        return (
-          <li key={n} className={`${done ? 'done' : ''}${n === 0 ? ' today' : ''}`}>
-            <span aria-hidden>{done ? '✓' : ''}</span><small>{n === 0 ? 'Today' : date.toLocaleDateString('en', { weekday: 'short' })}</small>
-            <span className="sr">{done ? 'learned' : 'no lesson'}</span>
-          </li>
-        )
-      })}
-    </ul>
-  )
 }
 
 export function Home() {
@@ -37,7 +24,9 @@ export function Home() {
   const all = stages.flatMap((s) => s.lessons)
   const done = all.filter((l) => p.lessons[l.id]).length
   const next = nextLesson(stages, p)
-  const days = streak(p.days)
+  const days = streak(p)
+  const keys = unopened(p, stages)
+  const yesterday = addDays(day(), -1), saved = p.frozen[yesterday] && !p.days.includes(yesterday)
   const number = all.findIndex((l) => l.id === next?.id) + 1
   return (
     <main className="home">
@@ -52,9 +41,12 @@ export function Home() {
           </section>
           <section className="stats" aria-label="Your progress">
             <p><b>{days}</b> {days === 1 ? 'day' : 'days'} in a row</p>
-            <p><b>{points(p)}</b> treats</p>
-            <Week days={p.days} />
+            <p><b>{points(p)}</b> XP</p>
+            <Week days={p.days} frozen={p.frozen} />
+            {saved && <p className="saved-streak"><Flake /> A streak freeze kept your streak yesterday.</p>}
+            {!saved && days >= 3 && !freezes(p) && <p className="saved-streak"><Flake /> <a href="#/shop">Get a streak freeze</a>, so one missed day does not end it.</p>}
           </section>
+          <Chest keys={keys} title={keys.length === 1 ? 'Open your chest' : `Open ${keys.length} chests`} />
           {p.daily[day()] === undefined && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
         </div>
         <Trail stages={stages} here={next?.id} />
