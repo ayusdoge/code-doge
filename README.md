@@ -22,7 +22,7 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise. The text shows one idea at a time, with code you can run in place
 - **Doge:** our own drawing, inspired by the doge meme. He walks the trail with you, cheers when you are right and gets bonked when you are not. XP and a week tracker help you keep going
 - **Quiz:** one question at a time, with an answer at once. A missed question comes back at the end, and again tomorrow
-- **Code tiles:** in the first three stages, build a program by tapping its lines into order. Python runs the result against the same tests
+- **Code tiles:** in the first three stages, build a program by tapping its lines into order. Drag a line to move it, or drop it on another to swap them. Python runs the result against the same tests
 - **Code editor:** works like VS Code. It suggests names, methods and whole blocks as you type, Tab writes the suggestion, and the usual shortcuts work. The suggestions are made in the browser by simple rules, with no AI service, and never give away an exercise. The Playground holds several files
 - **Doge explains your error:** points at the line, says what went wrong in English or Hinglish, and shows how the line could look. Over 60 common mistakes are tested against real Python
 - **Python runner:** run code in the page and stop endless loops

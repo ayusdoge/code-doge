@@ -1,11 +1,24 @@
 .build-program, .build-tiles { list-style: none; margin: 0; padding: 0; }
-.build-program { background: var(--soft); border-radius: var(--radius); padding: 0.75rem 0.75rem calc(0.75rem + 4px); display: grid; gap: 0.5rem; justify-items: start; counter-reset: line; }
-.build-program li { counter-increment: line; display: flex; align-items: center; gap: 0.6rem; max-width: 100%; }
+.build-program { background: var(--soft); border-radius: var(--radius); padding: 0.75rem 0.75rem calc(0.75rem + 4px); display: grid; gap: 0.5rem; counter-reset: line; }
+.build-program li { position: relative; counter-increment: line; display: flex; align-items: center; gap: 0.6rem; max-width: 100%; }
 .build-program li:not(.build-gap)::before { content: counter(line); width: 1rem; text-align: right; color: var(--muted); font-family: var(--mono); }
 .build-gap { width: 11rem; height: 2.9rem; margin-left: 1.6rem; border: 2px dashed var(--low); border-radius: 10px; }
 .build-tiles { display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 1.25rem 0 0.5rem; }
-.tile { min-width: 0; max-width: 100%; border-radius: 10px; padding: 0.4rem 0.8rem; animation: land 0.16s; text-align: left; }
+.tile { min-width: 0; max-width: 100%; border-radius: 10px; padding: 0.4rem 0.8rem; text-align: left; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tile code { background: none; padding: 0; white-space: pre-wrap; font-weight: 500; }
-@keyframes land { from { transform: scale(0.9); } }
 .build .verdict-bar { position: static; margin: 1rem 0; border-radius: var(--radius); padding: 1rem 1.25rem; }
-@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+/* Dragging: the held tile floats, red shows where it will go, and lime shows the line it trades places with. */
+.build.dragging, .build.dragging .tile { cursor: grabbing; }
+.build.dragging .tile { pointer-events: none; }
+.tile.held { position: relative; z-index: 5; opacity: 0.92; }
+.tile.held, .tile.held:active:not(:disabled) { box-shadow: 0 10px 22px rgb(23 42 69 / 0.35); }
+.build-program li.trade { background: var(--lime); border-radius: 10px; }
+.build-program li.trade::before { color: var(--on); }
+.drop-here::after, .drop-after::after { content: ''; position: absolute; left: 1.6rem; right: 0; height: 4px; border-radius: 2px; background: var(--button); }
+.drop-here::after { top: calc(-0.25rem - 2px); }
+.drop-after::after { bottom: calc(-0.25rem - 6px); }
+.build-gap.drop-in { border-color: var(--button); background: var(--select); }
+.build-gap::after { display: none; }
+.build-tiles.drop-in { outline: 2px dashed var(--button); outline-offset: 4px; border-radius: var(--radius); }
+.by-finger { display: none; }
+@media (pointer: coarse) { .by-finger { display: inline; } }
