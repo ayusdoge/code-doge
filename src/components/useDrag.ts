@@ -70,6 +70,8 @@ export function useDrag({ used, off, program, tray, onDrop }: {
       on = dragged.current = true
       // Buttons ease into place, which would make the tile lag behind the pointer.
       tile.style.transition = 'none'
+      // Someone quick can grab a tile while others still glide, and those would be measured in the wrong place.
+      for (const el of tiles.current.values()) for (const a of el.getAnimations()) a.finish()
       list = boxOf(program.current!); rest = tray.current && boxOf(tray.current)
       rows = used.map((i) => ({ id: i, box: boxOf(tiles.current.get(i)!) }))
       setDragging(id)
