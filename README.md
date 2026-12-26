@@ -112,6 +112,10 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 - XP, streaks and coins are counted in the learner's own browser, so someone who edits their saved data can cheat. Do not give prizes for them.
 - Without signing in, progress stays in one browser. Use the backup file to move it.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The practice problems and the sounds in `public/sounds/` are not: they keep the terms listed below. The app shows these credits on its Credits page, because their licences ask for it.
+
 ## Credits
 
 - Practice problems: [MBPP](https://github.com/google-research/google-research/tree/master/mbpp) by Austin et al., Google Research, 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: converted to a new format, grouped by topic, and three problems left out.
