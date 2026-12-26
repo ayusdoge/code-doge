@@ -20,10 +20,10 @@ async function deviceFirst(name, request) {
   if (r.status === 200) c.put(request, r.clone()).catch(() => {})
   return r
 }
-async function internetFirst(request, key) {
+async function internetFirst(request, key, asked) {
   const c = await caches.open(APP)
   try {
-    const r = await fetch(request)
+    const r = await fetch(request, asked)
     if (r.status === 200) c.put(key, r.clone()).catch(() => {})
     return r
   } catch (e) {
@@ -35,7 +35,8 @@ async function internetFirst(request, key) {
 self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin || request.headers.has('range')) return
-  if (request.mode === 'navigate') return url.pathname === '/' ? e.respondWith(internetFirst(request, '/')) : undefined
+  // A phone that opens an old tab again may take the page it kept, so this always asks whether there is a newer one.
+  if (request.mode === 'navigate') return url.pathname === '/' ? e.respondWith(internetFirst('/', '/', { cache: 'no-cache' })) : undefined
   if (url.pathname.startsWith('/assets/')) e.respondWith(deviceFirst(APP, request))
   else if (url.pathname.startsWith('/pyodide/')) e.respondWith(deviceFirst(PYTHON, request))
   else if (/^\/(content|sounds)\/|^\/(icon|manifest)/.test(url.pathname)) e.respondWith(internetFirst(request, url.pathname))
