@@ -66,6 +66,7 @@ textarea { width: 100%; font-family: var(--mono); display: block; }
 .bar nav a[aria-current] { border-color: var(--on-field); font-weight: 700; }
 .bar .plain, .bar .plain:hover:not(:disabled) { color: inherit; background: none; padding-inline: 0; font-weight: 500; }
 .bar .plain:hover { text-decoration: underline; }
+.to-account { color: inherit; font-weight: 700; padding: 0.6rem 0; }
 footer { padding: 2rem var(--edge); color: var(--muted); font-size: 0.94rem; }
 
 .page, .home > :not(.hero) { padding-inline: var(--edge); }
@@ -256,8 +257,9 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
   .hero, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .hero { padding-block: 1.5rem; }
   .stage > .editor .cm-editor, .stage > .editor .cm-scroller { max-height: 13rem !important; }
-  .bar { padding-top: 0.5rem; }
-  .brand { margin-right: auto; }
+  .bar { padding-top: 0.5rem; column-gap: 0.75rem; }
+  .brand { margin-right: auto; font-size: 1.25rem; }
+  .roomy { display: none; }
   .bar nav { order: 1; flex-basis: 100%; gap: 0; justify-content: space-between; }
   .week { flex: 1 1 100%; }
   .week li { flex: 1; }
@@ -288,3 +290,4 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .puzzle:active { transform: translateY(5px); box-shadow: none; }
 .puzzle b { font: 700 1.375rem/1.2 var(--display); }
 @media (max-width: 62rem) { .my-path { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.25rem; } .my-side { position: static; } }
+@media (max-width: 26rem) { .brand { font-size: 1.125rem; gap: 0.3rem; } .brand img { width: 30px; height: auto; } }

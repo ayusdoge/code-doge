@@ -1,6 +1,6 @@
 # Code Doge
 
-Learn Python and data structures from your first `print` to max flow, and watch your own code run one line at a time. It is free, needs no login, and runs Python inside the browser.
+Learn Python and data structures from your first `print` to max flow, and watch your own code run one line at a time. It is free, runs Python inside the browser, and works without an account. Signing in with Google saves your progress across devices.
 
 ![The front page, where a small program plays one line at a time](docs/front-page.jpg)
 
@@ -30,6 +30,7 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Practice:** 424 extra problems with search and filters
 - **Revise:** quiz questions come back after 1, 3, 7, 16 and 35 days
 - **Progress:** saved in your browser, with a backup file you can download
+- **Accounts (optional):** sign in with Google and your progress follows you to other devices. What you did before signing in comes along
 
 ## Run it on your computer
 
@@ -64,9 +65,30 @@ Then open the address it prints.
 | Pages | `src/views/`, with the front page in `About.tsx` |
 | Front page program | `src/demo.ts`, tested against real Python |
 | Sharing preview and app icons | made from `scripts/pictures.html` |
+| Google sign-in and saving to an account | `src/account.ts` decides when to save, `src/cloud.ts` talks to Firebase, `src/merge.ts` joins two devices' progress |
+| Who may read what in the database | `firestore.rules` |
 | Text and pictures for listing sites | `docs/listing/` |
 
 Python runs in a web worker. Pressing Stop ends that worker and starts a new one, which is why an endless loop cannot freeze the page. The lesson checker loads the same `harness.py`, so lessons are tested with the Python that learners use.
+
+## Switch on accounts
+
+Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, which needs no bank card. Until you do this, the app works without a sign-in button.
+
+1. Open the [Firebase console](https://console.firebase.google.com), create a project named `code-doge`, and turn Google Analytics off when it asks.
+2. Open **Authentication**, press **Get started**, choose **Google**, switch it on, pick your support email and save.
+3. Open **Firestore Database**, press **Create database**, choose the location `asia-south1 (Mumbai)` and start in **production mode**. The location cannot be changed later.
+4. In Firestore's **Rules** tab, replace everything with the contents of `firestore.rules` and press **Publish**. These rules let each person reach only their own progress, so do not skip this.
+5. In **Project settings**, under **Your apps**, press the web icon `</>`, name it Code Doge and register it.
+6. Copy `.env.example` to `.env`, fill in the four values Firebase shows, and restart `npm run dev`.
+
+When the site is online, add its address in Authentication, Settings, **Authorized domains**, and add the same four values to the host's environment variables.
+
+These four values are not secrets: every visitor's browser receives them, and the rules are what protect the data. Never put a Firebase *service account* key in this project.
+
+The free plan allows [20,000 saves and 50,000 reads a day](https://firebase.google.com/pricing) (checked December 2026). The app saves about 20 seconds after a change to stay inside that. If the limit is reached, progress stays in the browser and goes to the account later.
+
+To try accounts without a real project, run `npx firebase-tools emulators:start --project demo-doge` (needs Java) and `VITE_FIREBASE_EMULATOR=1 npm run dev` with any four values in `.env`.
 
 ## Put it online
 
@@ -78,7 +100,7 @@ Python runs in a web worker. Pressing Stop ends that worker and starts a new one
 - The visualizer shows the first 1,200 steps, so use small inputs.
 - Only Python's standard library is included.
 - Tests check answers, not speed, apart from a 10-second limit.
-- Progress stays in one browser. Use the backup file to move it.
+- Without signing in, progress stays in one browser. Use the backup file to move it.
 
 ## Credits
 

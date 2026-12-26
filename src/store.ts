@@ -22,7 +22,7 @@ export type Progress = {
 
 /** The app's first name. Changing it would lose everyone's progress. */
 const KEY = 'dryrun:v1'
-const empty = (): Progress => ({
+export const empty = (): Progress => ({
   lang: 'en', theme: 'light', sound: true,
   last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
   startAt: '', daily: {}, exams: [],
@@ -35,7 +35,8 @@ const isText = (x: unknown) => typeof x === 'string'
 /** Accepts saved or imported data only if every part has the right shape. */
 export function parseProgress(text: string): Progress | null {
   try {
-    const p = { ...empty(), ...JSON.parse(text) }
+    const { sync: _, ...saved } = JSON.parse(text)
+    const p = { ...empty(), ...saved }
     const ok = ['en', 'hi'].includes(p.lang) && ['light', 'dark'].includes(p.theme) && typeof p.sound === 'boolean' && isText(p.last)
       && isMap(p.lessons, isText) && isMap(p.solved, isText) && isMap(p.code, isText)
       && isMap(p.quiz, (c) => Number.isInteger(c?.box) && isText(c?.due))
@@ -48,22 +49,38 @@ export function parseProgress(text: string): Progress | null {
   }
 }
 
-let state = parseProgress(localStorage.getItem(KEY) ?? '{}') ?? empty()
+/** Which account this browser's progress belongs to, and what the account held when they last matched. */
+export type Link = { uid: string; base: Progress }
+function parseLink(text: string): Link | null {
+  try {
+    const { sync } = JSON.parse(text), base = sync && parseProgress(JSON.stringify(sync.base))
+    return base && isText(sync.uid) ? { uid: sync.uid, base } : null
+  } catch {
+    return null
+  }
+}
+
+const stored = localStorage.getItem(KEY) ?? '{}'
+let state = parseProgress(stored) ?? empty()
+let link = parseLink(stored)
 let saveFailed = false
 const listeners = new Set<() => void>()
-const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
+export const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 
-export function update(change: Partial<Progress>) {
-  state = { ...state, ...change }
-  try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false } catch { saveFailed = true }
+/** Progress and its link are saved as one value. Saved apart, a tab could pair old progress with a newer link and look as if it had deleted things. */
+export function replace(progress: Progress, nextLink: Link | null) {
+  state = progress; link = nextLink
+  try { localStorage.setItem(KEY, JSON.stringify(link ? { ...state, sync: link } : state)); saveFailed = false } catch { saveFailed = true }
   listeners.forEach((f) => f())
 }
+export const update = (change: Partial<Progress>) => replace({ ...state, ...change }, link)
 // Another tab saved: take its version, or this tab would overwrite it.
 addEventListener('storage', (e) => {
   const next = e.key === KEY && e.newValue && parseProgress(e.newValue)
-  if (next) { state = next; listeners.forEach((f) => f()) }
+  if (next) { state = next; link = parseLink(e.newValue!); listeners.forEach((f) => f()) }
 })
 
+export const getLink = () => link
 export const get = () => state
 export const useProgress = () => useSyncExternalStore(subscribe, get)
 export const useSaveFailed = () => useSyncExternalStore(subscribe, () => saveFailed)

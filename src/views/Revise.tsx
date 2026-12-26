@@ -1,3 +1,4 @@
+import { accountsOn, useSignedIn } from '../account'
 import { useRef, useState } from 'react'
 import { Ask } from '../components/Ask'
 import { loadLesson, useLoad } from '../content'
@@ -32,6 +33,7 @@ function Review({ keys, onEnd }: { keys: string[]; onEnd: () => void }) {
 
 export function Revise() {
   const p = useProgress()
+  const signedIn = useSignedIn()
   const [keys, setKeys] = useState<string[] | null>(null)
   const [message, setMessage] = useState('')
   const file = useRef<HTMLInputElement>(null)
@@ -49,7 +51,7 @@ export function Revise() {
     if (!f) return
     const next = parseProgress(await f.text())
     if (!next) return setMessage('That file is not a Code Doge backup, so nothing was changed.')
-    if (confirm('Replace the progress in this browser with the backup?')) { update(next); setMessage('Backup restored.') }
+    if (confirm(signedIn ? 'Replace the progress in this browser and in your account with the backup?' : 'Replace the progress in this browser with the backup?')) { update(next); setMessage('Backup restored.') }
   }
   return (
     <main className="page">
@@ -70,7 +72,7 @@ export function Revise() {
       </section>
       <section className="card">
         <h2>Your progress file</h2>
-        <p>Progress is saved only in this browser. Download a backup before you clear your browser or change computers.</p>
+        <p>{signedIn ? 'Your progress is saved in your account. You can also keep a copy as a file.' : 'Progress is saved only in this browser. Download a backup before you clear your browser or change computers.'}{accountsOn && !signedIn && <> Or <a href="#/account">sign in</a> to save it to an account.</>}</p>
         <div className="controls">
           <button onClick={save}>Download backup</button>
           <button onClick={() => file.current!.click()}>Restore backup</button>

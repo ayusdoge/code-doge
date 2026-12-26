@@ -4,3 +4,4 @@ public/pyodide
 public/content
 .env*
 .DS_Store
+!.env.example

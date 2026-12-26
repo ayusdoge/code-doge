@@ -1,3 +1,4 @@
+import { accountsOn, useSignedIn } from '../account'
 import { useEffect, useState } from 'react'
 import { LESSON_POINTS, streak, useProgress } from '../store'
 import type { Stage } from '../types'
@@ -10,6 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** The end of a lesson: Doge hops on to the next stone, and the treats count up. */
 export function Finish({ stage, id, title, after }: { stage: Stage; id: string; title: string; after?: { id: string; title: string } }) {
   const { days, lessons } = useProgress()
+  const signedIn = useSignedIn()
   const [shown, setShown] = useState(calm.matches ? LESSON_POINTS : 0)
   useEffect(() => {
     if (shown >= LESSON_POINTS) return
@@ -39,6 +41,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
         {after ? <a className="button primary big" href={`#/lesson/${after.id}`}>Next: {after.title}</a> : <p>That was the last lesson of the whole trail.</p>}
         <a className="button big" href="#/">Back to my path</a>
       </div>
+      {accountsOn && !signedIn && <p><a href="#/account">Sign in to keep your treats on every device</a></p>}
     </main>
   )
 }

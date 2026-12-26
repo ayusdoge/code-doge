@@ -12,7 +12,7 @@ Learn Python and DSA by watching your code run line by line
 
 ## Description (500 characters at most)
 
-Code Doge teaches Python and DSA to complete beginners, from the first print to graph algorithms. Watch any program run one line at a time and see lists, trees and variables change. Tap code into order, answer quick quizzes, and let Doge cheer you on. There are 96 short lessons in English and Hinglish. Python runs inside your browser, so there is nothing to install and no account to make. It is free.
+Code Doge teaches Python and DSA to complete beginners, from the first print to graph algorithms. Watch any program run one line at a time and see lists, trees and variables change. Tap code into order, answer quick quizzes, and let Doge cheer you on. There are 96 short lessons in English and Hinglish. Python runs inside your browser, so there is nothing to install, and you can start without an account. It is free.
 
 ## First comment (a draft, so change it to sound like you)
 
@@ -26,7 +26,7 @@ I would love to know one thing: in the first lesson, where did you get stuck or 
 
 ## Message for WhatsApp and college groups
 
-I made a free site to learn Python and DSA from zero, in English or Hinglish. You can watch the code run one line at a time. No sign-up. Try the first lesson and tell me where you got stuck: [link]
+I made a free site to learn Python and DSA from zero, in English or Hinglish. You can watch the code run one line at a time. No sign-up needed. Try the first lesson and tell me where you got stuck: [link]
 
 ## Pictures
 

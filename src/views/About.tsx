@@ -1,3 +1,4 @@
+import { accountsOn } from '../account'
 import { Demo } from '../components/Demo'
 import { Trail } from '../components/Trail'
 import { loadStages, useLoad } from '../content'
@@ -20,11 +21,11 @@ const EXTRAS = [
 const QUESTIONS = [
   ['I have never written code. Is this for me?', 'Yes. The first lesson explains what a program is, and every new word is explained when it first appears.'],
   ['What is DSA?', 'Data structures and algorithms: ways to store information and steps for solving problems with it. Colleges teach it, and coding interviews often ask about it. You start with plain Python and reach DSA at stage 4.'],
-  ['Is it really free?', 'Yes. There is nothing to buy, and no account to make.'],
+  ['Is it really free?', 'Yes. There is nothing to buy, and you do not need an account.'],
   ['Do I need to install Python?', 'No. Python runs inside this page. It downloads about 13 MB the first time you open a lesson, so use Wi-Fi if your data is limited.'],
   ['Can I use my phone?', 'Yes. Writing longer code is easier on a laptop, but reading, quizzes and small programs fit on a phone.'],
   ['Can I learn in Hinglish?', 'Yes. Every lesson has a button to switch its explanation between English and Hinglish. Buttons, quizzes and exercises are in English.'],
-  ['Where is my progress saved?', 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
+  ['Where is my progress saved?', accountsOn ? 'In this browser, on this device. Sign in with Google if you want it on your other devices too.' : 'In this browser, on this device. You can download a backup from the Revise page and open it on another device.'],
 ]
 
 /** The front page for people who have not started yet. Everyone else can reach it from the footer. */
@@ -41,7 +42,7 @@ export function About() {
       <section className="hero">
         <div>
           <h1>Learn to code by watching code move</h1>
-          <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up, and nothing to install.</p>
+          <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up needed, and nothing to install.</p>
           {start}
           {!started && <p><a href="#/start">I already know some Python</a></p>}
         </div>
