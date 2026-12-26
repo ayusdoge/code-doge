@@ -249,7 +249,7 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .fail .sign { color: var(--margin-text); }
 .compare { margin: 0.4rem 0; }
 .compare > div { display: flex; gap: 0.8rem; }
-.next { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-top: 2rem; }
+.next { scroll-margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-top: 2rem; }
 .next .button { margin-left: auto; }
 .next .button:first-child:not(:last-child) { margin-left: 0; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin: 1.25rem 0; }
