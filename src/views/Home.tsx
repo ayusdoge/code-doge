@@ -1,3 +1,4 @@
+import { AddHomeCard } from '../components/AddHome'
 import { Doge } from '../components/Doge'
 import { Chest, Flake } from '../components/Coins'
 import { OnlineNow } from '../components/OnlineNow'
@@ -52,6 +53,7 @@ export function Home() {
           <Chest keys={keys} title={keys.length === 1 ? 'Open your chest' : `Open ${keys.length} chests`} />
           <Quests stages={stages} />
           {p.daily[day()] === undefined && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
+          <AddHomeCard />
         </div>
         <Trail stages={stages} here={next?.id} />
       </div>

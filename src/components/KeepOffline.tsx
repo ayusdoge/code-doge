@@ -1,18 +1,18 @@
 import { useEffect } from 'react'
-import { install, installed, lookOffline, offlineOn, onApple, saveOffline, useOffline } from '../offline'
+import { lookOffline, offlineOn, saveOffline, useOffline } from '../offline'
+import { AddHomeButton, useCanAdd } from './AddHome'
 
 /** Puts the app on the home screen and all lessons on the device. */
 export function KeepOffline() {
   const s = useOffline()
+  const canAdd = useCanAdd()
   useEffect(() => { lookOffline() }, [])
   if (!offlineOn) return null
   const size = Math.max(1, Math.round(s.size / 1e6))
   return (
     <section>
       <h2>On your phone, without internet</h2>
-      {!installed && (s.canInstall ? <p><button className="primary" onClick={install}>Install Code Doge</button></p>
-        : onApple ? <p>To put Code Doge on your home screen, tap Share in your browser, then Add to Home Screen.</p>
-        : <p>To install Code Doge, open your browser's menu and choose Install or Add to Home screen.</p>)}
+      {canAdd && <p><AddHomeButton className="primary" /></p>}
       <div role="status">
         {s.files === 'saved' ? <p>Every lesson and Python itself are saved on this device. You can learn without internet.</p>
           : s.files === 'saving' ? <p>Saving everything: {Math.round(s.part * 100)}%. Keep this page open.</p>

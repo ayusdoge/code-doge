@@ -1,0 +1,8 @@
+.add-home-card { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0 1rem; padding: 1.25rem; border: 2px solid var(--rule); border-radius: 18px; }
+.add-home-card .doge-face { width: 3.5rem; }
+.add-home-card h2 { font-size: 1.375rem; }
+.add-home-card .controls { margin-bottom: 0; }
+.add-home ol { margin: 0; padding-left: 1.5rem; font-size: 1.125rem; }
+.add-home li { margin-bottom: 0.75rem; padding-left: 0.25rem; }
+.add-home > .big { width: 100%; margin-top: 0.75rem; }
+.share-sign { width: 1.4em; height: 1.4em; vertical-align: -0.3em; fill: none; stroke: var(--pen); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

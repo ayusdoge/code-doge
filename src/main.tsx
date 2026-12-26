@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
 import { coins } from './coins'
 import { Cheer } from './components/Cheer'
+import { AddHome, AddHomeButton, useCanAdd } from './components/AddHome'
 import { Feedback, openFeedback } from './components/Feedback'
 import { feedbackOn } from './feedback'
 import { Welcome } from './components/Welcome'
@@ -57,6 +58,7 @@ function App() {
   const { theme, sound } = p
   const { asking } = useFriends()
   const saveFailed = useSaveFailed()
+  const canAdd = useCanAdd()
   const signedIn = useSignedIn()
   // One look when the app opens, so a friend request does not go unseen.
   useEffect(() => { if (accountsOn && signedIn) loadFriends() }, [signedIn])
@@ -94,8 +96,9 @@ function App() {
       <Cheer />
       <Welcome />
       {feedbackOn && <Feedback />}
+      <AddHome />
       <footer>
-        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a>{feedbackOn && <button className="as-link" onClick={openFeedback}>Give feedback</button>}</nav>
+        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a>{feedbackOn && <button className="as-link" onClick={openFeedback}>Give feedback</button>}{canAdd && <AddHomeButton className="as-link" />}</nav>
         <p>Code Doge is free and open source with MIT licence.</p>
         <p className="maker">Made by Ayush. Follow along on <a href={GITHUB}>GitHub</a>{LINKEDIN && <> and <a href={LINKEDIN}>LinkedIn</a></>}.</p>
       </footer>

@@ -96,6 +96,7 @@ Then open the address it prints.
 | People online now | `src/online.ts` and `src/presence.ts` |
 | Counting visits | `src/visits.ts` |
 | The sign-in pop-up after a finished lesson | `src/components/Welcome.tsx`. After "Not now" it waits three days |
+| Adding to the home screen | `src/components/AddHome.tsx`. Android and computers show their own question, iPhones get the steps |
 | The daily reminder | `src/reminder.ts` and `src/components/Remind.tsx`. `api/reminder.ts` is a small Vercel function that sends the calendar file |
 | Text and pictures for listing sites | `docs/listing/` |
 

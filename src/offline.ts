@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 /** Installing the app, and keeping all lessons on the device. src/sw.js answers from what is kept when there is no internet. */
-type State = { files: 'unknown' | 'none' | 'saving' | 'saved' | 'failed'; part: number; canInstall: boolean; size: number }
-let state: State = { files: 'unknown', part: 0, canInstall: false, size: 0 }
+type State = { files: 'unknown' | 'none' | 'saving' | 'saved' | 'failed'; part: number; canInstall: boolean; added: boolean; size: number }
+let state: State = { files: 'unknown', part: 0, canInstall: false, added: false, size: 0 }
 const listeners = new Set<() => void>()
 const set = (change: Partial<State>) => { state = { ...state, ...change }; listeners.forEach((f) => f()) }
 export const useOffline = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => state)
@@ -16,7 +16,7 @@ type Asking = Event & { prompt: () => Promise<unknown> }
 let asking: Asking | null = null
 if (offlineOn) {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); asking = e as Asking; set({ canInstall: true }) })
-  addEventListener('appinstalled', () => { asking = null; set({ canInstall: false }) })
+  addEventListener('appinstalled', () => { asking = null; set({ canInstall: false, added: true }) })
   addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}) })
 }
 export async function install() {
