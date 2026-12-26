@@ -40,26 +40,27 @@ export function About() {
   const all = stages.flatMap((s) => s.lessons), first = all[0]
   const started = !!p.last || Object.keys(p.lessons).length > 0
   const start = started ? <a className="button primary big" href="#/">Go to my path</a> : <a className="button primary big" href={`#/lesson/${first.id}`}>Start my first lesson</a>
-  const minutes = all.map((l) => l.minutes)
   return (
     <main className="home about">
       <section className="hero">
         <div>
           <h1>Learn to code by watching code move</h1>
-          <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up needed, and nothing to install.</p>
+          <p>Free Python and DSA lessons in English and Hinglish, made for complete beginners. No sign-up needed.</p>
           {start}
+        </div>
+        <Demo />
+        <div className="hero-more">
           {!started && <p><a href="#/start">I already know some Python</a></p>}
           {!started && accountsOn && !signedIn && <p>Learned here before? <a href="#/account">Sign in to get your progress</a></p>}
           <OnlineNow />
         </div>
-        <Demo />
       </section>
       <section>
         <h2>What happens in a lesson</h2>
         <ol className="about-steps">
           {STEPS.map(([name, text], i) => <li key={name}><span className="square" aria-hidden>{i + 1}</span><h3>{name}</h3><p>{text}</p></li>)}
         </ol>
-        <p>A lesson takes {Math.min(...minutes)} to {Math.max(...minutes)} minutes. You can stop anywhere and come back later.</p>
+        <p>Every lesson is cut into short parts, most of them 2 to 6 minutes long. Stop after any part, and your place is kept.</p>
       </section>
       <section className="hero about-board">
         <div>

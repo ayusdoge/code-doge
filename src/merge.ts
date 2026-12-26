@@ -39,6 +39,7 @@ export function mergeProgress(base: Progress, here: Progress, there: Progress): 
     ...there, ...here,
     lang: one('lang'), theme: one('theme'), sound: one('sound'), last: one('last'), startAt: one('startAt'),
     lessons: mergeMap(base.lessons, here.lessons, there.lessons, earlier),
+    parts: mergeMap(base.parts, here.parts, there.parts, earlier),
     solved: mergeMap(base.solved, here.solved, there.solved, earlier),
     // Two versions of one program: a solved one wins, otherwise the one on this screen.
     code: mergeMap(base.code, here.code, there.code, (h, t, k) => (there.solved[k] && !here.solved[k] ? t : h)),

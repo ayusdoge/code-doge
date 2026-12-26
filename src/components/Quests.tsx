@@ -1,3 +1,4 @@
+import { onPhone } from '../bring'
 import { ALL_COINS, QUEST_COINS, questsOn } from '../quests'
 import { day, useProgress } from '../store'
 import type { Stage } from '../types'
@@ -5,13 +6,13 @@ import { Coin } from './Coins'
 import { PAW } from './dogeDrawing'
 import './Quests.css'
 
-/** Today's three quests. A finished one gets a paw print, and its coins wait in the chest next to it. */
+/** Today's three quests and the daily puzzle. On a phone they start folded, so the path is not pushed off the screen. A finished one gets a paw print, and its coins wait in the chest next to it. */
 export function Quests({ stages }: { stages: Stage[] }) {
   const p = useProgress()
   const quests = questsOn(p, day(), stages), done = quests.filter((q) => q.now >= q.target).length
   return (
-    <section className="quests" aria-labelledby="quests">
-      <h2 id="quests">Today's quests</h2>
+    <details className="quests" open={!onPhone()}>
+      <summary><h2>Today's quests</h2> <span>{done} of {quests.length} done</span></summary>
       <ul>
         {quests.map((q) => {
           const ready = q.now >= q.target
@@ -28,6 +29,7 @@ export function Quests({ stages }: { stages: Stage[] }) {
         })}
       </ul>
       <p>{done === quests.length ? 'All three done. Three new ones come tomorrow.' : `Finish all three for ${ALL_COINS} more coins.`}</p>
-    </section>
+      {p.daily[day()] === undefined && !quests.some((q) => q.id === 'daily') && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
+    </details>
   )
 }

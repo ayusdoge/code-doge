@@ -1,6 +1,11 @@
 title: Variables
 minutes: 15
 summary: Store values under a name, use them again, and change them later.
+parts:
+  - {title: Give a value a name, ideas: [0, 1], examples: [0], mistakes: [0, 1, 2], exercises: [stationery-bill]}
+  - {title: Change the value, ideas: [3], examples: [1], mistakes: [3], quiz: [2], exercises: [wallet-balance]}
+  - {title: Kinds of values and good names, ideas: [2, 5], quiz: [3, 1]}
+  - {title: Copy and swap, ideas: [4], examples: [2], quiz: [0], exercises: [swap-seats]}
 en: |
   You run a small tea stall. The price of chai is ₹12, and you have written `12` in twenty places in your code. Tomorrow the price becomes ₹15. Now you must find and change all twenty.
 

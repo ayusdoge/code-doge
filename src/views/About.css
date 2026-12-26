@@ -1,6 +1,11 @@
 .about > section:not(.hero) { padding-block: 4rem; }
 .about h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-stretch: 110%; }
 .about > .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); padding-block: 2.5rem 3.5rem; }
+/* On a laptop the program stands next to both blocks of text. On a phone it comes between them, so it is seen without scrolling. */
+.about > .hero:has(.demo) { grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+.hero:has(.demo) > :first-child { grid-area: 2 / 1; }
+.hero > .demo { grid-area: 1 / 2 / -1; }
+.hero-more { grid-area: 3 / 1; }
 .about > .about-board { padding-block: 3.5rem; }
 .about-steps { list-style: none; margin: 2rem 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 .about-steps .square { width: 3.75rem; height: 3.75rem; margin: 0 0 1rem; padding: 0.5rem 0.65rem; font-size: 1.375rem; background: var(--field); color: var(--on-field); }
@@ -19,7 +24,10 @@
 footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 @media (max-width: 62rem) { .about-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 50rem) {
-  .about > .hero { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 2rem; }
+  .about > .hero { grid-template-columns: minmax(0, 1fr); padding-block: 1.25rem 2rem; }
+  .about > .hero:has(.demo) { grid-template-rows: none; row-gap: 1.25rem; }
+  .about > .hero:has(.demo) > * { grid-area: auto; }
+  .hero-more p { margin: 0.5rem 0 0; }
   .about > section:not(.hero) { padding-block: 2.5rem; }
   .about > .about-board { padding-block: 2.5rem; }
   .about-steps, .about-extras { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }

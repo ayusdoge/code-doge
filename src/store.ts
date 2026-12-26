@@ -11,6 +11,8 @@ export type Progress = {
   sound: boolean
   last: string
   lessons: Record<string, string>
+  /** Finished parts of lessons, such as `lists/2`, and when. */
+  parts: Record<string, string>
   solved: Record<string, string>
   code: Record<string, string>
   quiz: Record<string, Card>
@@ -38,7 +40,7 @@ export type Progress = {
 const KEY = 'dryrun:v1'
 export const empty = (): Progress => ({
   lang: 'en', theme: 'light', sound: true,
-  last: '', lessons: {}, solved: {}, code: {}, quiz: {}, days: [],
+  last: '', lessons: {}, parts: {}, solved: {}, code: {}, quiz: {}, days: [],
   startAt: '', daily: {}, exams: [],
   name: '', wear: {}, chests: {}, buys: {}, frozen: {}, counts: {},
 })
@@ -54,7 +56,7 @@ export function parseProgress(text: string): Progress | null {
     const { sync: _, ...saved } = JSON.parse(text)
     const p = { ...empty(), ...saved }
     const ok = ['en', 'hi'].includes(p.lang) && ['light', 'dark'].includes(p.theme) && typeof p.sound === 'boolean' && isText(p.last)
-      && isMap(p.lessons, isText) && isMap(p.solved, isText) && isMap(p.code, isText)
+      && isMap(p.lessons, isText) && isMap(p.parts, isText) && isMap(p.solved, isText) && isMap(p.code, isText)
       && isMap(p.quiz, (c) => Number.isInteger(c?.box) && isText(c?.due))
       && Array.isArray(p.days) && p.days.every(isText)
       && isText(p.startAt) && isMap(p.daily, (x) => typeof x === 'boolean')
@@ -155,6 +157,7 @@ export function clearCode(key: string) {
 }
 export const markSolved = (key: string) => update({ solved: { ...state.solved, [key]: state.solved[key] ?? day() }, ...studied() })
 export const finishLesson = (id: string) => update({ lessons: { ...state.lessons, [id]: state.lessons[id] ?? day() }, ...studied() })
+export const finishPart = (id: string, n: number) => { const key = `${id}/${n}`; update({ parts: { ...state.parts, [key]: state.parts[key] ?? day() }, ...studied() }) }
 
 export const saveDaily = (date: string, right: boolean) => update({ daily: { ...state.daily, [date]: state.daily[date] ?? right }, ...studied() })
 export const saveExam = (exam: Exam) => update({ exams: [...state.exams, exam].slice(-50), ...studied() })

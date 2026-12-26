@@ -1,6 +1,11 @@
 title: Input and conversion
 minutes: 15
 summary: Read what the user types and turn it into a number when you need one.
+parts:
+  - {title: Ask a question, ideas: [0, 1], examples: [0], mistakes: [3]}
+  - {title: Turn text into numbers, ideas: [2, 3], examples: [1], mistakes: [0, 2], quiz: [0, 1], exercises: [age-next-year]}
+  - {title: Pick the right kind of number, ideas: [4, 5], examples: [2], mistakes: [1], quiz: [2, 3], exercises: [marks-total]}
+  - {title: Make an electricity bill, exercises: [electricity-bill]}
 en: |
   A ticket machine that can only sell one ticket to one place is not much use. It has to **ask** you where you are going and how many tickets you want. So far, our programs have not asked for much. Now they will.
 

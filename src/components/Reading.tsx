@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { play } from '../sound'
-import { splitCode, splitIdeas } from '../reading'
+import { splitCode } from '../reading'
 import { CodeRunner } from './CodeRunner'
 import { Markdown } from './Markdown'
 
@@ -10,12 +10,11 @@ function Snippet({ code }: { code: string }) {
   return <CodeRunner id="" code={code} draft={draft} label="Example from the lesson" simple />
 }
 
-/** How far each lesson was opened, so that going to the next step and back does not hide it again. */
+/** How far each part was opened, so that going to the next step and back does not hide it again. */
 const opened = new Map<string, number>()
 
 /** Shows one idea at a time. A page full of text is what makes a beginner give up. */
-export function Reading({ id, text, whole, onAll, onMove }: { id: string; text: string; whole: boolean; onAll: () => void; onMove: (part: number) => void }) {
-  const ideas = useMemo(() => splitIdeas(text), [text])
+export function Reading({ id, ideas, whole, onAll, onMove }: { id: string; ideas: string[]; whole: boolean; onAll: () => void; onMove: (part: number) => void }) {
   const [shown, setShown] = useState(() => (whole ? Infinity : opened.get(id) ?? 1))
   const latest = useRef<HTMLElement>(null)
   const moved = useRef(false)
@@ -40,7 +39,7 @@ export function Reading({ id, text, whole, onAll, onMove }: { id: string; text: 
         <div className="controls reading-next">
           <button className="primary big" onClick={() => { moved.current = true; play('tap'); setShown(shown + 1) }}>Continue</button>
           <span className="quiet">{shown} of {ideas.length}</span>
-          <button className="plain" onClick={() => setShown(Infinity)}>Show the whole lesson</button>
+          <button className="plain" onClick={() => setShown(Infinity)}>Show it all</button>
         </div>
       )}
     </>

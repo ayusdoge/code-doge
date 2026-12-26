@@ -1,6 +1,11 @@
 title: Arithmetic
 minutes: 15
 summary: Calculate with Python, including whole division and remainders.
+parts:
+  - {title: Seven operators, ideas: [0, 1], examples: [0], mistakes: [1, 2], quiz: [0, 1]}
+  - {title: Split a number in two, ideas: [2], examples: [1], quiz: [3], exercises: [minutes-to-hours]}
+  - {title: What is done first, ideas: [3, 4], examples: [2], mistakes: [0, 3], quiz: [2], exercises: [simple-interest]}
+  - {title: Take a number apart, exercises: [three-digit-sum]}
 en: |
   Seventeen laddoos are shared equally among 5 friends. Each friend gets 3, and 2 are left over. Python has one operator for "how many each" and another for "how many are left". You will use both of them all the time in this course.
 

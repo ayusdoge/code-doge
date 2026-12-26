@@ -6,6 +6,9 @@ One YAML file per lesson: `content/<stage id>/<lesson id>.yaml`. Look at `05-arr
 title: Two pointers
 minutes: 15                  # honest reading + doing time
 summary: One plain sentence saying what the learner will be able to do.
+parts:                       # optional: what goes in each part, by position from 0, and by id for exercises. Everything exactly once.
+  - {title: Find the pair, ideas: [0, 1], examples: [0], mistakes: [0], quiz: [0], exercises: [pair-sum]}
+                             # without it: the text, the examples and the quiz are one part each, and so is every exercise
 en: |                        # Markdown, 250-600 words. Start headings at ##. Each heading is shown as its own step.
 hi: |                        # The same lesson in Hinglish
 examples:                    # 2-3, each runs on its own as shown

@@ -7,6 +7,7 @@ import { Trail } from '../components/Trail'
 import { Week } from '../components/Week'
 import { addDays, freezes, points, unopened } from '../coins'
 import { loadStages, useLoad } from '../content'
+import { openPart } from '../parts'
 import { day, streak, useProgress, type Progress } from '../store'
 import type { Stage } from '../types'
 import { About } from './About'
@@ -30,6 +31,7 @@ export function Home() {
   const days = streak(p)
   const keys = unopened(p, stages, day())
   const yesterday = addDays(day(), -1), saved = p.frozen[yesterday] && !p.days.includes(yesterday)
+  const parts = next?.parts, part = next && parts ? openPart(p, next.id, parts.length) : 1
   const number = all.findIndex((l) => l.id === next?.id) + 1
   return (
     <main className="home">
@@ -39,6 +41,7 @@ export function Home() {
             <Doge mood={next ? 'happy' : 'wow'} />
             <h1>{next ? next.title : 'You finished every lesson'}</h1>
             <p>{next ? `Lesson ${number} of ${all.length}. ${next.summary}` : 'Open any lesson on the trail to go over it again.'}</p>
+            {parts && <p className="next-part">Part {part} of {parts.length}, about {parts[part - 1].minutes} minutes</p>}
             {next && <a className="button primary big" href={`#/lesson/${next.id}`}>Keep going</a>}
             {!done && !p.startAt && <p><a href="#/start">I already know some Python</a></p>}
             <OnlineNow />
@@ -52,10 +55,11 @@ export function Home() {
           </section>
           <Chest keys={keys} title={keys.length === 1 ? 'Open your chest' : `Open ${keys.length} chests`} />
           <Quests stages={stages} />
-          {p.daily[day()] === undefined && <a className="puzzle" href="#/daily"><b>Today's puzzle</b><span>One question, about five minutes</span></a>}
-          <AddHomeCard />
         </div>
-        <Trail stages={stages} here={next?.id} />
+        <div>
+          <Trail stages={stages} here={next?.id} />
+          {done > 0 && <AddHomeCard />}
+        </div>
       </div>
     </main>
   )

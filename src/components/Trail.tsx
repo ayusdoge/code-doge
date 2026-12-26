@@ -53,7 +53,7 @@ function Stones({ stage, first, here }: { stage: Stage; first: number; here?: st
               <div className="stone-card" style={{ '--shift': `${WIDE / 2 - x}px` } as React.CSSProperties}>
                 <h3>{l.title}</h3>
                 <p>{l.summary}</p>
-                <a className="button primary" href={`#/lesson/${l.id}`}>{ticked ? 'Go over it again' : 'Start'}</a> <span>{l.minutes} min</span>
+                <a className="button primary" href={`#/lesson/${l.id}`}>{ticked ? 'Go over it again' : 'Start'}</a> <span>{l.parts ? `${l.parts.length} short parts` : `${l.minutes} min`}</span>
               </div>
             )}
           </li>

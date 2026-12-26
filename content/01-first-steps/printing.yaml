@@ -1,20 +1,27 @@
 title: Your first program
 minutes: 12
 summary: Write and run a small program that shows text and numbers on the screen.
+parts:
+  - {title: Show something on the screen, ideas: [0, 1, 2], mistakes: [0, 1, 2, 3], quiz: [0, 3], exercises: [say-hello]}
+  - {title: Several things at once, ideas: [3, 4], examples: [0, 1, 2], quiz: [1, 2]}
+  - {title: Programs that use a name, ideas: [5], exercises: [greet-by-name, id-card]}
+  - {title: Write a date neatly, exercises: [join-date]}
 en: |
-  Think of giving directions to an auto driver: "Go straight. Turn left. Stop at the temple." You give small instructions, and they are followed in order.
-
-  A **program** is the same thing for a computer: a list of instructions, written in a file. **Python** is the language we write them in. The written instructions are called **code**.
-
-  ## Your first instruction
+  This is a whole program. Press **Run**.
 
   ```python
   print("Namaste")
   ```
 
-  `print` means "show this on the screen". It has nothing to do with paper or a printer. The round brackets hold the thing you want to show.
+  Now change the word inside the quotes to your own name, and run it again.
 
-  Type your code in the editor and press **Run**. Python reads your code from the top line to the bottom line and does what each line says. Whatever it shows is called the **output**.
+  ## What just happened
+
+  Think of giving directions to an auto driver: "Go straight. Turn left. Stop at the temple." You give small instructions, and they are followed in order.
+
+  A **program** is the same thing for a computer: a list of instructions, written in a file. **Python** is the language we write them in. The written instructions are called **code**. Python reads your code from the top line to the bottom line and does what each line says.
+
+  Your program had one instruction. `print` means "show this on the screen". It has nothing to do with paper or a printer. The round brackets hold the thing you want to show, and whatever appears is called the **output**.
 
   ## What the quotes do
 
@@ -58,19 +65,21 @@ en: |
 
   In this lesson's exercises, the first lines are already written for you, such as `name = input()`. It takes one typed line and remembers it under the name `name`. To show it, write `print(name)` **without** quotes. The next two lessons explain this fully.
 hi: |
-  Socho tum auto wale bhaiya ko raasta bata rahe ho: "Seedha chalo. Left lo. Mandir ke paas rok dena." Tum chhote-chhote instructions dete ho, aur woh ek ke baad ek follow hote hain.
-
-  Computer ke liye **program** bhi yahi cheez hai: ek file mein likhe hue instructions ki list. Hum yeh instructions **Python** naam ki language mein likhenge. Likhe hue instructions ko **code** kehte hain.
-
-  ## Tumhara pehla instruction
+  Yeh ek poora program hai. **Run** dabao.
 
   ```python
   print("Namaste")
   ```
 
-  `print` ka matlab hai "isko screen par dikhao". Kaagaz ya printer se iska koi lena-dena nahi. Jo dikhana hai, woh round brackets ke andar likhte hain.
+  Ab quotes ke andar apna naam likho, aur phir se run karo.
 
-  Editor mein code likho aur **Run** dabao. Python sabse upar wali line se shuru karta hai aur neeche tak jaata hai, aur har line jo kehti hai woh karta hai. Screen par jo dikhta hai, use **output** kehte hain.
+  ## Abhi kya hua
+
+  Socho tum auto wale bhaiya ko raasta bata rahe ho: "Seedha chalo. Left lo. Mandir ke paas rok dena." Tum chhote-chhote instructions dete ho, aur woh ek ke baad ek follow hote hain.
+
+  Computer ke liye **program** bhi yahi cheez hai: ek file mein likhe hue instructions ki list. Hum yeh instructions **Python** naam ki language mein likhte hain. Likhe hue instructions ko **code** kehte hain. Python sabse upar wali line se shuru karta hai aur neeche tak jaata hai, aur har line jo kehti hai woh karta hai.
+
+  Tumhare program mein ek hi instruction tha. `print` ka matlab hai "isko screen par dikhao". Kaagaz ya printer se iska koi lena-dena nahi. Jo dikhana hai, woh round brackets ke andar likhte hain, aur screen par jo dikhta hai use **output** kehte hain.
 
   ## Quotes ka kaam kya hai
 

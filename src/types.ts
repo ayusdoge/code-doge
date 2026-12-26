@@ -12,8 +12,10 @@ export type Lesson = {
   id: string; stage: string; title: string; minutes: number; summary: string; en: string; hi: string
   examples: Example[]; mistakes: string[]; complexity?: { what: string; time: string; space: string }[]
   quiz: Quiz[]; exercises: Problem[]
+  /** What goes in each part, by position, and by id for exercises. See parts.ts. */
+  parts?: { title: string; ideas?: number[]; examples?: number[]; mistakes?: number[]; quiz?: number[]; exercises?: string[] }[]
 }
-export type LessonInfo = Pick<Lesson, 'id' | 'title' | 'summary' | 'minutes'> & { exercises: string[] }
+export type LessonInfo = Pick<Lesson, 'id' | 'title' | 'summary' | 'minutes'> & { exercises: string[]; parts?: { title: string; minutes: number }[] }
 export type Stage = { id: string; title: string; goal: string; lessons: LessonInfo[] }
 export type PracticeItem = Omit<Problem, 'title'> & { topic: string; size: string }
 

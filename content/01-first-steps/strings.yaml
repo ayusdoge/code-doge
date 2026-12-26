@@ -1,6 +1,10 @@
 title: Strings
 minutes: 20
 summary: Pick out parts of a text, change it, and build neat messages.
+parts:
+  - {title: Reach inside a text, ideas: [0, 1, 2], examples: [0], mistakes: [0], quiz: [0, 2], exercises: [first-last-length]}
+  - {title: Join and clean up, ideas: [3, 4, 5], mistakes: [1], quiz: [1], exercises: [make-username]}
+  - {title: Put values inside a text, ideas: [6], examples: [1, 2], mistakes: [2, 3], quiz: [3], exercises: [price-label]}
 en: |
   An app shows your phone number as `******3210`. It hides six digits and keeps the last four. To do that, a program must be able to reach **inside** a string.
 

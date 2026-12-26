@@ -53,7 +53,7 @@ const useRoute = () => useSyncExternalStore(
 const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', daily: 'practice', bugs: 'practice', race: 'practice', exam: 'practice', challenge: 'practice', certificate: 'profile', account: 'profile', shop: 'profile', friends: 'profile', friend: 'profile', add: 'profile' }
 
 function App() {
-  const [view, id, step] = useRoute().split('/')
+  const [view, id, step, phase] = useRoute().split('/')
   const p = useProgress()
   const { theme, sound } = p
   const { asking } = useFriends()
@@ -70,12 +70,12 @@ function App() {
     if (main && main === shown.current && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       (main.querySelector(':scope > .page') ?? main).animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
     shown.current = main
-  }, [view, id, step])
+  }, [view, id, step, phase])
   useEffect(() => {
     scrollTo(0, 0)
     if (view !== 'lesson') document.title = view ? 'Code Doge' : 'Code Doge: learn Python and DSA by watching code run'
     if (view && !['about', 'privacy', 'credits', 'account', 'profile', 'shop', 'friends', 'friend', 'add', 'challenge', 'certificate'].includes(view)) warmUp()
-  }, [view, id, step])
+  }, [view, id, step, phase])
   const tab = (to: string, label: string) => <a href={`#/${to}`} aria-current={(PARENT[view] ?? view) === to ? 'page' : undefined}>{label}</a>
   return (
     <>
@@ -89,7 +89,7 @@ function App() {
         <a className="to-account" href="#/profile" aria-current={PARENT[view] === 'profile' || view === 'profile' ? 'page' : undefined}>Profile{asking.length > 0 && <span className="asks">{asking.length}<span className="sr"> friend {asking.length === 1 ? 'request' : 'requests'}</span></span>}</a>
       </header>
       {saveFailed && <p className="problem" role="alert">Your progress is not being saved, because this browser's storage is full or blocked. Download a backup from the Revise page.</p>}
-      {view === 'lesson' && id ? <LessonView key={id} id={id} step={step} /> : view === 'play' ? <Playground /> : view === 'practice' ? <Practice id={id} /> : view === 'revise' ? <Revise />
+      {view === 'lesson' && id ? <LessonView key={id} id={id} step={step} phase={phase} /> : view === 'play' ? <Playground /> : view === 'practice' ? <Practice id={id} /> : view === 'revise' ? <Revise />
         : view === 'shared' ? <Shared key={id} id={id} /> : view === 'daily' ? <Daily /> : view === 'bugs' ? <Bugs id={id} />
         : view === 'start' ? <Start /> : view === 'race' ? <Race /> : view === 'exam' ? <Exam /> : view === 'challenge' ? <Challenge key={id} payload={id} /> : view === 'certificate' && id ? <Certificate key={id} id={id} /> : view === 'about' ? <About /> : view === 'privacy' ? <Privacy /> : view === 'credits' ? <Credits /> : view === 'account' ? <Account /> : view === 'profile' ? <Profile /> : view === 'shop' ? <Shop />
         : view === 'friends' ? <Friends /> : view === 'add' ? <Friends key={id} code={id} /> : view === 'friend' ? <FriendPage key={id} id={id} /> : <Home />}
@@ -98,7 +98,7 @@ function App() {
       {feedbackOn && <Feedback />}
       <AddHome />
       <footer>
-        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a>{feedbackOn && <button className="as-link" onClick={openFeedback}>Give feedback</button>}{canAdd && <AddHomeButton className="as-link" />}</nav>
+        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="/learn">Read the lessons</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a>{feedbackOn && <button className="as-link" onClick={openFeedback}>Give feedback</button>}{canAdd && <AddHomeButton className="as-link" />}</nav>
         <p>Code Doge is free and open source with MIT licence.</p>
         <p className="maker">Made by Ayush. Follow along on <a href={GITHUB}>GitHub</a>{LINKEDIN && <> and <a href={LINKEDIN}>LinkedIn</a></>}.</p>
       </footer>

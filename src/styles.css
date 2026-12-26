@@ -304,6 +304,8 @@ summary { cursor: pointer; color: var(--pen); padding: 0.3rem 0; }
 .next-up { background: var(--field); color: var(--on-field); border-radius: 22px; padding: 1.5rem; }
 .next-up .doge { margin-bottom: 0.75rem; }
 .next-up h1 { font-size: 2.25rem; }
+.next-up .next-part { font-weight: 700; }
+@media (max-width: 50rem) { .next-up .doge { float: right; width: 5.5rem; height: auto; margin: 0 0 0 0.75rem; } .next-up h1 { font-size: 1.875rem; } }
 .next-up a:not(.button) { color: inherit; }
 /* The green dot means someone is here, as in a chat app. */
 .online-now { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }

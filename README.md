@@ -19,7 +19,8 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 ## What it does
 
 - **Front page:** new visitors watch a small program run, then start the first lesson. No account is needed
-- **Path:** 96 lessons in 14 stages, each in English and Hinglish, in four short steps: learn, try it, quiz, practise. The text shows one idea at a time, with code you can run in place
+- **Path:** 96 lessons in 14 stages, each in English and Hinglish, cut into parts of a few minutes that each end with XP and a good place to stop. The text shows one idea at a time, with code you can run in place
+- **Pages for search engines:** every lesson can also be read as a plain page under `/learn`, in both languages, with a sitemap
 - **Doge:** our own drawing, inspired by the doge meme. He walks the trail with you, cheers when you are right and gets bonked when you are not. XP and a week tracker help you keep going
 - **Quiz:** one question at a time, with an answer at once. A missed question comes back at the end, and again tomorrow
 - **Code tiles:** in the first three stages, build a program by tapping its lines into order. Drag a line to move it, or drop it on another to swap them. Python runs the result against the same tests

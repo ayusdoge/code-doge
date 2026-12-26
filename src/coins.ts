@@ -83,9 +83,11 @@ export function streakOf(p: Pick<Progress, 'days' | 'frozen'>, today: string) {
 }
 
 const monday = (date: string) => addDays(date, -((new Date(date).getUTCDay() + 6) % 7))
-export const LESSON_POINTS = 20, SOLVE_POINTS = 10
-const pointsSince = (p: Progress, from: string) =>
-  Object.values(p.lessons).filter((d) => d >= from).length * LESSON_POINTS + Object.values(p.solved).filter((d) => d >= from).length * SOLVE_POINTS
+export const LESSON_POINTS = 20, SOLVE_POINTS = 10, PART_POINTS = 5
+const pointsSince = (p: Progress, from: string) => {
+  const since = (dates: Record<string, string>) => Object.values(dates).filter((d) => d >= from).length
+  return since(p.lessons) * LESSON_POINTS + since(p.solved) * SOLVE_POINTS + since(p.parts) * PART_POINTS
+}
 export const points = (p: Progress) => pointsSince(p, '')
 
 /** What friends can see, and nothing else. firestore.rules refuses any other field. */
