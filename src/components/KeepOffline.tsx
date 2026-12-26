@@ -11,7 +11,7 @@ export function KeepOffline() {
     <section>
       <h2>On your phone, without internet</h2>
       {!installed && (s.canInstall ? <p><button className="primary" onClick={install}>Install Code Doge</button></p>
-        : onApple ? <p>To put Code Doge on your home screen, open this page in Safari, tap Share, then Add to Home Screen.</p>
+        : onApple ? <p>To put Code Doge on your home screen, tap Share in your browser, then Add to Home Screen.</p>
         : <p>To install Code Doge, open your browser's menu and choose Install or Add to Home screen.</p>)}
       <div role="status">
         {s.files === 'saved' ? <p>Every lesson and Python itself are saved on this device. You can learn without internet.</p>

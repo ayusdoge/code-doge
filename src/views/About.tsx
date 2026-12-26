@@ -1,4 +1,4 @@
-import { accountsOn } from '../account'
+import { accountsOn, useSignedIn } from '../account'
 import { Demo } from '../components/Demo'
 import { OnlineNow } from '../components/OnlineNow'
 import { Trail } from '../components/Trail'
@@ -35,6 +35,7 @@ const QUESTIONS = [
 export function About() {
   const { data: stages, failed } = useLoad(loadStages, 'stages')
   const p = useProgress()
+  const signedIn = useSignedIn()
   if (!stages) return <Loading failed={failed} />
   const all = stages.flatMap((s) => s.lessons), first = all[0]
   const started = !!p.last || Object.keys(p.lessons).length > 0
@@ -48,6 +49,7 @@ export function About() {
           <p>Free Python and DSA lessons for complete beginners, in English and Hinglish. No sign-up needed, and nothing to install.</p>
           {start}
           {!started && <p><a href="#/start">I already know some Python</a></p>}
+          {!started && accountsOn && !signedIn && <p>Learned here before? <a href="#/account">Sign in to get your progress</a></p>}
           <OnlineNow />
         </div>
         <Demo />

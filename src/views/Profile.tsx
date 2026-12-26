@@ -6,6 +6,7 @@ import { KeepOffline } from '../components/KeepOffline'
 import { openFeedback } from '../components/Feedback'
 import { feedbackOn } from '../feedback'
 import { MeNav, Who } from '../components/Me'
+import { Remind } from '../components/Remind'
 import { StreakCard } from '../components/StreakCard'
 import { Tags } from '../components/Tags'
 import { loadStages, useLoad } from '../content'
@@ -87,6 +88,7 @@ export function Profile() {
           <label>Colours<select value={p.theme} onChange={(e) => update({ theme: e.target.value as Progress['theme'] })}><option value="light">Light</option><option value="dark">Dark</option></select></label>
         </div>
       </section>
+      <Remind />
       <KeepOffline />
       {feedbackOn && <section>
         <h2>Help make Code Doge better</h2>

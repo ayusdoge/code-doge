@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { accountsOn, sync, useAccount } from '../account'
 import { points } from '../coins'
-import { day, getLink, streak, useProgress } from '../store'
+import { day, get, getLink, streak, useProgress } from '../store'
 import { Doge } from './Doge'
 import { GoogleButton, insideApp } from './GoogleButton'
 import './Welcome.css'
@@ -13,7 +13,8 @@ function askedLately() {
 }
 const remember = () => { try { localStorage.setItem(KEY, day()) } catch { /* It asks again next time. */ } }
 
-/** Asks once the loading screen has gone, and only on the first page, so a shared link or a lesson is never covered. */
+/** Asks people who have finished a lesson, because only they have something to keep: as they leave the page after it, or when they
+    come back to the first page later. A shared link or a lesson they opened themselves is never covered. */
 export function Welcome() {
   const box = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
@@ -21,11 +22,13 @@ export function Welcome() {
   const p = useProgress()
   useEffect(() => {
     if (!accountsOn || insideApp) return
-    const ask = () => { if (/^(#\/?)?$/.test(location.hash) && !getLink() && !askedLately()) setOpen(true) }
-    const shut = () => setOpen(false)
+    const due = () => !getLink() && !askedLately() && Object.keys(get().lessons).length > 0
+    const ask = () => { if (/^(#\/?)?$/.test(location.hash) && due()) setOpen(true) }
+    // The page it stood on is gone, so it goes too, unless this is the moment to ask. Opening the sign-in page is the answer already.
+    const turn = (e: HashChangeEvent) => setOpen(/#\/lesson\/[^/]+\/done$/.test(e.oldURL) && !/#\/account/.test(e.newURL) && due())
     addEventListener('splash-gone', ask)
-    addEventListener('hashchange', shut)
-    return () => { removeEventListener('splash-gone', ask); removeEventListener('hashchange', shut) }
+    addEventListener('hashchange', turn)
+    return () => { removeEventListener('splash-gone', ask); removeEventListener('hashchange', turn) }
   }, [])
   useEffect(() => { if (!open) return
     box.current?.showModal()

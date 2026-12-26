@@ -46,6 +46,7 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Offline:** install it on a phone, press Save for offline on the profile page, and every lesson and Python itself work without internet
 - **Profile:** your name, streak, XP, the last seven days, your next goals and your settings
 - **Friends (needs an account):** swap a friend code, accept each other, and compare streaks and XP for the week. Friends never see your email or your code
+- **Daily reminder:** pick a time, and your own calendar reminds you every day. No account needed
 - **Accounts (optional):** sign in with Google and your progress follows you to other devices. What you did before signing in comes along
 
 ## Run it on your computer
@@ -94,7 +95,8 @@ Then open the address it prints.
 | The feedback box | `src/components/Feedback.tsx` and `src/feedback.ts` |
 | People online now | `src/online.ts` and `src/presence.ts` |
 | Counting visits | `src/visits.ts` |
-| The sign-in pop-up at the start | `src/components/Welcome.tsx`. After "Not now" it waits three days |
+| The sign-in pop-up after a finished lesson | `src/components/Welcome.tsx`. After "Not now" it waits three days |
+| The daily reminder | `src/reminder.ts` and `src/components/Remind.tsx`. `api/reminder.ts` is a small Vercel function that sends the calendar file |
 | Text and pictures for listing sites | `docs/listing/` |
 
 Python runs in a web worker. Pressing Stop ends that worker and starts a new one, which is why an endless loop cannot freeze the page. The lesson checker loads the same `harness.py`, so lessons are tested with the Python that learners use.

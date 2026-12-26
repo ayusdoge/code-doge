@@ -5,6 +5,7 @@ import { useCountUp } from '../countUp'
 import { streak, useProgress } from '../store'
 import type { Stage } from '../types'
 import { Chest } from './Coins'
+import { Remind } from './Remind'
 import { useVoice } from './Doge'
 import { dogeOf, PAW } from './dogeDrawing'
 import { finished } from '../words'
@@ -47,6 +48,7 @@ export function Finish({ stage, id, title, after }: { stage: Stage; id: string; 
         <a className="button big" href="#/">Back to my path</a>
       </div>
       {accountsOn && !signedIn && <p><a href="#/account">Sign in to keep your XP and coins on every device</a></p>}
+      <Remind once />
     </main>
   )
 }

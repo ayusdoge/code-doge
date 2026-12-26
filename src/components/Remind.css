@@ -1,0 +1,4 @@
+.remind label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.5rem; font-weight: 600; }
+/* On the page after a lesson it sits on blue, below everything about the lesson itself. */
+.finish .remind { max-width: 32rem; margin-top: 1rem; padding: 1.5rem; border-radius: 22px; background: var(--ground); color: var(--ink); }
+.finish .remind [role='status']:empty { display: none; }
