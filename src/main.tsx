@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client'
 import { accountsOn, keepInSync, useSignedIn } from './account'
 import { coins } from './coins'
 import { Cheer } from './components/Cheer'
+import { Feedback, openFeedback } from './components/Feedback'
+import { feedbackOn } from './feedback'
 import { Welcome } from './components/Welcome'
 import { Broken } from './components/Broken'
 import { Coin } from './components/Coins'
@@ -77,6 +79,7 @@ function App() {
       <header className="bar">
         <a className="brand" href="#/"><img src="/icon.svg" alt="" width="38" height="36" />Code Doge</a>
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
+        {feedbackOn && <button className="plain" onClick={openFeedback}>Feedback</button>}
         <button className="plain" onClick={() => update({ sound: !sound })}>{sound ? 'Mute' : 'Unmute'}</button>
         <button className="plain" onClick={() => update({ theme: theme === 'dark' ? 'light' : 'dark' })}>{theme === 'dark' ? 'Light' : 'Dark'}<span className="roomy"> mode</span></button>
         <a className="to-shop" href="#/shop" aria-label={`${coins(p)} Doge coins. Open the shop`}><Coin />{coins(p)}</a>
@@ -89,8 +92,9 @@ function App() {
         : view === 'friends' ? <Friends /> : view === 'add' ? <Friends key={id} code={id} /> : view === 'friend' ? <FriendPage key={id} id={id} /> : <Home />}
       <Cheer />
       <Welcome />
+      {feedbackOn && <Feedback />}
       <footer>
-        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a></nav>
+        <nav aria-label="About this site"><a href="#/about">What is Code Doge?</a><a href="#/privacy">Privacy</a><a href="#/credits">Credits</a>{feedbackOn && <button className="as-link" onClick={openFeedback}>Give feedback</button>}</nav>
         <p>Code Doge is free and open source with MIT licence.</p>
         <p className="maker">Made by Ayush. Follow along on <a href={GITHUB}>GitHub</a>{LINKEDIN && <> and <a href={LINKEDIN}>LinkedIn</a></>}.</p>
       </footer>

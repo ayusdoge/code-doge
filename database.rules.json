@@ -6,6 +6,18 @@
         ".write": "!data.exists() || !newData.exists()",
         ".validate": "$visit.length === 20 && newData.val() === now"
       }
+    },
+    "feedback": {
+      "$message": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "$message.length === 20 && newData.hasChildren(['about', 'text', 'page', 'day', 'at'])",
+        "about": { ".validate": "newData.val() === 'idea' || newData.val() === 'problem' || newData.val() === 'other'" },
+        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000" },
+        "page": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "day": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)" },
+        "at": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

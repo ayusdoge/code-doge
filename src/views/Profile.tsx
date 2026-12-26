@@ -3,6 +3,8 @@ import { accountsOn, shownName, useAccount, useSignedIn } from '../account'
 import { cardOf, coins, freezes, MAX_FREEZES, NAME_MAX, unopened } from '../coins'
 import { Chest, Coin, Flake } from '../components/Coins'
 import { KeepOffline } from '../components/KeepOffline'
+import { openFeedback } from '../components/Feedback'
+import { feedbackOn } from '../feedback'
 import { MeNav, Who } from '../components/Me'
 import { StreakCard } from '../components/StreakCard'
 import { Tags } from '../components/Tags'
@@ -86,6 +88,11 @@ export function Profile() {
         </div>
       </section>
       <KeepOffline />
+      {feedbackOn && <section>
+        <h2>Help make Code Doge better</h2>
+        <p>Tell us what confused you, what broke, or what you want next.</p>
+        <button onClick={openFeedback}>Give feedback</button>
+      </section>}
     </main>
   )
 }

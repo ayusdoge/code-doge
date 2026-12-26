@@ -90,7 +90,8 @@ Then open the address it prints.
 | Quests, collar tags, challenges | `src/quests.ts`, `src/badges.ts`, `src/challenge.ts` |
 | Working offline | `src/sw.js`, filled in by `vite.config.ts` during a build, and `src/offline.ts` |
 | Loading screen | `index.html`, with Doge added by `vite.config.ts` |
-| Who may read what in the database | `firestore.rules`, and `database.rules.json` for the online count |
+| Who may read what in the database | `firestore.rules`, and `database.rules.json` for the online count and feedback |
+| The feedback box | `src/components/Feedback.tsx` and `src/feedback.ts` |
 | People online now | `src/online.ts` and `src/presence.ts` |
 | Counting visits | `src/visits.ts` |
 | The sign-in pop-up at the start | `src/components/Welcome.tsx`. After "Not now" it waits three days |
@@ -107,7 +108,7 @@ Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, whi
 3. Open **Firestore Database**, press **Create database**, choose the location `asia-south1 (Mumbai)` and start in **production mode**. The location cannot be changed later.
 4. In Firestore's **Rules** tab, replace everything with the contents of `firestore.rules` and press **Publish**. These rules keep progress private and show a profile only to accepted friends, so do not skip this. **Publish them again whenever `firestore.rules` changes.**
 5. In **Project settings**, under **Your apps**, press the web icon `</>`, name it Code Doge and register it.
-6. For the "people online now" number, open **Realtime Database**, press **Create database**, choose **Singapore** and start in **locked mode**. In its **Rules** tab, replace everything with the contents of `database.rules.json` and press **Publish**. Without this step the number just does not show. The free plan counts up to 100 people at once.
+6. For the "people online now" number and the feedback box, open **Realtime Database**, press **Create database**, choose **Singapore** and start in **locked mode**. In its **Rules** tab, replace everything with the contents of `database.rules.json` and press **Publish**. Without this step the number does not show and feedback cannot be sent. Read feedback in its **Data** tab, under `feedback`. The free plan counts up to 100 people at once.
 7. Copy `.env.example` to `.env`, fill in the four values Firebase shows, and restart `npm run dev`.
 
 When the site is online, add its address in Authentication, Settings, **Authorized domains**, and add the same four values to the host's environment variables.
@@ -127,7 +128,7 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 - **Code from a link** is treated as code from a stranger. Python runs in a worker that has no network and no storage, and whatever the program says is shown as plain text, never as HTML (`Said` in `src/components/Markdown.tsx`).
 - **`vercel.json` sends a Content Security Policy**, so the browser refuses scripts and connections that are not on its list. `npm run preview` sends the same one. After changing the small script in `index.html`, `npm test` prints the hash to put there. A Firebase project with another name needs its own address under `frame-src`.
 - **The database** checks every write in `firestore.rules`: who you are, which fields, and how large. `scripts/rules.mjs` attacks it as a stranger, a friend and a third person.
-- **The online count** is open to visitors without an account, so someone could make the number wrong. It lives in a separate database that holds nothing about anyone, so nothing else is at risk.
+- **The online count** is open to visitors without an account, so someone could make the number wrong. It lives in a separate database that holds nothing about anyone, so nothing else is at risk. Feedback goes there too: anyone can send up to 1,000 characters, and nobody can read it from the site.
 - **Too many requests:** Vercel blocks floods by itself. Someone with an account can still use up the free daily limit of Firebase. Saving then waits until the next day, and progress stays in the browser.
 
 Found a hole? Please tell [@ayusdoge](https://github.com/ayusdoge) privately first, and do not post the details in a public issue.

@@ -5,7 +5,7 @@ export const MOST = 100
 const env = import.meta.env
 const project = env.VITE_FIREBASE_PROJECT_ID, app = env.VITE_FIREBASE_APP_ID
 /** Firebase names the database after the project. Singapore is the closest place to India that it offers. */
-const address: string | undefined = env.VITE_FIREBASE_DATABASE_URL || (project && `https://${project}-default-rtdb.asia-southeast1.firebasedatabase.app`)
+export const address: string | undefined = env.VITE_FIREBASE_DATABASE_URL || (project && `https://${project}-default-rtdb.asia-southeast1.firebasedatabase.app`)
 
 let online: number | null = null
 const listeners = new Set<() => void>()
