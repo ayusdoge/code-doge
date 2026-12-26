@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { bring } from '../bring'
 import { check, stop } from '../python/client'
 import { explain } from '../python/errors'
 import { answer, play } from '../sound'
@@ -20,6 +21,8 @@ export function Build({ problem: p, lines, storeKey, onType }: { problem: Proble
   const busyRef = useRef(false)
   useEffect(() => () => { if (busyRef.current) stop() }, [])
   const program = useRef<HTMLOListElement>(null), tray = useRef<HTMLUListElement>(null)
+  const verdict = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (state) bring(verdict.current) }, [state])
   const [said, setSaid] = useState('')
   const drag = useDrag({ used, off: busy, program, tray, onDrop: (id: number, drop: Drop) => move(place(used, id, drop)) })
   const move = (next: number[]) => { drag.remember(); setUsed(next); setState(null); setSaid(''); play('tap') }
@@ -70,7 +73,7 @@ export function Build({ problem: p, lines, storeKey, onType }: { problem: Proble
         <button className="primary big" disabled={left.length > 0 || busy} onClick={test}>{busy ? 'Checking…' : 'Check'}</button>
         <button className="plain" onClick={onType}>Type it myself</button>
       </div>
-      {state && <Verdict good={state.good} title={state.good ? praise(storeKey) : bonk(storeKey)}>{state.text}</Verdict>}
+      <div className="ran" ref={verdict}>{state && <Verdict good={state.good} title={state.good ? praise(storeKey) : bonk(storeKey)}>{state.text}</Verdict>}</div>
     </div>
   )
 }
