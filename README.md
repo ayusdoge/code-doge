@@ -125,7 +125,7 @@ To try accounts without a real project, run `npx firebase-tools emulators:start 
 - **The database** checks every write in `firestore.rules`: who you are, which fields, and how large. `scripts/rules.mjs` attacks it as a stranger, a friend and a third person.
 - **Too many requests:** Vercel blocks floods by itself. Someone with an account can still use up the free daily limit of Firebase. Saving then waits until the next day, and progress stays in the browser.
 
-Found a hole? Please report it privately, under **Security** on this repository's GitHub page, and not in a public issue.
+Found a hole? Please tell [@ayusdoge](https://github.com/ayusdoge) privately first, and do not post the details in a public issue.
 
 ## Limits
 
