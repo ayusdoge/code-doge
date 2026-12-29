@@ -28,7 +28,9 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
   const [traced, setTraced] = useState<{ result: TraceResult; code: string } | null>(null)
   const busyRef = useRef(false)
   const verdict = useRef<HTMLDivElement>(null)
+  const news = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (results) bring(verdict.current) }, [results])
+  useEffect(() => { if (results && notice) bring(news.current) }, [notice])
   useEffect(() => () => { if (busyRef.current) stop() }, [])
 
   async function work(job: () => Promise<void>) {
@@ -51,11 +53,14 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
     const full = t.call ? `${code.trimEnd()}\n\nresult = ${t.call}\n` : code
     const r = await trace(full, t.stdin, p.support)
     if (r.steps.length) setTraced({ result: r, code: full })
-    else setNotice(r.error?.trace ?? 'There was nothing to show.')
+    // Thrown, because work() clears the notice of a job that went well.
+    else throw new Error(r.error ? 'Python cannot start this code yet, so there is nothing to watch. Fix the error shown above, then check your code again.' : 'There was nothing to show.')
   })
 
   const passed = results?.filter((r) => r.ok).length ?? 0
   const broken = results?.length && results.every((r) => r.error && r.error.trace === results[0].error?.trace) ? results[0].error : null
+  // Under the results it is close to the button that was pressed.
+  const told = notice && <p className="notice" role="status" ref={news}>{notice}</p>
   return (
     <article className="card exercise">
       <header>
@@ -73,7 +78,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
         {code !== p.starter && !busy && <button className="plain" onClick={() => { clearCode(storeKey); setResults(null); setTraced(null) }}>Start over</button>}
         {lines && !busy && <button className="plain" onClick={() => setBuilding(true)}>Build it with tiles</button>}
       </div>
-      {notice && <p className="notice" role="status">{notice}</p>}
+      {!results && told}
       {hints > 0 && <ol className="hints">{p.hints!.slice(0, hints).map((h) => <li key={h}><Inline text={h} /></li>)}</ol>}
       {results && (
         <div className="results" ref={verdict}>
@@ -99,6 +104,7 @@ export function Exercise({ problem: p, storeKey, tiles }: { problem: Problem; st
           </ul>
         </div>
       )}
+      {results && told}
       {traced && <Visualizer key={traced.code + traced.result.steps.length} {...traced} onClose={() => setTraced(null)} />}
       <details>
         <summary>Show the solution</summary>

@@ -78,8 +78,8 @@ export function Visualizer({ result, code, viz, onClose }: { result: TraceResult
   const forward = useRef<HTMLButtonElement>(null)
   const says = useRef<HTMLDivElement>(null)
   const whole = useRef<HTMLElement>(null)
-  // On a phone it opens below the screen, where only its first buttons would show.
-  useEffect(() => { if (onPhone()) bring(whole.current, 'start') }, [])
+  // It often opens below the screen, for example under a list of test results. A phone only has room for it alone.
+  useEffect(() => bring(whole.current, onPhone() ? 'start' : 'nearest'), [])
   const last = steps.length - 1
   const questions = useMemo(() => buildQuestions(steps, code), [steps, code])
   const open = (i: number) => guessing && questions.has(i) && !settled.has(i)
