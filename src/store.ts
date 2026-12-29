@@ -125,6 +125,13 @@ export function openChests(keys: string[]) {
   if (found.length) update({ chests: { ...state.chests, ...Object.fromEntries(found) } })
   return found.reduce((n, [, c]) => n + c, 0)
 }
+/** A code fills one chest, filed under the code's id. Gives false if it was used before, on this or another device. */
+export function redeem({ id, coins }: { id: string; coins: number }) {
+  const key = `code:${id}`
+  if (key in state.chests) return false
+  update({ chests: { ...state.chests, [key]: coins } })
+  return true
+}
 export function buyFreeze() {
   if (coins(state) < FREEZE_PRICE || freezes(state) >= MAX_FREEZES) return false
   update({ buys: { ...state.buys, [`${FREEZE}:${Date.now()}`]: { item: FREEZE, price: FREEZE_PRICE, date: day() } } })

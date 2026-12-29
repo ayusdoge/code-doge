@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { addDays, cardOf, coins, coinsIn, coverMissedDays, freezes, ITEMS, streakNow, streakOf, tidyName, unopened } from '../src/coins.ts'
+import { CODES, findCode, hashCode } from '../src/codes.ts'
 import { dogeOf } from '../src/components/dogeDrawing.ts'
 import { mergeProgress, same } from '../src/merge.ts'
 
@@ -120,4 +121,22 @@ test('names are tidied without breaking an emoji', () => {
 test('every item in the shop is drawn, and an unknown one draws nothing', () => {
   for (const i of ITEMS) assert.notEqual(dogeOf('happy', { [i.slot]: i.id }), dogeOf('happy'), i.id)
   assert.equal(dogeOf('happy', { head: '<script>', face: 'constructor', scarf: 'x' }), dogeOf('happy'))
+})
+
+test('a redeem code is found however it is typed, and pays each person once', async () => {
+  const list = [{ id: 'try', coins: 1000, hash: await hashCode('DOGE-TEST-CODE') }]
+  assert.equal((await findCode(' doge test-code ', list))?.id, 'try')
+  assert.equal(await findCode('DOGE-TEST-CODF', list), undefined)
+  assert.equal(await findCode(' - ', list), undefined)
+  store.replace(make({}), null)
+  assert.equal(store.redeem(list[0]), true)
+  assert.equal(store.redeem(list[0]), false)
+  assert.equal(coins(store.get()), 1000)
+  assert.ok(parseProgress(JSON.stringify(store.get())))
+  assert.equal(coins(mergeProgress(empty(), store.get(), store.get())), 1000, 'used on two devices, paid once')
+})
+
+test('the list of codes is sound', () => {
+  assert.equal(new Set(CODES.map((c) => c.id)).size, CODES.length)
+  for (const c of CODES) assert.ok(Number.isInteger(c.coins) && c.coins > 0 && /^[0-9a-f]{64}$/.test(c.hash), c.id)
 })

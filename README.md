@@ -40,7 +40,7 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Practice:** 424 extra problems with search and filters
 - **Revise:** quiz questions come back after 1, 3, 7, 16 and 35 days
 - **Progress:** saved in your browser, with a backup file you can download
-- **Doge coins:** every lesson, stage and daily puzzle earns a chest to open. Spend the coins on streak freezes and on clothes for Doge, who then wears them on every page. Coins are earned only by learning and are never sold
+- **Doge coins:** every lesson, stage and daily puzzle earns a chest to open. Spend the coins on streak freezes and on clothes for Doge, who then wears them on every page. A redeem code in the shop gives coins too. Coins are never sold
 - **Daily quests:** three small ones a day, each worth 10 coins, and 20 more for all three
 - **Collar tags:** 16 badges for Doge's collar
 - **Pictures to share:** a streak card, and a certificate for every finished stage
@@ -85,6 +85,7 @@ Then open the address it prints.
 | Front page program | `src/demo.ts`, tested against real Python |
 | Sharing preview and app icons | made from `scripts/pictures.html` |
 | Google sign-in and saving to an account | `src/account.ts` decides when to save, `src/cloud.ts` talks to Firebase, `src/merge.ts` joins two devices' progress |
+| Redeem codes | `src/codes.ts` holds a hash of each code. `npm run code -- 1000 friends` makes a new one worth 1000 coins. Keep the code itself out of this project |
 | Coins, chests, shop prices, streaks and freezes | `src/coins.ts`. A balance is never stored: it is opened chests minus purchases, so two devices can join their progress |
 | Friends | `src/friends.ts` |
 | Editor | `src/components/CodeBox.tsx`, with suggestions in `codeHelp.ts` and what they know about Python in `src/python/words.ts` |

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="14 -14 172 160">
-<path d="M37 62L35 9q1-10 10-5l42 28zM163 62l2-53q-1-10-10-5l-42 28z" fill="#eba44a"/>
-<path d="M46 46l-1-26 21 16zM154 46l1-26-21 16z" fill="#cf8530"/>
+<g class="doge-ear-l"><path d="M37 62L35 9q1-10 10-5l42 28z" fill="#eba44a"/><path d="M46 46l-1-26 21 16z" fill="#cf8530"/></g>
+<g class="doge-ear-r"><path d="M163 62l2-53q-1-10-10-5l-42 28z" fill="#eba44a"/><path d="M154 46l1-26-21 16z" fill="#cf8530"/></g>
 <path d="M100 19c48 0 78 29 78 68 0 38-33 57-78 57s-78-19-78-57c0-39 30-68 78-68z" fill="#eba44a"/>
 <path d="M100 85c9-17 26-13 40-6 14 6 27 7 35 19-4 31-34 46-75 46s-71-15-75-46c8-12 21-13 35-19 14-7 31-11 40 6z" fill="#fff0d6"/>
 <ellipse cx="69" cy="54" rx="10" ry="6" fill="#fff0d6"/><ellipse cx="131" cy="54" rx="10" ry="6" fill="#fff0d6"/>
 <ellipse cx="45" cy="108" rx="11" ry="7" fill="#ffb7a8"/><ellipse cx="155" cy="108" rx="11" ry="7" fill="#ffb7a8"/>
-<ellipse cx="70" cy="79" rx="12.5" ry="10.5" fill="#fff"/><circle cx="74" cy="80" r="8.5" fill="#172a45"/><circle cx="77" cy="76.500" r="2.800" fill="#fff"/><path d="M56 75q14-12 28 0" fill="none" stroke="#172a45" stroke-width="4"/><ellipse cx="130" cy="79" rx="12.5" ry="10.5" fill="#fff"/><circle cx="134" cy="80" r="8.5" fill="#172a45"/><circle cx="137" cy="76.500" r="2.800" fill="#fff"/><path d="M116 75q14-12 28 0" fill="none" stroke="#172a45" stroke-width="4"/><path d="M88 92q12-7 24 0q1 9-12 13q-13-4-12-13z" fill="#172a45"/><path d="M83 109q8 9 17 0q9 9 17 0" fill="none" stroke="#172a45" stroke-width="4.500" stroke-linecap="round"/>
+<g class="doge-eyes"><ellipse cx="70" cy="79" rx="12.5" ry="10.5" fill="#fff"/><circle cx="74" cy="80" r="8.5" fill="#172a45"/><circle cx="77" cy="76.500" r="2.800" fill="#fff"/><path d="M56 75q14-12 28 0" fill="none" stroke="#172a45" stroke-width="4"/><ellipse cx="130" cy="79" rx="12.5" ry="10.5" fill="#fff"/><circle cx="134" cy="80" r="8.5" fill="#172a45"/><circle cx="137" cy="76.500" r="2.800" fill="#fff"/><path d="M116 75q14-12 28 0" fill="none" stroke="#172a45" stroke-width="4"/></g><path d="M88 92q12-7 24 0q1 9-12 13q-13-4-12-13z" fill="#172a45"/><g class="doge-mouth"><path d="M83 109q8 9 17 0q9 9 17 0" fill="none" stroke="#172a45" stroke-width="4.500" stroke-linecap="round"/></g><g class="doge-jaw" opacity="0"><path d="M81 107q19 9 38 0q1 25-19 25t-19-25z" fill="#172a45"/><path d="M89 123q11-9 22 0q-3 9-11 9t-11-9z" fill="#ff8398"/></g>
 </svg>

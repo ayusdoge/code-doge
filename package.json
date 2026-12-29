@@ -10,6 +10,7 @@
     "build": "npm run prepare:assets && tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
+    "code": "node scripts/make-code.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

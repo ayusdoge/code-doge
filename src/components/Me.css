@@ -48,6 +48,8 @@ a.person:hover { background: var(--soft); }
 .find { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
 .find label { display: grid; gap: 0.25rem; font-weight: 600; }
 .find input { font-family: var(--mono); width: 17rem; max-width: 100%; }
+.redeemed { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0; font-size: 1.1875rem; }
+.redeemed b { font: 800 1.75rem/1 var(--display); }
 .found { background: var(--soft); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin: 1.25rem 0 2rem; }
 .found h2 { overflow-wrap: anywhere; }
 

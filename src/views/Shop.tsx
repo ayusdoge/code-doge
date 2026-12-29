@@ -3,6 +3,7 @@ import { coins, FREEZE_PRICE, freezes, ITEMS, MAX_FREEZES, owns } from '../coins
 import { Coin, Flake } from '../components/Coins'
 import { Doge, DogeHead } from '../components/Doge'
 import { MeNav } from '../components/Me'
+import { Redeem } from '../components/Redeem'
 import { play } from '../sound'
 import { buyFreeze, buyItem, putOn, useProgress } from '../store'
 
@@ -28,6 +29,7 @@ export function Shop() {
           {held >= MAX_FREEZES ? 'You have enough' : have < FREEZE_PRICE ? short(FREEZE_PRICE) : <>Buy for <Price n={FREEZE_PRICE} /></>}
         </button>
       </section>
+      <Redeem />
       <section>
         <h2>Dress up Doge</h2>
         <div className="fitting">
