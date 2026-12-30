@@ -46,6 +46,7 @@ Learn Python and data structures from your first `print` to max flow, and watch 
 - **Pictures to share:** a streak card, and a certificate for every finished stage
 - **Offline:** install it on a phone, press Save for offline on the profile page, and every lesson and Python itself work without internet
 - **Profile:** your name, streak, XP, the last seven days, your next goals and your settings
+- **Colours:** light, dark, or the same as your device. The sun or moon at the top switches them
 - **Friends (needs an account):** swap a friend code, accept each other, and compare streaks and XP for the week. Friends never see your email or your code
 - **Daily reminder:** pick a time, and your own calendar reminds you every day. No account needed
 - **Accounts (optional):** sign in with Google and your progress follows you to other devices. What you did before signing in comes along

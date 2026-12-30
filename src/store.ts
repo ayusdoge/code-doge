@@ -7,6 +7,7 @@ export type Card = { box: number; due: string }
 export type Exam = { date: string; topics: Record<string, { right: number; total: number }> }
 export type Progress = {
   lang: Lang
+  /** Only read, for people who chose dark before src/look.ts kept the colours for each device. */
   theme: 'light' | 'dark'
   sound: boolean
   last: string

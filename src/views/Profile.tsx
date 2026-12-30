@@ -6,6 +6,7 @@ import { KeepOffline } from '../components/KeepOffline'
 import { openFeedback } from '../components/Feedback'
 import { feedbackOn } from '../feedback'
 import { MeNav, Who } from '../components/Me'
+import { setLook, useLook, type Look } from '../look'
 import { Remind } from '../components/Remind'
 import { StreakCard } from '../components/StreakCard'
 import { Tags } from '../components/Tags'
@@ -46,6 +47,7 @@ function Name() {
 
 export function Profile() {
   const p = useProgress()
+  const { look } = useLook(p.theme)
   const signedIn = useSignedIn()
   const { data: stages, failed } = useLoad(loadStages, 'stages')
   if (!stages) return <Loading failed={failed} />
@@ -85,7 +87,7 @@ export function Profile() {
         <div className="settings">
           <label>Lessons in<select value={p.lang} onChange={(e) => update({ lang: e.target.value as Progress['lang'] })}><option value="en">English</option><option value="hi">Hinglish</option></select></label>
           <label>Sounds<select value={p.sound ? 'on' : 'off'} onChange={(e) => update({ sound: e.target.value === 'on' })}><option value="on">On</option><option value="off">Off</option></select></label>
-          <label>Colours<select value={p.theme} onChange={(e) => update({ theme: e.target.value as Progress['theme'] })}><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Colours<select value={look} onChange={(e) => setLook(e.target.value as Look)}><option value="auto">Same as my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         </div>
       </section>
       <Remind />

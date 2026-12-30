@@ -20,7 +20,16 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       // The colours are chosen before anything is drawn, so a dark screen does not flash bright.
-      try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('dryrun:v1')).theme } catch {}
+      // The same choice is made in src/look.ts.
+      {
+        let look = null, before = 'light'
+        try { look = localStorage.getItem('code-doge:colours'); before = JSON.parse(localStorage.getItem('dryrun:v1')).theme } catch {}
+        if (!['auto', 'light', 'dark'].includes(look)) look = before === 'dark' ? 'dark' : 'auto'
+        if (look === 'dark' || (look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name=theme-color]').content = '#1c4a78'
+        }
+      }
     </script>
     <style>
       /* The loading screen. It is in the page itself, so it shows before the app has arrived. */

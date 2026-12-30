@@ -16,6 +16,7 @@ import { loadStages } from './content'
 import { loadFriends, useFriends } from './friends'
 import { GITHUB, LINKEDIN } from './maker'
 import { fetchEditor } from './components/Editor'
+import { paint, setLook, useLook } from './look'
 import { warmUp } from './python/client'
 import { applyFreezes, update, useProgress, useSaveFailed } from './store'
 import { countOnline } from './online'
@@ -55,14 +56,15 @@ const PARENT: Record<string, string> = { lesson: '', start: '', shared: 'play', 
 function App() {
   const [view, id, step, phase] = useRoute().split('/')
   const p = useProgress()
-  const { theme, sound } = p
+  const { sound } = p
+  const { dark } = useLook(p.theme)
   const { asking } = useFriends()
   const saveFailed = useSaveFailed()
   const canAdd = useCanAdd()
   const signedIn = useSignedIn()
   // One look when the app opens, so a friend request does not go unseen.
   useEffect(() => { if (accountsOn && signedIn) loadFriends() }, [signedIn])
-  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  useLayoutEffect(() => paint(dark), [dark])
   // A new page moves in by itself (motion.css). When the next address keeps the same page, such as a lesson step, move its content in.
   const shown = useRef<Element | null>(null)
   useLayoutEffect(() => {
@@ -84,7 +86,12 @@ function App() {
         <nav aria-label="Main">{tab('', 'My path')}{tab('play', 'Playground')}{tab('practice', 'Practice')}{tab('revise', 'Revise')}</nav>
         {feedbackOn && <button className="plain" onClick={openFeedback}>Feedback</button>}
         <button className="plain" onClick={() => update({ sound: !sound })}>{sound ? 'Mute' : 'Unmute'}</button>
-        <button className="plain" onClick={() => update({ theme: theme === 'dark' ? 'light' : 'dark' })}>{theme === 'dark' ? 'Light' : 'Dark'}<span className="roomy"> mode</span></button>
+        <button className="plain look" aria-label={dark ? 'Light mode' : 'Dark mode'} onClick={() => setLook(dark ? 'light' : 'dark')}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">{dark
+            ? <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></>
+            : <path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z" />}</svg>
+          <span>{dark ? 'Light' : 'Dark'}<span className="roomy"> mode</span></span>
+        </button>
         <a className="to-shop" href="#/shop" aria-label={`${coins(p)} Doge coins. Open the shop`}><Coin />{coins(p)}</a>
         <a className="to-account" href="#/profile" aria-current={PARENT[view] === 'profile' || view === 'profile' ? 'page' : undefined}>Profile{asking.length > 0 && <span className="asks">{asking.length}<span className="sr"> friend {asking.length === 1 ? 'request' : 'requests'}</span></span>}</a>
       </header>
